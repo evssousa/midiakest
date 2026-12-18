@@ -6,6 +6,10 @@ import "./app.css";
 import { Cabecalho, Rodape, WhatsFlutuante } from "./components/Casca";
 import { ligarIma, ligarRolagemSuave } from "./lib/movimento";
 import { guardarOrigem } from "./lib/origem";
+import { precosPublicos } from "./lib/store.server";
+
+/** O menu só oferece a simulação quando ela está ligada no painel. */
+export const loader = async () => ({ simulador: Boolean(await precosPublicos()) });
 
 export const links: Route.LinksFunction = () => [
   { rel: "preload", as: "font", type: "font/woff2", href: fonte, crossOrigin: "anonymous" },
@@ -37,7 +41,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           {children}
         </main>
         {!admin && <Rodape />}
-        {!admin && pathname !== "/briefing" && <WhatsFlutuante />}
+        {!admin && pathname !== "/briefing" && pathname !== "/simular" && <WhatsFlutuante />}
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -47,7 +51,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   const { pathname } = useLocation();
-  const nativa = pathname.startsWith("/admin") || pathname === "/briefing";
+  const nativa = pathname.startsWith("/admin") || pathname === "/briefing" || pathname === "/simular";
   useEffect(guardarOrigem, []);
   useEffect(ligarIma, []);
   useEffect(() => (nativa ? undefined : ligarRolagemSuave()), [nativa]);

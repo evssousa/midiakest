@@ -3,6 +3,7 @@ import { randomInt } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import mysql, { type Pool, type RowDataPacket } from "mysql2/promise";
 import type { Respostas, StatusId } from "./briefing";
+import { normalizar, type Estimativa, type Precos } from "./precos";
 
 export interface Briefing {
   id: number;
@@ -16,6 +17,8 @@ export interface Briefing {
   plano: string;
   respostas: Respostas;
   origem: Record<string, string>;
+  /** O valor simulado que valia no envio. Vazio quando a simulação estava desligada. */
+  estimativa?: Estimativa | null;
   notas: string;
   criadoEm: string;
 }
@@ -40,18 +43,19 @@ function db() {
 }
 
 const ARQ = "data/briefings.json";
-async function ler(): Promise<Briefing[]> {
+const ARQ_PRECOS = "data/precos.json";
+async function ler<T = Briefing[]>(arq = ARQ, vazio = [] as T): Promise<T> {
   try {
-    return JSON.parse(await readFile(ARQ, "utf8"));
+    return JSON.parse(await readFile(arq, "utf8"));
   } catch (e) {
-    if ((e as NodeJS.ErrnoException).code === "ENOENT") return [];
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return vazio;
     throw e;
   }
 }
-async function gravar(l: Briefing[]) {
+async function gravar(l: unknown, arq = ARQ) {
   await mkdir("data", { recursive: true });
-  await writeFile(`${ARQ}.tmp`, JSON.stringify(l, null, 2));
-  await rename(`${ARQ}.tmp`, ARQ);
+  await writeFile(`${arq}.tmp`, JSON.stringify(l, null, 2));
+  await rename(`${arq}.tmp`, arq);
 }
 
 const linha = (r: RowDataPacket): Briefing => ({
@@ -66,6 +70,7 @@ const linha = (r: RowDataPacket): Briefing => ({
   plano: r.plano,
   respostas: JSON.parse(r.respostas),
   origem: r.origem ? JSON.parse(r.origem) : {},
+  estimativa: r.estimativa ? JSON.parse(r.estimativa) : null,
   notas: r.notas ?? "",
   criadoEm: `${String(r.criado_em).replace(" ", "T")}Z`,
 });
@@ -74,19 +79,19 @@ const linha = (r: RowDataPacket): Briefing => ({
 const ALFA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const novoProtocolo = () => `MK${Array.from({ length: 6 }, () => ALFA[randomInt(ALFA.length)]).join("")}`;
 
-export async function criarBriefing(r: Respostas, origem: Record<string, string>): Promise<string> {
+export async function criarBriefing(r: Respostas, origem: Record<string, string>, estimativa: Estimativa | null): Promise<string> {
   const protocolo = novoProtocolo();
   const s = (k: string) => String(r[k] ?? "");
   const base = { protocolo, nome: s("nome"), empresa: s("empresa"), whatsapp: s("whatsapp"), email: s("email"), tipo: s("tipo"), plano: s("plano") };
   if (usaArquivo()) {
     const l = await ler();
-    l.push({ ...base, id: Math.max(0, ...l.map((b) => b.id)) + 1, status: "novo", respostas: r, origem, notas: "", criadoEm: new Date().toISOString() });
+    l.push({ ...base, id: Math.max(0, ...l.map((b) => b.id)) + 1, status: "novo", respostas: r, origem, estimativa, notas: "", criadoEm: new Date().toISOString() });
     await gravar(l);
     return protocolo;
   }
   await db().query(
-    "INSERT INTO briefings (protocolo, nome, empresa, whatsapp, email, tipo, plano, respostas, origem, criado_em) VALUES (?,?,?,?,?,?,?,?,?,UTC_TIMESTAMP())",
-    [protocolo, base.nome, base.empresa, base.whatsapp, base.email, base.tipo, base.plano, JSON.stringify(r), JSON.stringify(origem)],
+    "INSERT INTO briefings (protocolo, nome, empresa, whatsapp, email, tipo, plano, respostas, origem, estimativa, criado_em) VALUES (?,?,?,?,?,?,?,?,?,?,UTC_TIMESTAMP())",
+    [protocolo, base.nome, base.empresa, base.whatsapp, base.email, base.tipo, base.plano, JSON.stringify(r), JSON.stringify(origem), estimativa && JSON.stringify(estimativa)],
   );
   return protocolo;
 }
@@ -111,4 +116,39 @@ export async function atualizarBriefing(id: number, status: StatusId, notas: str
 export async function apagarBriefing(id: number) {
   if (usaArquivo()) return gravar((await ler()).filter((b) => b.id !== id));
   await db().query("DELETE FROM briefings WHERE id = ?", [id]);
+}
+
+// ───────────── Preços da simulação ─────────────
+
+let guardado: { precos: Precos; ate: number } | undefined;
+
+/** Lê a tabela (memória de 1 minuto). Se o banco falhar, o erro sobe: quem chama decide. */
+export async function pegarPrecos(): Promise<Precos> {
+  if (guardado && guardado.ate > Date.now()) return guardado.precos;
+  let bruto: unknown;
+  if (usaArquivo()) bruto = await ler<unknown>(ARQ_PRECOS, null);
+  else {
+    const [rows] = await db().query<RowDataPacket[]>("SELECT valor FROM configuracoes WHERE chave = 'precos'");
+    bruto = rows[0] && JSON.parse(rows[0].valor);
+  }
+  const precos = normalizar(bruto);
+  guardado = { precos, ate: Date.now() + 60_000 };
+  return precos;
+}
+
+/** Só devolve a tabela quando a simulação está ligada. Nunca derruba a página: sem banco, o site segue sem simulação. */
+export async function precosPublicos(): Promise<Precos | null> {
+  try {
+    const p = await pegarPrecos();
+    return p.ativo ? p : null;
+  } catch (err) {
+    if (temBanco()) console.error("[precos] não leu a tabela:", (err as Error).message);
+    return null;
+  }
+}
+
+export async function gravarPrecos(p: Precos) {
+  if (usaArquivo()) await gravar(p, ARQ_PRECOS);
+  else await db().query("INSERT INTO configuracoes (chave, valor) VALUES ('precos', ?) ON DUPLICATE KEY UPDATE valor = VALUES(valor)", [JSON.stringify(p)]);
+  guardado = undefined;
 }

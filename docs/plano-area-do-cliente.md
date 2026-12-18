@@ -1,6 +1,6 @@
 # Plano: tudo dentro do site
 
-Pedido do dono em 2026-12-18. **Status: aguardando aprovação. Nada deste plano foi programado ainda.**
+Pedido do dono em 2026-12-18. **Status: etapa 1 feita em 2026-12-18; etapas 2 a 4 não começaram.**
 
 Objetivo: o cliente simula o preço, faz o briefing, aprova a proposta, assina, paga, vê o protótipo e pede ajuda sem sair
 do site. A agência recebe o pedido já filtrado e só entra quando precisa de uma pessoa.
@@ -111,8 +111,8 @@ A etapa 4 fica por último porque, sem chamados (etapa 2), o assistente não ter
 
 ## Decisões que faltam
 
-1. Aprovar o caminho e a ordem das etapas.
-2. Preço: faixa visível para todos, ou só depois de deixar o e-mail. Recomendação: para todos, filtra melhor quem não tem orçamento.
-3. Parcelas: 50% para começar e 50% na aprovação do protótipo? E no site cuidado, a entrada também se divide?
-4. Provedor de pagamento, e se a conta será em CPF ou CNPJ.
-5. IA do assistente: cota grátis (como no animeprofile) ou paga.
+Já decidido: caminho aprovado e preço simulado visível para todos (2026-12-18).
+
+1. Parcelas: 50% para começar e 50% na aprovação do protótipo? E no site cuidado, a entrada também se divide?
+2. Provedor de pagamento, e se a conta será em CPF ou CNPJ.
+3. IA do assistente: cota grátis (como no animeprofile) ou paga.

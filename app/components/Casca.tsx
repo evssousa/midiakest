@@ -1,6 +1,7 @@
 // Cabeçalho, rodapé e botão flutuante do WhatsApp.
 import { useEffect, useRef, useState } from "react";
-import { useLocation } from "react-router";
+import { useLocation, useRouteLoaderData } from "react-router";
+import type { loader as raiz } from "~/root";
 import { useCena } from "~/lib/movimento";
 import { SERVICOS, SITE, TIPO_LABEL, whatsappUrl } from "~/lib/site";
 import { Link, NavLink } from "./Elo";
@@ -13,7 +14,12 @@ const MENU = [
   { to: "/contato", l: "Contato" },
 ];
 
+/** Verdadeiro quando a simulação de preço está ligada no painel. */
+export const useSimulador = () => useRouteLoaderData<typeof raiz>("root")?.simulador ?? false;
+const SIMULAR = { to: "/simular", l: "Simular preço" };
+
 export function Cabecalho() {
+  const simulador = useSimulador();
   const { pathname } = useLocation();
   const [aberto, setAberto] = useState(false);
   useEffect(() => setAberto(false), [pathname]);
@@ -44,7 +50,7 @@ export function Cabecalho() {
     return () => removeEventListener("scroll", rola);
   }, [pathname]);
 
-  const links = MENU.map((m) => (
+  const links = (simulador ? [...MENU.slice(0, 3), SIMULAR, MENU[3]] : MENU).map((m) => (
     <NavLink
       key={m.to}
       to={m.to}
@@ -89,6 +95,7 @@ export function Cabecalho() {
 
 export function Rodape() {
   const { ref } = useCena<HTMLDivElement>("chega");
+  const simulador = useSimulador();
   return (
     <footer className="escuro border-t border-grafite">
       <div className="caixa grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.2fr]">
@@ -111,7 +118,7 @@ export function Rodape() {
         <nav aria-label="Agência">
           <h2 className="text-lg">Agência</h2>
           <ul className="mt-4 grid gap-1 text-nevoa">
-            {[...MENU.slice(1), { to: "/briefing", l: "Briefing" }, { to: "/termos", l: "Termos de serviço" }, { to: "/privacidade", l: "Privacidade" }].map((m) => (
+            {[...MENU.slice(1), ...(simulador ? [SIMULAR] : []), { to: "/briefing", l: "Briefing" }, { to: "/termos", l: "Termos de serviço" }, { to: "/privacidade", l: "Privacidade" }].map((m) => (
               <li key={m.to}>
                 <Link to={m.to} className="inline-block py-1 hover:text-white hover:underline">
                   {m.l}

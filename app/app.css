@@ -284,6 +284,7 @@
   .escolha input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
   @media (prefers-reduced-motion: no-preference) {
     .etapa { animation: etapa 0.4s var(--ease-k) both; }
+    .numero { animation: numero 0.45s var(--ease-k) both; }
   }
 
   .texto h2 { font-size: 1.4rem; margin: 2.5rem 0 0.75rem; }
@@ -302,6 +303,7 @@
 @keyframes monta { from { opacity: 0; clip-path: polygon(0 0, 0 0, -40% 100%, -40% 100%); transform: translateX(-1.5em); } to { opacity: 1; clip-path: polygon(0 0, 140% 0, 100% 100%, -40% 100%); transform: none; } }
 @keyframes rola { to { transform: translateY(min(0px, 100cqh - 100%)); } }
 @keyframes sobe { from { transform: skewX(var(--corte-leve)) scaleY(0.05); } }
+@keyframes numero { from { opacity: 0; transform: translateY(0.35em) skewX(var(--corte-leve)); } }
 @keyframes etapa { from { opacity: 0; transform: translateX(1.5rem); } }
 
 /* ── Troca de página com o corte da logo ── */

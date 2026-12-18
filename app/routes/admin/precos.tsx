@@ -1,0 +1,206 @@
+// Tabela de preços da simulação. Campo vazio significa "sem preço": a simulação avisa que o valor vai na proposta.
+import { data, Form, Link, useNavigation } from "react-router";
+import type { Route } from "./+types/precos";
+import { requireAdmin, sameOrigin } from "~/lib/auth.server";
+import { lerReais, normalizar, temPreco, TIPOS, type Preco, type Precos } from "~/lib/precos";
+import { FAIXAS_PRODUTOS, RECURSOS } from "~/lib/recursos";
+import { TIPO_LABEL } from "~/lib/site";
+import { gravarPrecos, pegarPrecos } from "~/lib/store.server";
+
+export async function loader({ request }: Route.LoaderArgs) {
+  await requireAdmin(request);
+  const precos = await pegarPrecos();
+  return { precos, pronta: temPreco(precos) };
+}
+
+type Erros = Record<string, string>;
+
+export async function action({ request }: Route.ActionArgs) {
+  await requireAdmin(request);
+  if (!sameOrigin(request)) throw data(null, { status: 403 });
+  const f = await request.formData();
+  const erros: Erros = {};
+  const dinheiro = (nome: string) => {
+    const v = lerReais(String(f.get(nome) ?? ""));
+    if (v === undefined) erros[nome] = "Use só números. Exemplo: 1.500,00";
+    return v ?? null;
+  };
+  const numero = (nome: string, max: number, podeVazio: boolean) => {
+    const s = String(f.get(nome) ?? "").trim();
+    if (!s && podeVazio) return null;
+    if (!/^\d+$/.test(s) || Number(s) > max) erros[nome] = `Use um número inteiro de 0 a ${max}.`;
+    return Number(s);
+  };
+  const linha = (p: string): Preco => ({ valor: dinheiro(`${p}.valor`), mensal: dinheiro(`${p}.mensal`), analise: f.get(`${p}.analise`) === "on" });
+  const novo = {
+    ativo: f.get("ativo") === "on",
+    margem: numero("margem", 200, false),
+    entradaPct: numero("entradaPct", 100, false),
+    paginasInclusas: numero("paginasInclusas", 50, true),
+    paginaExtra: dinheiro("paginaExtra"),
+    tipos: Object.fromEntries(TIPOS.map((t) => [t, linha(`tipo.${t}`)])),
+    recursos: Object.fromEntries(RECURSOS.map((r) => [r.v, linha(`rec.${r.v}`)])),
+    produtos: Object.fromEntries(FAIXAS_PRODUTOS.map((l, i) => [l, dinheiro(`prod.${i}`)])),
+  };
+  const falha = (erro: string) => data({ salvo: false, erro, erros }, { status: 400 });
+  if (Object.keys(erros).length) return falha("Nada foi salvo. Corrija os campos marcados em vermelho.");
+  const precos = normalizar(novo);
+  if (precos.ativo && !temPreco(precos)) return falha("Nada foi salvo. Para mostrar a simulação, preencha o valor de pelo menos um tipo de projeto.");
+  await gravarPrecos(precos);
+  return data({ salvo: true, erro: "", erros });
+}
+
+const campo = (c: number | null) => (c === null ? "" : (c / 100).toLocaleString("pt-BR", { minimumFractionDigits: c % 100 ? 2 : 0 }));
+
+interface EntradaProps {
+  nome: string;
+  rotulo: string;
+  valor: string;
+  erros: Erros;
+  visivel?: boolean;
+  prefixo?: string;
+}
+function Entrada({ nome, rotulo, valor, erros, visivel, prefixo = "R$" }: EntradaProps) {
+  const erro = erros[nome];
+  return (
+    <label className="block">
+      <span className={visivel ? "mb-2 block font-semibold" : "mb-1 block text-[0.95rem] text-cinza md:sr-only"}>{rotulo}</span>
+      <span className="flex items-center gap-2">
+        {prefixo && <span className="text-cinza">{prefixo}</span>}
+        <input name={nome} defaultValue={valor} inputMode="decimal" autoComplete="off" aria-invalid={erro ? true : undefined} aria-describedby={erro ? `${nome}-erro` : undefined} className="entrada !min-h-11 !py-2" />
+      </span>
+      {erro && (
+        <span id={`${nome}-erro`} className="mt-1 block text-[0.95rem] font-semibold text-erro">
+          {erro}
+        </span>
+      )}
+    </label>
+  );
+}
+
+const COLUNAS = "md:grid md:grid-cols-[minmax(0,1fr)_10rem_10rem_5rem] md:items-center md:gap-5";
+function Linha({ id, nome, d, p, erros }: { id: string; nome: string; d?: string; p: Preco; erros: Erros }) {
+  return (
+    <div role="group" aria-label={nome} className={`border-b border-linha py-4 max-md:grid max-md:grid-cols-2 max-md:gap-3 ${COLUNAS}`}>
+      <div className="max-md:col-span-2">
+        <p className="font-semibold">{nome}</p>
+        {d && <p className="text-[0.95rem] text-cinza">{d}</p>}
+      </div>
+      <Entrada nome={`${id}.valor`} rotulo="Valor" valor={campo(p.valor)} erros={erros} />
+      <Entrada nome={`${id}.mensal`} rotulo="Por mês" valor={campo(p.mensal)} erros={erros} />
+      <label className="flex min-h-11 items-center gap-3 max-md:col-span-2">
+        <input type="checkbox" name={`${id}.analise`} defaultChecked={p.analise} className="h-5 w-5 accent-verde-escuro" />
+        <span className="md:sr-only">Precisa de análise</span>
+      </label>
+    </div>
+  );
+}
+const Cabeca = () => (
+  <div aria-hidden="true" className={`border-b-2 border-preto pb-2 text-[0.95rem] font-semibold max-md:hidden ${COLUNAS}`}>
+    <span />
+    <span>Valor</span>
+    <span>Por mês</span>
+    <span>Análise</span>
+  </div>
+);
+
+const REGRAS = [
+  ["Vazio", "sem preço. A simulação diz que o valor vai na proposta."],
+  ["0", "aparece como incluído."],
+  ["Análise", "nos recursos, o item fica fora da conta. No tipo de projeto, o valor vira “a partir de”."],
+  ["Por mês", "só conta no site cuidado."],
+];
+
+export default function TelaPrecos({ loaderData, actionData }: Route.ComponentProps) {
+  const p: Precos = loaderData.precos;
+  const ocupado = useNavigation().state !== "idle";
+  const erros: Erros = actionData?.erros ?? {};
+  const grupos = [...new Set(RECURSOS.map((r) => r.g))];
+  return (
+    <>
+      <h1 className="t2">Preços</h1>
+      <p className="lide mt-4 text-cinza">Estes valores alimentam a simulação do site. {p.ativo ? "Ela está ligada e qualquer pessoa pode ver." : "Ela está desligada: só você vê."}</p>
+      {loaderData.pronta && (
+        <p className="mt-3">
+          <Link to="/simular" className="ligacao">
+            {p.ativo ? "Abrir a simulação" : "Ver a prévia da simulação"}
+          </Link>
+        </p>
+      )}
+      <dl className="mt-6 grid max-w-[48rem] gap-1.5 bg-menta p-6">
+        {REGRAS.map(([t, d]) => (
+          <div key={t}>
+            <dt className="inline font-semibold">{t}: </dt>
+            <dd className="inline">{d}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <Form method="post" className="mt-12 grid max-w-[60rem] gap-14" noValidate>
+        <section>
+          <h2 className="t3 mb-5">Tipo de projeto</h2>
+          <Cabeca />
+          {TIPOS.map((t) => (
+            <Linha key={t} id={`tipo.${t}`} nome={TIPO_LABEL[t]} p={p.tipos[t]} erros={erros} />
+          ))}
+        </section>
+
+        <section>
+          <h2 className="t3">Páginas</h2>
+          <p className="mt-2 text-cinza">Com um dos dois vazio, a quantidade de páginas não muda o valor.</p>
+          <div className="mt-5 grid gap-5 sm:max-w-[32rem] sm:grid-cols-2">
+            <Entrada visivel prefixo="" nome="paginasInclusas" rotulo="Páginas incluídas" valor={p.paginasInclusas === null ? "" : String(p.paginasInclusas)} erros={erros} />
+            <Entrada visivel nome="paginaExtra" rotulo="Cada página a mais" valor={campo(p.paginaExtra)} erros={erros} />
+          </div>
+        </section>
+
+        <section>
+          <h2 className="t3">Quantidade de produtos da loja</h2>
+          <p className="mt-2 text-cinza">Quanto somar ao valor da loja virtual.</p>
+          <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {FAIXAS_PRODUTOS.map((l, i) => (
+              <Entrada key={l} visivel nome={`prod.${i}`} rotulo={l} valor={campo(p.produtos[l])} erros={erros} />
+            ))}
+          </div>
+        </section>
+
+        {grupos.map((g) => (
+          <section key={g}>
+            <h2 className="t3 mb-5">{g}</h2>
+            <Cabeca />
+            {RECURSOS.filter((r) => r.g === g).map((r) => (
+              <Linha key={r.v} id={`rec.${r.v}`} nome={r.l} d={r.d} p={p.recursos[r.v]} erros={erros} />
+            ))}
+          </section>
+        ))}
+
+        <section>
+          <h2 className="t3">Como a conta aparece</h2>
+          <div className="mt-5 grid gap-6 sm:grid-cols-2">
+            <div>
+              <Entrada visivel prefixo="%" nome="margem" rotulo="Folga da faixa" valor={String(p.margem)} erros={erros} />
+              <p className="mt-2 text-[0.95rem] text-cinza">Com 20, um total de R$ 1.000 aparece como “De R$ 1.000 a R$ 1.200”.</p>
+            </div>
+            <div>
+              <Entrada visivel prefixo="%" nome="entradaPct" rotulo="Entrada do site cuidado" valor={String(p.entradaPct)} erros={erros} />
+              <p className="mt-2 text-[0.95rem] text-cinza">Parte do valor do projeto cobrada na entrada. Com 100, a entrada é igual ao valor do site entregue.</p>
+            </div>
+          </div>
+        </section>
+
+        <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-x-8 gap-y-3 border-t-2 border-preto bg-white py-4 pl-1">
+          <label className="flex items-center gap-3 font-semibold">
+            <input type="checkbox" name="ativo" defaultChecked={p.ativo} className="h-5 w-5 accent-verde-escuro" />
+            Mostrar a simulação no site
+          </label>
+          <button className="btn btn-preto" disabled={ocupado}>
+            Salvar preços
+          </button>
+          <p role="status" className={`font-semibold ${actionData?.erro ? "text-erro" : "text-verde-escuro"}`}>
+            {ocupado ? "" : actionData?.erro || (actionData?.salvo ? "Preços salvos" : "")}
+          </p>
+        </div>
+      </Form>
+    </>
+  );
+}

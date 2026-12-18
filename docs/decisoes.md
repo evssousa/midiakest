@@ -15,3 +15,5 @@
 | 2026-12-18 | Redesenho com cenas de rolagem, logo em 3D e fonte Host Grotesk | O dono gostou da proposta, mas pediu mais beleza e animação (nível awwwards) e não gostou da fonte |
 | 2026-12-18 | Imagem da Yone Jalecos trocada pela do site novo, também feito pela agência | Pedido do dono. A loja está em recesso até 04/01; a captura usa a página arquivada em 02/2025 com os estilos e fotos do próprio site |
 | 2026-12-18 | Galeria e fecho medidos pela altura da tela (`svh`), não só pela largura; em tela baixa a galeria esconde a descrição dos projetos | O dono viu o título colado em cima e o fecho grande demais: em notebook, a barra do navegador deixa só 640 a 730 px |
+| 2026-12-18 | Plano da área do cliente aprovado; etapa 1 feita; simulação de preço visível para todos, sem pedir e-mail | Decisão do dono: o cliente já chega sabendo a faixa de valor |
+| 2026-12-18 | Simulação é conta fixa; recurso sem preço ou complexo fica fora da conta e o valor vira "a partir de" | Nunca prometer um valor que a agência não definiu |

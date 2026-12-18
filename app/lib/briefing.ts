@@ -1,4 +1,5 @@
 // Perguntas do briefing. Esta lista alimenta o formulário, a validação no servidor, o painel, o e-mail e o WhatsApp.
+import { FAIXAS_PRODUTOS, RECURSOS } from "./recursos.ts";
 import { TIPO_LABEL } from "./site.ts";
 
 export type Respostas = Record<string, string | string[]>;
@@ -15,6 +16,10 @@ interface Opcao {
   v: string;
   l: string;
   d?: string;
+  /** Grupo, para listas longas. */
+  g?: string;
+  /** Tipos de projeto em que a opção existe. Sem isso, existe em todos. */
+  em?: string[];
 }
 export type Campo =
   | (Base & { tipo: "texto"; placeholder?: string; max: number; auto?: string })
@@ -79,13 +84,13 @@ export const ETAPAS: Etapa[] = [
     curto: "Conteúdo",
     intro: "Marque o que fizer sentido. Nada aqui é definitivo.",
     campos: [
-      { id: "paginas", tipo: "multi", label: "Páginas", quando: eh("institucional", "loja", "portal", "outro"), opcoes: op("Início", "Sobre", "Serviços", "Produtos", "Portfólio ou galeria", "Blog", "Perguntas frequentes", "Contato") },
+      { id: "paginas", tipo: "multi", label: "Páginas", quando: eh("institucional", "loja", "portal", "outro"), opcoes: op("Início", "Sobre", "Serviços", "Produtos", "Portfólio ou galeria", "Perguntas frequentes", "Contato") },
       { id: "acao", tipo: "escolha", label: "O que a pessoa deve fazer na página?", quando: eh("landing"), opcoes: op("Chamar no WhatsApp", "Preencher um formulário", "Comprar", "Agendar um horário", "Inscrever-se") },
-      { id: "produtos", tipo: "escolha", label: "Quantos produtos terá a loja?", quando: eh("loja"), opcoes: op("Até 30", "De 31 a 100", "De 101 a 500", "Mais de 500") },
+      { id: "produtos", tipo: "escolha", label: "Quantos produtos terá a loja?", quando: eh("loja"), opcoes: op(...FAIXAS_PRODUTOS) },
       { id: "rotina", tipo: "area", label: "Como você faz esse trabalho hoje?", quando: eh("sistema"), obrigatorio: true, max: 3000, placeholder: "Ex.: anoto os agendamentos no caderno e confirmo um por um no WhatsApp" },
       { id: "usuarios", tipo: "texto", label: "Quem vai usar o sistema?", quando: eh("sistema"), max: 300, placeholder: "Ex.: eu, 3 atendentes e os clientes" },
       { id: "problema", tipo: "area", label: "O que precisa de cuidado no site atual?", quando: eh("suporte"), obrigatorio: true, max: 2000, placeholder: "Ex.: está lento e quem fez não atende mais" },
-      { id: "recursos", tipo: "multi", label: "Recursos", quando: naoSuporte, opcoes: op("Botão do WhatsApp", "Formulário de contato", "Agendamento", "Pagamento online", "Área com login", "Mapa e endereço", "Painel para eu editar", "Mais de um idioma") },
+      { id: "recursos", tipo: "multi", label: "Recursos", quando: naoSuporte, opcoes: RECURSOS },
       { id: "marca", tipo: "escolha", label: "Como está a sua marca?", quando: naoSuporte, opcoes: op("Tenho logo e cores definidas", "Tenho só o logo", "Ainda não tenho") },
       { id: "material", tipo: "escolha", label: "E os textos e as fotos?", quando: naoSuporte, opcoes: op("Estão prontos", "Tenho uma parte", "Preciso de ajuda") },
       { id: "referencias", tipo: "area", label: "Sites de que você gosta", quando: naoSuporte, max: 1500, placeholder: "Cole até 3 endereços e diga o que gostou em cada um" },
@@ -129,6 +134,7 @@ export const ETAPAS: Etapa[] = [
 
 export const CAMPOS = ETAPAS.flatMap((e) => e.campos);
 export const visivel = (c: Campo, r: Respostas) => !c.quando || c.quando(r);
+export const opcoesDe = (c: Campo & { opcoes: Opcao[] }, r: Respostas) => c.opcoes.filter((o) => !o.em || o.em.includes(String(r.tipo)));
 
 export function erroDoCampo(c: Campo, r: Respostas): string | null {
   if (!visivel(c, r)) return null;
@@ -162,7 +168,8 @@ export function limpar(bruto: unknown): Respostas {
   for (const c of CAMPOS) {
     const v = b[c.id];
     if (c.tipo === "multi") {
-      const ok = new Set(c.opcoes.map((o) => o.v));
+      // O tipo é o primeiro campo: aqui ele já foi lido.
+      const ok = new Set(opcoesDe(c, r).map((o) => o.v));
       if (Array.isArray(v)) r[c.id] = [...new Set(v.filter((x): x is string => typeof x === "string" && ok.has(x)))];
     } else if (typeof v === "string") {
       if (c.tipo === "escolha") {
@@ -179,7 +186,9 @@ export function valorLegivel(c: Campo, r: Respostas): string {
   const v = r[c.id];
   if (v == null || v.length === 0) return "";
   if (c.tipo === "escolha") return c.opcoes.find((o) => o.v === v)?.l ?? String(v);
-  return Array.isArray(v) ? v.join(", ") : v;
+  if (!Array.isArray(v)) return v;
+  // Briefings antigos guardam o próprio texto no lugar do código.
+  return v.map((x) => (c.tipo === "multi" && c.opcoes.find((o) => o.v === x)?.l) || x).join(", ");
 }
 
 /** Respostas preenchidas, agrupadas por etapa. */

@@ -1,13 +1,19 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { data, Link, useFetcher, useSearchParams } from "react-router";
 import type { Route } from "./+types/briefing";
+import { CampoForm } from "~/components/CampoForm";
+import { PainelEstimativa } from "~/components/Estimativa";
 import { BotaoWhats, Marca } from "~/components/ui";
 import { clientIp, sameOrigin } from "~/lib/auth.server";
-import { CAMPOS, errosDe, ETAPAS, limpar, mensagemWhatsapp, resumo, visivel, type Campo, type Respostas } from "~/lib/briefing";
+import { CAMPOS, errosDe, ETAPAS, limpar, mensagemWhatsapp, resumo, visivel, type Respostas } from "~/lib/briefing";
 import { avisarBriefing } from "~/lib/email.server";
 import { CAMPOS_ORIGEM, lerOrigem } from "~/lib/origem";
+import { acrescimo, calcular } from "~/lib/precos";
+import { apagarRascunho, comRascunho, guardarRascunho } from "~/lib/rascunho";
 import { seo } from "~/lib/seo";
-import { criarBriefing } from "~/lib/store.server";
+import { criarBriefing, precosPublicos } from "~/lib/store.server";
+
+export const loader = async () => ({ precos: await precosPublicos() });
 
 export const meta = () => seo({ title: "Briefing", path: "/briefing", description: "Conte o que você precisa em cinco etapas e receba uma proposta da Mídia Kest com valor e prazo. Não custa nada e não obriga a contratar." });
 
@@ -51,8 +57,11 @@ export async function action({ request }: Route.ActionArgs) {
   for (const k of CAMPOS_ORIGEM) if (typeof o[k] === "string") origem[k] = o[k].slice(0, 200);
 
   try {
-    const protocolo = await criarBriefing(r, origem);
-    void avisarBriefing(r, protocolo);
+    // O valor é refeito aqui, com a tabela do servidor: o que o navegador calculou não é aceito.
+    const precos = await precosPublicos();
+    const estimativa = precos && calcular(r, precos);
+    const protocolo = await criarBriefing(r, origem, estimativa);
+    void avisarBriefing(r, protocolo, estimativa);
     return data<Resultado>({ ok: true, protocolo });
   } catch (err) {
     console.error("[briefing] não gravou:", (err as Error).message);
@@ -60,86 +69,10 @@ export async function action({ request }: Route.ActionArgs) {
   }
 }
 
-// ───────────── Campos ─────────────
-
-function CampoForm({ c, valor, erro, mudar }: { c: Campo; valor: string | string[] | undefined; erro?: string; mudar: (v: string | string[]) => void }) {
-  const ids = [c.ajuda && `${c.id}-ajuda`, erro && `${c.id}-erro`].filter(Boolean).join(" ") || undefined;
-  const rotulo = (
-    <>
-      {c.label}
-      {!c.obrigatorio && <span className="font-normal text-cinza"> (opcional)</span>}
-    </>
-  );
-  const extras = (
-    <>
-      {c.ajuda && (
-        <p id={`${c.id}-ajuda`} className="mt-2 text-[0.95rem] text-cinza">
-          {c.ajuda}
-        </p>
-      )}
-      {erro && (
-        <p id={`${c.id}-erro`} className="mt-2 font-semibold text-erro">
-          {erro}
-        </p>
-      )}
-    </>
-  );
-
-  if (c.tipo === "escolha" || c.tipo === "multi") {
-    const multi = c.tipo === "multi";
-    const marcados = Array.isArray(valor) ? valor : [];
-    const comTexto = c.opcoes.some((o) => o.d);
-    return (
-      <fieldset aria-describedby={ids} id={`campo-${c.id}`}>
-        <legend className="mb-3 font-semibold">{rotulo}</legend>
-        <div className={comTexto ? "grid gap-2 sm:grid-cols-2" : "flex flex-wrap gap-2"}>
-          {c.opcoes.map((o) => (
-            <label key={o.v} className="escolha">
-              <input
-                type={multi ? "checkbox" : "radio"}
-                name={c.id}
-                value={o.v}
-                checked={multi ? marcados.includes(o.v) : valor === o.v}
-                onChange={(e) => mudar(multi ? (e.target.checked ? [...marcados, o.v] : marcados.filter((x) => x !== o.v)) : o.v)}
-              />
-              <span className="font-semibold">{o.l}</span>
-              {o.d && <span className="mt-0.5 block text-[0.95rem]">{o.d}</span>}
-            </label>
-          ))}
-        </div>
-        {extras}
-      </fieldset>
-    );
-  }
-
-  const comum = {
-    id: `campo-${c.id}`,
-    name: c.id,
-    className: "entrada",
-    maxLength: c.max,
-    placeholder: c.placeholder,
-    value: typeof valor === "string" ? valor : "",
-    required: c.obrigatorio,
-    "aria-invalid": erro ? true : undefined,
-    "aria-describedby": ids,
-    onChange: (e: { target: { value: string } }) => mudar(e.target.value),
-  };
-  return (
-    <div>
-      <label htmlFor={comum.id} className="mb-2 block font-semibold">
-        {rotulo}
-      </label>
-      {c.tipo === "area" ? <textarea {...comum} rows={3} /> : <input {...comum} type={c.tipo === "texto" ? "text" : c.tipo} autoComplete={c.auto ?? "off"} />}
-      {extras}
-    </div>
-  );
-}
-
 // ───────────── Página ─────────────
 
-const RASCUNHO = "mk_briefing";
-
-export default function BriefingPagina() {
+export default function BriefingPagina({ loaderData }: Route.ComponentProps) {
+  const { precos } = loaderData;
   const [params] = useSearchParams();
   const [r, setR] = useState<Respostas>(() => limpar({ tipo: params.get("tipo"), plano: params.get("plano"), empresa: params.get("empresa") }));
   const [n, setN] = useState(0);
@@ -155,24 +88,16 @@ export default function BriefingPagina() {
   const revisao = n === ETAPAS.length;
   const etapa = ETAPAS[n];
 
-  // Recupera o rascunho; o que veio no endereço (tipo, plano, empresa) tem preferência.
   useEffect(() => {
-    try {
-      const s = JSON.parse(localStorage.getItem(RASCUNHO) ?? "null");
-      if (s) setR((atual) => limpar({ ...s, ...Object.fromEntries(Object.entries(atual).filter(([, v]) => v.length)) }));
-    } catch {
-      // rascunho ilegível: começa do zero
-    }
+    setR(comRascunho);
     setPronto(true);
   }, []);
   useEffect(() => {
-    if (!pronto || enviado) return;
-    try {
-      localStorage.setItem(RASCUNHO, JSON.stringify(r));
-    } catch {
-      // sem armazenamento: segue sem rascunho
-    }
+    if (pronto && !enviado) guardarRascunho(r);
   }, [r, pronto, enviado]);
+  // Sem as respostas que deixaram de valer depois de trocar o tipo.
+  const limpo = useMemo(() => limpar(r), [r]);
+  const estimativa = useMemo(() => precos && calcular(limpo, precos), [limpo, precos]);
 
   const irPara = (i: number) => {
     setN(i);
@@ -195,9 +120,7 @@ export default function BriefingPagina() {
     if (!d || fetcher.state !== "idle") return;
     if (d.ok) {
       setEnviado(d.protocolo);
-      try {
-        localStorage.removeItem(RASCUNHO);
-      } catch {}
+      apagarRascunho();
       requestAnimationFrame(() => {
         window.scrollTo({ top: 0, behavior: "instant" });
         titulo.current?.focus({ preventScroll: true });
@@ -223,7 +146,7 @@ export default function BriefingPagina() {
     if (ocupado) return;
     if (!aceite) return setAviso("Marque que leu a política de privacidade para enviar.");
     setAviso("");
-    void fetcher.submit(JSON.stringify({ respostas: r, origem: lerOrigem(), aceite, apelido }), { method: "post", encType: "application/json" });
+    void fetcher.submit(JSON.stringify({ respostas: limpo, origem: lerOrigem(), aceite, apelido }), { method: "post", encType: "application/json" });
   };
 
   if (enviado)
@@ -254,9 +177,9 @@ export default function BriefingPagina() {
   return (
     <div className="grid lg:grid-cols-[22rem_1fr]">
       <aside className="escuro px-5 py-6 lg:px-10 lg:py-14">
-        <div className="lg:sticky lg:top-32">
+        <div className={precos ? "lg:sticky lg:top-10" : "lg:sticky lg:top-32"}>
         <p className="text-xl font-semibold max-lg:sr-only">Briefing</p>
-        <p className="mt-3 text-nevoa max-lg:hidden">As respostas ficam salvas neste navegador até você enviar.</p>
+        <p className="mt-3 text-nevoa max-lg:hidden [@media(max-height:46rem)]:hidden">As respostas ficam salvas neste navegador até você enviar.</p>
         <ol className="flex gap-1.5 lg:mt-8 lg:grid lg:gap-1" aria-label="Etapas">
           {passos.map((p, i) => (
             <li key={p} className="max-lg:flex-1">
@@ -266,7 +189,7 @@ export default function BriefingPagina() {
                 aria-current={i === n ? "step" : undefined}
                 aria-label={`Etapa ${i + 1}: ${p}`}
                 onClick={() => irPara(i)}
-                className="group flex w-full items-center gap-4 py-2 text-left font-semibold text-nevoa disabled:cursor-default aria-[current]:text-white max-lg:justify-center"
+                className="group flex w-full items-center gap-4 py-2 text-left lg:py-1.5 font-semibold text-nevoa disabled:cursor-default aria-[current]:text-white max-lg:justify-center"
               >
                 <span className={`block h-3 -skew-x-[14deg] transition-all max-lg:w-full lg:h-5 ${i < n ? "bg-verde lg:w-5" : i === n ? "bg-white lg:w-10" : "bg-[#3a453e] lg:w-5"}`} />
                 <span className="group-enabled:underline max-lg:hidden">{p}</span>
@@ -274,6 +197,11 @@ export default function BriefingPagina() {
             </li>
           ))}
         </ol>
+        {precos && !revisao && (
+          <div className="mt-6 border-t border-[#3a453e] pt-5 max-lg:hidden">
+            <PainelEstimativa e={estimativa} tipo={r.tipo} plano={r.plano} compacto />
+          </div>
+        )}
         </div>
       </aside>
 
@@ -303,7 +231,8 @@ export default function BriefingPagina() {
                   <CampoForm
                     key={c.id}
                     c={c}
-                    valor={r[c.id]}
+                    r={r}
+                    extra={precos && c.id === "recursos" ? (v) => acrescimo(precos, v) : undefined}
                     erro={erros[c.id]}
                     mudar={(v) => {
                       setR((a) => ({ ...a, [c.id]: v }));
@@ -311,13 +240,23 @@ export default function BriefingPagina() {
                     }}
                   />
                 ))}
+              {precos && n > 1 && (
+                <div className="escuro p-6 lg:hidden">
+                  <PainelEstimativa e={estimativa} tipo={r.tipo} plano={r.plano} />
+                </div>
+              )}
             </div>
           )}
 
           {revisao && (
             <>
+              {estimativa && (
+                <div className="escuro mt-10 p-6 sm:p-8">
+                  <PainelEstimativa e={estimativa} tipo={r.tipo} plano={r.plano} detalhes />
+                </div>
+              )}
               <div className="mt-10 grid gap-8">
-                {resumo(r).map((g) => (
+                {resumo(limpo).map((g) => (
                   <section key={g.id} className="border-t-2 border-preto pt-5">
                     <div className="flex items-center justify-between gap-4">
                       <h2 className="t3">{g.titulo}</h2>

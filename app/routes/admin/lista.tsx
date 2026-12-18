@@ -3,13 +3,14 @@ import type { Route } from "./+types/lista";
 import { requireAdmin } from "~/lib/auth.server";
 import { STATUS, type StatusId } from "~/lib/briefing";
 import { data, dataHora } from "~/lib/datas";
+import { estimativaCurta } from "~/lib/precos";
 import { TIPO_LABEL, type TipoId } from "~/lib/site";
 import { listarBriefings } from "~/lib/store.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
   const lista = await listarBriefings();
-  return { lista: lista.map(({ id, protocolo, status, nome, empresa, tipo, criadoEm, origem }) => ({ id, protocolo, status, nome, empresa, tipo, criadoEm, campanha: origem.utm_campaign ?? origem.utm_source ?? origem.referencia ?? "" })) };
+  return { lista: lista.map(({ id, protocolo, status, nome, empresa, tipo, plano, criadoEm, origem, estimativa }) => ({ id, valor: estimativa ? estimativaCurta(estimativa, plano) : "", protocolo, status, nome, empresa, tipo, criadoEm, campanha: origem.utm_campaign ?? origem.utm_source ?? origem.referencia ?? "" })) };
 }
 
 export default function Lista({ loaderData }: Route.ComponentProps) {
@@ -43,6 +44,7 @@ export default function Lista({ loaderData }: Route.ComponentProps) {
                 </span>
                 <span>
                   {TIPO_LABEL[b.tipo as TipoId] ?? "Ainda não sabe"}
+                  {b.valor && <span className="block text-[0.95rem] text-cinza">{b.valor}</span>}
                   {b.campanha && <span className="block text-[0.95rem] text-cinza">Veio de {b.campanha}</span>}
                 </span>
                 <time dateTime={b.criadoEm} title={dataHora(b.criadoEm)} className="text-cinza">

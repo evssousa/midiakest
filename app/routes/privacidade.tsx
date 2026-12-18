@@ -24,6 +24,10 @@ export default function Privacidade() {
 
         <h2>Para que usamos</h2>
         <p>Para entender o seu pedido, preparar a proposta e falar com você sobre ela. Não vendemos nem repassamos esses dados para anunciantes.</p>
+        <p>
+          Podemos usar ferramentas de inteligência artificial para planejar e desenvolver o projeto. Nesse caso, elas recebem as informações sobre o negócio e o projeto que você escreveu no briefing. O seu nome, o WhatsApp, o e-mail e o orçamento
+          informados nos campos próprios ficam de fora.
+        </p>
 
         <h2>O que fica no seu navegador</h2>
         <p>O rascunho do briefing fica salvo no seu próprio navegador e é apagado quando você envia. A origem da visita fica guardada só até você fechar a aba. Este site não usa cookies de publicidade nem de estatística.</p>

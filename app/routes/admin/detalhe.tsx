@@ -1,15 +1,21 @@
 import { data as resposta, Form, Link, redirect, useNavigation } from "react-router";
 import type { Route } from "./+types/detalhe";
+import { CopiarPrompt } from "~/components/CopiarPrompt";
+import { PainelEstimativa } from "~/components/Estimativa";
 import { requireAdmin } from "~/lib/auth.server";
-import { resumo, STATUS, type StatusId } from "~/lib/briefing";
+import { limpar, resumo, STATUS, type StatusId } from "~/lib/briefing";
 import { dataHora } from "~/lib/datas";
-import { apagarBriefing, atualizarBriefing, pegarBriefing } from "~/lib/store.server";
+import { calcular } from "~/lib/precos";
+import { montarPrompt } from "~/lib/prompt";
+import { apagarBriefing, atualizarBriefing, pegarBriefing, pegarPrecos } from "~/lib/store.server";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   await requireAdmin(request);
   const b = await pegarBriefing(Number(params.id));
   if (!b) throw resposta(null, { status: 404 });
-  return { b };
+  // Sem simulação gravada (estava desligada no envio), mostra a conta com a tabela de hoje.
+  const hoje = b.estimativa ? null : calcular(limpar(b.respostas), await pegarPrecos());
+  return { b, estimativa: b.estimativa ?? hoje, deHoje: !b.estimativa, prompt: montarPrompt(b.respostas) };
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
@@ -35,7 +41,7 @@ function numeroWhats(s: string) {
 }
 
 export default function Detalhe({ loaderData, actionData }: Route.ComponentProps) {
-  const { b } = loaderData;
+  const { b, estimativa, deHoje, prompt } = loaderData;
   const ocupado = useNavigation().state !== "idle";
   const origem = Object.entries(b.origem).filter(([, v]) => v);
   const ola = `Olá, ${b.nome.split(" ")[0]}! Aqui é da Mídia Kest. Recebemos o seu briefing ${b.protocolo} e queremos conversar sobre o projeto.`;
@@ -64,7 +70,20 @@ export default function Detalhe({ loaderData, actionData }: Route.ComponentProps
             </section>
           ))}
         </div>
-        <aside className="grid content-start gap-8">
+        <aside className="grid min-w-0 content-start gap-8">
+          <CopiarPrompt key={b.id} texto={prompt} />
+          {estimativa && (
+            <div className="escuro p-6">
+              <PainelEstimativa
+                e={estimativa}
+                tipo={b.tipo}
+                plano={b.plano}
+                detalhes
+                titulo={deHoje ? "Valor pela tabela de hoje" : "O que o cliente viu"}
+                nota={deHoje ? "O cliente não viu este valor: a simulação não mostrou preço quando ele enviou." : "Valor calculado no envio. Mudar a tabela não altera este."}
+              />
+            </div>
+          )}
           <div className="grid gap-4 bg-menta p-6">
             <h2 className="t3">Responder</h2>
             <a className="btn mx-1" target="_blank" rel="noreferrer" href={`https://wa.me/${numeroWhats(b.whatsapp)}?text=${encodeURIComponent(ola)}`}>
