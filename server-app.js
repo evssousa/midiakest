@@ -1,0 +1,51 @@
+// Servidor Express de produção. Carregado por server.js depois de definir NODE_ENV.
+import compression from "compression";
+import express from "express";
+import { createRequestHandler } from "@react-router/express";
+import { dbConfigFromEnv, migrate } from "./db/migrate.mjs";
+
+const PORT = Number(process.env.PORT || 3000);
+
+async function prepareDatabase() {
+  const db = dbConfigFromEnv();
+  if (!db) {
+    console.warn("[db] sem DB_NAME/DB_USER: em produção o briefing NÃO é gravado (a página oferece o WhatsApp)");
+    return;
+  }
+  try {
+    const applied = await migrate(db);
+    console.log(applied.length ? `[migrate] ${applied.length} aplicada(s): ${applied.join(", ")}` : "[migrate] banco atualizado");
+  } catch (err) {
+    console.error("[migrate] falhou:", err?.message ?? err);
+  }
+}
+
+await prepareDatabase();
+
+const app = express();
+app.disable("x-powered-by");
+app.set("trust proxy", true);
+// Domínio canônico sem www.
+app.use((req, res, next) => {
+  const host = req.headers.host ?? "";
+  if (host.startsWith("www.")) return res.redirect(301, `https://${host.slice(4)}${req.originalUrl}`);
+  next();
+});
+app.use((_req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  next();
+});
+app.use(compression());
+app.use("/admin", (_req, res, next) => {
+  res.setHeader("X-Robots-Tag", "noindex, nofollow");
+  res.setHeader("Cache-Control", "no-store");
+  next();
+});
+app.use("/assets", express.static("build/client/assets", { immutable: true, maxAge: "1y" }));
+app.use(express.static("build/client", { maxAge: "1h" }));
+
+const build = await import("./build/server/index.js");
+app.use(createRequestHandler({ build, mode: process.env.NODE_ENV }));
+app.listen(PORT, () => console.log(`[midiakest] ouvindo na porta ${PORT}`));

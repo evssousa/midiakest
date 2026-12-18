@@ -1,0 +1,16 @@
+CREATE TABLE IF NOT EXISTS briefings (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  protocolo CHAR(8) NOT NULL UNIQUE,
+  status VARCHAR(20) NOT NULL DEFAULT 'novo',
+  nome VARCHAR(120) NOT NULL,
+  empresa VARCHAR(160) NOT NULL,
+  whatsapp VARCHAR(40) NOT NULL,
+  email VARCHAR(190) NOT NULL,
+  tipo VARCHAR(30) NOT NULL,
+  plano VARCHAR(30) NOT NULL,
+  respostas LONGTEXT NOT NULL,
+  origem TEXT NULL,
+  notas TEXT NULL,
+  criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_briefings_status (status, criado_em)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

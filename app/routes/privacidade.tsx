@@ -1,0 +1,43 @@
+import { Topo } from "~/components/ui";
+import { seo } from "~/lib/seo";
+import { SITE } from "~/lib/site";
+
+export const meta = () => seo({ title: "Política de privacidade", path: "/privacidade", description: "Quais dados o site da Mídia Kest recebe, para que servem e como pedir a exclusão." });
+
+export default function Privacidade() {
+  return (
+    <>
+      <Topo titulo="Política de privacidade">O que recebemos, para que usamos e como pedir a exclusão. Atualizado em 18 de dezembro de 2026.</Topo>
+      <div className="caixa texto py-16">
+        <h2 className="!mt-0">O que recebemos</h2>
+        <ul>
+          <li>
+            <strong>O que você escreve no briefing:</strong> nome, WhatsApp, e-mail, dados da empresa e do projeto.
+          </li>
+          <li>
+            <strong>De onde você veio:</strong> o site ou anúncio que trouxe você até aqui e a primeira página aberta. Essa informação só é enviada junto com o briefing.
+          </li>
+          <li>
+            <strong>Dados técnicos:</strong> o endereço IP é usado por pouco tempo para barrar envios em excesso e não é gravado com o briefing.
+          </li>
+        </ul>
+
+        <h2>Para que usamos</h2>
+        <p>Para entender o seu pedido, preparar a proposta e falar com você sobre ela. Não vendemos nem repassamos esses dados para anunciantes.</p>
+
+        <h2>O que fica no seu navegador</h2>
+        <p>O rascunho do briefing fica salvo no seu próprio navegador e é apagado quando você envia. A origem da visita fica guardada só até você fechar a aba. Este site não usa cookies de publicidade nem de estatística.</p>
+
+        <h2>Onde ficam e por quanto tempo</h2>
+        <p>Os briefings ficam em nosso servidor, com acesso por senha, enquanto a conversa ou o contrato durar, e pelo tempo que a lei exigir depois disso. Você pode pedir a exclusão antes.</p>
+        <p>Se você nos chamar pelo WhatsApp, a conversa segue também as regras de privacidade do WhatsApp.</p>
+
+        <h2>Seus direitos</h2>
+        <p>
+          A Lei Geral de Proteção de Dados (LGPD) garante que você peça acesso, correção ou exclusão dos seus dados. Escreva para{" "}
+          <a className="ligacao" href={`mailto:${SITE.email}`}>{SITE.email}</a> com o protocolo do briefing, se tiver.
+        </p>
+      </div>
+    </>
+  );
+}

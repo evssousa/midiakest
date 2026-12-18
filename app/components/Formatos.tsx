@@ -1,0 +1,48 @@
+// Os dois formatos de contratação, com o desenho de como o pagamento acontece ao longo do tempo.
+import { Link } from "react-router";
+import { PLANOS } from "~/lib/site";
+import { Lista } from "./ui";
+
+function Pagamento({ mensal }: { mensal: boolean }) {
+  return (
+    <div>
+      <div className="pago" aria-hidden="true">
+        {mensal ? (
+          <>
+            <i style={{ width: "24%", height: "60%" }} />
+            {[0, 1, 2, 3, 4, 5].map((m) => (
+              <i key={m} style={{ width: "8%", height: "24%" }} />
+            ))}
+          </>
+        ) : (
+          <i style={{ width: "40%", height: "100%" }} />
+        )}
+      </div>
+      <p className="mt-3 text-[0.975rem] opacity-80">{mensal ? "Uma entrada no desenvolvimento, depois um valor por mês" : "Um pagamento pelo projeto, e acabou"}</p>
+    </div>
+  );
+}
+
+export function Formatos() {
+  return (
+    <div className="mt-12 grid gap-6 lg:grid-cols-2">
+      {PLANOS.map((p, k) => (
+        <article key={p.id} className={`grid content-start gap-7 p-[clamp(1.5rem,4vw,3rem)] ${k ? "escuro" : "claro border-2 border-preto"}`}>
+          <div>
+            <h3 className="text-[clamp(1.7rem,3vw,2.3rem)]">{p.nome}</h3>
+            <p className={`mt-2 text-xl font-bold ${k ? "text-verde" : "text-verde-escuro"}`}>{p.pagamento}</p>
+          </div>
+          <Pagamento mensal={p.id === "gestao"} />
+          <p className="text-[1.125rem]">{p.resumo}</p>
+          <Lista itens={p.itens} />
+          <p className={k ? "text-nevoa" : "text-cinza"}>
+            {p.ideal} {p.preco || "O valor do seu projeto vai na proposta."}
+          </p>
+          <Link to={`/briefing?plano=${p.id}`} className={`btn justify-self-start ${k ? "" : "btn-preto"}`}>
+            {p.cta}
+          </Link>
+        </article>
+      ))}
+    </div>
+  );
+}

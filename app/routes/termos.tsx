@@ -1,0 +1,51 @@
+import { Link } from "react-router";
+import { Topo } from "~/components/ui";
+import { seo } from "~/lib/seo";
+import { SITE } from "~/lib/site";
+
+export const meta = () => seo({ title: "Termos de serviço", path: "/termos", description: "Como funciona a prestação de serviço da Mídia Kest: briefing, proposta, prazos, pagamento, entrega e suporte." });
+
+export default function Termos() {
+  return (
+    <>
+      <Topo titulo="Termos de serviço">Como trabalhamos, do briefing à entrega. Atualizado em 18 de dezembro de 2026.</Topo>
+      <div className="caixa texto py-16">
+        <h2 className="!mt-0">Briefing e proposta</h2>
+        <p>O briefing é um pedido de orçamento. Enviar não gera cobrança nem obriga nenhuma das partes a fechar negócio.</p>
+        <p>A partir dele, enviamos uma proposta com o que será feito, o valor, o prazo e a forma de pagamento. O serviço começa depois que a proposta é aprovada por escrito. Se a proposta disser algo diferente desta página, vale a proposta.</p>
+
+        <h2>Formatos de contratação</h2>
+        <ul>
+          <li>
+            <strong>Site entregue:</strong> valor único pelo projeto. Você recebe os arquivos do site e cuida da hospedagem. Suporte depois da entrega é contratado à parte.
+          </li>
+          <li>
+            <strong>Site cuidado:</strong> entrada pelo desenvolvimento e mensalidade. O site fica no nosso servidor, com suporte. O que a mensalidade cobre, e as condições para cancelar ou levar o site para outra hospedagem, vão escritos na proposta.
+          </li>
+        </ul>
+
+        <h2>O que precisamos de você</h2>
+        <ul>
+          <li>Textos, imagens, logo e informações do negócio no prazo combinado. Atraso no envio do material adia a entrega na mesma medida.</li>
+          <li>Conteúdo que você tenha direito de usar. A responsabilidade por textos, fotos e marcas enviados é de quem contrata.</li>
+          <li>Respostas nas etapas de aprovação. Cada etapa começa depois do aceite da anterior.</li>
+        </ul>
+
+        <h2>Mudanças no projeto</h2>
+        <p>Ajustes dentro do que foi combinado fazem parte do trabalho. Pedidos novos, que não estavam na proposta, recebem um orçamento próprio antes de serem feitos.</p>
+
+        <h2>Serviços de terceiros</h2>
+        <p>Domínio, hospedagem própria, meios de pagamento, frete e bancos de imagem têm preço e regras das empresas que os oferecem. Quando o projeto precisar de algum deles, a proposta avisa.</p>
+
+        <h2>Portfólio</h2>
+        <p>Podemos mostrar o projeto publicado em nosso portfólio e redes sociais. Se preferir que não, avise antes de aprovar a proposta.</p>
+
+        <h2>Contato</h2>
+        <p>
+          Dúvidas sobre estes termos: <a className="ligacao" href={`mailto:${SITE.email}`}>{SITE.email}</a>. Veja também a{" "}
+          <Link className="ligacao" to="/privacidade">política de privacidade</Link>.
+        </p>
+      </div>
+    </>
+  );
+}
