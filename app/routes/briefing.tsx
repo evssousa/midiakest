@@ -91,7 +91,7 @@ function CampoForm({ c, valor, erro, mudar }: { c: Campo; valor: string | string
     const comTexto = c.opcoes.some((o) => o.d);
     return (
       <fieldset aria-describedby={ids} id={`campo-${c.id}`}>
-        <legend className="mb-3 font-bold">{rotulo}</legend>
+        <legend className="mb-3 font-semibold">{rotulo}</legend>
         <div className={comTexto ? "grid gap-2 sm:grid-cols-2" : "flex flex-wrap gap-2"}>
           {c.opcoes.map((o) => (
             <label key={o.v} className="escolha">
@@ -126,7 +126,7 @@ function CampoForm({ c, valor, erro, mudar }: { c: Campo; valor: string | string
   };
   return (
     <div>
-      <label htmlFor={comum.id} className="mb-2 block font-bold">
+      <label htmlFor={comum.id} className="mb-2 block font-semibold">
         {rotulo}
       </label>
       {c.tipo === "area" ? <textarea {...comum} rows={3} /> : <input {...comum} type={c.tipo === "texto" ? "text" : c.tipo} autoComplete={c.auto ?? "off"} />}
@@ -255,7 +255,7 @@ export default function BriefingPagina() {
     <div className="grid lg:grid-cols-[22rem_1fr]">
       <aside className="escuro px-5 py-6 lg:px-10 lg:py-14">
         <div className="lg:sticky lg:top-32">
-        <p className="text-xl font-extrabold max-lg:sr-only">Briefing</p>
+        <p className="text-xl font-semibold max-lg:sr-only">Briefing</p>
         <p className="mt-3 text-nevoa max-lg:hidden">As respostas ficam salvas neste navegador até você enviar.</p>
         <ol className="flex gap-1.5 lg:mt-8 lg:grid lg:gap-1" aria-label="Etapas">
           {passos.map((p, i) => (

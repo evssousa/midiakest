@@ -34,6 +34,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 | Item | Status |
 |---|---|
 | Site completo: início, serviços (6 páginas), portfólio, planos, briefing, contato, termos, privacidade | ✅ 2026-12-18 (local) |
+| Redesenho: abertura em 3D, cenas de rolagem, fonte nova | ✅ 2026-12-18 |
 | Painel de briefings | ✅ 2026-12-18 (testado com arquivo local e com o MariaDB) |
 | Logo em vetor, ícones, imagem de compartilhamento, foto de perfil para redes | ✅ |
 | Endereço provisório na VPS: https://midiakest.189-24-17-85.sslip.io (fora do Google) | ✅ 2026-12-18, testado com o MariaDB |
@@ -45,12 +46,13 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 1. Ajustes de visual e texto que o dono pedir (conferir no local e publicar no provisório).
 2. Quando o dono tiver o domínio: trocar os contatos de exemplo (`SITE` em `app/lib/site.ts`) e o domínio, criar
    repositório, banco e app no Coolify e testar o briefing em produção.
-3. Search Console e Pixel da Meta (exige aviso de cookies: copiar `app/analytics` do animeprofile e rever `/privacidade`).
-4. Instagram: perfil, artes e textos dos posts patrocinados.
+3. Depois de 04/01, quando a Yone Jalecos voltar do recesso, conferir se a captura ainda é igual ao site no ar.
+4. Search Console e Pixel da Meta (exige aviso de cookies: copiar `app/analytics` do animeprofile e rever `/privacidade`).
+5. Instagram: perfil, artes e textos dos posts patrocinados.
 
 ## Pendências suas
 
-- [ ] Ver o site e dizer o que mudar no visual e nos textos.
+- [ ] Ver a nova versão e dizer o que mudar no visual e nos textos.
 - [ ] Comprar o domínio (`midiakest.com.br` é provisório; disponibilidade não conferida).
 - [ ] Definir os preços dos dois formatos (até lá o site diz que o valor vai na proposta).
 - [ ] Criar WhatsApp e e-mail da agência (os do site são **de exemplo** e não funcionam).

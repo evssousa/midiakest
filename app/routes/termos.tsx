@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link } from "~/components/Elo";
 import { Topo } from "~/components/ui";
 import { seo } from "~/lib/seo";
 import { SITE } from "~/lib/site";

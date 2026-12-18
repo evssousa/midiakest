@@ -1,7 +1,9 @@
 // Cabeçalho, rodapé e botão flutuante do WhatsApp.
-import { useEffect, useState } from "react";
-import { Link, NavLink, useLocation } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router";
+import { useCena } from "~/lib/movimento";
 import { SERVICOS, SITE, TIPO_LABEL, whatsappUrl } from "~/lib/site";
+import { Link, NavLink } from "./Elo";
 import { IconeWhats, Logo } from "./ui";
 
 const MENU = [
@@ -22,20 +24,40 @@ export function Cabecalho() {
     return () => window.removeEventListener("keydown", esc);
   }, [aberto]);
 
+  // Some ao descer, volta ao subir; na abertura da página inicial fica transparente sobre a cena.
+  const cab = useRef<HTMLElement>(null);
+  useEffect(() => {
+    let y = scrollY;
+    const rola = () => {
+      const el = cab.current;
+      if (!el) return;
+      const agora = scrollY;
+      if (Math.abs(agora - y) > 6 || agora < 10) {
+        el.toggleAttribute("data-some", agora > y && agora > 160 && !el.contains(document.activeElement));
+        y = agora;
+      }
+      el.toggleAttribute("data-fim", agora + innerHeight > document.documentElement.scrollHeight - 160);
+      el.toggleAttribute("data-solto", pathname === "/" && agora < innerHeight * 0.6);
+    };
+    rola();
+    addEventListener("scroll", rola, { passive: true });
+    return () => removeEventListener("scroll", rola);
+  }, [pathname]);
+
   const links = MENU.map((m) => (
     <NavLink
       key={m.to}
       to={m.to}
       className={({ isActive }) =>
-        `py-2 font-semibold decoration-verde decoration-[3px] underline-offset-8 hover:underline max-md:text-2xl max-md:font-extrabold ${isActive ? "underline" : ""}`
+        `py-2 font-medium decoration-verde decoration-[3px] underline-offset-8 hover:underline max-md:text-4xl max-md:tracking-[-0.045em] ${isActive ? "underline" : ""}`
       }
     >
       {m.l}
     </NavLink>
   ));
   return (
-    <header className="escuro sticky top-0 z-40">
-      <div className="caixa flex items-center justify-between gap-6 py-4">
+    <header ref={cab} data-solto={pathname === "/" || undefined} onFocus={(e) => e.currentTarget.removeAttribute("data-some")} className={`cab escuro sticky top-0 z-40 ${aberto ? "!bg-preto" : ""}`}>
+      <div className="caixa flex h-20 items-center justify-between gap-6">
         <Link to="/" aria-label="Mídia Kest, página inicial">
           <Logo entra />
         </Link>
@@ -66,6 +88,7 @@ export function Cabecalho() {
 }
 
 export function Rodape() {
+  const { ref } = useCena<HTMLDivElement>("chega");
   return (
     <footer className="escuro border-t border-grafite">
       <div className="caixa grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.2fr]">
@@ -121,13 +144,16 @@ export function Rodape() {
         </div>
       </div>
       <p className="caixa border-t border-grafite py-6 text-[0.95rem] text-nevoa">© {new Date().getFullYear()} Mídia Kest. Todos os direitos reservados.</p>
+      <div ref={ref} className="assina" aria-hidden="true">
+        <span>Mídia Kest</span>
+      </div>
     </footer>
   );
 }
 
 export function WhatsFlutuante() {
   return (
-    <a href={whatsappUrl()} target="_blank" rel="noreferrer" aria-label="Conversar no WhatsApp" className="btn fixed right-5 bottom-5 z-30 !min-h-12 !px-4 drop-shadow-lg max-md:right-3 max-md:bottom-3 md:!min-h-14 md:!px-5 focus-visible:outline-preto">
+    <a href={whatsappUrl()} target="_blank" rel="noreferrer" aria-label="Conversar no WhatsApp" className="btn whats fixed right-5 bottom-5 z-30 !min-h-12 !px-4 drop-shadow-lg max-md:right-3 max-md:bottom-3 md:!min-h-14 md:!px-5 focus-visible:outline-preto">
       <IconeWhats className="h-6 w-6 md:h-7 md:w-7" />
     </a>
   );

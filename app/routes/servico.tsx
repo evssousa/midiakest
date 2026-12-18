@@ -1,5 +1,7 @@
-import { data, Link } from "react-router";
+import { data } from "react-router";
 import type { Route } from "./+types/servico";
+import { Link } from "~/components/Elo";
+import { Inclina, Titulo } from "~/components/Movimento";
 import { Preview } from "~/components/Preview";
 import { BotaoWhats, CardProjeto, Duvidas, Fecho, Lista, Marca } from "~/components/ui";
 import { seo } from "~/lib/seo";
@@ -40,7 +42,9 @@ export default function ServicoPagina({ loaderData }: Route.ComponentProps) {
         <span className="hero-plano" aria-hidden="true" />
         <div className="caixa hero-grade">
           <div>
-            <h1 className="text-[clamp(2.2rem,4.4vw,3.5rem)]">{s.titulo}</h1>
+            <Titulo as="h1" ja className="text-[clamp(2.6rem,5.6vw,5.25rem)] !leading-[0.96]">
+              {s.titulo}
+            </Titulo>
             <p className="lide mt-6 text-nevoa">{s.intro}</p>
             <div className="mt-8 flex flex-wrap gap-5 pl-1">
               <Link to={`/briefing?tipo=${s.tipo}`} className="btn">
@@ -49,7 +53,7 @@ export default function ServicoPagina({ loaderData }: Route.ComponentProps) {
               <BotaoWhats texto={`Olá! Vim pelo site e quero falar sobre ${nome.toLowerCase()}.`}>Tirar uma dúvida</BotaoWhats>
             </div>
           </div>
-          {s.tipo === "suporte" ? <Marca className="w-full max-w-[26rem] justify-self-center bg-preto p-12" entra /> : <Preview kind={s.tipo} />}
+          {s.tipo === "suporte" ? <Marca className="w-full max-w-[26rem] justify-self-center bg-preto p-12" entra /> : <Inclina><Preview kind={s.tipo} /></Inclina>}
         </div>
       </section>
 

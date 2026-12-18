@@ -23,7 +23,7 @@ export default function Planos() {
               <tr className="border-b-2 border-preto">
                 <td className="w-[28%]" />
                 {PLANOS.map((p) => (
-                  <th key={p.id} scope="col" className="py-4 pr-6 text-xl font-extrabold">
+                  <th key={p.id} scope="col" className="py-4 pr-6 text-xl font-semibold">
                     {p.nome}
                   </th>
                 ))}
@@ -32,7 +32,7 @@ export default function Planos() {
             <tbody className="max-md:block">
               {COMPARACAO.map((c) => (
                 <tr key={c.item} className="border-b border-preto/25 max-md:grid max-md:gap-2 max-md:py-5">
-                  <th scope="row" className="py-4 pr-6 align-top font-bold max-md:p-0 max-md:text-lg">
+                  <th scope="row" className="py-4 pr-6 align-top font-semibold max-md:p-0 max-md:text-lg">
                     {c.item}
                   </th>
                   {PLANOS.map((p) => (

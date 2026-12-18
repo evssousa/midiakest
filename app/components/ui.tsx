@@ -1,10 +1,8 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router";
+import { MARCA_A, MARCA_B } from "~/lib/marca";
 import { TIPO_LABEL, whatsappUrl, type Projeto } from "~/lib/site";
-
-/** Logo: polígonos medidos na arte original (duas metades com o raio no encontro). */
-export const MARCA_A = "168,94 237,94 146,216 246,216 217,349 222,277 10,277";
-export const MARCA_B = "273,8 268,80 481,80 322,266 251,266 345,139 245,139";
+import { Link } from "./Elo";
+import { Titulo } from "./Movimento";
 
 export function Marca({ className = "", entra = false }: { className?: string; entra?: boolean }) {
   return (
@@ -20,8 +18,8 @@ export function Logo({ entra = false }: { entra?: boolean }) {
     <span className="inline-flex items-center gap-3">
       <Marca className="h-10 w-auto shrink-0" entra={entra} />
       <span className="leading-none">
-        <span className="block text-[1.3rem] font-extrabold tracking-tight [font-stretch:116%]">Mídia Kest</span>
-        <span className="mt-1 block text-[0.78rem] font-medium opacity-80">Agência de Sistemas Web</span>
+        <span className="block text-[1.5rem] font-semibold tracking-[-0.045em]">Mídia Kest</span>
+        <span className="mt-1 block text-[0.82rem] opacity-80">Agência de Sistemas Web</span>
       </span>
     </span>
   );
@@ -97,10 +95,10 @@ export function CardProjeto({ p, sizes = "(min-width: 56rem) 36rem, 92vw" }: { p
         corpo
       )}
       <h3 className="t3 mt-5">{p.nome}</h3>
-      <p className="mt-1 font-semibold text-verde-escuro">
+      <p className="projeto-tipo mt-1.5 font-medium text-verde-escuro">
         {TIPO_LABEL[p.tipo]}, {p.origem === "cliente" ? "para cliente" : "projeto próprio"}
       </p>
-      <p className="mt-2 max-w-[32rem] text-cinza">{p.texto}</p>
+      <p className="projeto-texto mt-1.5 max-w-[32rem] text-cinza">{p.texto}</p>
     </article>
   );
 }
@@ -110,8 +108,8 @@ export function Fecho({ para = "/briefing" }: { para?: string }) {
   return (
     <section className="fecho escuro faixa">
       <div className="caixa grid justify-items-center gap-8 text-center">
-        <Marca className="h-auto w-[min(70vw,26rem)]" />
-        <h2 className="t2 max-w-[20ch]">Você traz o negócio. A gente traz o código.</h2>
+        <Marca className="h-auto w-[min(78vw,44rem)]" />
+        <Titulo className="t1 max-w-[14ch]">Você traz o negócio. A gente traz o código.</Titulo>
         <p className="lide text-nevoa">O briefing leva alguns minutos e fica salvo no seu navegador se você precisar parar no meio.</p>
         <div className="flex flex-wrap justify-center gap-5">
           <Link to={para} className="btn">
@@ -128,8 +126,10 @@ export function Topo({ titulo, children }: { titulo: string; children?: ReactNod
   return (
     <header className="escuro relative overflow-clip">
       <span aria-hidden="true" className="hero-plano !left-[88%] max-lg:hidden" />
-      <div className="caixa relative py-[clamp(3rem,7vw,6rem)]">
-        <h1 className="t1 max-w-[18ch]">{titulo}</h1>
+      <div className="caixa relative py-[clamp(4rem,10vw,9rem)]">
+        <Titulo as="h1" ja className="t1 max-w-[13ch]">
+          {titulo}
+        </Titulo>
         {children && <div className="lide mt-6 text-nevoa">{children}</div>}
       </div>
     </header>

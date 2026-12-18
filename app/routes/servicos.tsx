@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link } from "~/components/Elo";
 import { Preview } from "~/components/Preview";
 import { Fecho, Lista, Topo } from "~/components/ui";
 import { seo } from "~/lib/seo";
@@ -29,7 +29,7 @@ export default function Servicos() {
             </div>
             {s.tipo === "suporte" ? (
               <div className="bg-menta p-[clamp(1.5rem,4vw,3rem)]">
-                <p className="mb-5 text-xl font-bold">O que fica por nossa conta</p>
+                <p className="mb-5 text-xl font-semibold">O que fica por nossa conta</p>
                 <Lista itens={s.inclui} />
               </div>
             ) : (

@@ -16,7 +16,8 @@ const itens = {
   "alves-jalecos": [`${antigo}/04/alvesjalecos.png`],
   "larissa-jalecos": [`${antigo}/04/larissajalecos.png`],
   // Montagens quadradas com moldura: recorta só o site.
-  "yone-jalecos": [`${antigo}/04/yone-jalecos.png`, { left: 54, top: 72, width: 972, height: 1004 }],
+  // Site novo. Captura da versão arquivada em 23/02/2025 com os estilos do próprio site (a loja estava em recesso em dez/2026).
+  "yone-jalecos": ["scripts/capturas/yone-jalecos.png"],
   "karate-paramoti": [`${antigo}/04/karate-paramoti.png`, { left: 54, top: 52, width: 972, height: 1028 }],
 };
 for (const [nome, [arq, recorte]] of Object.entries(itens)) {

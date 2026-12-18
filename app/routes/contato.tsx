@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link } from "~/components/Elo";
 import { BotaoWhats, Topo } from "~/components/ui";
 import { seo } from "~/lib/seo";
 import { SITE } from "~/lib/site";
@@ -22,11 +22,11 @@ export default function Contato() {
           <BotaoWhats className="btn ml-1">Chamar no WhatsApp</BotaoWhats>
           <dl className="grid gap-4">
             <div>
-              <dt className="font-bold">WhatsApp</dt>
+              <dt className="font-semibold">WhatsApp</dt>
               <dd className="text-nevoa">{SITE.whatsappLabel}</dd>
             </div>
             <div>
-              <dt className="font-bold">E-mail</dt>
+              <dt className="font-semibold">E-mail</dt>
               <dd>
                 <a href={`mailto:${SITE.email}`} className="ligacao break-all">
                   {SITE.email}
@@ -35,7 +35,7 @@ export default function Contato() {
             </div>
             {SITE.instagram && (
               <div>
-                <dt className="font-bold">Instagram</dt>
+                <dt className="font-semibold">Instagram</dt>
                 <dd>
                   <a href={`https://instagram.com/${SITE.instagram}`} target="_blank" rel="noreferrer" className="ligacao">
                     @{SITE.instagram}
@@ -44,7 +44,7 @@ export default function Contato() {
               </div>
             )}
             <div>
-              <dt className="font-bold">Onde estamos</dt>
+              <dt className="font-semibold">Onde estamos</dt>
               <dd className="text-nevoa">{SITE.cidade}. Atendemos todo o Brasil pela internet.</dd>
             </div>
           </dl>

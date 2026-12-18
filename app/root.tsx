@@ -1,9 +1,10 @@
 import { useEffect } from "react";
 import { isRouteErrorResponse, Link, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from "react-router";
 import type { Route } from "./+types/root";
-import fonte from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url";
+import fonte from "@fontsource-variable/host-grotesk/files/host-grotesk-latin-wght-normal.woff2?url";
 import "./app.css";
 import { Cabecalho, Rodape, WhatsFlutuante } from "./components/Casca";
+import { ligarIma, ligarRolagemSuave } from "./lib/movimento";
 import { guardarOrigem } from "./lib/origem";
 
 export const links: Route.LinksFunction = () => [
@@ -17,13 +18,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation();
   const admin = pathname.startsWith("/admin");
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#0a0d0b" />
         <Meta />
         <Links />
+        {/* Sem JavaScript as cenas aparecem paradas e completas. */}
+        <script dangerouslySetInnerHTML={{ __html: 'document.documentElement.classList.add("js")' }} />
       </head>
       <body>
         <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-verde focus:px-4 focus:py-3 focus:font-bold">
@@ -43,7 +46,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  const { pathname } = useLocation();
+  const nativa = pathname.startsWith("/admin") || pathname === "/briefing";
   useEffect(guardarOrigem, []);
+  useEffect(ligarIma, []);
+  useEffect(() => (nativa ? undefined : ligarRolagemSuave()), [nativa]);
   return <Outlet />;
 }
 
