@@ -108,8 +108,8 @@ export function Fecho({ para = "/briefing" }: { para?: string }) {
   return (
     <section className="fecho escuro faixa">
       <div className="caixa grid justify-items-center gap-8 text-center">
-        <Marca className="h-auto w-[min(78vw,44rem)]" />
-        <Titulo className="t1 max-w-[14ch]">Você traz o negócio. A gente traz o código.</Titulo>
+        <Marca className="h-auto w-[min(64vw,48svh,28rem)]" />
+        <Titulo className="t1 max-w-[21ch]">{"Você traz o negócio. A\u00a0gente traz o código."}</Titulo>
         <p className="lide text-nevoa">O briefing leva alguns minutos e fica salvo no seu navegador se você precisar parar no meio.</p>
         <div className="flex flex-wrap justify-center gap-5">
           <Link to={para} className="btn">

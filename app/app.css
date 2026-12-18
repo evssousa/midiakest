@@ -196,7 +196,7 @@
 
   /* ── Galeria horizontal ── */
   .galeria { --cw: min(56vw, 50rem, 92svh); --g: clamp(1.5rem, 3.5vw, 3.5rem); }
-  .galeria-palco { padding-block: clamp(5rem, 10vw, 8rem); overflow: clip; }
+  .galeria-palco { padding-block: 8rem clamp(5rem, 10vw, 8rem); overflow: clip; }
   .galeria-trilho { display: flex; gap: var(--g); margin-top: 2.75rem; padding-inline: var(--lado); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--lado); scrollbar-color: var(--color-verde) var(--color-grafite); padding-bottom: 1.5rem; }
   .galeria-trilho > li { flex: none; width: var(--cw); scroll-snap-align: start; }
   .galeria .projeto-barra { background: var(--color-grafite); }
@@ -208,9 +208,20 @@
   .galeria-fim a:hover svg { transform: scale(1.12) rotate(-6deg); }
   @media (max-width: 63.99rem) { .galeria { --cw: min(82vw, 34rem); } }
   @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+    /* O cartão é medido pela altura que sobra: --resto = cabeçalho + título + barra + textos. */
+    .js .galeria { --tit: clamp(2.5rem, min(5.4vw, 8svh), 5rem); --resto: calc(var(--tit) + 21.5rem); --cw: min(56vw, 50rem, (100svh - var(--resto)) * 16 / 11); }
+    .js .galeria .t2 { font-size: var(--tit); }
     .js .galeria { --curso: calc(var(--n) * var(--cw) + (var(--n) - 1) * var(--g) + 2 * var(--lado) - 100vw); height: calc(100svh + var(--curso)); }
-    .js .galeria-palco { position: sticky; top: 0; height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; padding-block: 2rem; }
-    .js .galeria-trilho { position: relative; width: max-content; overflow: visible; padding-bottom: 0; transform: translateX(calc(var(--p, 0) * -1 * var(--curso))); }
+    .js .galeria-palco { position: sticky; top: 0; height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; padding-block: 6.5rem 1.5rem; }
+    .js .galeria-trilho { margin-top: 2.25rem; position: relative; width: max-content; overflow: visible; padding-bottom: 0; transform: translateX(calc(var(--p, 0) * -1 * var(--curso))); }
+  }
+
+  /* Tela baixa (notebook): sem a descrição, para a imagem não encolher demais. */
+  @media (min-width: 64rem) and (max-height: 53rem) and (prefers-reduced-motion: no-preference) {
+    .js .galeria { --resto: calc(var(--tit) + 17.5rem); }
+    .js .galeria-palco { padding-block: 6rem 1.25rem; }
+    .js .galeria-trilho { margin-top: 1.75rem; }
+    .js .galeria .projeto-texto { display: none; }
   }
 
   /* ── Passos: cartões que se empilham ── */
@@ -245,7 +256,8 @@
   .duvida[open] summary::after { transform: rotate(45deg); }
 
   /* ── Fecho: as duas metades da logo se juntam com a rolagem ── */
-  .fecho { overflow: clip; padding-block: clamp(7rem, 15vw, 14rem); }
+  .fecho { overflow: clip; padding-block: clamp(4.5rem, 11svh, 8rem); }
+  .fecho .t1 { font-size: clamp(2.5rem, min(5.6vw, 9.5svh), 5.5rem); line-height: 1; }
   .fecho svg { overflow: visible; }
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
