@@ -10,6 +10,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 |---|---|
 | [design.md](design.md) | Cores, logo, fonte, movimento e regras do visual |
 | [decisoes.md](decisoes.md) | O que foi decidido, quando e por quê |
+| [plano-area-do-cliente.md](plano-area-do-cliente.md) | Plano: simulação, painel do cliente, pagamento, contrato e assistente |
 
 ## Como funciona
 
@@ -39,11 +40,13 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 | Logo em vetor, ícones, imagem de compartilhamento, foto de perfil para redes | ✅ |
 | Endereço provisório na VPS: https://midiakest.189-24-17-85.sslip.io (fora do Google) | ✅ 2026-12-18, testado com o MariaDB |
 | Publicação definitiva (domínio próprio) | ⏳ depende do domínio |
+| Tudo dentro do site (área do cliente, pagamento, assistente) | ⏳ plano escrito, aguardando aprovação |
 | Instagram e posts patrocinados | 💤 |
 
 ## Próximos passos
 
 1. Ajustes de visual e texto que o dono pedir (conferir no local e publicar no provisório).
+   Com o plano aprovado, começar a etapa 1 de [plano-area-do-cliente.md](plano-area-do-cliente.md).
 2. Quando o dono tiver o domínio: trocar os contatos de exemplo (`SITE` em `app/lib/site.ts`) e o domínio, criar
    repositório, banco e app no Coolify e testar o briefing em produção.
 3. Depois de 04/01, quando a Yone Jalecos voltar do recesso, conferir se a captura ainda é igual ao site no ar.
@@ -52,6 +55,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 
 ## Pendências suas
 
+- [ ] Aprovar o plano da área do cliente e responder às decisões no fim dele.
 - [ ] Ver a nova versão e dizer o que mudar no visual e nos textos.
 - [ ] Comprar o domínio (`midiakest.com.br` é provisório; disponibilidade não conferida).
 - [ ] Definir os preços dos dois formatos (até lá o site diz que o valor vai na proposta).
