@@ -15,6 +15,9 @@ export default function Privacidade() {
             <strong>O que você escreve no briefing:</strong> nome, WhatsApp, e-mail, dados da empresa e do projeto.
           </li>
           <li>
+            <strong>Na sua conta:</strong> nome, e-mail, WhatsApp, recados, chamados e respostas aos protótipos. A senha é guardada de um jeito que nem nós conseguimos ler.
+          </li>
+          <li>
             <strong>De onde você veio:</strong> o site ou anúncio que trouxe você até aqui e a primeira página aberta. Essa informação só é enviada junto com o briefing.
           </li>
           <li>
@@ -30,10 +33,10 @@ export default function Privacidade() {
         </p>
 
         <h2>O que fica no seu navegador</h2>
-        <p>O rascunho do briefing fica salvo no seu próprio navegador e é apagado quando você envia. A origem da visita fica guardada só até você fechar a aba. Este site não usa cookies de publicidade nem de estatística.</p>
+        <p>O rascunho do briefing fica salvo no seu próprio navegador e é apagado quando você envia. A origem da visita fica guardada só até você fechar a aba. Quem entra na área do cliente recebe um cookie que mantém o acesso por até 30 dias, e só serve para isso. Este site não usa cookies de publicidade nem de estatística.</p>
 
         <h2>Onde ficam e por quanto tempo</h2>
-        <p>Os briefings ficam em nosso servidor, com acesso por senha, enquanto a conversa ou o contrato durar, e pelo tempo que a lei exigir depois disso. Você pode pedir a exclusão antes.</p>
+        <p>Os briefings, as contas e as conversas ficam em nosso servidor, com acesso por senha, enquanto a conversa ou o contrato durar, e pelo tempo que a lei exigir depois disso. Você pode pedir a exclusão antes.</p>
         <p>Se você nos chamar pelo WhatsApp, a conversa segue também as regras de privacidade do WhatsApp.</p>
 
         <h2>Seus direitos</h2>

@@ -5,6 +5,7 @@ import { CampoForm } from "~/components/CampoForm";
 import { PainelEstimativa } from "~/components/Estimativa";
 import { BotaoWhats, Marca } from "~/components/ui";
 import { clientIp, sameOrigin } from "~/lib/auth.server";
+import { clienteAtual, linkConvite } from "~/lib/cliente.server";
 import { CAMPOS, errosDe, ETAPAS, limpar, mensagemWhatsapp, resumo, visivel, type Respostas } from "~/lib/briefing";
 import { avisarBriefing } from "~/lib/email.server";
 import { CAMPOS_ORIGEM, lerOrigem } from "~/lib/origem";
@@ -13,13 +14,18 @@ import { apagarRascunho, comRascunho, guardarRascunho } from "~/lib/rascunho";
 import { seo } from "~/lib/seo";
 import { criarBriefing, precosPublicos } from "~/lib/store.server";
 
-export const loader = async () => ({ precos: await precosPublicos() });
+export async function loader({ request }: Route.LoaderArgs) {
+  // Quem já tem conta não digita o contato de novo.
+  const c = await clienteAtual(request).catch(() => null);
+  return { precos: await precosPublicos(), cliente: c && { nome: c.nome, email: c.email, whatsapp: c.whatsapp } };
+}
 
 export const meta = () => seo({ title: "Briefing", path: "/briefing", description: "Conte o que você precisa em cinco etapas e receba uma proposta da Mídia Kest com valor e prazo. Não custa nada e não obriga a contratar." });
 
 // ───────────── Envio ─────────────
 
-type Resultado = { ok: true; protocolo: string } | { ok: false; erro: string; erros?: Record<string, string> };
+/** `acesso`: onde a pessoa acompanha o pedido (a tela dele, ou a de criar a conta). */
+type Resultado = { ok: true; protocolo: string; acesso?: string } | { ok: false; erro: string; erros?: Record<string, string> };
 
 const envios = new Map<string, number[]>();
 /** No máximo 6 briefings por hora do mesmo IP. */
@@ -60,9 +66,12 @@ export async function action({ request }: Route.ActionArgs) {
     // O valor é refeito aqui, com a tabela do servidor: o que o navegador calculou não é aceito.
     const precos = await precosPublicos();
     const estimativa = precos && calcular(r, precos);
-    const protocolo = await criarBriefing(r, origem, estimativa);
+    const cliente = await clienteAtual(request).catch(() => null);
+    const { id, protocolo } = await criarBriefing(r, origem, estimativa, cliente?.id);
     void avisarBriefing(r, protocolo, estimativa);
-    return data<Resultado>({ ok: true, protocolo });
+    // Sem o link, o pedido continua gravado: a agência consegue gerar outro no painel.
+    const acesso = cliente ? `/cliente/pedido/${protocolo}` : await linkConvite(id).catch(() => undefined);
+    return data<Resultado>({ ok: true, protocolo, acesso });
   } catch (err) {
     console.error("[briefing] não gravou:", (err as Error).message);
     return falha(500, "O briefing não foi gravado. Suas respostas continuam aqui: tente de novo ou mande pelo WhatsApp.");
@@ -72,7 +81,7 @@ export async function action({ request }: Route.ActionArgs) {
 // ───────────── Página ─────────────
 
 export default function BriefingPagina({ loaderData }: Route.ComponentProps) {
-  const { precos } = loaderData;
+  const { precos, cliente } = loaderData;
   const [params] = useSearchParams();
   const [r, setR] = useState<Respostas>(() => limpar({ tipo: params.get("tipo"), plano: params.get("plano"), empresa: params.get("empresa") }));
   const [n, setN] = useState(0);
@@ -80,7 +89,7 @@ export default function BriefingPagina({ loaderData }: Route.ComponentProps) {
   const [aceite, setAceite] = useState(false);
   const [apelido, setApelido] = useState("");
   const [pronto, setPronto] = useState(false);
-  const [enviado, setEnviado] = useState<string | null>(null);
+  const [enviado, setEnviado] = useState<{ protocolo: string; acesso?: string } | null>(null);
   const [aviso, setAviso] = useState("");
   const fetcher = useFetcher<Resultado>();
   const titulo = useRef<HTMLHeadingElement>(null);
@@ -89,7 +98,10 @@ export default function BriefingPagina({ loaderData }: Route.ComponentProps) {
   const etapa = ETAPAS[n];
 
   useEffect(() => {
-    setR(comRascunho);
+    setR((a) => {
+      const s = comRascunho(a);
+      return { ...s, nome: s.nome || cliente?.nome || "", email: s.email || cliente?.email || "", whatsapp: s.whatsapp || cliente?.whatsapp || "" };
+    });
     setPronto(true);
   }, []);
   useEffect(() => {
@@ -119,7 +131,7 @@ export default function BriefingPagina({ loaderData }: Route.ComponentProps) {
     const d = fetcher.data;
     if (!d || fetcher.state !== "idle") return;
     if (d.ok) {
-      setEnviado(d.protocolo);
+      setEnviado(d);
       apagarRascunho();
       requestAnimationFrame(() => {
         window.scrollTo({ top: 0, behavior: "instant" });
@@ -158,16 +170,17 @@ export default function BriefingPagina({ loaderData }: Route.ComponentProps) {
             Briefing recebido
           </h1>
           <p className="lide text-nevoa">
-            O seu protocolo é <strong className="text-verde">{enviado}</strong>. A gente vai ler as respostas e falar com você pelo WhatsApp ou pelo e-mail que informou.
+            O seu protocolo é <strong className="text-verde">{enviado.protocolo}</strong>. {cliente ? "O pedido já está na sua área." : "Agora crie uma senha para acompanhar o pedido, ver o protótipo e trocar recados com a gente."}
           </p>
-          <p className="lide text-nevoa">Quer adiantar a conversa? Mande uma mensagem com o protocolo.</p>
           <div className="flex flex-wrap gap-5 pl-1">
-            <BotaoWhats className="btn" texto={mensagemWhatsapp(r, enviado)}>
+            {enviado.acesso && (
+              <Link to={enviado.acesso} className="btn">
+                {cliente ? "Ver o meu pedido" : "Criar a minha conta"}
+              </Link>
+            )}
+            <BotaoWhats className="btn btn-linha" texto={mensagemWhatsapp(r, enviado.protocolo)}>
               Continuar no WhatsApp
             </BotaoWhats>
-            <Link to="/portfolio" className="btn btn-linha">
-              Ver o portfólio
-            </Link>
           </div>
         </div>
       </section>

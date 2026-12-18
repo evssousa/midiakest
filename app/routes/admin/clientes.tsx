@@ -1,0 +1,64 @@
+import { data as resposta, Form, useNavigation } from "react-router";
+import type { Route } from "./+types/clientes";
+import { requireAdmin } from "~/lib/auth.server";
+import { apagarCliente, linkSenha, listarClientes } from "~/lib/cliente.server";
+import { data } from "~/lib/datas";
+import { absoluteUrl } from "~/lib/site";
+
+export async function loader({ request }: Route.LoaderArgs) {
+  await requireAdmin(request);
+  return { clientes: await listarClientes() };
+}
+
+export async function action({ request }: Route.ActionArgs) {
+  await requireAdmin(request);
+  const f = await request.formData();
+  const id = Number(f.get("id")) || 0;
+  if (!(await listarClientes()).some((c) => c.id === id)) throw resposta(null, { status: 404 });
+  if (f.get("acao") === "apagar") {
+    await apagarCliente(id);
+    return { id, link: "" };
+  }
+  return { id, link: absoluteUrl(await linkSenha(id)) };
+}
+
+export default function Clientes({ loaderData, actionData }: Route.ComponentProps) {
+  const ocupado = useNavigation().state !== "idle";
+  return (
+    <>
+      <h1 className="t2">Clientes</h1>
+      {loaderData.clientes.length === 0 ? (
+        <p className="lide mt-8 text-cinza">Ninguém criou conta ainda. O convite aparece no fim do briefing, e você também pode gerar um link em cada pedido.</p>
+      ) : (
+        <ul className="mt-8 border-t-2 border-preto">
+          {loaderData.clientes.map((c) => (
+            <li key={c.id} className="grid gap-x-6 gap-y-3 border-b border-linha py-5 md:grid-cols-[1.4fr_1fr_auto] md:items-center md:px-3">
+              <div className="min-w-0">
+                <p className="text-lg font-semibold break-words">{c.nome}</p>
+                <p className="break-all text-cinza">{c.email}</p>
+              </div>
+              <p className="text-cinza">
+                {c.pedidos === 1 ? "1 pedido" : `${c.pedidos} pedidos`}, desde {data(c.criadoEm)}
+              </p>
+              <Form method="post" className="flex flex-wrap gap-x-6" onSubmit={(e) => ((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value === "apagar" && !confirm(`Apagar a conta de ${c.nome} e os chamados? Os pedidos continuam no painel. Não dá para desfazer.`) && e.preventDefault()}>
+                <input type="hidden" name="id" value={c.id} />
+                <button name="acao" value="senha" className="ligacao py-2" disabled={ocupado}>
+                  Link para nova senha
+                </button>
+                <button name="acao" value="apagar" className="py-2 font-semibold text-erro underline underline-offset-4" disabled={ocupado}>
+                  Apagar conta
+                </button>
+              </Form>
+              {actionData?.id === c.id && actionData.link && (
+                <label className="md:col-span-3">
+                  <span className="mb-2 block font-semibold">Envie este link para {c.nome.split(" ")[0]}. Vale 24 horas e só funciona uma vez.</span>
+                  <input readOnly value={actionData.link} className="entrada" onFocus={(e) => e.target.select()} />
+                </label>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}

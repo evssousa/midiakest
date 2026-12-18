@@ -17,3 +17,5 @@
 | 2026-12-18 | Galeria e fecho medidos pela altura da tela (`svh`), não só pela largura; em tela baixa a galeria esconde a descrição dos projetos | O dono viu o título colado em cima e o fecho grande demais: em notebook, a barra do navegador deixa só 640 a 730 px |
 | 2026-12-18 | Plano da área do cliente aprovado; etapa 1 feita; simulação de preço visível para todos, sem pedir e-mail | Decisão do dono: o cliente já chega sabendo a faixa de valor |
 | 2026-12-18 | Simulação é conta fixa; recurso sem preço ou complexo fica fora da conta e o valor vira "a partir de" | Nunca prometer um valor que a agência não definiu |
+| 2026-12-18 | A conta do cliente nasce de um link de uso único, e não da confirmação do e-mail | Ainda não há e-mail da agência; assim ninguém vê um pedido só por digitar o e-mail de outra pessoa |
+| 2026-12-18 | Saiu o modo arquivo (`data/briefings.json`): tudo no MariaDB | Contas, recados e chamados dependem de relações entre tabelas; manter dois modos esconderia erros |

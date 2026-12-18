@@ -220,5 +220,3 @@ export function mensagemWhatsapp(r: Respostas, protocolo?: string) {
   return linhas.filter((x) => x !== null).join("\n");
 }
 
-export const STATUS = { novo: "Novo", conversa: "Em conversa", proposta: "Proposta enviada", fechado: "Fechado", perdido: "Não fechou" } as const;
-export type StatusId = keyof typeof STATUS;

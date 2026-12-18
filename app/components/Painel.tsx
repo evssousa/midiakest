@@ -1,0 +1,175 @@
+// Peças comuns ao painel da agência e à área do cliente: cabeçalho, conversa, histórico e campos.
+import { useEffect, useRef, type InputHTMLAttributes, type ReactNode } from "react";
+import { Form, Link, NavLink, useFetcher, useRevalidator } from "react-router";
+import { dataHora } from "~/lib/datas";
+import { ETAPAS_PEDIDO, situacao, type Autor, type Evento, type Mensagem } from "~/lib/pedidos";
+import { Logo } from "./ui";
+
+export function CabecalhoPainel({ inicio, rotulo, menu, sair, children }: { inicio: string; rotulo: string; menu: { to: string; l: string; n?: number }[]; sair: string; children?: ReactNode }) {
+  return (
+    <header className="escuro">
+      <div className="caixa flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-4">
+        <Link to={inicio} aria-label={rotulo}>
+          <Logo />
+        </Link>
+        <nav aria-label="Painel" className="flex flex-wrap items-center gap-x-6">
+          {menu.map((m) => (
+            <NavLink key={m.to} to={m.to} end={m.to === inicio} className={({ isActive }) => `inline-flex items-center gap-2 py-2 font-semibold decoration-verde decoration-[3px] underline-offset-8 hover:underline ${isActive ? "underline" : ""}`}>
+              {m.l}
+              {Boolean(m.n) && <Novas n={m.n!} />}
+            </NavLink>
+          ))}
+          {children}
+          <Form method="post" action={sair}>
+            <button className="ligacao py-2">Sair</button>
+          </Form>
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+/** Contador de itens não lidos. */
+export const Novas = ({ n, rotulo = "novos" }: { n: number; rotulo?: string }) => (
+  <span className="inline-block min-w-6 bg-verde px-1.5 text-center text-[0.9rem] leading-6 font-semibold text-preto no-underline">
+    {n}
+    <span className="sr-only"> {rotulo}</span>
+  </span>
+);
+
+/** As seis etapas do pedido, com o corte da logo. */
+export function Andamento({ status }: { status: string }) {
+  const atual = situacao(status).etapa;
+  if (atual < 0) return null;
+  return (
+    <ol className="grid grid-cols-6 gap-1.5 sm:gap-2.5" aria-label="Etapas do pedido">
+      {ETAPAS_PEDIDO.map((e, i) => (
+        <li key={e} aria-current={i === atual ? "step" : undefined} className={i <= atual ? "" : "text-nevoa"}>
+          <span className={`block h-3 -skew-x-[14deg] ${i < atual ? "bg-verde" : i === atual ? "bg-white" : "bg-[#3a453e]"}`} />
+          <span className={`mt-2 block text-[0.95rem] max-sm:sr-only ${i === atual ? "font-semibold" : ""}`}>{e}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export function Historico({ eventos, criadoEm }: { eventos: Evento[]; criadoEm: string }) {
+  return (
+    <ol className="grid gap-5 border-l-4 border-verde pl-5">
+      {eventos.map((e) => (
+        <li key={e.id}>
+          <p className="font-semibold">{situacao(e.status).l}</p>
+          <time dateTime={e.criadoEm} className="text-[0.95rem] text-cinza">
+            {dataHora(e.criadoEm)}
+          </time>
+          {e.texto && <p className="mt-1 break-words whitespace-pre-line">{e.texto}</p>}
+        </li>
+      ))}
+      <li>
+        <p className="font-semibold">Briefing enviado</p>
+        <time dateTime={criadoEm} className="text-[0.95rem] text-cinza">
+          {dataHora(criadoEm)}
+        </time>
+      </li>
+    </ol>
+  );
+}
+
+/** Busca novidades a cada 30 s enquanto a aba está visível. */
+function useNovidades() {
+  const { revalidate, state } = useRevalidator();
+  const livre = useRef(true);
+  livre.current = state === "idle";
+  useEffect(() => {
+    const t = setInterval(() => document.visibilityState === "visible" && livre.current && void revalidate(), 30_000);
+    return () => clearInterval(t);
+  }, [revalidate]);
+}
+
+interface ConversaProps {
+  mensagens: Mensagem[];
+  eu: Autor;
+  /** Como o outro lado aparece. */
+  outro: string;
+  vazio: string;
+  rotulo?: string;
+}
+export function Conversa({ mensagens, eu, outro, vazio, rotulo = "Escrever recado" }: ConversaProps) {
+  useNovidades();
+  const f = useFetcher<{ erro?: string | null }>();
+  const form = useRef<HTMLFormElement>(null);
+  const ocupado = f.state !== "idle";
+  const erro = f.state === "idle" ? f.data?.erro : null;
+  useEffect(() => {
+    if (f.state === "idle" && f.data && !f.data.erro) form.current?.reset();
+  }, [f.state, f.data]);
+  return (
+    <div>
+      {mensagens.length === 0 ? (
+        <p className="text-cinza">{vazio}</p>
+      ) : (
+        <ul className="grid gap-3" aria-label="Mensagens">
+          {mensagens.map((m) => (
+            <li key={m.id} className={`max-w-[38rem] p-4 ${m.autor === eu ? "justify-self-end bg-menta" : "justify-self-start border-2 border-linha"}`}>
+              <p className="text-[0.95rem] text-cinza">
+                <span className="font-semibold text-preto">{m.autor === eu ? "Você" : outro}</span>, {dataHora(m.criadoEm)}
+              </p>
+              <p className="mt-1 break-words whitespace-pre-line">{m.texto}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+      <f.Form ref={form} method="post" className="mt-6 grid gap-3">
+        <input type="hidden" name="acao" value="escrever" />
+        <label>
+          <span className="mb-2 block font-semibold">{rotulo}</span>
+          <textarea name="texto" required maxLength={4000} rows={3} className="entrada" aria-describedby={erro ? "erro-recado" : undefined} />
+        </label>
+        {erro && (
+          <p id="erro-recado" role="alert" className="font-semibold text-erro">
+            {erro}
+          </p>
+        )}
+        <button className="btn btn-preto ml-1 justify-self-start" disabled={ocupado}>
+          {ocupado ? "Enviando..." : "Enviar"}
+        </button>
+      </f.Form>
+    </div>
+  );
+}
+
+export function Campo({ rotulo, ajuda, className = "", ...p }: { rotulo: string; ajuda?: string } & InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <label className={`block ${className}`}>
+      <span className="mb-2 block font-semibold">{rotulo}</span>
+      <input className="entrada" aria-describedby={ajuda ? `${p.name}-ajuda` : undefined} {...p} />
+      {ajuda && (
+        <span id={`${p.name}-ajuda`} className="mt-1.5 block text-[0.95rem] opacity-75">
+          {ajuda}
+        </span>
+      )}
+    </label>
+  );
+}
+
+/** Aviso de resultado de um formulário. */
+export const Aviso = ({ erro, ok, escuro }: { erro?: string | null; ok?: string | false | null; escuro?: boolean }) => (
+  <p role={erro ? "alert" : "status"} className={`font-semibold empty:hidden ${erro ? (escuro ? "text-[#ffb4ab]" : "text-erro") : escuro ? "text-verde" : "text-verde-escuro"}`}>
+    {erro || ok || ""}
+  </p>
+);
+
+/** Tela de acesso: um bloco estreito sobre o fundo preto. */
+export function TelaAcesso({ titulo, children }: { titulo: string; children: ReactNode }) {
+  return (
+    <div className="escuro grid min-h-svh place-items-center px-5 py-12">
+      <div className="w-full max-w-md">
+        <Link to="/" aria-label="Mídia Kest, página inicial">
+          <Logo entra />
+        </Link>
+        <h1 className="mt-12 text-[clamp(2.2rem,5vw,3rem)]">{titulo}</h1>
+        <div className="mt-6 grid gap-6">{children}</div>
+      </div>
+    </div>
+  );
+}

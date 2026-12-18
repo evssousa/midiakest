@@ -1,35 +1,80 @@
+// Um pedido no painel: recados, situação, protótipo, prompt, valores e respostas do briefing.
 import { data as resposta, Form, Link, redirect, useNavigation } from "react-router";
 import type { Route } from "./+types/detalhe";
 import { CopiarPrompt } from "~/components/CopiarPrompt";
 import { PainelEstimativa } from "~/components/Estimativa";
+import { Aviso, Campo, Conversa, Historico } from "~/components/Painel";
 import { requireAdmin } from "~/lib/auth.server";
-import { limpar, resumo, STATUS, type StatusId } from "~/lib/briefing";
+import { limpar, resumo } from "~/lib/briefing";
+import { linkConvite } from "~/lib/cliente.server";
+import { enviarPrototipo, escrever, eventosDe, lerMensagens, mudarSituacao } from "~/lib/conversa.server";
 import { dataHora } from "~/lib/datas";
+import { avisarCliente, emailLigado } from "~/lib/email.server";
+import { ehSituacao, situacao, SITUACOES, urlPrototipo } from "~/lib/pedidos";
 import { calcular } from "~/lib/precos";
 import { montarPrompt } from "~/lib/prompt";
-import { apagarBriefing, atualizarBriefing, pegarBriefing, pegarPrecos } from "~/lib/store.server";
+import { absoluteUrl } from "~/lib/site";
+import { apagarBriefing, gravarNotas, pegarBriefing, pegarPrecos } from "~/lib/store.server";
+
+async function pedido(id: string) {
+  const b = await pegarBriefing(Number(id) || 0);
+  if (!b) throw resposta(null, { status: 404 });
+  return b;
+}
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   await requireAdmin(request);
-  const b = await pegarBriefing(Number(params.id));
-  if (!b) throw resposta(null, { status: 404 });
+  const b = await pedido(params.id);
+  const [eventos, mensagens] = await Promise.all([eventosDe(b.id), lerMensagens({ briefing: b.id }, "agencia")]);
   // Sem simulação gravada (estava desligada no envio), mostra a conta com a tabela de hoje.
   const hoje = b.estimativa ? null : calcular(limpar(b.respostas), await pegarPrecos());
-  return { b, estimativa: b.estimativa ?? hoje, deHoje: !b.estimativa, prompt: montarPrompt(b.respostas) };
+  return { b, eventos, mensagens, estimativa: b.estimativa ?? hoje, deHoje: !b.estimativa, prompt: montarPrompt(b.respostas), email: emailLigado() };
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
   await requireAdmin(request);
+  const b = await pedido(params.id);
   const f = await request.formData();
-  const id = Number(params.id);
-  if (f.get("acao") === "apagar") {
-    await apagarBriefing(id);
-    return redirect("/admin");
+  const acao = String(f.get("acao"));
+  const texto = String(f.get("texto") ?? "").trim().slice(0, 4000);
+  const caminho = `/cliente/pedido/${b.protocolo}`;
+  const bom = (ok: string, link = "") => resposta({ acao, ok, erro: "", link });
+  const ruim = (erro: string) => resposta({ acao, ok: "", erro, link: "" }, { status: 400 });
+
+  switch (acao) {
+    case "escrever": {
+      const erro = await escrever({ briefing: b.id }, "agencia", texto);
+      if (erro) return ruim(erro);
+      void avisarCliente(b.email, `Recado novo sobre o pedido ${b.protocolo}`, texto, caminho);
+      return bom("Enviado");
+    }
+    case "situacao": {
+      const s = String(f.get("status"));
+      if (!ehSituacao(s)) return ruim("Escolha uma situação.");
+      if (s === b.status) return ruim("O pedido já está nesta situação.");
+      if (s === "feedback" && !b.prototipo) return ruim("Envie o link do protótipo no bloco abaixo: a situação muda sozinha.");
+      await mudarSituacao(b.id, s, "agencia", texto);
+      void avisarCliente(b.email, `Pedido ${b.protocolo}: ${situacao(s).l}`, [situacao(s).txt, texto].filter(Boolean).join("\n\n"), caminho);
+      return bom("Situação atualizada");
+    }
+    case "prototipo": {
+      const url = urlPrototipo(String(f.get("url") ?? ""));
+      if (!url) return ruim("Use um endereço completo, começando com https://");
+      await enviarPrototipo(b.id, url, texto);
+      void avisarCliente(b.email, `O protótipo do pedido ${b.protocolo} está pronto`, [situacao("feedback").txt, texto].filter(Boolean).join("\n\n"), caminho);
+      return bom("Protótipo enviado");
+    }
+    case "convite":
+      if (b.clienteId) return ruim("Este pedido já tem conta.");
+      return bom("Link criado. Vale 7 dias.", absoluteUrl(await linkConvite(b.id)));
+    case "notas":
+      await gravarNotas(b.id, String(f.get("notas") ?? "").slice(0, 10_000));
+      return bom("Salvo");
+    case "apagar":
+      await apagarBriefing(b.id);
+      return redirect("/admin");
   }
-  const status = String(f.get("status"));
-  if (!(status in STATUS)) throw resposta(null, { status: 400 });
-  await atualizarBriefing(id, status as StatusId, String(f.get("notas") ?? "").slice(0, 10_000));
-  return { salvo: true };
+  throw resposta(null, { status: 400 });
 }
 
 const ORIGEM: Record<string, string> = { utm_source: "Rede", utm_medium: "Formato", utm_campaign: "Campanha", utm_content: "Anúncio", referencia: "Site de origem", entrada: "Primeira página" };
@@ -41,37 +86,110 @@ function numeroWhats(s: string) {
 }
 
 export default function Detalhe({ loaderData, actionData }: Route.ComponentProps) {
-  const { b, estimativa, deHoje, prompt } = loaderData;
+  const { b, eventos, mensagens, estimativa, deHoje, prompt, email } = loaderData;
   const ocupado = useNavigation().state !== "idle";
   const origem = Object.entries(b.origem).filter(([, v]) => v);
   const ola = `Olá, ${b.nome.split(" ")[0]}! Aqui é da Mídia Kest. Recebemos o seu briefing ${b.protocolo} e queremos conversar sobre o projeto.`;
+  const de = (acao: string) => (!ocupado && actionData?.acao === acao ? { erro: actionData.erro, ok: actionData.ok } : {});
+  const s = situacao(b.status);
   return (
     <>
       <Link to="/admin" className="ligacao">
         Voltar para a lista
       </Link>
       <h1 className="t2 mt-5 break-words">{b.empresa}</h1>
-      <p className="mt-2 text-cinza">
-        Protocolo {b.protocolo}, recebido em {dataHora(b.criadoEm)}
+      <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <span className={`px-3 py-1 font-semibold ${s.vez === "agencia" ? "bg-verde" : "bg-menta"}`}>{s.l}</span>
+        <span className="text-cinza">
+          Protocolo {b.protocolo}, recebido em {dataHora(b.criadoEm)}
+        </span>
       </p>
       <div className="mt-10 grid gap-12 lg:grid-cols-[1.6fr_1fr]">
-        <div className="grid content-start gap-8">
-          {resumo(b.respostas).map((g) => (
-            <section key={g.id} className="border-t-2 border-preto pt-5">
-              <h2 className="t3">{g.titulo}</h2>
-              <dl className="mt-4 grid gap-4">
-                {g.itens.map((i) => (
-                  <div key={i.id}>
-                    <dt className="text-[0.95rem] text-cinza">{i.label}</dt>
-                    <dd className="font-medium break-words whitespace-pre-line">{i.valor}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          ))}
+        <div className="grid min-w-0 content-start gap-14">
+          <section>
+            <h2 className="t3 mb-5">Recados</h2>
+            {!b.clienteId && <p className="mb-5 border-l-8 border-verde bg-menta p-4">O cliente ainda não criou a conta, então não vê os recados. Gere o link ao lado e envie para ele.</p>}
+            <Conversa mensagens={mensagens} eu="agencia" outro={b.nome} vazio="Nenhum recado ainda." />
+          </section>
+          <div className="grid gap-8">
+            {resumo(b.respostas).map((g) => (
+              <section key={g.id} className="border-t-2 border-preto pt-5">
+                <h2 className="t3">{g.titulo}</h2>
+                <dl className="mt-4 grid gap-4">
+                  {g.itens.map((i) => (
+                    <div key={i.id}>
+                      <dt className="text-[0.95rem] text-cinza">{i.label}</dt>
+                      <dd className="font-medium break-words whitespace-pre-line">{i.valor}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            ))}
+          </div>
         </div>
-        <aside className="grid min-w-0 content-start gap-8">
+        <aside className="grid min-w-0 content-start gap-10">
           <CopiarPrompt key={b.id} texto={prompt} />
+
+          <Form key={`s${b.status}`} method="post" className="grid gap-5 border-t-2 border-preto pt-5">
+            <h2 className="t3">Situação</h2>
+            <label>
+              <span className="mb-2 block font-semibold">Mudar para</span>
+              <select name="status" defaultValue={b.status} className="entrada">
+                {Object.entries(SITUACOES).map(([v, x]) => (
+                  <option key={v} value={v}>
+                    {x.l}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span className="mb-2 block font-semibold">Explicação para o cliente (opcional)</span>
+              <textarea name="texto" maxLength={4000} rows={2} className="entrada !min-h-20" />
+            </label>
+            <div className="flex flex-wrap items-center gap-5 pl-1">
+              <button name="acao" value="situacao" className="btn btn-preto" disabled={ocupado}>
+                Atualizar
+              </button>
+              <Aviso {...de("situacao")} />
+            </div>
+          </Form>
+
+          <Form key={`p${eventos[0]?.id}`} method="post" className="grid gap-5 border-t-2 border-preto pt-5">
+            <h2 className="t3">Protótipo</h2>
+            <Campo rotulo="Endereço" name="url" type="url" required defaultValue={b.prototipo} placeholder="https://" ajuda="O cliente recebe o link e os botões de aprovar ou pedir ajustes." />
+            <label>
+              <span className="mb-2 block font-semibold">O que ele deve olhar (opcional)</span>
+              <textarea name="texto" maxLength={4000} rows={2} className="entrada !min-h-20" />
+            </label>
+            <div className="flex flex-wrap items-center gap-5 pl-1">
+              <button name="acao" value="prototipo" className="btn btn-preto" disabled={ocupado}>
+                {b.prototipo ? "Enviar nova versão" : "Enviar protótipo"}
+              </button>
+              <Aviso {...de("prototipo")} />
+            </div>
+          </Form>
+
+          <div className="grid gap-4 bg-menta p-6">
+            <h2 className="t3">Cliente</h2>
+            <p>{b.clienteId ? `${b.nome} tem conta e acompanha o pedido.` : `${b.nome} ainda não criou a conta.`}</p>
+            {!b.clienteId && (
+              <Form method="post" className="grid gap-3">
+                <button name="acao" value="convite" className="btn btn-preto mx-1 justify-self-start" disabled={ocupado}>
+                  Gerar link de acesso
+                </button>
+                <Aviso {...de("convite")} />
+                {actionData?.link && <input readOnly value={actionData.link} aria-label="Link de acesso" className="entrada" onFocus={(e) => e.target.select()} />}
+              </Form>
+            )}
+            <a className="ligacao justify-self-start" target="_blank" rel="noreferrer" href={`https://wa.me/${numeroWhats(b.whatsapp)}?text=${encodeURIComponent(ola)}`}>
+              Chamar no WhatsApp
+            </a>
+            <a className="ligacao justify-self-start break-all" href={`mailto:${b.email}?subject=${encodeURIComponent(`Seu briefing ${b.protocolo} na Mídia Kest`)}`}>
+              {b.email}
+            </a>
+            {!email && <p className="text-[0.95rem] text-cinza">Os avisos por e-mail estão desligados: o cliente só vê as novidades quando entra na área dele.</p>}
+          </div>
+
           {estimativa && (
             <div className="escuro p-6">
               <PainelEstimativa
@@ -84,39 +202,25 @@ export default function Detalhe({ loaderData, actionData }: Route.ComponentProps
               />
             </div>
           )}
-          <div className="grid gap-4 bg-menta p-6">
-            <h2 className="t3">Responder</h2>
-            <a className="btn mx-1" target="_blank" rel="noreferrer" href={`https://wa.me/${numeroWhats(b.whatsapp)}?text=${encodeURIComponent(ola)}`}>
-              Chamar no WhatsApp
-            </a>
-            <a className="ligacao break-all" href={`mailto:${b.email}?subject=${encodeURIComponent(`Seu briefing ${b.protocolo} na Mídia Kest`)}`}>
-              {b.email}
-            </a>
-          </div>
-          <Form method="post" className="grid gap-5">
+
+          <section className="border-t-2 border-preto pt-5">
+            <h2 className="t3 mb-5">Histórico</h2>
+            <Historico eventos={eventos} criadoEm={b.criadoEm} />
+          </section>
+
+          <Form method="post" className="grid gap-5 border-t-2 border-preto pt-5">
             <label>
-              <span className="mb-2 block font-bold">Situação</span>
-              <select name="status" defaultValue={b.status} className="entrada">
-                {Object.entries(STATUS).map(([v, l]) => (
-                  <option key={v} value={v}>
-                    {l}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              <span className="mb-2 block font-bold">Anotações (só você vê)</span>
-              <textarea name="notas" defaultValue={b.notas} maxLength={10000} className="entrada" />
+              <span className="t3 mb-4 block font-medium">Anotações</span>
+              <textarea name="notas" defaultValue={b.notas} maxLength={10000} className="entrada" placeholder="Só você vê" />
             </label>
             <div className="flex items-center gap-5 pl-1">
-              <button className="btn btn-preto" disabled={ocupado}>
+              <button name="acao" value="notas" className="btn btn-preto" disabled={ocupado}>
                 Salvar
               </button>
-              <span role="status" className="font-semibold text-verde-escuro">
-                {actionData && "salvo" in actionData && !ocupado ? "Salvo" : ""}
-              </span>
+              <Aviso {...de("notas")} />
             </div>
           </Form>
+
           {origem.length > 0 && (
             <div>
               <h2 className="text-lg">De onde veio</h2>
@@ -130,9 +234,9 @@ export default function Detalhe({ loaderData, actionData }: Route.ComponentProps
               </dl>
             </div>
           )}
-          <Form method="post" onSubmit={(e) => !confirm(`Apagar o briefing de ${b.empresa}? Não dá para desfazer.`) && e.preventDefault()}>
+          <Form method="post" onSubmit={(e) => !confirm(`Apagar o pedido de ${b.empresa}, com recados e histórico? Não dá para desfazer.`) && e.preventDefault()}>
             <button name="acao" value="apagar" className="py-2 font-semibold text-erro underline underline-offset-4">
-              Apagar este briefing
+              Apagar este pedido
             </button>
           </Form>
         </aside>

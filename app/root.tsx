@@ -18,9 +18,12 @@ export const links: Route.LinksFunction = () => [
   { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
 ];
 
+/** Painel da agência e área do cliente têm cabeçalho próprio. */
+const ehPainel = (p: string) => /^\/(admin|cliente)(\/|$)/.test(p);
+
 export function Layout({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation();
-  const admin = pathname.startsWith("/admin");
+  const painel = ehPainel(pathname);
   return (
     <html lang="pt-BR" suppressHydrationWarning>
       <head>
@@ -36,12 +39,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-verde focus:px-4 focus:py-3 focus:font-bold">
           Pular para o conteúdo
         </a>
-        {!admin && <Cabecalho />}
+        {!painel && <Cabecalho />}
         <main id="conteudo" tabIndex={-1} className="outline-none">
           {children}
         </main>
-        {!admin && <Rodape />}
-        {!admin && pathname !== "/briefing" && pathname !== "/simular" && <WhatsFlutuante />}
+        {!painel && <Rodape />}
+        {!painel && pathname !== "/briefing" && pathname !== "/simular" && <WhatsFlutuante />}
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -51,7 +54,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   const { pathname } = useLocation();
-  const nativa = pathname.startsWith("/admin") || pathname === "/briefing" || pathname === "/simular";
+  const nativa = ehPainel(pathname) || pathname === "/briefing" || pathname === "/simular";
   useEffect(guardarOrigem, []);
   useEffect(ligarIma, []);
   useEffect(() => (nativa ? undefined : ligarRolagemSuave()), [nativa]);

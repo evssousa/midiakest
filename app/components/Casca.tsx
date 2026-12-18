@@ -16,6 +16,7 @@ const MENU = [
 
 /** Verdadeiro quando a simulação de preço está ligada no painel. */
 export const useSimulador = () => useRouteLoaderData<typeof raiz>("root")?.simulador ?? false;
+const AREA = { to: "/cliente", l: "Área do cliente" };
 const SIMULAR = { to: "/simular", l: "Simular preço" };
 
 export function Cabecalho() {
@@ -50,12 +51,12 @@ export function Cabecalho() {
     return () => removeEventListener("scroll", rola);
   }, [pathname]);
 
-  const links = (simulador ? [...MENU.slice(0, 3), SIMULAR, MENU[3]] : MENU).map((m) => (
+  const links = [...MENU.slice(0, 3), ...(simulador ? [SIMULAR] : []), MENU[3], AREA].map((m) => (
     <NavLink
       key={m.to}
       to={m.to}
       className={({ isActive }) =>
-        `py-2 font-medium decoration-verde decoration-[3px] underline-offset-8 hover:underline max-md:text-4xl max-md:tracking-[-0.045em] ${isActive ? "underline" : ""}`
+        `py-2 font-medium decoration-verde decoration-[3px] underline-offset-8 hover:underline max-lg:text-4xl max-lg:tracking-[-0.045em] ${isActive ? "underline" : ""}`
       }
     >
       {m.l}
@@ -67,7 +68,7 @@ export function Cabecalho() {
         <Link to="/" aria-label="Mídia Kest, página inicial">
           <Logo entra />
         </Link>
-        <nav aria-label="Principal" className="flex items-center gap-8 max-md:hidden">
+        <nav aria-label="Principal" className="flex items-center gap-x-7 max-lg:hidden">
           {links}
           {pathname !== "/briefing" && (
             <Link to="/briefing" className="btn btn-p">
@@ -75,14 +76,14 @@ export function Cabecalho() {
             </Link>
           )}
         </nav>
-        <button type="button" className="grid h-11 w-11 place-items-center md:hidden" aria-expanded={aberto} aria-controls="menu-celular" aria-label={aberto ? "Fechar menu" : "Abrir menu"} onClick={() => setAberto(!aberto)}>
+        <button type="button" className="grid h-11 w-11 place-items-center lg:hidden" aria-expanded={aberto} aria-controls="menu-celular" aria-label={aberto ? "Fechar menu" : "Abrir menu"} onClick={() => setAberto(!aberto)}>
           <svg viewBox="0 0 24 24" className="h-7 w-7" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
             {aberto ? <path d="M4 4l16 16M20 4 4 20" /> : <path d="M6 6h17M3 12h17M0 18h17" />}
           </svg>
         </button>
       </div>
       {aberto && (
-        <nav id="menu-celular" aria-label="Menu" className="caixa etapa grid gap-3 pt-2 pb-8 md:hidden">
+        <nav id="menu-celular" aria-label="Menu" className="caixa etapa grid gap-3 pt-2 pb-8 lg:hidden">
           {links}
           <Link to="/briefing" className="btn mt-3">
             Fazer briefing
@@ -118,7 +119,7 @@ export function Rodape() {
         <nav aria-label="Agência">
           <h2 className="text-lg">Agência</h2>
           <ul className="mt-4 grid gap-1 text-nevoa">
-            {[...MENU.slice(1), ...(simulador ? [SIMULAR] : []), { to: "/briefing", l: "Briefing" }, { to: "/termos", l: "Termos de serviço" }, { to: "/privacidade", l: "Privacidade" }].map((m) => (
+            {[...MENU.slice(1), ...(simulador ? [SIMULAR] : []), { to: "/briefing", l: "Briefing" }, AREA, { to: "/termos", l: "Termos de serviço" }, { to: "/privacidade", l: "Privacidade" }].map((m) => (
               <li key={m.to}>
                 <Link to={m.to} className="inline-block py-1 hover:text-white hover:underline">
                   {m.l}

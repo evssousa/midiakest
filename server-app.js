@@ -9,7 +9,7 @@ const PORT = Number(process.env.PORT || 3000);
 async function prepareDatabase() {
   const db = dbConfigFromEnv();
   if (!db) {
-    console.warn("[db] sem DB_NAME/DB_USER: em produção o briefing NÃO é gravado (a página oferece o WhatsApp)");
+    console.warn("[db] sem DB_NAME/DB_USER: o briefing NÃO é gravado e a área do cliente não abre");
     return;
   }
   try {
@@ -38,7 +38,9 @@ app.use((_req, res, next) => {
   next();
 });
 app.use(compression());
-app.use("/admin", (_req, res, next) => {
+// Painéis: nada em cache e fora dos buscadores. Inclui os dados que a navegação interna busca (".data").
+app.use((req, res, next) => {
+  if (!/^\/(admin|cliente)(\/|\.|$)/.test(req.path)) return next();
   res.setHeader("X-Robots-Tag", "noindex, nofollow");
   res.setHeader("Cache-Control", "no-store");
   next();

@@ -1,6 +1,6 @@
 # Plano: tudo dentro do site
 
-Pedido do dono em 2026-12-18. **Status: etapa 1 feita em 2026-12-18; etapas 2 a 4 não começaram.**
+Pedido do dono em 2026-12-18. **Status: etapa 1 feita em 2026-12-18; etapa 2 programada, falta testar com o banco e publicar.**
 
 Objetivo: o cliente simula o preço, faz o briefing, aprova a proposta, assina, paga, vê o protótipo e pede ajuda sem sair
 do site. A agência recebe o pedido já filtrado e só entra quando precisa de uma pessoa.
@@ -100,9 +100,9 @@ A etapa 4 fica por último porque, sem chamados (etapa 2), o assistente não ter
 
 ## Parte técnica
 
-- Tabelas novas: `clientes`, `sessoes`, `pedidos` (ligado a `briefings`), `pedido_eventos`, `recados`, `chamados`,
-  `chamado_mensagens`, `precos`, `propostas`, `contratos`, `cobrancas`, `assinaturas`, `avisos_pagamento`.
-- Briefings atuais continuam valendo; a conta é ligada ao briefing só depois de confirmar o e-mail.
+- Etapas 1 e 2: `configuracoes`, `clientes`, `pedido_eventos`, `chamados`, `mensagens` (recados e chamados), `links_acesso`. O
+  pedido é o próprio briefing (`cliente_id`, `status`, `prototipo_url`). Etapa 3: `propostas`, `contratos`, `cobrancas`, `assinaturas`, `avisos_pagamento`.
+- Briefings atuais continuam valendo; a conta é ligada ao briefing só por link de uso único, nunca por e-mail igual.
 - Toda consulta do `/cliente` filtra pelo dono da sessão; teste automático tenta abrir pedido de outra pessoa.
 - Senha com `scrypt`, limite de tentativas, sessão em cookie `HttpOnly`. Login do cliente separado do login da agência.
 - Avisos de pagamento repetidos não podem dar baixa duas vezes (chave única por evento).
