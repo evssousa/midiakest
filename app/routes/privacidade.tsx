@@ -18,6 +18,12 @@ export default function Privacidade() {
             <strong>Na sua conta:</strong> nome, e-mail, WhatsApp, recados, chamados e respostas aos protótipos. A senha é guardada de um jeito que nem nós conseguimos ler.
           </li>
           <li>
+            <strong>Se você contratar:</strong> nome ou razão social, CPF ou CNPJ e endereço, que entram no contrato. Na assinatura, guardamos o texto assinado, a data e a hora, a conta, o endereço IP e o navegador, como prova.
+          </li>
+          <li>
+            <strong>Nos pagamentos:</strong> o valor, o vencimento, a data e a forma de cada cobrança. O pagamento é feito no aplicativo do seu banco ou na página de pagamento indicada: dados de cartão e senhas de banco não passam por este site.
+          </li>
+          <li>
             <strong>De onde você veio:</strong> o site ou anúncio que trouxe você até aqui e a primeira página aberta. Essa informação só é enviada junto com o briefing.
           </li>
           <li>
@@ -26,17 +32,17 @@ export default function Privacidade() {
         </ul>
 
         <h2>Para que usamos</h2>
-        <p>Para entender o seu pedido, preparar a proposta e falar com você sobre ela. Não vendemos nem repassamos esses dados para anunciantes.</p>
+        <p>Para entender o seu pedido, preparar a proposta e o contrato, receber os pagamentos e falar com você sobre o projeto. Não vendemos nem repassamos esses dados para anunciantes.</p>
         <p>
           Podemos usar ferramentas de inteligência artificial para planejar e desenvolver o projeto. Nesse caso, elas recebem as informações sobre o negócio e o projeto que você escreveu no briefing. O seu nome, o WhatsApp, o e-mail e o orçamento
-          informados nos campos próprios ficam de fora.
+          informados nos campos próprios ficam de fora, e também os dados do contrato e dos pagamentos.
         </p>
 
         <h2>O que fica no seu navegador</h2>
         <p>O rascunho do briefing fica salvo no seu próprio navegador e é apagado quando você envia. A origem da visita fica guardada só até você fechar a aba. Quem entra na área do cliente recebe um cookie que mantém o acesso por até 30 dias, e só serve para isso. Este site não usa cookies de publicidade nem de estatística.</p>
 
         <h2>Onde ficam e por quanto tempo</h2>
-        <p>Os briefings, as contas e as conversas ficam em nosso servidor, com acesso por senha, enquanto a conversa ou o contrato durar, e pelo tempo que a lei exigir depois disso. Você pode pedir a exclusão antes.</p>
+        <p>Os briefings, as contas e as conversas ficam em nosso servidor, com acesso por senha, enquanto a conversa ou o contrato durar, e pelo tempo que a lei exigir depois disso. Você pode pedir a exclusão antes. Contratos assinados e registros de pagamento são a exceção: guardamos pelo prazo necessário para cumprir a lei e para a defesa de direitos.</p>
         <p>Se você nos chamar pelo WhatsApp, a conversa segue também as regras de privacidade do WhatsApp.</p>
 
         <h2>Seus direitos</h2>

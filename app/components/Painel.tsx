@@ -7,12 +7,12 @@ import { Logo } from "./ui";
 
 export function CabecalhoPainel({ inicio, rotulo, menu, sair, children }: { inicio: string; rotulo: string; menu: { to: string; l: string; n?: number }[]; sair: string; children?: ReactNode }) {
   return (
-    <header className="escuro">
+    <header className="escuro print:hidden">
       <div className="caixa flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-4">
         <Link to={inicio} aria-label={rotulo}>
           <Logo />
         </Link>
-        <nav aria-label="Painel" className="flex flex-wrap items-center gap-x-4 sm:gap-x-6">
+        <nav aria-label="Painel" className="flex flex-wrap items-center gap-x-4 sm:gap-x-5">
           {menu.map((m) => (
             <NavLink key={m.to} to={m.to} end={m.to === inicio} className={({ isActive }) => `inline-flex items-center gap-2 py-2 font-semibold decoration-verde decoration-[3px] underline-offset-8 hover:underline ${isActive ? "underline" : ""}`}>
               {m.l}

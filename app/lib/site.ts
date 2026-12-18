@@ -191,7 +191,7 @@ export const PLANOS: Plano[] = [
 ];
 
 export const COMPARACAO: { item: string; entrega: string; gestao: string }[] = [
-  { item: "Como você paga", entrega: "Um valor único pelo projeto", gestao: "Entrada do desenvolvimento e uma mensalidade" },
+  { item: "Como você paga", entrega: "Um valor único, em duas parcelas", gestao: "Entrada em duas parcelas e uma mensalidade" },
   { item: "Onde o site fica", entrega: "Na sua hospedagem", gestao: "No nosso servidor" },
   { item: "Quem cuida do servidor", entrega: "Você, ou quem você indicar", gestao: "A Mídia Kest" },
   { item: "Suporte", entrega: "Contratado à parte, quando precisar", gestao: "Incluído na mensalidade" },
@@ -203,9 +203,9 @@ export const COMPARACAO: { item: string; entrega: string; gestao: string }[] = [
 
 export const PROCESSO = [
   { t: "Briefing", d: "Você responde às perguntas no site. Não precisa saber nada técnico." },
-  { t: "Proposta", d: "A gente lê, tira dúvidas pelo WhatsApp e envia valor e prazo por escrito." },
-  { t: "Desenvolvimento", d: "Com a proposta aprovada, começamos. Você vê o site tomando forma." },
-  { t: "Ajustes", d: "Você testa no seu celular e aponta o que mudar antes de publicar." },
+  { t: "Proposta", d: "A gente lê, tira as dúvidas e envia valor e prazo por escrito. Você responde pelo site." },
+  { t: "Desenvolvimento", d: "Com o contrato assinado e a primeira parcela paga, começamos." },
+  { t: "Ajustes", d: "Você testa o protótipo no seu celular, aponta o que mudar e aprova." },
   { t: "No ar", d: "Publicamos no nosso servidor ou entregamos os arquivos para a sua hospedagem." },
 ];
 
@@ -214,7 +214,7 @@ export const DUVIDAS = [
   { q: "Em quanto tempo fica pronto?", a: "O prazo vai escrito na proposta. Uma landing page é bem mais rápida do que uma loja ou um sistema. O que mais acelera é ter logo, fotos e informações em mãos." },
   { q: "Se eu escolher a mensalidade, o domínio é meu?", a: "Sim. O domínio é registrado no seu nome, nos dois formatos. Ele é o endereço do seu negócio e deve continuar com você." },
   { q: "Posso começar com a mensalidade e depois levar o site?", a: "Conte isso no briefing. As condições para levar o site para outra hospedagem vão escritas na proposta, antes de você fechar." },
-  { q: "Como funciona o pagamento?", a: "No site entregue, o valor é único. No site cuidado, há uma entrada do desenvolvimento e depois uma mensalidade. A forma de pagamento é combinada na proposta." },
+  { q: "Como funciona o pagamento?", a: "O valor do desenvolvimento é dividido em duas partes iguais: 50% para começar e 50% quando você aprova o protótipo. No site cuidado, a mensalidade começa depois que o site está no ar. Você acompanha e paga tudo pela sua área no site." },
   { q: "Já tenho um site. Vocês melhoram ou refazem?", a: "As duas coisas. Informe o endereço no briefing e a gente avalia qual caminho compensa." },
 ];
 

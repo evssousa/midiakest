@@ -99,15 +99,21 @@ async function gravarSenha(id: number, senha: string) {
   return abrir(id, c.versao);
 }
 
-export async function trocarSenha(request: Request, id: number, atual: string, nova: string): Promise<{ cookie: string } | { erro: string }> {
+/** Confere a senha de quem já está dentro (troca de senha, assinatura). Devolve o erro, ou null. */
+export async function conferirSenha(request: Request, id: number, atual: string): Promise<string | null> {
   const chave = `cliente:${clientIp(request)}`;
-  if (loginBlocked(chave)) return { erro: "Muitas tentativas. Espere 15 minutos." };
+  if (loginBlocked(chave)) return "Muitas tentativas. Espere 15 minutos.";
   const [c] = await linhas("SELECT senha_hash FROM clientes WHERE id = ?", [id]);
   if (!c || !(await verifyPassword(atual.slice(0, 200), c.senha_hash))) {
     registerFail(chave);
-    return { erro: "A senha atual não confere." };
+    return "A senha não confere.";
   }
-  return { cookie: await gravarSenha(id, nova) };
+  return null;
+}
+
+export async function trocarSenha(request: Request, id: number, atual: string, nova: string): Promise<{ cookie: string } | { erro: string }> {
+  const erro = await conferirSenha(request, id, atual);
+  return erro ? { erro } : { cookie: await gravarSenha(id, nova) };
 }
 
 // ───────────── Links de uso único ─────────────

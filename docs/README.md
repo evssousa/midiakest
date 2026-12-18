@@ -27,11 +27,19 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 - Situações do pedido, de quem é a vez e os textos que o cliente lê: `app/lib/pedidos.ts`.
 - `/cliente`: pedidos, recados, resposta ao protótipo, ajuda (chamados) e conta. Contas em `app/lib/cliente.server.ts`,
   conversas em `app/lib/conversa.server.ts`. Toda consulta do cliente filtra pelo id dele.
+- **Contratação** (`app/lib/contratacao.server.ts`): proposta → aceite → contrato → 1ª parcela → protótipo aprovado → 2ª parcela → entrega.
+  Cada passo grava o registro e muda a situação na mesma transação. Tela da agência: `/admin/briefing/:id/contratacao`.
+- `/admin/ajustes`: dados da agência, chave Pix e texto do contrato. A assinatura só libera sem `[DEFINIR` e com tudo preenchido
+  (`pendenciasContrato` em `app/lib/contrato.ts`). O contrato assinado guarda o texto exato, o SHA-256, a data, o IP e o navegador.
+- Pagamento: QR code e copia e cola do Pix gerados por nós (`app/lib/financeiro.ts`), com baixa manual no `/admin/financeiro`.
+  "Já paguei" só pede conferência. Cada cobrança também aceita um link de pagamento externo.
+- Mensalidades: criadas 10 dias antes de vencer, quando alguém abre um dos painéis (no máximo uma vez por hora). Sem tarefa agendada.
+- Pedido com contrato ou cobrança não pode ser apagado (o banco também impede).
 - A conta nasce de um link de uso único (`links_acesso`): no fim do briefing (7 dias) ou gerado no pedido, no `/admin`.
   Link de senha nova: `/admin/clientes`, ou por e-mail quando houver SMTP (`SMTP_*` e `BRIEFING_PARA`).
-- Testes com banco: `scripts/cliente.test.ts` só roda em banco com nome terminado em `_teste` (ele apaga as tabelas).
+- Testes com banco: `scripts/cliente.test.ts` e `contratacao.test.ts` só rodam em banco com nome terminado em `_teste` (o primeiro apaga as tabelas).
 - Links de anúncio: `/servicos/landing-page?utm_source=instagram&utm_campaign=nome-da-campanha`.
-- Rodar: `npm run dev`. Testes: `npm test`. Variáveis: `.env.example`.
+- Rodar: `npm run dev` (banco novo: `npm run db:migrate` antes). Testes: `npm test`. Variáveis: `.env.example`.
 
 ## Endereço provisório
 
@@ -50,13 +58,14 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 | Logo em vetor, ícones, imagem de compartilhamento, foto de perfil para redes | ✅ |
 | Endereço provisório na VPS: https://midiakest.189-24-17-85.sslip.io (fora do Google) | ✅ 2026-12-18, testado com o MariaDB |
 | Publicação definitiva (domínio próprio) | ⏳ depende do domínio |
-| Tudo dentro do site (área do cliente, pagamento, assistente) | Etapa 1 ✅ 2026-12-18 (simulação desligada até ter preços). Etapa 2 ✅ 2026-12-18 (conta, acompanhamento, protótipo, recados, chamados). Etapas 3 e 4 ⏳ |
+| Tudo dentro do site (área do cliente, pagamento, assistente) | Etapa 1 ✅ 2026-12-18 (simulação desligada até ter preços). Etapa 2 ✅ 2026-12-18 (conta, acompanhamento, protótipo, recados, chamados). Etapa 3 ✅ 2026-12-18 (proposta, contrato, parcelas, mensalidades; assinatura desligada até o contrato ficar pronto). Etapa 4 ⏳ |
 | Instagram e posts patrocinados | 💤 |
 
 ## Próximos passos
 
 1. Ajustes de visual e texto que o dono pedir (conferir no local e publicar no provisório).
-2. Etapa 3 de [plano-area-do-cliente.md](plano-area-do-cliente.md): proposta, contrato, parcelas e mensalidades. Depende das decisões do dono.
+2. Etapa 4 de [plano-area-do-cliente.md](plano-area-do-cliente.md): assistente com IA e retirada do WhatsApp. Antes, o dono escolhe a IA e aprova o texto de ajuda.
+   Confirmação automática de pagamento: quando o dono tiver conta no Asaas ou Mercado Pago.
 3. Quando o dono tiver o domínio: trocar os contatos de exemplo (`SITE` em `app/lib/site.ts`) e o domínio, criar
    repositório, banco e app no Coolify e testar o briefing em produção.
 4. Depois de 04/01, quando a Yone Jalecos voltar do recesso, conferir se a captura ainda é igual ao site no ar.
@@ -65,7 +74,9 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 
 ## Pendências suas
 
-- [ ] Responder às decisões que faltam no fim do plano da área do cliente (parcelas, provedor de pagamento, IA).
+- [ ] Preencher `/admin/ajustes`: nome, CPF ou CNPJ, endereço, cidade do foro e chave Pix.
+- [ ] Definir as regras marcadas com `[DEFINIR]` no contrato, pedir a revisão de um advogado e liberar a assinatura.
+- [ ] Escolher Asaas ou Mercado Pago, se quiser confirmação automática e cartão; e a IA do assistente (cota grátis ou paga).
 - [ ] Escolher o e-mail da agência, para os avisos e a recuperação de senha (sem ele, o painel gera os links).
 - [ ] Ver a nova versão e dizer o que mudar no visual e nos textos.
 - [ ] Comprar o domínio (`midiakest.com.br` é provisório; disponibilidade não conferida).

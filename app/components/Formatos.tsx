@@ -10,16 +10,20 @@ function Pagamento({ mensal }: { mensal: boolean }) {
       <div className="pago" aria-hidden="true">
         {mensal ? (
           <>
-            <i style={{ width: "24%", height: "60%" }} />
+            <i style={{ width: "13%", height: "60%" }} />
+            <i style={{ width: "13%", height: "60%" }} />
             {[0, 1, 2, 3, 4, 5].map((m) => (
               <i key={m} style={{ width: "8%", height: "24%" }} />
             ))}
           </>
         ) : (
-          <i style={{ width: "40%", height: "100%" }} />
+          <>
+            <i style={{ width: "30%", height: "90%" }} />
+            <i style={{ width: "30%", height: "90%" }} />
+          </>
         )}
       </div>
-      <p className="mt-3 text-[0.975rem] opacity-80">{mensal ? "Uma entrada no desenvolvimento, depois um valor por mês" : "Um pagamento pelo projeto, e acabou"}</p>
+      <p className="mt-3 text-[0.975rem] opacity-80">{mensal ? "Entrada em duas parcelas, depois um valor por mês" : "Duas parcelas, e acabou"}</p>
     </div>
   );
 }

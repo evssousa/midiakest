@@ -24,7 +24,7 @@ export function PainelEstimativa({ e, tipo, plano, detalhes, grande, compacto, t
         <>
           {plano !== "gestao" && (
             <div className={compacto ? "mt-3" : "mt-5"}>
-              <p className="text-nevoa">Site entregue, valor único</p>
+              <p className="text-nevoa">Site entregue, em duas parcelas</p>
               <p key={`e${e.entrega.de}${e.aberta}`} className={num}>
                 {faixa(e.entrega, e.aberta)}
               </p>

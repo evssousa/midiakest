@@ -7,6 +7,7 @@ import { Aviso, Campo, Conversa, Historico } from "~/components/Painel";
 import { requireAdmin } from "~/lib/auth.server";
 import { limpar, resumo } from "~/lib/briefing";
 import { linkConvite } from "~/lib/cliente.server";
+import { contratoDe, propostaAtual, temRegistroFinanceiro } from "~/lib/contratacao.server";
 import { enviarPrototipo, escrever, eventosDe, lerMensagens, mudarSituacao } from "~/lib/conversa.server";
 import { dataHora } from "~/lib/datas";
 import { avisarCliente, emailLigado } from "~/lib/email.server";
@@ -25,10 +26,11 @@ async function pedido(id: string) {
 export async function loader({ request, params }: Route.LoaderArgs) {
   await requireAdmin(request);
   const b = await pedido(params.id);
-  const [eventos, mensagens] = await Promise.all([eventosDe(b.id), lerMensagens({ briefing: b.id }, "agencia")]);
+  const [eventos, mensagens, proposta, contrato, registro] = await Promise.all([eventosDe(b.id), lerMensagens({ briefing: b.id }, "agencia"), propostaAtual(b.id), contratoDe(b.id), temRegistroFinanceiro(b.id)]);
   // Sem simulação gravada (estava desligada no envio), mostra a conta com a tabela de hoje.
   const hoje = b.estimativa ? null : calcular(limpar(b.respostas), await pegarPrecos());
-  return { b, eventos, mensagens, estimativa: b.estimativa ?? hoje, deHoje: !b.estimativa, prompt: montarPrompt(b.respostas), email: emailLigado() };
+  const contratacao = contrato ? "Contrato assinado." : proposta ? { enviada: "Proposta enviada, esperando a resposta.", aceita: "Proposta aceita. Falta assinar o contrato.", recusada: "O cliente pediu mudanças na proposta.", substituida: "" }[proposta.status] : "Nenhuma proposta enviada.";
+  return { b, eventos, mensagens, contratacao, registro, temProposta: Boolean(proposta), estimativa: b.estimativa ?? hoje, deHoje: !b.estimativa, prompt: montarPrompt(b.respostas), email: emailLigado() };
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
@@ -53,6 +55,11 @@ export async function action({ request, params }: Route.ActionArgs) {
       if (!ehSituacao(s)) return ruim("Escolha uma situação.");
       if (s === b.status) return ruim("O pedido já está nesta situação.");
       if (s === "feedback" && !b.prototipo) return ruim("Envie o link do protótipo no bloco abaixo: a situação muda sozinha.");
+      if (s === "proposta" || s === "assinatura") {
+        const p = await propostaAtual(b.id);
+        if (s === "proposta" && p?.status !== "enviada") return ruim("Envie a proposta em Contratação: a situação muda sozinha.");
+        if (s === "assinatura" && (p?.status !== "aceita" || (await contratoDe(b.id)))) return ruim("Esta situação começa quando o cliente aceita a proposta.");
+      }
       await mudarSituacao(b.id, s, "agencia", texto);
       void avisarCliente(b.email, `Pedido ${b.protocolo}: ${situacao(s).l}`, [situacao(s).txt, texto].filter(Boolean).join("\n\n"), caminho);
       return bom("Situação atualizada");
@@ -71,6 +78,7 @@ export async function action({ request, params }: Route.ActionArgs) {
       await gravarNotas(b.id, String(f.get("notas") ?? "").slice(0, 10_000));
       return bom("Salvo");
     case "apagar":
+      if (await temRegistroFinanceiro(b.id)) return ruim("Este pedido tem contrato ou cobranças e não pode ser apagado.");
       await apagarBriefing(b.id);
       return redirect("/admin");
   }
@@ -86,7 +94,7 @@ function numeroWhats(s: string) {
 }
 
 export default function Detalhe({ loaderData, actionData }: Route.ComponentProps) {
-  const { b, eventos, mensagens, estimativa, deHoje, prompt, email } = loaderData;
+  const { b, eventos, mensagens, contratacao, registro, temProposta, estimativa, deHoje, prompt, email } = loaderData;
   const ocupado = useNavigation().state !== "idle";
   const origem = Object.entries(b.origem).filter(([, v]) => v);
   const ola = `Olá, ${b.nome.split(" ")[0]}! Aqui é da Mídia Kest. Recebemos o seu briefing ${b.protocolo} e queremos conversar sobre o projeto.`;
@@ -128,6 +136,14 @@ export default function Detalhe({ loaderData, actionData }: Route.ComponentProps
           </div>
         </div>
         <aside className="grid min-w-0 content-start gap-10">
+          <div className="grid gap-4 border-2 border-preto p-6">
+            <h2 className="t3">Contratação</h2>
+            <p>{contratacao}</p>
+            <Link to={`/admin/briefing/${b.id}/contratacao`} className="btn btn-preto mx-1 justify-self-start">
+              {temProposta ? "Abrir contratação" : "Preparar proposta"}
+            </Link>
+          </div>
+
           <CopiarPrompt key={b.id} texto={prompt} />
 
           <Form key={`s${b.status}`} method="post" className="grid gap-5 border-t-2 border-preto pt-5">
@@ -234,11 +250,16 @@ export default function Detalhe({ loaderData, actionData }: Route.ComponentProps
               </dl>
             </div>
           )}
+          {registro ? (
+            <p className="text-cinza">Este pedido tem contrato ou cobranças. Por isso, não pode ser apagado.</p>
+          ) : (
           <Form method="post" onSubmit={(e) => !confirm(`Apagar o pedido de ${b.empresa}, com recados e histórico? Não dá para desfazer.`) && e.preventDefault()}>
             <button name="acao" value="apagar" className="py-2 font-semibold text-erro underline underline-offset-4">
               Apagar este pedido
             </button>
+            <Aviso {...de("apagar")} />
           </Form>
+          )}
         </aside>
       </div>
     </>

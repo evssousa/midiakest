@@ -2,6 +2,7 @@ import { Link, useSearchParams } from "react-router";
 import type { Route } from "./+types/lista";
 import { Novas } from "~/components/Painel";
 import { requireAdmin } from "~/lib/auth.server";
+import { lerContratacao } from "~/lib/contratacao.server";
 import { data, dataHora } from "~/lib/datas";
 import { nomeNoPainel, situacao } from "~/lib/pedidos";
 import { estimativaCurta } from "~/lib/precos";
@@ -11,7 +12,9 @@ import { listarBriefings } from "~/lib/store.server";
 export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
   const lista = await listarBriefings();
+  const esperando = lista.filter((b) => b.status === "assinatura").length;
   return {
+    semContrato: esperando > 0 && !(await lerContratacao()).liberado ? esperando : 0,
     lista: lista.map(({ id, status, nome, empresa, tipo, plano, criadoEm, origem, estimativa, novas }) => ({
       id, status, nome, empresa, tipo, criadoEm, novas,
       valor: estimativa ? estimativaCurta(estimativa, plano) : "",
@@ -36,6 +39,15 @@ export default function Lista({ loaderData }: Route.ComponentProps) {
   return (
     <>
       <h1 className="t2">Pedidos</h1>
+      {loaderData.semContrato > 0 && (
+        <p className="mt-6 max-w-[48rem] border-l-8 border-erro bg-menta p-4">
+          {loaderData.semContrato === 1 ? "Um cliente aceitou a proposta e espera o contrato." : `${loaderData.semContrato} clientes aceitaram a proposta e esperam o contrato.`} Complete os dados e libere a assinatura em{" "}
+          <Link to="/admin/ajustes" className="ligacao">
+            Ajustes
+          </Link>
+          .
+        </p>
+      )}
       <nav aria-label="Filtrar pedidos" className="mt-6 flex flex-wrap gap-2">
         {FILTROS.map((f) => (
           <Link key={f.id} to={f.id ? `?ver=${f.id}` : "/admin"} aria-current={f === filtro ? "page" : undefined} className={`border-2 border-preto px-4 py-2 font-semibold ${f === filtro ? "bg-preto text-white" : "hover:bg-menta"}`}>

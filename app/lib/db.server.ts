@@ -1,5 +1,6 @@
 // Conexão com o MariaDB (DB_NAME/DB_USER). Datas entram e saem em UTC.
-import mysql, { type Pool, type ResultSetHeader, type RowDataPacket } from "mysql2/promise";
+import { AsyncLocalStorage } from "node:async_hooks";
+import mysql, { type Pool, type PoolConnection, type ResultSetHeader, type RowDataPacket } from "mysql2/promise";
 
 export const temBanco = () => Boolean(process.env.DB_NAME && process.env.DB_USER);
 
@@ -19,7 +20,27 @@ export function db() {
   }));
 }
 
+const emCurso = new AsyncLocalStorage<PoolConnection>();
+/** Tudo o que `linhas` e `muda` fizerem dentro da função vale junto ou não vale. Dentro de outra transação, entra nela. */
+export async function transacao<T>(fn: () => Promise<T>): Promise<T> {
+  if (emCurso.getStore()) return fn();
+  const c = await db().getConnection();
+  try {
+    // Cada leitura vê o que já foi gravado: dois cliques ao mesmo tempo esperam um pelo outro em vez de dar erro.
+    await c.query("SET TRANSACTION ISOLATION LEVEL READ COMMITTED");
+    await c.beginTransaction();
+    const r = await emCurso.run(c, fn);
+    await c.commit();
+    return r;
+  } catch (e) {
+    await c.rollback();
+    throw e;
+  } finally {
+    c.release();
+  }
+}
+
 type Valor = string | number | null;
-export const linhas = async (sql: string, v: Valor[] = []) => (await db().query<RowDataPacket[]>(sql, v))[0];
-export const muda = async (sql: string, v: Valor[] = []) => (await db().query<ResultSetHeader>(sql, v))[0];
+export const linhas = async (sql: string, v: Valor[] = []) => (await (emCurso.getStore() ?? db()).query<RowDataPacket[]>(sql, v))[0];
+export const muda = async (sql: string, v: Valor[] = []) => (await (emCurso.getStore() ?? db()).query<ResultSetHeader>(sql, v))[0];
 export const iso = (d: unknown) => `${String(d).replace(" ", "T")}Z`;

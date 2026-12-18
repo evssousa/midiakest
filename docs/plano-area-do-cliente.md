@@ -1,6 +1,6 @@
 # Plano: tudo dentro do site
 
-Pedido do dono em 2026-12-18. **Status: etapa 1 feita em 2026-12-18; etapa 2 feita em 2026-12-18; etapas 3 e 4 não começaram.**
+Pedido do dono em 2026-12-18. **Status: etapa 1 feita em 2026-12-18; etapa 2 feita em 2026-12-18; etapa 3 feita em 2026-12-18 (Pix com baixa manual); etapa 4 não começou.**
 
 Objetivo: o cliente simula o preço, faz o briefing, aprova a proposta, assina, paga, vê o protótipo e pede ajuda sem sair
 do site. A agência recebe o pedido já filtrado e só entra quando precisa de uma pessoa.
@@ -28,6 +28,7 @@ do site. A agência recebe o pedido já filtrado e só entra quando precisa de u
 | Aguardando seu feedback | Cliente | o protótipo é enviado |
 | Em ajustes | Agência | o cliente pede mudanças |
 | Aguardando 2ª parcela | Cliente | o protótipo é aprovado |
+| Preparando a entrega | Agência | a 2ª parcela é confirmada |
 | Concluído (no ar ou entregue) | - | a agência publica ou entrega |
 | Pausado / Cancelado | - | a agência marca, com motivo |
 
@@ -101,7 +102,7 @@ A etapa 4 fica por último porque, sem chamados (etapa 2), o assistente não ter
 ## Parte técnica
 
 - Etapas 1 e 2: `configuracoes`, `clientes`, `pedido_eventos`, `chamados`, `mensagens` (recados e chamados), `links_acesso`. O
-  pedido é o próprio briefing (`cliente_id`, `status`, `prototipo_url`). Etapa 3: `propostas`, `contratos`, `cobrancas`, `assinaturas`, `avisos_pagamento`.
+  pedido é o próprio briefing (`cliente_id`, `status`, `prototipo_url`). Etapa 3: `propostas`, `contratos`, `cobrancas`, `assinaturas`. Com o provedor, entra `avisos_pagamento`.
 - Briefings atuais continuam valendo; a conta é ligada ao briefing só por link de uso único, nunca por e-mail igual.
 - Toda consulta do `/cliente` filtra pelo dono da sessão; teste automático tenta abrir pedido de outra pessoa.
 - Senha com `scrypt`, limite de tentativas, sessão em cookie `HttpOnly`. Login do cliente separado do login da agência.
@@ -113,6 +114,7 @@ A etapa 4 fica por último porque, sem chamados (etapa 2), o assistente não ter
 
 Já decidido: caminho aprovado e preço simulado visível para todos (2026-12-18).
 
-1. Parcelas: 50% para começar e 50% na aprovação do protótipo? E no site cuidado, a entrada também se divide?
-2. Provedor de pagamento, e se a conta será em CPF ou CNPJ.
-3. IA do assistente: cota grátis (como no animeprofile) ou paga.
+Parcelas 50% e 50%, com a entrada do site cuidado também dividida (2026-12-18).
+
+1. Provedor de pagamento (confirmação automática, boleto e cartão), e se a conta será em CPF ou CNPJ.
+2. IA do assistente: cota grátis (como no animeprofile) ou paga.

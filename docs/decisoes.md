@@ -19,3 +19,8 @@
 | 2026-12-18 | Simulação é conta fixa; recurso sem preço ou complexo fica fora da conta e o valor vira "a partir de" | Nunca prometer um valor que a agência não definiu |
 | 2026-12-18 | A conta do cliente nasce de um link de uso único, e não da confirmação do e-mail | Ainda não há e-mail da agência; assim ninguém vê um pedido só por digitar o e-mail de outra pessoa |
 | 2026-12-18 | Saiu o modo arquivo (`data/briefings.json`): tudo no MariaDB | Contas, recados e chamados dependem de relações entre tabelas; manter dois modos esconderia erros |
+| 2026-12-18 | Parcelas de 50% para começar e 50% na aprovação do protótipo | Decisão do dono. No site cuidado, a divisão vale para a entrada |
+| 2026-12-18 | Pix gerado pelo próprio site, com baixa manual; sem provedor por enquanto | O provedor ainda não foi escolhido. Não tem custo nem cadastro, e a confirmação automática entra depois sem refazer as telas |
+| 2026-12-18 | O modelo de contrato traz trechos `[DEFINIR]` que bloqueiam a assinatura | Multa, cancelamento e direitos sobre o projeto são escolhas do dono e precisam de advogado: o site não inventa |
+| 2026-12-18 | Assinar exige a senha, e o site recusa se o texto mudou depois que a página abriu | A prova precisa ser do texto que a pessoa leu |
+| 2026-12-18 | O site não sai do ar nem bloqueia nada por atraso | A agência decide caso a caso |

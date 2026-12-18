@@ -2,13 +2,16 @@ import { Link, Outlet } from "react-router";
 import type { Route } from "./+types/layout";
 import { CabecalhoPainel } from "~/components/Painel";
 import { exigirCliente } from "~/lib/cliente.server";
+import { cobrancasDoCliente, garantirMensalidades } from "~/lib/contratacao.server";
 import { chamadosDoCliente } from "~/lib/conversa.server";
 
 export const meta = () => [{ title: "Área do cliente | Mídia Kest" }, { name: "robots", content: "noindex, nofollow" }];
 
 export async function loader({ request }: Route.LoaderArgs) {
   const c = await exigirCliente(request);
-  return { ajuda: (await chamadosDoCliente(c.id)).filter((h) => h.novas).length };
+  await garantirMensalidades();
+  const [chamados, cobrancas] = await Promise.all([chamadosDoCliente(c.id), cobrancasDoCliente(c.id)]);
+  return { ajuda: chamados.filter((h) => h.novas).length, pagar: cobrancas.filter((x) => x.status === "aberta" && !x.informadoEm).length };
 }
 
 export default function ClienteLayout({ loaderData }: Route.ComponentProps) {
@@ -20,6 +23,7 @@ export default function ClienteLayout({ loaderData }: Route.ComponentProps) {
         sair="/cliente/sair"
         menu={[
           { to: "/cliente", l: "Pedidos" },
+          { to: "/cliente/financeiro", l: "Financeiro", n: loaderData.pagar },
           { to: "/cliente/ajuda", l: "Ajuda", n: loaderData.ajuda },
           { to: "/cliente/conta", l: "Conta" },
         ]}

@@ -1,0 +1,350 @@
+// Proposta, contrato, cobranças e mensalidade de um pedido.
+import { useState } from "react";
+import { data as resposta, Form, Link, useNavigation } from "react-router";
+import type { Route } from "./+types/contratacao";
+import { AcoesCobranca } from "~/components/AcoesCobranca";
+import { LinhaCobranca, ProvaAssinatura, ResumoProposta, TextoContrato } from "~/components/Contratacao";
+import { Aviso, Campo } from "~/components/Painel";
+import { requireAdmin, sameOrigin } from "~/lib/auth.server";
+import {
+  assinaturaDe,
+  cancelarCobranca,
+  cobrancaAvulsa,
+  cobrancasDoPedido,
+  confirmarPagamento,
+  contratoDe,
+  dadosLegais,
+  enviarProposta,
+  garantirMensalidades,
+  gravarAssinatura,
+  lerContratacao,
+  ligarPagamento,
+  novoCodigo,
+  pararAssinatura,
+  propostaAtual,
+  reabrirCobranca,
+} from "~/lib/contratacao.server";
+import { montarContrato, validadeLegivel } from "~/lib/contrato";
+import { avisarCliente } from "~/lib/email.server";
+import { dataCurta, ehData, FORMAS, hoje, maisDias } from "~/lib/financeiro";
+import { nomeNoPainel, urlPrototipo } from "~/lib/pedidos";
+import { lerReais, reais } from "~/lib/precos";
+import { RECURSOS } from "~/lib/recursos";
+import { TIPO_LABEL, type TipoId } from "~/lib/site";
+import { pegarBriefing, type Briefing } from "~/lib/store.server";
+
+async function pedido(id: string) {
+  const b = await pegarBriefing(Number(id) || 0);
+  if (!b) throw resposta(null, { status: 404 });
+  return b;
+}
+
+/** Ponto de partida do escopo: o que o cliente marcou no briefing. */
+function escopoInicial(b: Briefing) {
+  const lista = (k: string) => (Array.isArray(b.respostas[k]) ? (b.respostas[k] as string[]) : []);
+  const l: string[] = [TIPO_LABEL[b.tipo as TipoId] ?? ""];
+  if (lista("paginas").length) l.push(`Páginas: ${lista("paginas").join(", ")}`);
+  for (const r of RECURSOS) if (lista("recursos").includes(r.v)) l.push(r.l);
+  return l
+    .filter(Boolean)
+    .map((x) => `- ${x}`)
+    .join("\n");
+}
+
+export async function loader({ request, params }: Route.LoaderArgs) {
+  await requireAdmin(request);
+  const b = await pedido(params.id);
+  await garantirMensalidades();
+  const [proposta, contrato, cobrancas, mensalidade, c, dados] = await Promise.all([propostaAtual(b.id), contratoDe(b.id), cobrancasDoPedido(b.id), assinaturaDe(b.id), lerContratacao(), b.clienteId ? dadosLegais(b.clienteId) : null]);
+  const plano: "entrega" | "gestao" = proposta?.plano ?? (b.plano === "gestao" ? "gestao" : "entrega");
+  const e = b.estimativa;
+  const previa =
+    proposta && !contrato
+      ? montarContrato(c, { ...proposta, protocolo: b.protocolo, cliente: { nome: dados?.nome ?? "[nome do cliente]", documento: dados?.documento ?? "", endereco: dados?.endereco ?? "[endereço do cliente]", email: b.email } })
+      : "";
+  return {
+    b: { id: b.id, empresa: b.empresa, protocolo: b.protocolo, status: b.status, temConta: Boolean(b.clienteId) },
+    proposta,
+    contrato,
+    cobrancas,
+    mensalidade,
+    previa,
+    liberado: c.liberado,
+    temPix: Boolean(c.pixChave),
+    hoje: hoje(),
+    codigo: novoCodigo(),
+    inicial: {
+      plano,
+      escopo: proposta?.escopo ?? escopoInicial(b),
+      prazo: proposta?.prazo ?? "",
+      valor: proposta?.valor ?? (e ? (plano === "gestao" ? e.gestao.de : e.entrega.de) : null),
+      mensal: proposta?.mensal || (e?.gestao.mensal ?? null),
+      validade: maisDias(hoje(), 15),
+    },
+    proximoMes: maisDias(`${hoje().slice(0, 7)}-28`, 5).slice(0, 7),
+  };
+}
+
+export async function action({ request, params }: Route.ActionArgs) {
+  await requireAdmin(request);
+  if (!sameOrigin(request)) throw resposta(null, { status: 403 });
+  const b = await pedido(params.id);
+  const f = await request.formData();
+  const acao = String(f.get("acao"));
+  const s = (k: string, max = 200) => String(f.get(k) ?? "").trim().slice(0, max);
+  const id = Number(f.get("cobranca")) || 0;
+  const bom = (ok: string) => resposta({ acao, ok, erro: "" });
+  const ruim = (erro: string) => resposta({ acao, ok: "", erro }, { status: 400 });
+  const antiga = () => ruim("Esta cobrança já mudou. Atualize a página.");
+  const caminho = `/cliente/pedido/${b.protocolo}`;
+
+  switch (acao) {
+    case "proposta": {
+      const plano = s("plano") === "gestao" ? "gestao" : "entrega";
+      const escopo = s("escopo", 8000).replace(/\r\n/g, "\n");
+      const prazo = s("prazo");
+      const valor = lerReais(s("valor", 30));
+      const mensal = plano === "gestao" ? lerReais(s("mensal", 30)) : 0;
+      const validade = s("validade", 10);
+      if (!escopo) return ruim("Descreva o que será feito.");
+      if (!valor) return ruim("Confira o valor do desenvolvimento. Exemplo: 1.500,00");
+      if (mensal === undefined || mensal === null || (plano === "gestao" && !mensal)) return ruim("No site cuidado, informe a mensalidade. Exemplo: 120,00");
+      if (!prazo) return ruim("Escreva o prazo.");
+      if (!ehData(validade) || validade < hoje()) return ruim("A validade precisa ser hoje ou uma data futura.");
+      if (!(await enviarProposta(b.id, { plano, escopo, prazo, valor, mensal, validade }))) return ruim("O contrato deste pedido já foi assinado. A proposta não muda mais.");
+      void avisarCliente(b.email, `A proposta do pedido ${b.protocolo} chegou`, `A proposta está pronta para você ler e responder. Ela vale até ${dataCurta(validade)}.`, caminho);
+      return bom("Proposta enviada");
+    }
+    case "avulsa": {
+      const descricao = s("descricao", 160);
+      const valor = lerReais(s("valor", 30));
+      const vencimento = s("vencimento", 10);
+      if (!descricao) return ruim("Escreva do que é a cobrança.");
+      if (!valor) return ruim("Confira o valor. Exemplo: 150,00");
+      if (!ehData(vencimento) || vencimento < hoje()) return ruim("O vencimento precisa ser hoje ou uma data futura.");
+      const codigo = s("codigo", 16);
+      if (!/^[0-9a-f]{16}$/.test(codigo)) return ruim("Atualize a página e tente de novo.");
+      await cobrancaAvulsa(b.id, codigo, { descricao, valor, vencimento });
+      void avisarCliente(b.email, `Nova cobrança no pedido ${b.protocolo}`, `${descricao}: ${reais(valor)}, com vencimento em ${dataCurta(vencimento)}.`, "/cliente/financeiro");
+      return bom("Cobrança criada");
+    }
+    case "confirmar": {
+      const forma = s("forma", 30);
+      if (!FORMAS.includes(forma)) return ruim("Escolha a forma de pagamento.");
+      if (!(await confirmarPagamento(id, b.id, forma))) return antiga();
+      void avisarCliente(b.email, `Pagamento confirmado: ${b.protocolo}`, "Recebemos o seu pagamento. Obrigado!", caminho);
+      return bom("Pagamento confirmado");
+    }
+    case "reabrir":
+      return (await reabrirCobranca(id, b.id)) ? bom("Cobrança reaberta") : antiga();
+    case "cancelar":
+      return (await cancelarCobranca(id, b.id)) ? bom("Cobrança cancelada") : antiga();
+    case "link": {
+      const link = s("link", 500);
+      const url = link ? urlPrototipo(link) : null;
+      if (link && !url) return ruim("Use um endereço completo, começando com https://");
+      await ligarPagamento(id, b.id, url);
+      return bom("Link salvo");
+    }
+    case "mensalidade": {
+      const valor = lerReais(s("valor", 30));
+      const dia = Number(s("dia", 2));
+      const inicio = s("inicio", 7);
+      if (!valor) return ruim("Confira o valor da mensalidade. Exemplo: 120,00");
+      if (!Number.isInteger(dia) || dia < 1 || dia > 28) return ruim("O dia do vencimento vai de 1 a 28.");
+      if (!ehData(`${inicio}-01`)) return ruim("Escolha o primeiro mês.");
+      const atual = await assinaturaDe(b.id);
+      // Um mês que já passou criaria cobranças atrasadas de uma vez só.
+      if (inicio < hoje().slice(0, 7) && !(atual?.ativa && atual.inicio === inicio)) return ruim("O primeiro mês não pode ser um mês que já passou.");
+      await gravarAssinatura(b.id, { valor, dia, inicio });
+      return bom("Mensalidade salva");
+    }
+    case "parar":
+      await pararAssinatura(b.id);
+      return bom("Mensalidade parada");
+  }
+  throw resposta(null, { status: 400 });
+}
+
+const campo = (c: number | null) => (c === null ? "" : (c / 100).toLocaleString("pt-BR", { minimumFractionDigits: c % 100 ? 2 : 0 }));
+const STATUS = { enviada: "Esperando a resposta do cliente", aceita: "Aceita pelo cliente", recusada: "O cliente pediu mudanças", substituida: "Trocada por outra" };
+const ABRE = "py-2 font-semibold underline underline-offset-4";
+
+function NovaProposta({ inicial, outra, erro, ocupado }: { inicial: Route.ComponentProps["loaderData"]["inicial"]; outra: boolean; erro?: string; ocupado: boolean }) {
+  const [gestao, setGestao] = useState(inicial.plano === "gestao");
+  return (
+    <details open={!outra || Boolean(erro) || undefined} className="mt-6">
+      <summary className={ABRE}>{outra ? "Enviar outra proposta no lugar desta" : "Nova proposta"}</summary>
+      <Form method="post" className="mt-5 grid gap-6 sm:grid-cols-2" noValidate>
+        <fieldset className="sm:col-span-2">
+          <legend className="mb-2 font-semibold">Formato</legend>
+          <div className="flex flex-wrap gap-3">
+            {(["entrega", "gestao"] as const).map((v) => (
+              <label key={v} className="escolha">
+                <input type="radio" name="plano" value={v} defaultChecked={inicial.plano === v} onChange={() => setGestao(v === "gestao")} />
+                {v === "gestao" ? "Site cuidado" : "Site entregue"}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <label className="sm:col-span-2">
+          <span className="mb-2 block font-semibold">O que será feito</span>
+          <textarea name="escopo" defaultValue={inicial.escopo} maxLength={8000} rows={8} className="entrada" />
+          <span className="mt-1.5 block text-[0.95rem] text-cinza">Entra no contrato. O que não estiver aqui vira orçamento à parte.</span>
+        </label>
+        <Campo rotulo={gestao ? "Entrada pelo desenvolvimento" : "Valor do desenvolvimento"} name="valor" inputMode="decimal" autoComplete="off" defaultValue={campo(inicial.valor)} placeholder="1.500,00" ajuda="Dividido em 50% para começar e 50% na aprovação do protótipo." />
+        {gestao && <Campo rotulo="Mensalidade" name="mensal" inputMode="decimal" autoComplete="off" defaultValue={campo(inicial.mensal)} placeholder="120,00" ajuda="Começa depois da publicação." />}
+        <Campo className="sm:col-span-2" rotulo="Prazo" name="prazo" defaultValue={inicial.prazo} maxLength={200} placeholder="Quando sai o protótipo e quando o site é publicado" />
+        <Campo rotulo="A proposta vale até" name="validade" type="date" defaultValue={inicial.validade} />
+        <div className="flex flex-wrap items-center gap-5 pl-1 sm:col-span-2">
+          <button name="acao" value="proposta" className="btn btn-preto" disabled={ocupado}>
+            Enviar proposta
+          </button>
+          <Aviso erro={erro} />
+        </div>
+      </Form>
+    </details>
+  );
+}
+
+export default function TelaContratacao({ loaderData, actionData }: Route.ComponentProps) {
+  const { b, proposta, contrato, cobrancas, mensalidade, previa, liberado, temPix, inicial, proximoMes } = loaderData;
+  const ocupado = useNavigation().state !== "idle";
+  const de = (acao: string): { erro?: string; ok?: string } => (!ocupado && actionData?.acao === acao ? { erro: actionData.erro, ok: actionData.ok } : {});
+  const vencida = proposta?.status === "enviada" && proposta.validade < loaderData.hoje;
+  return (
+    <>
+      <Link to={`/admin/briefing/${b.id}`} className="ligacao">
+        Voltar para o pedido
+      </Link>
+      <h1 className="t2 mt-5">Contratação</h1>
+      <p className="mt-3 break-words text-cinza">
+        {b.empresa}, protocolo {b.protocolo}. Situação: {nomeNoPainel(b.status)}.
+      </p>
+      {!b.temConta && <p className="mt-5 max-w-[46rem] border-l-8 border-verde bg-menta p-4">O cliente ainda não tem conta. Gere o link de acesso no pedido para ele ver a proposta.</p>}
+
+      <div className="mt-12 grid max-w-[64rem] gap-16">
+        <section>
+          <h2 className="t3">Proposta</h2>
+          {proposta && (
+            <div className="mt-5 bg-menta p-6">
+              <p className="mb-6 font-semibold">
+                {STATUS[proposta.status]}
+                {proposta.status === "enviada" && (vencida ? `. Venceu em ${validadeLegivel(proposta)}: envie outra` : `. Vale até ${validadeLegivel(proposta)}`)}
+              </p>
+              <ResumoProposta p={proposta} />
+            </div>
+          )}
+          {!contrato && <NovaProposta key={proposta?.id ?? 0} inicial={inicial} outra={Boolean(proposta)} erro={de("proposta").erro} ocupado={ocupado} />}
+          <Aviso ok={de("proposta").ok} />
+        </section>
+
+        <section>
+          <h2 className="t3">Contrato</h2>
+          {contrato ? (
+            <>
+              <p className="mt-3">Assinado por {contrato.nome}.</p>
+              <details className="mt-4">
+                <summary className={ABRE}>Ler o contrato assinado</summary>
+                <div className="mt-5 border-2 border-linha p-6">
+                  <TextoContrato texto={contrato.texto} />
+                  <ProvaAssinatura c={contrato} />
+                </div>
+              </details>
+            </>
+          ) : (
+            <>
+              {liberado ? (
+                <p className="mt-3">O contrato aparece para o cliente assim que ele aceitar a proposta.</p>
+              ) : (
+                <p className="mt-3 max-w-[46rem]">
+                  A assinatura está desligada. O cliente pode aceitar a proposta, mas só assina depois que você completar e liberar o contrato em{" "}
+                  <Link to="/admin/ajustes" className="ligacao">
+                    Ajustes
+                  </Link>
+                  .
+                </p>
+              )}
+              {previa && (
+                <details className="mt-4">
+                  <summary className={ABRE}>Ver como o contrato fica neste pedido</summary>
+                  <div className="mt-5 border-2 border-linha p-6">
+                    <TextoContrato texto={previa} />
+                  </div>
+                </details>
+              )}
+            </>
+          )}
+        </section>
+
+        <section>
+          <h2 className="t3">Cobranças</h2>
+          {!temPix && (
+            <p className="mt-4 max-w-[46rem] border-l-8 border-erro bg-menta p-4">
+              Sem chave Pix, o cliente não vê como pagar. Cadastre em{" "}
+              <Link to="/admin/ajustes" className="ligacao">
+                Ajustes
+              </Link>{" "}
+              ou coloque um link de pagamento em cada cobrança.
+            </p>
+          )}
+          {cobrancas.length ? (
+            <ul className="mt-4 border-t-2 border-preto">
+              {cobrancas.map((c) => (
+                <LinhaCobranca key={`${c.id}${c.status}`} c={c}>
+                  <AcoesCobranca c={c} />
+                </LinhaCobranca>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-3 max-w-[46rem] text-cinza">Nenhuma ainda. A primeira parcela nasce quando o cliente assina, e a segunda quando ele aprova o protótipo.</p>
+          )}
+          <details className="mt-5" open={Boolean(de("avulsa").erro) || undefined}>
+            <summary className={ABRE}>Criar cobrança avulsa</summary>
+            <Form key={cobrancas.length} method="post" className="mt-5 grid gap-6 sm:grid-cols-2" noValidate>
+              <input type="hidden" name="codigo" value={loaderData.codigo} />
+              <Campo className="sm:col-span-2" rotulo="Do que é" name="descricao" maxLength={160} placeholder="Ex.: página extra de promoções" />
+              <Campo rotulo="Valor" name="valor" inputMode="decimal" autoComplete="off" placeholder="150,00" />
+              <Campo rotulo="Vencimento" name="vencimento" type="date" />
+              <div className="flex flex-wrap items-center gap-5 pl-1 sm:col-span-2">
+                <button name="acao" value="avulsa" className="btn btn-preto" disabled={ocupado}>
+                  Criar cobrança
+                </button>
+                <Aviso erro={de("avulsa").erro} />
+              </div>
+            </Form>
+          </details>
+          <Aviso ok={de("avulsa").ok} />
+        </section>
+
+        <section>
+          <h2 className="t3">Mensalidade</h2>
+          <p className="mt-3 max-w-[46rem] text-cinza">
+            {mensalidade?.ativa
+              ? `Ligada: ${reais(mensalidade.valor)}, todo dia ${mensalidade.dia}. Cada cobrança aparece para o cliente 10 dias antes de vencer. Mudanças valem para as próximas.`
+              : mensalidade
+                ? "Parada. As cobranças já criadas continuam na lista acima."
+                : "Ligue quando o site estiver publicado. Cada cobrança aparece para o cliente 10 dias antes de vencer."}
+          </p>
+          <Form key={JSON.stringify(mensalidade)} method="post" className="mt-5 grid gap-6 sm:grid-cols-3" noValidate>
+            <Campo rotulo="Valor por mês" name="valor" inputMode="decimal" autoComplete="off" defaultValue={campo(mensalidade?.valor ?? (proposta?.mensal || null))} placeholder="120,00" />
+            <Campo rotulo="Dia do vencimento" name="dia" type="number" min={1} max={28} defaultValue={mensalidade?.dia ?? 10} />
+            <Campo rotulo="Primeiro mês" name="inicio" type="month" defaultValue={mensalidade?.ativa ? mensalidade.inicio : proximoMes} placeholder="AAAA-MM" />
+            <div className="flex flex-wrap items-center gap-6 pl-1 sm:col-span-3">
+              <button name="acao" value="mensalidade" className="btn btn-preto" disabled={ocupado}>
+                {mensalidade?.ativa ? "Salvar mensalidade" : "Ligar mensalidade"}
+              </button>
+              {mensalidade?.ativa && (
+                <button name="acao" value="parar" className={`${ABRE} text-erro`} disabled={ocupado} onClick={(e) => !confirm("Parar de criar novas mensalidades?") && e.preventDefault()}>
+                  Parar mensalidade
+                </button>
+              )}
+              <Aviso {...de("mensalidade")} />
+              <Aviso {...de("parar")} />
+            </div>
+          </Form>
+        </section>
+      </div>
+    </>
+  );
+}

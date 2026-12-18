@@ -12,15 +12,21 @@ export default function Termos() {
       <div className="caixa texto py-16">
         <h2 className="!mt-0">Briefing e proposta</h2>
         <p>O briefing é um pedido de orçamento. Enviar não gera cobrança nem obriga nenhuma das partes a fechar negócio.</p>
-        <p>A partir dele, enviamos uma proposta com o que será feito, o valor, o prazo e a forma de pagamento. O serviço começa depois que a proposta é aprovada por escrito. Se a proposta disser algo diferente desta página, vale a proposta.</p>
+        <p>A partir dele, enviamos uma proposta com o que será feito, o valor, o prazo e a forma de pagamento. Você aceita a proposta ou pede mudanças pela área do cliente. Aceitar não gera cobrança.</p>
+
+        <h2>Contrato e assinatura</h2>
+        <p>Depois do aceite, você lê o contrato e assina na própria área do cliente, confirmando a sua senha. Guardamos o texto assinado, a data e a hora, a conta, o endereço IP e o navegador, e a cópia fica disponível para você. Se o contrato disser algo diferente desta página, vale o contrato.</p>
+
+        <h2>Pagamento</h2>
+        <p>O valor do desenvolvimento é dividido em duas partes iguais: 50% para começar e 50% na aprovação do protótipo. O trabalho começa quando a primeira parcela é confirmada. No site cuidado, a mensalidade começa depois da publicação.</p>
 
         <h2>Formatos de contratação</h2>
         <ul>
           <li>
-            <strong>Site entregue:</strong> valor único pelo projeto. Você recebe os arquivos do site e cuida da hospedagem. Suporte depois da entrega é contratado à parte.
+            <strong>Site entregue:</strong> valor único pelo projeto, em duas parcelas. Você recebe os arquivos do site e cuida da hospedagem. Suporte depois da entrega é contratado à parte.
           </li>
           <li>
-            <strong>Site cuidado:</strong> entrada pelo desenvolvimento e mensalidade. O site fica no nosso servidor, com suporte. O que a mensalidade cobre, e as condições para cancelar ou levar o site para outra hospedagem, vão escritos na proposta.
+            <strong>Site cuidado:</strong> entrada pelo desenvolvimento, em duas parcelas, e mensalidade. O site fica no nosso servidor, com suporte. O que a mensalidade cobre, e as condições para cancelar ou levar o site para outra hospedagem, vão escritos no contrato.
           </li>
         </ul>
 
