@@ -1,6 +1,6 @@
 # Plano: tudo dentro do site
 
-Pedido do dono em 2026-12-18. **Status: etapa 1 feita em 2026-12-18; etapa 2 programada, falta testar com o banco e publicar.**
+Pedido do dono em 2026-12-18. **Status: etapa 1 feita em 2026-12-18; etapa 2 feita em 2026-12-18; etapas 3 e 4 não começaram.**
 
 Objetivo: o cliente simula o preço, faz o briefing, aprova a proposta, assina, paga, vê o protótipo e pede ajuda sem sair
 do site. A agência recebe o pedido já filtrado e só entra quando precisa de uma pessoa.

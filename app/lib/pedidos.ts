@@ -30,6 +30,9 @@ export type SituacaoId = keyof typeof SITUACOES;
 export const ehSituacao = (s: string): s is SituacaoId => Object.hasOwn(SITUACOES, s);
 export const situacao = (s: string): Situacao => (ehSituacao(s) ? SITUACOES[s] : { l: s, vez: null, txt: "", etapa: -1 });
 
+/** Nome da situação no painel da agência, onde "seu feedback" confundiria. */
+export const nomeNoPainel = (s: string) => (s === "feedback" ? "Aguardando o cliente avaliar" : situacao(s).l);
+
 export const CHAMADO = { aberto: "Aguardando resposta", respondido: "Respondido", resolvido: "Resolvido" } as const;
 export type ChamadoStatus = keyof typeof CHAMADO;
 

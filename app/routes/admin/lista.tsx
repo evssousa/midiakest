@@ -3,7 +3,7 @@ import type { Route } from "./+types/lista";
 import { Novas } from "~/components/Painel";
 import { requireAdmin } from "~/lib/auth.server";
 import { data, dataHora } from "~/lib/datas";
-import { situacao } from "~/lib/pedidos";
+import { nomeNoPainel, situacao } from "~/lib/pedidos";
 import { estimativaCurta } from "~/lib/precos";
 import { TIPO_LABEL, type TipoId } from "~/lib/site";
 import { listarBriefings } from "~/lib/store.server";
@@ -65,7 +65,7 @@ export default function Lista({ loaderData }: Route.ComponentProps) {
                 <time dateTime={b.criadoEm} title={dataHora(b.criadoEm)} className="text-cinza">
                   {data(b.criadoEm)}
                 </time>
-                <span className={`justify-self-start px-3 py-1 font-semibold ${situacao(b.status).vez === "agencia" ? "bg-verde" : "bg-menta"}`}>{situacao(b.status).l}</span>
+                <span className={`justify-self-start px-3 py-1 font-semibold ${situacao(b.status).vez === "agencia" ? "bg-verde" : "bg-menta"}`}>{nomeNoPainel(b.status)}</span>
               </Link>
             </li>
           ))}

@@ -50,13 +50,13 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 | Logo em vetor, ícones, imagem de compartilhamento, foto de perfil para redes | ✅ |
 | Endereço provisório na VPS: https://midiakest.189-24-17-85.sslip.io (fora do Google) | ✅ 2026-12-18, testado com o MariaDB |
 | Publicação definitiva (domínio próprio) | ⏳ depende do domínio |
-| Tudo dentro do site (área do cliente, pagamento, assistente) | Etapa 1 ✅ 2026-12-18 (simulação desligada até ter preços). Etapa 2 programada, falta testar com o banco e publicar. Etapas 3 e 4 ⏳ |
+| Tudo dentro do site (área do cliente, pagamento, assistente) | Etapa 1 ✅ 2026-12-18 (simulação desligada até ter preços). Etapa 2 ✅ 2026-12-18 (conta, acompanhamento, protótipo, recados, chamados). Etapas 3 e 4 ⏳ |
 | Instagram e posts patrocinados | 💤 |
 
 ## Próximos passos
 
 1. Ajustes de visual e texto que o dono pedir (conferir no local e publicar no provisório).
-2. Etapa 2 de [plano-area-do-cliente.md](plano-area-do-cliente.md): testar com MariaDB (migração 003 e telas) e publicar. Depois, etapa 3.
+2. Etapa 3 de [plano-area-do-cliente.md](plano-area-do-cliente.md): proposta, contrato, parcelas e mensalidades. Depende das decisões do dono.
 3. Quando o dono tiver o domínio: trocar os contatos de exemplo (`SITE` em `app/lib/site.ts`) e o domínio, criar
    repositório, banco e app no Coolify e testar o briefing em produção.
 4. Depois de 04/01, quando a Yone Jalecos voltar do recesso, conferir se a captura ainda é igual ao site no ar.

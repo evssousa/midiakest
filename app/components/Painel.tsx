@@ -12,7 +12,7 @@ export function CabecalhoPainel({ inicio, rotulo, menu, sair, children }: { inic
         <Link to={inicio} aria-label={rotulo}>
           <Logo />
         </Link>
-        <nav aria-label="Painel" className="flex flex-wrap items-center gap-x-6">
+        <nav aria-label="Painel" className="flex flex-wrap items-center gap-x-4 sm:gap-x-6">
           {menu.map((m) => (
             <NavLink key={m.to} to={m.to} end={m.to === inicio} className={({ isActive }) => `inline-flex items-center gap-2 py-2 font-semibold decoration-verde decoration-[3px] underline-offset-8 hover:underline ${isActive ? "underline" : ""}`}>
               {m.l}
@@ -53,12 +53,12 @@ export function Andamento({ status }: { status: string }) {
   );
 }
 
-export function Historico({ eventos, criadoEm }: { eventos: Evento[]; criadoEm: string }) {
+export function Historico({ eventos, criadoEm, nome = (s) => situacao(s).l }: { eventos: Evento[]; criadoEm: string; nome?: (status: string) => string }) {
   return (
     <ol className="grid gap-5 border-l-4 border-verde pl-5">
       {eventos.map((e) => (
         <li key={e.id}>
-          <p className="font-semibold">{situacao(e.status).l}</p>
+          <p className="font-semibold">{nome(e.status)}</p>
           <time dateTime={e.criadoEm} className="text-[0.95rem] text-cinza">
             {dataHora(e.criadoEm)}
           </time>

@@ -10,7 +10,7 @@ import { linkConvite } from "~/lib/cliente.server";
 import { enviarPrototipo, escrever, eventosDe, lerMensagens, mudarSituacao } from "~/lib/conversa.server";
 import { dataHora } from "~/lib/datas";
 import { avisarCliente, emailLigado } from "~/lib/email.server";
-import { ehSituacao, situacao, SITUACOES, urlPrototipo } from "~/lib/pedidos";
+import { ehSituacao, nomeNoPainel, situacao, SITUACOES, urlPrototipo } from "~/lib/pedidos";
 import { calcular } from "~/lib/precos";
 import { montarPrompt } from "~/lib/prompt";
 import { absoluteUrl } from "~/lib/site";
@@ -99,7 +99,7 @@ export default function Detalhe({ loaderData, actionData }: Route.ComponentProps
       </Link>
       <h1 className="t2 mt-5 break-words">{b.empresa}</h1>
       <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <span className={`px-3 py-1 font-semibold ${s.vez === "agencia" ? "bg-verde" : "bg-menta"}`}>{s.l}</span>
+        <span className={`px-3 py-1 font-semibold ${s.vez === "agencia" ? "bg-verde" : "bg-menta"}`}>{nomeNoPainel(b.status)}</span>
         <span className="text-cinza">
           Protocolo {b.protocolo}, recebido em {dataHora(b.criadoEm)}
         </span>
@@ -135,9 +135,9 @@ export default function Detalhe({ loaderData, actionData }: Route.ComponentProps
             <label>
               <span className="mb-2 block font-semibold">Mudar para</span>
               <select name="status" defaultValue={b.status} className="entrada">
-                {Object.entries(SITUACOES).map(([v, x]) => (
+                {Object.keys(SITUACOES).map((v) => (
                   <option key={v} value={v}>
-                    {x.l}
+                    {nomeNoPainel(v)}
                   </option>
                 ))}
               </select>
@@ -205,7 +205,7 @@ export default function Detalhe({ loaderData, actionData }: Route.ComponentProps
 
           <section className="border-t-2 border-preto pt-5">
             <h2 className="t3 mb-5">Histórico</h2>
-            <Historico eventos={eventos} criadoEm={b.criadoEm} />
+            <Historico nome={nomeNoPainel} eventos={eventos} criadoEm={b.criadoEm} />
           </section>
 
           <Form method="post" className="grid gap-5 border-t-2 border-preto pt-5">
