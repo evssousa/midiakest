@@ -44,7 +44,7 @@ app.use("/admin", (_req, res, next) => {
   next();
 });
 app.use("/assets", express.static("build/client/assets", { immutable: true, maxAge: "1y" }));
-app.use(express.static("build/client", { maxAge: "1h" }));
+app.use(express.static("build/client", { redirect: false, maxAge: "1h" }));
 
 const build = await import("./build/server/index.js");
 app.use(createRequestHandler({ build, mode: process.env.NODE_ENV }));
