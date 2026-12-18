@@ -16,6 +16,7 @@ git -c core.autocrlf=false archive --format=tar HEAD | "${SSH[@]}" "rm -rf /srv/
 set -euo pipefail
 cd /srv/sites/midiakest
 test -s app.env
+antiga=$(docker image inspect -f '{{.Id}}' midiakest:prov 2>/dev/null || true)
 docker build -q --build-arg VITE_SITE_URL="https://$HOST" -t midiakest:prov src
 docker rm -f midiakest-prov >/dev/null 2>&1 || true
 docker run -d --name midiakest-prov --restart unless-stopped --network coolify --memory 512m \
@@ -44,5 +45,8 @@ done
 docker logs midiakest-prov 2>&1 | tail -5
 echo "estado: $s"
 [ "$s" = healthy ]
+# Apaga só a imagem anterior deste site, para não encher o disco.
+nova=$(docker image inspect -f '{{.Id}}' midiakest:prov)
+if [ -n "$antiga" ] && [ "$antiga" != "$nova" ]; then docker rmi "$antiga" >/dev/null 2>&1 || true; fi
 REMOTO
 echo "No ar: https://$HOST"

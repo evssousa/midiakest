@@ -22,20 +22,28 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 - Links de anúncio: `/servicos/landing-page?utm_source=instagram&utm_campaign=nome-da-campanha`.
 - Rodar: `npm run dev`. Testes: `npm test`. Variáveis: `.env.example`.
 
+## Endereço provisório
+
+- Publicar o último commit: `bash scripts/publicar-provisorio.sh`. Commit sozinho **não** publica.
+- Contêiner `midiakest-prov` (fora do Coolify), arquivos em `/srv/sites/midiakest`, banco e usuário `midiakest` no `mariadb-sites`.
+- Variáveis: `/srv/sites/midiakest/app.env` (cópia em `projetos/_segredos/midiakest-vps.env`). Acesso ao painel: `projetos/_segredos/midiakest-painel.txt`.
+- Quando houver domínio: criar o app no Coolify com as mesmas variáveis e o mesmo banco, depois `docker rm -f midiakest-prov`.
+
 ## Status
 
 | Item | Status |
 |---|---|
 | Site completo: início, serviços (6 páginas), portfólio, planos, briefing, contato, termos, privacidade | ✅ 2026-12-18 (local) |
-| Painel de briefings | ✅ 2026-12-18 (testado com arquivo local; falta testar no MariaDB) |
+| Painel de briefings | ✅ 2026-12-18 (testado com arquivo local e com o MariaDB) |
 | Logo em vetor, ícones, imagem de compartilhamento, foto de perfil para redes | ✅ |
-| Publicar na VPS | 💤 por decisão do dono (2026-12-18), só local por enquanto |
+| Endereço provisório na VPS: https://midiakest.189-24-17-85.sslip.io (fora do Google) | ✅ 2026-12-18, testado com o MariaDB |
+| Publicação definitiva (domínio próprio) | ⏳ depende do domínio |
 | Instagram e posts patrocinados | 💤 |
 
 ## Próximos passos
 
-1. Ajustes de visual e texto que o dono pedir, sempre no local.
-2. Quando o dono decidir publicar: trocar os contatos de exemplo (`SITE` em `app/lib/site.ts`) e o domínio, criar
+1. Ajustes de visual e texto que o dono pedir (conferir no local e publicar no provisório).
+2. Quando o dono tiver o domínio: trocar os contatos de exemplo (`SITE` em `app/lib/site.ts`) e o domínio, criar
    repositório, banco e app no Coolify e testar o briefing em produção.
 3. Search Console e Pixel da Meta (exige aviso de cookies: copiar `app/analytics` do animeprofile e rever `/privacidade`).
 4. Instagram: perfil, artes e textos dos posts patrocinados.

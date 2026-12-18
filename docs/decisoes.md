@@ -11,3 +11,4 @@
 | 2026-12-18 | Só local por enquanto; domínio e preços ainda não definidos; contatos do site são de exemplo | Decisão do dono |
 | 2026-12-18 | Portfólio aprovado: os sites já desenvolvidos e os dos clientes antigos | Decisão do dono |
 | 2026-12-18 | Confirmado: domínio no nome do cliente; suporte e cópias de segurança incluídos na mensalidade | Decisão do dono |
+| 2026-12-18 | Endereço provisório na VPS por script, sem GitHub nem Coolify, com noindex | O dono quer acessar de qualquer lugar antes de ter domínio |
