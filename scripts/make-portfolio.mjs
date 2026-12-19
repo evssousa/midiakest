@@ -11,7 +11,6 @@ const itens = {
   respawnou: [`${cap}/respawnou.png`, semCookies],
   vibecoin: [`${cap}/vibecoin.png`, semCookies],
   criasite: [`${cap}/criasite.png`, semCookies],
-  raiafi: ["../raiafi/docs/screenshots/descobrir.webp"],
   levelcards: [`${antigo}/02/levelcards.png`],
   "alves-jalecos": [`${antigo}/04/alvesjalecos.png`],
   "larissa-jalecos": [`${antigo}/04/larissajalecos.png`],

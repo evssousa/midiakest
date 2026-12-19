@@ -40,3 +40,4 @@
 | 2026-12-19 | Ao concluir um site cuidado, a mensalidade da proposta liga sozinha e a primeira vence um mês depois | Pedido do dono: automatizar ao máximo. Dá para mudar o dia ou parar em Contratação |
 | 2026-12-19 | Prompt e projetos dos clientes seguem o padrão dos nossos sites: `docs/` primeiro e fases com OK | Pedido do dono. Os modelos ficam em `modelos/` |
 | 2026-12-19 | (proposta, o dono ainda decide) Designs de base só depois de 3 projetos entregues, começando pelas funções que se repetem | Visual pronto deixaria os clientes parecidos |
+| 2026-12-19 | RaiaFi sai do portfólio; o prompt passa a citar os docs do vibecoin no lugar dos dele | Projeto abandonado e excluído pelo dono |

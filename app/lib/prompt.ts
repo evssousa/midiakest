@@ -100,7 +100,7 @@ export function montarPrompt(r: Respostas) {
 # Onde trabalhar
 - Pasta do projeto: \`projetos/${pasta}\`, ao lado dos nossos outros sites. Se já existir, pare e me avise.
 - Antes de tudo, leia \`../midiakest/modelos/README.md\` e copie os modelos de \`../midiakest/modelos/docs\` para \`docs/\`.
-- Para ver o padrão preenchido, leia \`../criasite/docs/README.md\` e \`../raiafi/docs/README.md\`. São referência de organização: não copie marca, textos nem visual.
+- Para ver o padrão preenchido, leia \`../criasite/docs/README.md\` e \`../vibecoin/docs/README.md\`. São referência de organização: não copie marca, textos nem visual.
 - Se você não tiver acesso a essas pastas, siga a estrutura escrita abaixo.
 
 # A pasta docs/

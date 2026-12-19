@@ -231,7 +231,6 @@ export interface Projeto {
 export const PROJETOS: Projeto[] = [
   { id: "animeprofile", nome: "Anime Profile", tipo: "portal", origem: "proprio", texto: "Portal e comunidade de anime, com notícias, catálogo, perfis e álbum de figurinhas.", url: "https://animeprofile.com.br", h: 1736 },
   { id: "levelcards", nome: "Level Cards", tipo: "loja", origem: "cliente", texto: "Loja de cards colecionáveis, com catálogo por jogo e edição, promoções e cashback.", h: 1716 },
-  { id: "raiafi", nome: "RaiaFi", tipo: "sistema", origem: "proprio", texto: "Painel que analisa oportunidades em finanças descentralizadas e explica o risco em português simples.", h: 903 },
   { id: "yone-jalecos", nome: "Yone Jalecos", tipo: "loja", origem: "cliente", texto: "Loja de scrubs e jalecos, com busca, categorias, mais vendidos e parcelamento em até 12 vezes.", url: "https://www.yonejalecos.com.br", h: 1736 },
   { id: "respawnou", nome: "Respawnou", tipo: "portal", origem: "proprio", texto: "Portal de games com notícias, guias, calendário de lançamentos e jogos no navegador.", url: "https://respawnou.com.br", h: 1736 },
   { id: "vibecoin", nome: "Vibecoin", tipo: "portal", origem: "proprio", texto: "Notícias e ferramentas de cripto: cotações em reais, conversor, simulador de aporte e guias.", url: "https://vibecoin.com.br", h: 1736 },
