@@ -151,17 +151,19 @@ export const cobrancaDoCliente = async (id: number, clienteId: number): Promise<
 export const informarPagamento = async (id: number) => (await muda("UPDATE cobrancas SET informado_em = UTC_TIMESTAMP() WHERE id = ? AND status = 'aberta' AND informado_em IS NULL", [id])).affectedRows > 0;
 
 const DEPOIS: Partial<Record<Cobranca["tipo"], [SituacaoId, SituacaoId]>> = { parcela1: ["parcela1", "desenvolvimento"], parcela2: ["parcela2", "entrega"] };
-/** Dá baixa e, se for parcela, faz o pedido andar. Repetir não tem efeito. `comMulta`: a multa do atraso também entrou na conta. */
-export const confirmarPagamento = (id: number, briefingId: number, forma: string, comMulta = false) =>
+/** Dá baixa e, se for parcela, faz o pedido andar. Repetir não tem efeito. `multa`: true quando a multa de hoje também entrou, ou o valor exato que foi recebido. */
+export const confirmarPagamento = (id: number, briefingId: number, forma: string, multa: boolean | number = false) =>
   transacao(async () => {
-    const [aberta] = comMulta ? await buscar("c.id = ? AND c.briefing_id = ? AND c.status = 'aberta'", [id, briefingId]) : [];
-    const r = await muda("UPDATE cobrancas SET status = 'paga', pago_em = UTC_TIMESTAMP(), forma = ?, multa = ? WHERE id = ? AND briefing_id = ? AND status = 'aberta'", [forma, aberta?.multa ?? 0, id, briefingId]);
+    const [aberta] = multa === true ? await buscar("c.id = ? AND c.briefing_id = ? AND c.status = 'aberta'", [id, briefingId]) : [];
+    const r = await muda("UPDATE cobrancas SET status = 'paga', pago_em = UTC_TIMESTAMP(), forma = ?, multa = ? WHERE id = ? AND briefing_id = ? AND status = 'aberta'", [forma, multa === true ? (aberta?.multa ?? 0) : Number(multa), id, briefingId]);
     if (!r.affectedRows) return false;
     const [c] = await linhas("SELECT tipo FROM cobrancas WHERE id = ?", [id]);
     const passo = DEPOIS[c.tipo as Cobranca["tipo"]];
     if (passo) await mudarSituacao(briefingId, passo[1], "agencia", "Pagamento confirmado.", passo[0]);
     return true;
   });
+/** O cliente avisou, mas o dinheiro não entrou: a cobrança volta a contar como aberta ou atrasada. */
+export const naoRecebido = async (id: number, briefingId: number) => (await muda("UPDATE cobrancas SET informado_em = NULL WHERE id = ? AND briefing_id = ? AND status = 'aberta' AND informado_em IS NOT NULL", [id, briefingId])).affectedRows > 0;
 /** Desfaz uma baixa errada. A situação do pedido não volta sozinha. */
 export const reabrirCobranca = async (id: number, briefingId: number) => (await muda("UPDATE cobrancas SET status = 'aberta', pago_em = NULL, forma = NULL, multa = 0, informado_em = NULL WHERE id = ? AND briefing_id = ? AND status <> 'aberta'", [id, briefingId])).affectedRows > 0;
 export const cancelarCobranca = async (id: number, briefingId: number) => (await muda("UPDATE cobrancas SET status = 'cancelada' WHERE id = ? AND briefing_id = ? AND status = 'aberta'", [id, briefingId])).affectedRows > 0;
@@ -218,6 +220,15 @@ export function garantirMensalidades(agora = false): Promise<void> {
 export async function gravarAssinatura(briefingId: number, a: Omit<Assinatura, "ativa">) {
   await muda("INSERT INTO assinaturas (briefing_id, valor, dia, inicio, criado_em) VALUES (?,?,?,?,UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE valor = VALUES(valor), dia = VALUES(dia), inicio = VALUES(inicio), ativa = 1", [briefingId, a.valor, a.dia, a.inicio]);
   await garantirMensalidades(true);
+}
+/** Projeto concluído no site cuidado: a mensalidade da proposta começa um mês depois, no mesmo dia. null: não se aplica ou já existe. */
+export async function iniciarMensalidade(briefingId: number): Promise<Omit<Assinatura, "ativa"> | null> {
+  const [contrato, p, atual] = await Promise.all([contratoDe(briefingId), propostaAtual(briefingId), assinaturaDe(briefingId)]);
+  if (!contrato || atual || p?.plano !== "gestao" || !p.mensal) return null;
+  const [ano, mes, dia] = hoje().split("-").map(Number);
+  const a = { valor: p.mensal, dia: Math.min(28, dia), inicio: mes === 12 ? `${ano + 1}-01` : `${ano}-${String(mes + 1).padStart(2, "0")}` };
+  await gravarAssinatura(briefingId, a);
+  return a;
 }
 /** Para de criar novas. As que já existem continuam abertas até alguém cancelar. */
 export const pararAssinatura = (briefingId: number) => muda("UPDATE assinaturas SET ativa = 0 WHERE briefing_id = ?", [briefingId]);

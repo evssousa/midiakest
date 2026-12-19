@@ -1,4 +1,5 @@
 // Servidor Express de produção. Carregado por server.js depois de definir NODE_ENV.
+import { randomUUID } from "node:crypto";
 import compression from "compression";
 import express from "express";
 import { createRequestHandler } from "@react-router/express";
@@ -50,4 +51,15 @@ app.use(express.static("build/client", { redirect: false, maxAge: "1h" }));
 
 const build = await import("./build/server/index.js");
 app.use(createRequestHandler({ build, mode: process.env.NODE_ENV }));
-app.listen(PORT, () => console.log(`[midiakest] ouvindo na porta ${PORT}`));
+process.env.ROTINA_SEGREDO = randomUUID();
+app.listen(PORT, () => {
+  console.log(`[midiakest] ouvindo na porta ${PORT}`);
+  if (!dbConfigFromEnv()) return;
+  // Mensalidades, conferência de pagamentos, sites e lembretes (app/lib/rotina.server.ts), sem depender de tarefa agendada.
+  const rotina = () =>
+    fetch(`http://127.0.0.1:${PORT}/api/rotina`, { method: "POST", headers: { "x-rotina": process.env.ROTINA_SEGREDO }, signal: AbortSignal.timeout(240_000) })
+      .then((r) => r.ok || console.error("[rotina] resposta", r.status))
+      .catch((e) => console.error("[rotina]", e.message));
+  setTimeout(rotina, 5000);
+  setInterval(rotina, 5 * 60_000);
+});

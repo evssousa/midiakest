@@ -24,7 +24,7 @@ export default function Privacidade() {
             <strong>Se você contratar:</strong> nome ou razão social, CPF ou CNPJ e endereço, que entram no termo de trabalho. Na assinatura, guardamos o texto assinado, a data e a hora, a conta, o endereço IP e o navegador, como prova.
           </li>
           <li>
-            <strong>Nos pagamentos:</strong> o valor, o vencimento, a data e a forma de cada cobrança. O pagamento é feito no aplicativo do seu banco ou na página de pagamento indicada: dados de cartão e senhas de banco não passam por este site.
+            <strong>Nos pagamentos:</strong> o valor, o vencimento, a data e a forma de cada cobrança. O pagamento é feito no aplicativo do seu banco ou na página do Mercado Pago, que recebe o seu e-mail, o valor e a descrição da cobrança: dados de cartão e senhas de banco não passam por este site.
           </li>
           <li>
             <strong>De onde você veio:</strong> o site ou anúncio que trouxe você até aqui e a primeira página aberta. Essa informação só é enviada junto com o briefing.

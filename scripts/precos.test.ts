@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CAMPOS, errosDe, limpar, resumo } from "../app/lib/briefing.ts";
 import { acrescimo, calcular, estimativaCurta, faixa, lerReais, normalizar, temPreco } from "../app/lib/precos.ts";
-import { montarPrompt } from "../app/lib/prompt.ts";
+import { montarPrompt, pastaDoProjeto } from "../app/lib/prompt.ts";
 import { RECURSOS } from "../app/lib/recursos.ts";
 
 const sp = (s: string) => s.replace(/\u00a0/g, " ");
@@ -75,6 +75,10 @@ test("prompt leva o projeto e deixa os dados de contato de fora", () => {
   for (const s of ["Padaria Sol", "site institucional", "Recursos: Blog", "Entregue primeiro", "Quem são os seus clientes?"]) assert.ok(p.includes(s), s);
   for (const s of ["Joana", "joana@", "7777", "2.000", "drive.example", "undefined", "Quanto pretende"]) assert.ok(!p.includes(s), s);
   assert.equal(p.split("</dados_do_cliente>").length, 2);
+  for (const x of ["projetos/padaria-sol", "modelos/docs", "## Próximos passos", "## Pendências suas", "decisoes.md", "Só a fase 0"]) assert.ok(p.includes(x), x);
+  // Só o site cuidado responde ao painel.
+  assert.ok(!p.includes("painel-midiakest.mjs") && montarPrompt({ ...pedido, plano: "gestao" }).includes("painel-midiakest.mjs"));
+  assert.deepEqual([pastaDoProjeto("Açaí & Cia. / ../x"), pastaDoProjeto("***")], ["acai-cia-x", "site-do-cliente"]);
 });
 test("prompt funciona em todos os tipos", () => {
   for (const tipo of ["landing", "institucional", "loja", "sistema", "portal", "suporte", "outro"]) {

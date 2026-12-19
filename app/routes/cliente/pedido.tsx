@@ -14,6 +14,7 @@ import { avisarAgencia } from "~/lib/email.server";
 import { hoje, parcelas } from "~/lib/financeiro";
 import { situacao } from "~/lib/pedidos";
 import { reais } from "~/lib/precos";
+import { siteDoPedido } from "~/lib/sites.server";
 import { pegarBriefing } from "~/lib/store.server";
 
 async function meuPedido(request: Request, protocolo: string) {
@@ -25,12 +26,14 @@ async function meuPedido(request: Request, protocolo: string) {
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const id = await meuPedido(request, params.protocolo);
-  const [b, eventos, mensagens, proposta, contrato, cobrancas, ajustes] = await Promise.all([pegarBriefing(id), eventosDe(id), lerMensagens({ briefing: id }, "cliente"), propostaAtual(id), contratoDe(id), cobrancasDoPedido(id), lerContratacao()]);
+  const [b, eventos, mensagens, proposta, contrato, cobrancas, ajustes, site] = await Promise.all([pegarBriefing(id), eventosDe(id), lerMensagens({ briefing: id }, "cliente"), propostaAtual(id), contratoDe(id), cobrancasDoPedido(id), lerContratacao(), siteDoPedido(id)]);
   if (!b) throw resposta(null, { status: 404 });
   // Só o que é do cliente: as anotações da agência e a origem da visita não saem do servidor.
   return {
     proposta: proposta?.status === "recusada" ? null : proposta,
     vencida: proposta?.status === "enviada" && proposta.validade < hoje(),
+    // O motivo escrito pela agência não sai do painel.
+    site: site ? { ligado: site.ligado, endereco: site.endereco, porAtraso: site.modo === "auto" && site.atrasado } : null,
     assinado: Boolean(contrato),
     contratoLiberado: ajustes.liberado,
     cobrancas: cobrancas.filter((c) => c.status !== "cancelada"),
@@ -184,6 +187,17 @@ export default function Pedido({ loaderData, actionData }: Route.ComponentProps)
       </section>
       <div className="caixa grid gap-14 py-14 lg:grid-cols-[1.6fr_1fr]">
         <div className="grid min-w-0 content-start gap-14">
+          {p.site && !p.site.ligado && (
+            <section className="border-2 border-erro p-[clamp(1.5rem,3vw,2.5rem)]">
+              <h2 className="t3">Seu site está fora do ar</h2>
+              <p className="mt-2">{p.site.porAtraso ? "A mensalidade passou do prazo. Depois do pagamento, o site volta sozinho." : "Se tiver dúvida, escreva nos recados abaixo."}</p>
+              {p.site.porAtraso && (
+                <Link to="/cliente/financeiro" className="btn btn-preto mt-5 ml-1">
+                  Ver o que pagar
+                </Link>
+              )}
+            </section>
+          )}
           {decidir && <TelaProposta key={p.proposta!.id} p={p.proposta!} vencida={p.vencida} erro={erro("aceitar", "mudar")} />}
           {p.status === "assinatura" && !p.assinado && (
             <section className={`p-[clamp(1.5rem,3vw,2.5rem)] ${p.contratoLiberado ? "bg-verde" : "bg-menta"}`}>
@@ -217,6 +231,14 @@ export default function Pedido({ loaderData, actionData }: Route.ComponentProps)
           </section>
         </div>
         <aside className="grid min-w-0 content-start gap-12">
+          {p.site?.ligado && p.site.endereco && (
+            <section className="border-t-2 border-preto pt-5">
+              <h2 className="t3">Seu site está no ar</h2>
+              <a href={p.site.endereco} target="_blank" rel="noreferrer" className="ligacao mt-3 inline-block break-all">
+                {p.site.endereco.replace(/^https:\/\/|\/$/g, "")}
+              </a>
+            </section>
+          )}
           <section>
             <h2 className="t3 mb-5">Histórico</h2>
             <Historico eventos={p.eventos} criadoEm={p.criadoEm} />

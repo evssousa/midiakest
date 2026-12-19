@@ -46,6 +46,15 @@ export function AcoesCobranca({ c }: { c: Cobranca }) {
             Confirmar recebimento
           </button>
         </f.Form>
+        {c.informadoEm && (
+          <f.Form method="post" action={acao} onSubmit={pergunta("Marcar que o dinheiro não entrou? A cobrança volta a contar como aberta, com o atraso que tiver.")}>
+            <input type="hidden" name="acao" value="nao-recebi" />
+            <input type="hidden" name="cobranca" value={c.id} />
+            <button className={MENOR} disabled={ocupado}>
+              Não recebi
+            </button>
+          </f.Form>
+        )}
         <f.Form method="post" action={acao} onSubmit={pergunta(`Cancelar "${c.descricao}"? O cliente deixa de ver esta cobrança.`)}>
           <input type="hidden" name="acao" value="cancelar" />
           <input type="hidden" name="cobranca" value={c.id} />

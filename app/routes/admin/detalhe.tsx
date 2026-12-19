@@ -7,14 +7,16 @@ import { Aviso, Campo, Conversa, Historico } from "~/components/Painel";
 import { requireAdmin } from "~/lib/auth.server";
 import { limpar, resumo } from "~/lib/briefing";
 import { linkConvite } from "~/lib/cliente.server";
-import { contratoDe, propostaAtual, temRegistroFinanceiro } from "~/lib/contratacao.server";
+import { contratoDe, iniciarMensalidade, propostaAtual, temRegistroFinanceiro } from "~/lib/contratacao.server";
 import { enviarPrototipo, escrever, eventosDe, lerMensagens, mudarSituacao } from "~/lib/conversa.server";
 import { dataHora } from "~/lib/datas";
 import { avisarCliente, emailLigado } from "~/lib/email.server";
 import { ehSituacao, nomeNoPainel, situacao, SITUACOES, urlPrototipo } from "~/lib/pedidos";
 import { calcular } from "~/lib/precos";
 import { montarPrompt } from "~/lib/prompt";
+import { dataCurta } from "~/lib/financeiro";
 import { absoluteUrl } from "~/lib/site";
+import { siteDoPedido } from "~/lib/sites.server";
 import { apagarBriefing, gravarNotas, pegarBriefing, pegarPrecos } from "~/lib/store.server";
 
 async function pedido(id: string) {
@@ -26,11 +28,11 @@ async function pedido(id: string) {
 export async function loader({ request, params }: Route.LoaderArgs) {
   await requireAdmin(request);
   const b = await pedido(params.id);
-  const [eventos, mensagens, proposta, contrato, registro] = await Promise.all([eventosDe(b.id), lerMensagens({ briefing: b.id }, "agencia"), propostaAtual(b.id), contratoDe(b.id), temRegistroFinanceiro(b.id)]);
+  const [eventos, mensagens, proposta, contrato, registro, site] = await Promise.all([eventosDe(b.id), lerMensagens({ briefing: b.id }, "agencia"), propostaAtual(b.id), contratoDe(b.id), temRegistroFinanceiro(b.id), siteDoPedido(b.id)]);
   // Sem simulação gravada (estava desligada no envio), mostra a conta com a tabela de hoje.
   const hoje = b.estimativa ? null : calcular(limpar(b.respostas), await pegarPrecos());
   const contratacao = contrato ? "Termo assinado." : proposta ? { enviada: "Proposta enviada, esperando a resposta.", aceita: "Proposta aceita. Falta assinar o termo.", recusada: "O cliente pediu mudanças na proposta.", substituida: "" }[proposta.status] : "Nenhuma proposta enviada.";
-  return { b, eventos, mensagens, contratacao, registro, temProposta: Boolean(proposta), estimativa: b.estimativa ?? hoje, deHoje: !b.estimativa, prompt: montarPrompt(b.respostas), email: emailLigado() };
+  return { site: site ?? null, cuidado: (proposta?.plano ?? b.plano) !== "entrega", b, eventos, mensagens, contratacao, registro, temProposta: Boolean(proposta), estimativa: b.estimativa ?? hoje, deHoje: !b.estimativa, prompt: montarPrompt(b.respostas), email: emailLigado() };
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
@@ -62,7 +64,8 @@ export async function action({ request, params }: Route.ActionArgs) {
       }
       await mudarSituacao(b.id, s, "agencia", texto);
       void avisarCliente(b.email, `Pedido ${b.protocolo}: ${situacao(s).l}`, [situacao(s).txt, texto].filter(Boolean).join("\n\n"), caminho);
-      return bom("Situação atualizada");
+      const m = s === "concluido" ? await iniciarMensalidade(b.id) : null;
+      return bom(m ? `Situação atualizada. A mensalidade começa em ${dataCurta(`${m.inicio}-${String(m.dia).padStart(2, "0")}`)}.` : "Situação atualizada");
     }
     case "prototipo": {
       const url = urlPrototipo(String(f.get("url") ?? ""));
@@ -94,7 +97,7 @@ function numeroWhats(s: string) {
 }
 
 export default function Detalhe({ loaderData, actionData }: Route.ComponentProps) {
-  const { b, eventos, mensagens, contratacao, registro, temProposta, estimativa, deHoje, prompt, email } = loaderData;
+  const { b, site, cuidado, eventos, mensagens, contratacao, registro, temProposta, estimativa, deHoje, prompt, email } = loaderData;
   const ocupado = useNavigation().state !== "idle";
   const origem = Object.entries(b.origem).filter(([, v]) => v);
   const ola = `Olá, ${b.nome.split(" ")[0]}! Aqui é da Mídia Kest. Recebemos o seu briefing ${b.protocolo} e queremos conversar sobre o projeto.`;
@@ -145,6 +148,16 @@ export default function Detalhe({ loaderData, actionData }: Route.ComponentProps
           </div>
 
           <CopiarPrompt key={b.id} texto={prompt} />
+
+          {(site || cuidado) && (
+            <div className="grid gap-4 border-2 border-preto p-6">
+              <h2 className="t3">Site no painel</h2>
+              <p>{site ? `${site.ligado ? "No ar" : "Fora do ar"}${site.conectado ? "." : ", mas sem contato com o painel."}` : "Ainda não está ligado. Com ele ligado, o site sai do ar e volta sozinho conforme a mensalidade."}</p>
+              <Link to={site ? "/admin/sites" : `/admin/sites?pedido=${b.id}`} className="ligacao justify-self-start">
+                {site ? "Abrir em Sites" : "Ligar ao painel"}
+              </Link>
+            </div>
+          )}
 
           <Form key={`s${b.status}`} method="post" className="grid gap-5 border-t-2 border-preto pt-5">
             <h2 className="t3">Situação</h2>

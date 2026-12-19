@@ -1,0 +1,216 @@
+// Sites de clientes ligados ao painel: quem está no ar, ligar, desligar e a chave de cada um (docs/ecossistema.md).
+import { useEffect } from "react";
+import { data as resposta, Form, Link, useNavigation, useRevalidator, useSearchParams } from "react-router";
+import type { Route } from "./+types/sites";
+import { Copiar } from "~/components/Contratacao";
+import { Aviso, Campo } from "~/components/Painel";
+import { requireAdmin, sameOrigin } from "~/lib/auth.server";
+import { dataHora } from "~/lib/datas";
+import { urlPrototipo } from "~/lib/pedidos";
+import { absoluteUrl } from "~/lib/site";
+import { apagarSite, criarSite, eventosDosSites, listarSites, mudarEndereco, mudarModo, pedidosSemSite, registrarMudancas, trocarChave, type Site } from "~/lib/sites.server";
+
+export async function loader({ request }: Route.LoaderArgs) {
+  await requireAdmin(request);
+  await registrarMudancas();
+  const [sites, eventos, livres] = await Promise.all([listarSites(), eventosDosSites(), pedidosSemSite()]);
+  return { sites, eventos, livres };
+}
+
+export async function action({ request }: Route.ActionArgs) {
+  await requireAdmin(request);
+  if (!sameOrigin(request)) throw resposta(null, { status: 403 });
+  const f = await request.formData();
+  const s = (k: string, max: number) => String(f.get(k) ?? "").trim().slice(0, max);
+  const acao = s("acao", 20);
+  const id = Number(f.get("id")) || 0;
+  const bom = (ok: string, variaveis = "") => resposta({ id, ok, erro: "", variaveis });
+  const ruim = (erro: string) => resposta({ id, ok: "", erro, variaveis: "" }, { status: 400 });
+  const env = (chave: string) => `MIDIAKEST_URL=${absoluteUrl("/").replace(/\/$/, "")} MIDIAKEST_CHAVE=${chave}`;
+  const endereco = s("endereco", 300);
+  const url = endereco ? urlPrototipo(endereco) : "";
+  if (url === null) return ruim("Use um endereço completo, começando com https://");
+
+  if (acao === "criar") {
+    const briefingId = Number(f.get("pedido")) || null;
+    const pedido = briefingId ? (await pedidosSemSite()).find((p) => p.id === briefingId) : null;
+    if (briefingId && !pedido) return ruim("Este pedido já tem um site ligado.");
+    const nome = pedido?.empresa || s("nome", 160);
+    if (!nome) return ruim("Escolha um pedido ou escreva o nome do site.");
+    const r = await criarSite({ briefingId, nome: nome.slice(0, 160), endereco: url });
+    return r ? bom(`${nome} está no painel. Falta colocar as variáveis abaixo no servidor do site.`, env(r.chave)) : ruim("Este pedido já tem um site ligado.");
+  }
+  const site = (await listarSites()).find((x) => x.id === id);
+  if (!site) throw resposta(null, { status: 404 });
+  switch (acao) {
+    case "desligar":
+      await mudarModo(id, "desligado", s("motivo", 300));
+      return bom("Pedido enviado. O site sai do ar em até 1 minuto.");
+    case "ligar":
+      // Sem atraso, o automático já mantém o site no ar: não precisa de exceção.
+      await mudarModo(id, site.atrasado ? "ligado" : "auto", s("motivo", 300));
+      return bom("Pedido enviado. O site volta em até 1 minuto.");
+    case "auto":
+      await mudarModo(id, "auto", "");
+      return bom("Controle automático ligado.");
+    case "endereco":
+      await mudarEndereco(id, url);
+      return bom("Endereço salvo.");
+    case "chave":
+      return bom("Chave nova criada. A anterior não vale mais: troque no servidor do site.", env((await trocarChave(id))!));
+    case "apagar":
+      await apagarSite(id);
+      return bom("");
+  }
+  throw resposta(null, { status: 400 });
+}
+
+const LINK = "py-2 font-semibold underline underline-offset-4";
+
+function explicacao(s: Site) {
+  if (s.modo === "desligado") return "Você tirou este site do ar. Ele só volta quando você colocar.";
+  if (s.modo === "ligado") return s.atrasado ? "Há mensalidade atrasada, mas você escolheu manter no ar." : "Você escolheu manter no ar, mesmo se a mensalidade atrasar.";
+  if (s.atrasado) return "Saiu sozinho por falta de pagamento. Volta sozinho quando o pagamento for confirmado.";
+  return s.briefingId ? "Automático: sai do ar se a mensalidade passar do prazo e volta quando for paga." : "Sem pedido ligado: este site só sai do ar se você tirar.";
+}
+
+export default function Sites({ loaderData, actionData }: Route.ComponentProps) {
+  const { sites, eventos, livres } = loaderData;
+  const ocupado = useNavigation().state !== "idle";
+  const pedido = useSearchParams()[0].get("pedido") ?? "";
+  const { revalidate } = useRevalidator();
+  useEffect(() => {
+    const t = setInterval(() => document.visibilityState === "visible" && revalidate(), 30_000);
+    return () => clearInterval(t);
+  }, [revalidate]);
+  const retorno = (id: number) =>
+    actionData?.id === id && !ocupado ? (
+      <div className="grid gap-5">
+        <Aviso erro={actionData.erro} ok={actionData.ok} />
+        {actionData.variaveis && (
+          <div className="max-w-[46rem] border-2 border-preto p-5">
+            <p className="mb-4">Estas duas variáveis vão no servidor do site, uma por linha. A chave só aparece agora.</p>
+            <div className="grid gap-6">
+              {actionData.variaveis.split(" ").map((v) => (
+                <Copiar key={v} rotulo={v.split("=")[0]} texto={v} botao="Copiar linha" />
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    ) : null;
+  return (
+    <>
+      <h1 className="t2">Sites</h1>
+      <p className="lide mt-4 max-w-[46rem] text-cinza">Os sites dos clientes perguntam a este painel, a cada minuto, se podem ficar no ar.</p>
+
+      {sites.length > 0 && (
+        <ul className="mt-10 border-t-2 border-preto">
+          {sites.map((s) => {
+            const historico = eventos.filter((e) => e.siteId === s.id);
+            return (
+              <li key={s.id} className="grid gap-5 border-b border-linha py-7">
+                <div className="grid gap-x-8 gap-y-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-start">
+                  <div className="min-w-0">
+                    <h2 className="t3 flex flex-wrap items-center gap-x-4 gap-y-2 break-words">
+                      {s.nome}
+                      <span className={`px-2.5 text-[0.95rem] leading-7 font-semibold tracking-normal ${s.ligado ? "bg-verde" : "bg-erro text-white"}`}>{s.ligado ? "No ar" : "Fora do ar"}</span>
+                    </h2>
+                    <p className="mt-2">{explicacao(s)}</p>
+                    <p className={`mt-1 ${s.conectado ? "text-cinza" : "font-semibold text-erro"}`}>
+                      {s.conectado ? `Conectado, última pergunta em ${dataHora(s.vistoEm!)}.` : s.vistoEm ? `Sem contato desde ${dataHora(s.vistoEm)}. Ligar ou desligar aqui não chega até ele.` : "Ainda não conectou. Coloque as variáveis no servidor do site."}
+                    </p>
+                    <p className="mt-2 flex flex-wrap gap-x-6 gap-y-1">
+                      {s.endereco && (
+                        <a href={s.endereco} target="_blank" rel="noreferrer" className="ligacao break-all">
+                          {s.endereco.replace(/^https:\/\/|\/$/g, "")}
+                        </a>
+                      )}
+                      {s.briefingId && (
+                        <Link to={`/admin/briefing/${s.briefingId}`} className="ligacao">
+                          Pedido {s.protocolo}
+                        </Link>
+                      )}
+                    </p>
+                  </div>
+                  <Form key={`${s.modo}${s.ligado}`} method="post" className="grid gap-3 md:w-72">
+                    <input type="hidden" name="id" value={s.id} />
+                    <Campo rotulo="Motivo (só você vê)" name="motivo" maxLength={300} autoComplete="off" />
+                    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pl-1">
+                      <button name="acao" value={s.ligado ? "desligar" : "ligar"} className="btn btn-preto" disabled={ocupado} onClick={(e) => s.ligado && !confirm(`Tirar ${s.nome} do ar para todo mundo?`) && e.preventDefault()}>
+                        {s.ligado ? "Tirar do ar" : "Colocar no ar"}
+                      </button>
+                      {s.modo !== "auto" && (
+                        <button name="acao" value="auto" className={LINK} disabled={ocupado}>
+                          Voltar ao automático
+                        </button>
+                      )}
+                    </div>
+                  </Form>
+                </div>
+                {retorno(s.id)}
+                <details>
+                  <summary className="py-1 font-semibold underline underline-offset-4">Histórico, endereço e chave</summary>
+                  <div className="mt-5 grid gap-8 md:grid-cols-2">
+                    <ol className="grid content-start gap-3 border-l-4 border-verde pl-5">
+                      {historico.map((e) => (
+                        <li key={e.id}>
+                          {e.texto}
+                          <span className="block text-[0.95rem] text-cinza">
+                            {dataHora(e.criadoEm)}
+                            {e.autor === "automatico" ? ", automático" : ""}
+                          </span>
+                        </li>
+                      ))}
+                    </ol>
+                    <Form method="post" className="grid content-start gap-5">
+                      <input type="hidden" name="id" value={s.id} />
+                      <Campo rotulo="Endereço do site" name="endereco" type="url" defaultValue={s.endereco} placeholder="https://" maxLength={300} />
+                      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pl-1">
+                        <button name="acao" value="endereco" className="btn btn-preto" disabled={ocupado}>
+                          Salvar endereço
+                        </button>
+                        <button name="acao" value="chave" className={LINK} disabled={ocupado} onClick={(e) => !confirm("Criar outra chave? O site perde o contato até a chave nova ser colocada no servidor dele.") && e.preventDefault()}>
+                          Trocar a chave
+                        </button>
+                        <button name="acao" value="apagar" className={`${LINK} text-erro`} disabled={ocupado} onClick={(e) => !confirm(`Apagar ${s.nome} do painel? O site fica no estado em que está e deixa de ser controlado.`) && e.preventDefault()}>
+                          Apagar do painel
+                        </button>
+                      </div>
+                    </Form>
+                  </div>
+                </details>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      <section className="mt-14 max-w-[46rem]">
+        <h2 className="t3">Ligar um site ao painel</h2>
+        <p className="mt-2 text-cinza">Escolha o pedido para a mensalidade controlar o site sozinha. Para um site sem pedido, escreva só o nome.</p>
+        <Form key={sites.length} method="post" className="mt-6 grid gap-6 sm:grid-cols-2" noValidate>
+          <label>
+            <span className="mb-2 block font-semibold">Pedido</span>
+            <select name="pedido" defaultValue={livres.some((p) => String(p.id) === pedido) ? pedido : ""} className="entrada">
+              <option value="">Sem pedido</option>
+              {livres.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.empresa} ({p.protocolo})
+                </option>
+              ))}
+            </select>
+          </label>
+          <Campo rotulo="Nome, se não tiver pedido" name="nome" maxLength={160} />
+          <Campo className="sm:col-span-2" rotulo="Endereço do site (opcional)" name="endereco" type="url" placeholder="https://" maxLength={300} />
+          <div className="pl-1 sm:col-span-2">
+            <button name="acao" value="criar" className="btn btn-preto" disabled={ocupado}>
+              Ligar ao painel
+            </button>
+          </div>
+        </Form>
+        <div className="mt-6">{retorno(0)}</div>
+      </section>
+    </>
+  );
+}

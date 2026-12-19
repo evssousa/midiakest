@@ -33,7 +33,7 @@ do site. A agência recebe o pedido já filtrado e só entra quando precisa de u
 | Pausado / Cancelado | - | a agência marca, com motivo |
 
 Toda mudança fica no histórico com data e autor. A mensalidade (em dia, vence em breve, atrasada) é separada da situação do
-pedido. Com 5 dias corridos de atraso na mensalidade, o site sai do ar; quem tira é a agência, à mão. Multa de 2%, e o site volta em até 24 horas depois do pagamento.
+pedido. Com 5 dias corridos de atraso na mensalidade, o site sai do ar sozinho (`ecossistema.md`). Multa de 2%, e o site volta em até 24 horas depois do pagamento.
 
 ## Calculadora
 
@@ -116,6 +116,6 @@ Já decidido: caminho aprovado e preço simulado visível para todos (2026-12-18
 
 Parcelas 50% e 50%, com a entrada do site cuidado também dividida (2026-12-18).
 
-1. Provedor de pagamento (confirmação automática, boleto e cartão), e se a conta será em CPF ou CNPJ.
+1. ~~Provedor de pagamento~~: Mercado Pago, na conta que o dono já usa (2026-12-19).
 
 Decidido em 2026-12-18: IA do assistente com cota grátis (Gemini).

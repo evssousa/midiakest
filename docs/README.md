@@ -10,6 +10,8 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 |---|---|
 | [design.md](design.md) | Cores, logo, fonte, movimento e regras do visual |
 | [decisoes.md](decisoes.md) | O que foi decidido, quando e por quê |
+| [ecossistema.md](ecossistema.md) | Sites dos clientes ligados ao painel, Mercado Pago, o que acontece sozinho, designs de base |
+| [../modelos/README.md](../modelos/README.md) | O que todo projeto de cliente copia ao começar |
 | [plano-area-do-cliente.md](plano-area-do-cliente.md) | Plano: simulação, painel do cliente, pagamento, contrato e assistente |
 
 ## Como funciona
@@ -22,7 +24,8 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 - `/simular` e o briefing mostram o valor calculado em `app/lib/precos.ts` com a tabela de `/admin/precos` (tabela
   `configuracoes`, migration 002). Desligada ou sem preços, o site não mostra nada; quem está logado no painel vê a prévia.
 - O valor é refeito no servidor no envio e fica gravado no pedido (`briefings.estimativa`).
-- **Copiar prompt** no pedido: `app/lib/prompt.ts`. Sem nome, contato, orçamento nem link de arquivos.
+- **Copiar prompt** no pedido: `app/lib/prompt.ts`. Segue o padrão dos nossos sites: pasta `docs/` primeiro, fases com o OK do dono, e os modelos de `modelos/`.
+  Sem nome, contato, orçamento nem link de arquivos.
 - `/admin`: pedidos (o que espera por você primeiro), recados, protótipo, chamados, clientes, preços, anotações e campanha (`utm_*`).
 - Situações do pedido, de quem é a vez e os textos que o cliente lê: `app/lib/pedidos.ts`.
 - `/cliente`: pedidos, recados, resposta ao protótipo, ajuda (chamados) e conta. Contas em `app/lib/cliente.server.ts`,
@@ -31,9 +34,13 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
   Cada passo grava o registro e muda a situação na mesma transação. Tela da agência: `/admin/briefing/:id/contratacao`.
 - `/admin/ajustes`: dados da agência, chave Pix e texto do termo. A assinatura só libera sem `[DEFINIR` e com tudo preenchido
   (`pendenciasContrato` em `app/lib/contrato.ts`). O termo assinado guarda o texto exato, o SHA-256, a data, o IP e o navegador.
-- Pagamento: QR code e copia e cola do Pix gerados por nós (`app/lib/financeiro.ts`), com baixa manual no `/admin/financeiro`.
+- **Sites dos clientes** (`/admin/sites`, `app/lib/sites.server.ts`): cada site cuidado pergunta ao painel se pode ficar no ar. Sai e volta sozinho pela mensalidade, ou à mão.
+- **Mercado Pago** (`app/lib/mercadopago.server.ts`): com `MERCADO_PAGO_ACCESS_TOKEN`, o cliente paga por Pix ou cartão e a baixa é sozinha. Sem ele, vale o item abaixo.
+- Pagamento sem provedor: QR code e copia e cola do Pix gerados por nós (`app/lib/financeiro.ts`), com baixa manual no `/admin/financeiro`.
   "Já paguei" só pede conferência. Cada cobrança também aceita um link de pagamento externo.
-- Mensalidades: criadas 10 dias antes de vencer, quando alguém abre um dos painéis (no máximo uma vez por hora). Sem tarefa agendada.
+- Mensalidades: ligadas sozinhas quando o pedido vai para Concluído, e criadas 10 dias antes de vencer.
+- **Rotina** (`app/lib/rotina.server.ts`): o `server-app.js` chama `/api/rotina` a cada 5 minutos, com um segredo novo a cada início. Cuida de mensalidades, pagamentos, sites e lembretes.
+  No `npm run dev` ela não roda.
 - Pedido com termo assinado ou cobrança não pode ser apagado (o banco também impede).
 - **Assistente** (`app/lib/ajuda.ts` e `assistente.server.ts`): botão "Ajuda" nas páginas públicas, `/ajuda` e `/cliente/ajuda`. Ordem da resposta:
   cumprimento ou pedido de atendente → Gemini (se houver `GEMINI_API_KEY` e a IA estiver ligada) → busca nas respostas prontas → "não sei" com o caminho para uma pessoa.
@@ -45,7 +52,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
   É um chamado sem `cliente_id`. A identidade não é confirmada: nunca mandar link de senha ou de acesso por ali.
 - A conta nasce de um link de uso único (`links_acesso`): no fim do briefing (7 dias) ou gerado no pedido, no `/admin`.
   Link de senha nova: `/admin/clientes`, ou por e-mail quando houver SMTP (`SMTP_*` e `BRIEFING_PARA`).
-- Testes com banco: `scripts/cliente.test.ts`, `contratacao.test.ts` e `assistente.test.ts` só rodam em banco com nome terminado em `_teste` (o primeiro apaga as tabelas).
+- Testes com banco: `scripts/cliente.test.ts`, `contratacao.test.ts`, `assistente.test.ts` e `ecossistema.test.ts` só rodam em banco com nome terminado em `_teste` (o primeiro apaga as tabelas).
 - Links de anúncio: `/servicos/landing-page?utm_source=instagram&utm_campaign=nome-da-campanha`.
 - Rodar: `npm run dev` (banco novo: `npm run db:migrate` antes). Testes: `npm test`. Variáveis: `.env.example`.
 
@@ -67,25 +74,30 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 | Endereço provisório na VPS: https://midiakest.189-24-17-85.sslip.io (fora do Google) | ✅ 2026-12-18, testado com o MariaDB |
 | Publicação definitiva (domínio próprio) | ⏳ depende do domínio |
 | Tudo dentro do site (área do cliente, pagamento, assistente) | Etapa 1 ✅ 2026-12-18 (simulação desligada até ter preços). Etapa 2 ✅ 2026-12-18 (conta, acompanhamento, protótipo, recados, chamados). Etapa 3 ✅ 2026-12-18 (proposta, contrato, parcelas, mensalidades; assinatura desligada até o contrato ficar pronto). Etapa 4 ✅ 2026-12-18 (assistente, atendimento sem conta, WhatsApp da agência retirado). IA ligada e testada com perguntas reais em 2026-12-19. |
+| Ecossistema: sites ligados ao painel, cobrança automática e prompt no padrão dos docs ([ecossistema.md](ecossistema.md)) | ✅ 2026-12-19, com o Mercado Pago testado só em simulação |
+| Mercado Pago de verdade | ❓ depende da aplicação criada pelo dono |
+| Designs de base por tipo de site | 💤 rever com 3 projetos entregues |
 | Instagram e posts patrocinados | 💤 |
 
 ## Próximos passos
 
-1. Ajustes de visual e texto que o dono pedir (conferir no local e publicar no provisório).
-2. Olhar de vez em quando as perguntas sem resposta em `/admin/assistente` e completar o texto de ajuda. Confirmação automática de pagamento: quando o dono tiver conta no Asaas ou Mercado Pago.
-3. Quando o dono tiver o domínio: trocar o e-mail de exemplo (`SITE` em `app/lib/site.ts`) e o domínio, criar
-   repositório, banco e app no Coolify e testar o briefing em produção.
-4. Depois de 04/01, quando a Yone Jalecos voltar do recesso, conferir se a captura ainda é igual ao site no ar.
-5. Search Console e Pixel da Meta (exige aviso de cookies: copiar `app/analytics` do animeprofile e rever `/privacidade`).
-6. Instagram: perfil, artes e textos dos posts patrocinados.
+1. Quando o dono criar a aplicação no Mercado Pago: colocar as 2 variáveis no servidor e acompanhar o teste de R$ 1 ([ecossistema.md](ecossistema.md)).
+2. No primeiro site cuidado: ligar ao painel e testar tirar e colocar no ar antes de entregar.
+3. Ajustes de visual e texto que o dono pedir (conferir no local e publicar no provisório).
+4. Olhar de vez em quando as perguntas sem resposta em `/admin/assistente` e completar o texto de ajuda.
+5. Quando o dono tiver o domínio: trocar o e-mail de exemplo (`SITE` em `app/lib/site.ts`) e o domínio, criar
+   repositório, banco e app no Coolify e testar o briefing em produção. Trocar também o endereço do aviso no Mercado Pago e o `MIDIAKEST_URL` de cada site ligado.
+6. Depois de 04/01, quando a Yone Jalecos voltar do recesso, conferir se a captura ainda é igual ao site no ar.
+7. Search Console e Pixel da Meta (exige aviso de cookies: copiar `app/analytics` do animeprofile e rever `/privacidade`).
+8. Instagram: perfil, artes e textos dos posts patrocinados.
 
 ## Pendências suas
 
+- [ ] Criar a aplicação **Mídia Kest** no Mercado Pago, colar o token e a assinatura secreta em `_segredos/midiakest-vps.env` e pagar o teste de R$ 1 (passo a passo em [ecossistema.md](ecossistema.md)).
 - [ ] Preencher `/admin/ajustes`: nome, CPF ou CNPJ, endereço e chave Pix. Ler o termo de trabalho e marcar "Liberar a assinatura".
 - [ ] Confirmar com um contador se a agência pode mesmo não emitir nota fiscal, e com um advogado o termo de trabalho (regra dos 5 dias, multa e desistência).
-- [ ] Escolher Asaas ou Mercado Pago, se quiser confirmação automática e cartão.
 - [ ] Ler em `/admin/assistente` o que o assistente responde e corrigir o que não estiver certo.
-- [ ] Escolher o e-mail da agência, para os avisos e a recuperação de senha (sem ele, o painel gera os links).
+- [ ] Escolher o e-mail da agência, para os avisos e a recuperação de senha (sem ele, o painel gera os links e os lembretes de vencimento não saem).
 - [ ] Ver a nova versão e dizer o que mudar no visual e nos textos.
 - [ ] Comprar o domínio (`midiakest.com.br` é provisório; disponibilidade não conferida).
 - [ ] Preencher os preços em `/admin/precos`, ver a prévia e ligar a simulação (até lá o site diz que o valor vai na proposta).

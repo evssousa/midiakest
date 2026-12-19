@@ -19,6 +19,7 @@ import {
   gravarAssinatura,
   lerContratacao,
   ligarPagamento,
+  naoRecebido,
   novoCodigo,
   pararAssinatura,
   propostaAtual,
@@ -135,6 +136,8 @@ export async function action({ request, params }: Route.ActionArgs) {
       void avisarCliente(b.email, `Pagamento confirmado: ${b.protocolo}`, "Recebemos o seu pagamento. Obrigado!", caminho);
       return bom("Pagamento confirmado");
     }
+    case "nao-recebi":
+      return (await naoRecebido(id, b.id)) ? bom("Aviso desfeito") : antiga();
     case "reabrir":
       return (await reabrirCobranca(id, b.id)) ? bom("Cobrança reaberta") : antiga();
     case "cancelar":
@@ -326,7 +329,7 @@ export default function TelaContratacao({ loaderData, actionData }: Route.Compon
               ? `Ligada: ${reais(mensalidade.valor)}, todo dia ${mensalidade.dia}. Cada cobrança aparece para o cliente 10 dias antes de vencer. Mudanças valem para as próximas.`
               : mensalidade
                 ? "Parada. As cobranças já criadas continuam na lista acima."
-                : "Ligue quando o site estiver publicado. Cada cobrança aparece para o cliente 10 dias antes de vencer."}
+                : "Começa sozinha quando você muda o pedido para Concluído: a primeira vence um mês depois. Se preferir, ligue antes por aqui. Cada cobrança aparece para o cliente 10 dias antes de vencer."}
           </p>
           <Form key={JSON.stringify(mensalidade)} method="post" className="mt-5 grid gap-6 sm:grid-cols-3" noValidate>
             <Campo rotulo="Valor por mês" name="valor" inputMode="decimal" autoComplete="off" defaultValue={campo(mensalidade?.valor ?? (proposta?.mensal || null))} placeholder="120,00" />

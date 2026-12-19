@@ -1,9 +1,9 @@
 // Avisos por e-mail. Opcional: sem SMTP_HOST e SMTP_USER, nada é enviado e tudo continua visível nos painéis.
 // Uma falha aqui nunca impede a ação: o registro já está no banco.
 import nodemailer from "nodemailer";
-import { resumo, type Respostas } from "./briefing";
-import { estimativaCurta, type Estimativa } from "./precos";
-import { absoluteUrl, SITE, TIPO_LABEL, type TipoId } from "./site";
+import { resumo, type Respostas } from "./briefing.ts";
+import { estimativaCurta, type Estimativa } from "./precos.ts";
+import { absoluteUrl, SITE, TIPO_LABEL, type TipoId } from "./site.ts";
 
 export const emailLigado = () => Boolean(process.env.SMTP_HOST && process.env.SMTP_USER);
 const umaLinha = (s: unknown) => String(s ?? "").replace(/[\r\n]+/g, " ");
