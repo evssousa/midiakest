@@ -6,7 +6,7 @@ import { Copiar } from "~/components/Contratacao";
 import { exigirCliente } from "~/lib/cliente.server";
 import { cobrancaDoCliente, informarPagamento, lerContratacao } from "~/lib/contratacao.server";
 import { avisarAgencia } from "~/lib/email.server";
-import { codigoPix, dataCurta, hoje, situacaoCobranca } from "~/lib/financeiro";
+import { codigoPix, dataCurta, hoje, limiteMensalidade, situacaoCobranca } from "~/lib/financeiro";
 import { reais } from "~/lib/precos";
 
 async function minha(request: Request, id: string) {
@@ -35,6 +35,7 @@ export default function Pagar({ loaderData }: Route.ComponentProps) {
   const { c, pix, hoje } = loaderData;
   const ocupado = useNavigation().state !== "idle";
   const aberta = c.status === "aberta";
+  const limite = limiteMensalidade(c, hoje);
   return (
     <div className="caixa py-12">
       <Link to="/cliente/financeiro" className="ligacao">
@@ -49,6 +50,19 @@ export default function Pagar({ loaderData }: Route.ComponentProps) {
         {situacaoCobranca(c, hoje).l === "A vencer" ? "" : `${situacaoCobranca(c, hoje).l}.`}
       </p>
 
+      {limite && (
+        <p className="mt-8 max-w-[40rem] border-2 border-erro p-6">
+          {limite.passou ? (
+            <>
+              <strong>O prazo para pagar terminou em {dataCurta(limite.limite)}</strong> e o site pode sair do ar. Pague e toque em "Já paguei" para a gente conferir.
+            </>
+          ) : (
+            <>
+              <strong>Pague até {dataCurta(limite.limite)}</strong> para o site não sair do ar.
+            </>
+          )}
+        </p>
+      )}
       {aberta && c.informadoEm && (
         <p className="mt-8 max-w-[40rem] bg-verde p-6">
           <strong>Você avisou que pagou.</strong> Estamos conferindo, e a situação do pedido muda assim que confirmarmos. Se ainda não pagou, os dados continuam abaixo.

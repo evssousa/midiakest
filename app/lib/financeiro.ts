@@ -61,6 +61,16 @@ export function situacaoCobranca(c: Pick<Cobranca, "status" | "vencimento" | "in
   return { l: c.vencimento === dia ? "Vence hoje" : "A vencer", alerta: false };
 }
 
+/** Dias corridos, depois do vencimento, para pagar a mensalidade antes de o site sair do ar. A agência tira o site do ar: nada é automático. */
+export const DIAS_TOLERANCIA = 5;
+
+/** Só para mensalidade atrasada: o último dia para pagar e se ele já passou. */
+export function limiteMensalidade(c: Pick<Cobranca, "tipo" | "status" | "vencimento" | "informadoEm">, dia = hoje()): { limite: string; passou: boolean } | null {
+  if (c.tipo !== "mensalidade" || !situacaoCobranca(c, dia).alerta) return null;
+  const limite = maisDias(c.vencimento, DIAS_TOLERANCIA);
+  return { limite, passou: dia > limite };
+}
+
 // ───────────── CPF e CNPJ ─────────────
 
 const digito = (s: string, pesos: number[]) => {

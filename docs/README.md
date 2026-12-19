@@ -83,8 +83,9 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 
 - [ ] Preencher `/admin/ajustes`: nome, CPF ou CNPJ, endereço, cidade do foro e chave Pix.
 - [ ] Definir as regras marcadas com `[DEFINIR]` no contrato, pedir a revisão de um advogado e liberar a assinatura.
+- [ ] Confirmar com um contador se a agência pode mesmo não emitir nota fiscal, e com o advogado a regra de tirar o site do ar com 5 dias de atraso.
 - [ ] Escolher Asaas ou Mercado Pago, se quiser confirmação automática e cartão.
-- [ ] Ler em `/admin/assistente` o que o assistente responde e corrigir o que não estiver certo. Escrever ali a resposta de "Vocês emitem nota fiscal?" e "Se eu atrasar a mensalidade, o site sai do ar?", que ele ainda não sabe.
+- [ ] Ler em `/admin/assistente` o que o assistente responde e corrigir o que não estiver certo.
 - [ ] Escolher o e-mail da agência, para os avisos e a recuperação de senha (sem ele, o painel gera os links).
 - [ ] Ver a nova versão e dizer o que mudar no visual e nos textos.
 - [ ] Comprar o domínio (`midiakest.com.br` é provisório; disponibilidade não conferida).

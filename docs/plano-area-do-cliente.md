@@ -33,7 +33,7 @@ do site. A agência recebe o pedido já filtrado e só entra quando precisa de u
 | Pausado / Cancelado | - | a agência marca, com motivo |
 
 Toda mudança fica no histórico com data e autor. A mensalidade (em dia, vence em breve, atrasada) é separada da situação do
-pedido. O site nunca sai do ar sozinho por atraso: a agência decide.
+pedido. Com 5 dias corridos de atraso na mensalidade, o site sai do ar; quem tira é a agência, à mão.
 
 ## Calculadora
 

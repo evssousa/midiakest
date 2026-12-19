@@ -156,6 +156,8 @@ export async function action({ request, params }: Route.ActionArgs) {
       const atual = await assinaturaDe(b.id);
       // Um mês que já passou criaria cobranças atrasadas de uma vez só.
       if (inicio < hoje().slice(0, 7) && !(atual?.ativa && atual.inicio === inicio)) return ruim("O primeiro mês não pode ser um mês que já passou.");
+      // A cobrança já nasceria atrasada, e o prazo antes de o site sair do ar conta do vencimento.
+      if (`${inicio}-${String(dia).padStart(2, "0")}` < hoje() && !(atual?.ativa && atual.inicio === inicio)) return ruim("Esse dia já passou neste mês. Escolha outro dia ou comece no mês que vem.");
       await gravarAssinatura(b.id, { valor, dia, inicio });
       return bom("Mensalidade salva");
     }

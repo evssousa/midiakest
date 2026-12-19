@@ -59,7 +59,7 @@ export default function AssistenteAdmin({ loaderData, actionData }: Route.Compon
             defaultValue={ajustes.regras}
             maxLength={REGRAS_MAX}
             className="entrada !field-sizing-fixed h-80"
-            placeholder={"Vocês emitem nota fiscal?\nEscreva aqui a sua resposta.\n\nQual é o horário de atendimento?\nEscreva aqui a sua resposta."}
+            placeholder={"Vocês atendem aos sábados?\nEscreva aqui a sua resposta.\n\nQual é o horário de atendimento?\nEscreva aqui a sua resposta."}
           />
           <label className="flex items-center gap-3 font-semibold">
             <input key={String(ajustes.ia)} type="checkbox" name="ia" defaultChecked={ajustes.ia} className="h-5 w-5 accent-verde-escuro" />

@@ -24,6 +24,12 @@ test("acha a resposta pronta com as palavras da pessoa", () => {
     ["já paguei e não confirmou", /Já paguei/],
     ["meu site caiu", /com problema/],
     ["o site não abre, deu erro", /com problema/],
+    ["emitem nota fiscal?", /nota fiscal/],
+    ["vocês dão nota?", /nota fiscal/],
+    ["se eu atrasar a mensalidade o site sai do ar?", /atrasar/],
+    ["esqueci de pagar, minha mensalidade está atrasada", /atrasar/],
+    ["se eu parar de pagar o site sai do ar?", /atrasar/],
+    ["meu site está fora do ar", /com problema/],
     ["quero cancelar", /cancelo/],
     ["onde vocês ficam", /Onde/],
     ["tem whatsapp?", /WhatsApp/],
@@ -40,7 +46,7 @@ test("acha a resposta pronta com as palavras da pessoa", () => {
 });
 
 test("não responde outra coisa quando não sabe", () => {
-  const passou = ["qual a capital da França?", "me conta uma piada", "quem ganhou o jogo ontem?", "vocês vendem celular usado?", "receita de bolo", "???", "vocês emitem nota fiscal eletrônica para o exterior?"].map((p) => [p, buscar(p, prontas())?.q]).filter(([, q]) => q);
+  const passou = ["qual a capital da França?", "me conta uma piada", "quem ganhou o jogo ontem?", "vocês vendem celular usado?", "receita de bolo", "???"].map((p) => [p, buscar(p, prontas())?.q]).filter(([, q]) => q);
   assert.deepEqual(passou, []);
 });
 
@@ -55,7 +61,10 @@ test("as regras do dono valem mais, e a simulação só aparece ligada", () => {
   const regras = "Vocês emitem nota fiscal?\r\nSim, em todos os projetos.\n\n\nQuanto custa um site?\nA partir de R$ 900.";
   assert.equal(lerRegras(regras).length, 2);
   assert.equal(buscar("emite nota fiscal?", prontas(regras))!.a, "Sim, em todos os projetos.");
+  assert.equal(buscar("minha mensalidade está atrasada, e agora?", prontas("E se a mensalidade atrasar?\nFale com a gente."))!.a, "Fale com a gente.");
   assert.match(buscar("quanto custa um site", prontas(regras))!.a, /R\$ 900/);
+  assert.equal(prontas(regras).filter((p) => p.q === "Vocês emitem nota fiscal?").length, 1);
+  assert.ok(!textoAjuda(regras).includes("Não emitimos") && textoAjuda().includes("Não emitimos"));
   assert.ok(!textoAjuda().includes("simulação mostra"));
   assert.equal(buscar("dá para simular o preço?", prontas("", true))!.link, "/simular");
   for (const p of prontas("", true)) if (p.link) assert.ok(PAGINAS[p.link], p.link);
@@ -73,7 +82,7 @@ test("tira dados pessoais da pergunta", () => {
 test("descarta resposta que inventa valor, prazo ou endereço", () => {
   const base = textoAjuda();
   for (const s of ["Custa R$ 500.", "Fica em 1.500 reais.", "Fica pronto em 10 dias.", "Leva duas semanas.", "Damos 20% de desconto.", "Dá para pagar em 12x.", "Parcelamos em 6 vezes.", "Veja https://mal.com", "Escreva para a@b.com", "Custa 2 mil."]) assert.ok(inventou(s, base), s);
-  for (const s of ["O pagamento é 50% para começar e 50% na aprovação.", "O link vale por 7 dias.", "São cinco etapas.", "O prazo vai escrito na proposta.", "Na área do cliente, abra o Financeiro."]) assert.ok(!inventou(s, base), s);
+  for (const s of ["O pagamento é 50% para começar e 50% na aprovação.", "O link vale por 7 dias.", "Você tem até 5 dias corridos para pagar.", "São cinco etapas.", "O prazo vai escrito na proposta.", "Na área do cliente, abra o Financeiro."]) assert.ok(!inventou(s, base), s);
   assert.ok(!inventou("Custa a partir de R$ 900.", textoAjuda("Quanto custa?\nA partir de R$ 900.")));
 });
 

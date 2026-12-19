@@ -6,7 +6,7 @@ import { aprovarPrototipo, assinar, cancelarCobranca, cobrancaDoCliente, cobranc
 import { criarConta, ligarPedido } from "../app/lib/cliente.server.ts";
 import { eventosDe, mudarSituacao } from "../app/lib/conversa.server.ts";
 import { db, linhas, muda, transacao } from "../app/lib/db.server.ts";
-import { codigoPix, documentoLegivel, ehData, hoje, lerChavePix, lerDocumento, maisDias, mesesACobrar, parcelas, situacaoCobranca } from "../app/lib/financeiro.ts";
+import { codigoPix, documentoLegivel, ehData, hoje, lerChavePix, limiteMensalidade, lerDocumento, maisDias, mesesACobrar, parcelas, situacaoCobranca } from "../app/lib/financeiro.ts";
 import { apagarBriefing, criarBriefing, pegarBriefing } from "../app/lib/store.server.ts";
 import { dbConfigFromEnv, migrate } from "../db/migrate.mjs";
 
@@ -21,6 +21,15 @@ test("CPF e CNPJ, inclusive o CNPJ com letras", () => {
   assert.equal(lerDocumento("12.abc.345/01DE-35"), "12ABC34501DE35");
   for (const s of ["", "529.982.247-26", "111.111.111-11", "11.222.333/0001-82", "00000000000000", "123"]) assert.equal(lerDocumento(s), null, s);
   assert.equal(documentoLegivel("12ABC34501DE35"), "CNPJ 12.ABC.345/01DE-35");
+});
+
+test("mensalidade atrasada: 5 dias corridos depois do vencimento", () => {
+  const c = { tipo: "mensalidade", status: "aberta", vencimento: "2026-12-28", informadoEm: null } as const;
+  assert.equal(limiteMensalidade(c, "2026-12-28"), null);
+  assert.deepEqual(limiteMensalidade(c, "2026-12-29"), { limite: "2027-01-02", passou: false });
+  assert.deepEqual(limiteMensalidade(c, "2027-01-02"), { limite: "2027-01-02", passou: false });
+  assert.deepEqual(limiteMensalidade(c, "2027-01-03"), { limite: "2027-01-02", passou: true });
+  for (const x of [{ tipo: "parcela1" }, { status: "paga" }, { informadoEm: "2026-12-30T10:00:00Z" }] as const) assert.equal(limiteMensalidade({ ...c, ...x }, "2027-01-03"), null);
 });
 
 test("código Pix igual ao exemplo do manual do Banco Central", () => {

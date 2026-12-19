@@ -1,7 +1,7 @@
 // Modelo do contrato e o preenchimento com os dados do pedido.
 // É um RASCUNHO para revisão de advogado. Os pontos que dependem do dono estão como [DEFINIR: ...] e,
 // enquanto existir um deles no texto, o site não libera a assinatura.
-import { dataCurta, documentoLegivel, parcelas } from "./financeiro.ts";
+import { DIAS_TOLERANCIA, dataCurta, documentoLegivel, parcelas } from "./financeiro.ts";
 import { reais } from "./precos.ts";
 
 export interface Contratacao {
@@ -35,12 +35,13 @@ O prazo começa a contar da confirmação da primeira parcela e do recebimento d
 
 ## 4. Valor e pagamento
 O valor do desenvolvimento é de {{VALOR}}, dividido em duas parcelas: {{PARCELA1}} para o início do trabalho e {{PARCELA2}} na aprovação do protótipo.
-[DEFINIR: o que acontece em caso de atraso no pagamento, como multa, juros e suspensão do trabalho]
+[DEFINIR: o que acontece se uma das duas parcelas atrasar, como multa, juros e suspensão do trabalho]
 
 {{#MENSALIDADE}}
 ## 5. Mensalidade
 Depois da publicação, o CONTRATANTE paga {{MENSAL}} por mês. A mensalidade inclui hospedagem no servidor da CONTRATADA, suporte, cópias de segurança e atualizações.
-[DEFINIR: prazo mínimo, aviso para cancelar, reajuste e as condições para levar o site para outra hospedagem]
+Se a mensalidade não for paga no vencimento, o CONTRATANTE tem até ${DIAS_TOLERANCIA} dias corridos, contados do vencimento, para pagar. Sem o pagamento nesse prazo, a CONTRATADA tira o site do ar.
+[DEFINIR: multa e juros da mensalidade, se houver, como o site volta ao ar depois do pagamento, prazo mínimo, aviso para cancelar, reajuste e as condições para levar o site para outra hospedagem]
 {{/MENSALIDADE}}
 {{#ENTREGA}}
 ## 5. Entrega

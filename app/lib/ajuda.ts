@@ -1,4 +1,5 @@
 // O que o assistente sabe e as regras que valem para qualquer resposta dele. Sem rede e sem banco: tudo aqui é testável.
+import { DIAS_TOLERANCIA } from "./financeiro.ts";
 import { SITUACOES } from "./pedidos.ts";
 import { COMPARACAO, DUVIDAS, PLANOS, PROCESSO, SERVICOS, SITE, TIPO_LABEL } from "./site.ts";
 
@@ -28,6 +29,8 @@ export interface Pronta {
   link?: string;
   /** Outras palavras que a pessoa pode usar. Só para a busca. */
   termos?: string;
+  /** Escrita pelo dono no painel: ganha das que vêm no código. */
+  dono?: boolean;
 }
 
 /** Como usar o site e a área do cliente. Só descreve o que já funciona. */
@@ -41,6 +44,8 @@ export const USO: Pronta[] = [
   { q: "Como pago uma parcela?", a: "Abra o Financeiro na área do cliente e escolha a cobrança. Aparece um QR code e um código copia e cola do Pix, já com o valor certo. Depois de pagar, toque em \"Já paguei\" para a agência conferir.", link: "/cliente/financeiro", termos: "pix qr code cobranca mensalidade fatura" },
   { q: "Já paguei e ainda aparece em aberto. É normal?", a: "Sim. O pagamento é conferido por uma pessoa da agência. Toque em \"Já paguei\" na cobrança e aguarde a confirmação, que aparece no Financeiro. Se demorar, fale com a gente.", link: "/cliente/financeiro", termos: "confirmacao confirmado confirmou pendente comprovante caiu" },
   { q: "Posso pagar com cartão ou boleto?", a: "Hoje o pagamento pelo site é por Pix. Se precisar de outra forma, fale com uma pessoa da agência antes de fechar.", termos: "aceita credito debito forma formas" },
+  { q: "O que acontece se eu atrasar a mensalidade?", a: `Você tem até ${DIAS_TOLERANCIA} dias corridos, contados do vencimento, para pagar. Se o pagamento não for feito nesse prazo, o site sai do ar.`, link: "/cliente/financeiro", termos: "atraso atrasada atrasado atrasei atrasar vencida venceu vencimento parar deixar sai sair derrubar tirar ar" },
+  { q: "Vocês emitem nota fiscal?", a: "Não emitimos notas fiscais.", termos: "nota notas fiscais nf nfe nfse emite emitir emissao" },
   { q: "Como vejo o protótipo e peço ajustes?", a: "Quando o protótipo fica pronto, o link aparece no seu pedido, na área do cliente. Abra, teste no celular e escolha entre aprovar ou pedir ajustes, escrevendo o que mudar.", link: "/cliente", termos: "previa aprovar mudanca alterar testar versao" },
   { q: "Como funciona o contrato?", a: "Depois que você aceita a proposta, o contrato aparece no seu pedido. Leia com calma e assine ali mesmo, confirmando a sua senha. Uma cópia fica guardada na sua área.", link: "/cliente", termos: "assinar assinatura documento copia" },
   { q: "Meu site está com problema. O que eu faço?", a: "Abra um chamado na área do cliente. Conte em qual página aconteceu, o que você fez e o que apareceu. A resposta chega no mesmo lugar.", link: "/cliente/ajuda", termos: "erro fora ar abre funciona conserto suporte chamado lento texto foto trocar" },
@@ -68,18 +73,22 @@ export function lerRegras(regras: string): Pronta[] {
     .split(/\n\s*\n/)
     .map((b) => b.trim().split("\n"))
     .filter((l) => l[0])
-    .map(([q, ...a]) => ({ q: q.trim(), a: a.join("\n").trim() || q.trim() }));
+    .map(([q, ...a]) => ({ q: q.trim(), a: a.join("\n").trim() || q.trim(), dono: true }));
 }
 
-/** Tudo o que tem resposta pronta. As do dono vêm primeiro: no empate, valem elas. */
+/** Só letras e números, para saber se duas perguntas são a mesma. */
+const so = (s: string) => limpa(s).replace(/[^a-z0-9]/g, "");
+
+/** Tudo o que tem resposta pronta. As do dono vêm primeiro e tomam o lugar da mesma pergunta do código. */
 export function prontas(regras = "", simulador = false): Pronta[] {
+  const vistas = new Set<string>();
   return [
     ...lerRegras(regras),
     ...(simulador ? [SIMULAR] : []),
     ...DUVIDAS.map((d) => ({ ...d, link: LINK_DUVIDA[d.q], termos: TERMOS_DUVIDA[d.q] })),
     ...USO,
     ...SERVICOS.flatMap((s) => s.perguntas.map((p) => ({ ...p, link: `/servicos/${s.slug}`, termos: TIPO_LABEL[s.tipo] }))),
-  ];
+  ].filter((p) => !vistas.has(so(p.q)) && vistas.add(so(p.q)));
 }
 
 /** O texto que a IA recebe como única fonte. */
@@ -87,7 +96,7 @@ export function textoAjuda(regras = "", simulador = false): string {
   return [
     ...(regras.trim() ? ["# Regras da agência (valem mais do que o resto)", regras.trim(), ""] : []),
     "# Perguntas e respostas",
-    ...prontas("", simulador).map((d) => `- ${d.q} ${d.a}`),
+    ...prontas(regras, simulador).filter((d) => !d.dono).map((d) => `- ${d.q} ${d.a}`),
     "",
     "# Serviços",
     ...SERVICOS.map((s) => `- ${TIPO_LABEL[s.tipo]} (/servicos/${s.slug}): ${s.resumo} Inclui: ${s.inclui.join("; ")}. Para: ${s.para.join("; ")}.`),
@@ -120,7 +129,7 @@ export const mascarar = (s: string) =>
 
 const limpa = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const VAZIAS = new Set(
-  "a o as os um uma uns umas de do da dos das em no na nos nas por para pra pro com sem e ou que se eu voce voces meu minha meus minhas seu sua seus suas me te lhe a gente ele ela eles elas isso isto esse essa este esta aqui ai la como qual quais quando quem ser sou sao foi era estar estao ter tem tenho temos tinha ha ir vai vou vao pode posso podem poderia quero queria gostaria saber fazer faz fazem faco nao sim ja mais muito bem so tambem depois antes ate sobre entre oi ola bom boa dia tarde noite favor ajuda duvida fica ficar ficam dar deu".split(" "),
+  "a o as os um uma uns umas de do da dos das em no na nos nas por para pra pro com sem e ou que se eu voce voces meu minha meus minhas seu sua seus suas me te lhe a gente ele ela eles elas isso isto esse essa este esta aqui ai la como qual quais quando quem ser sou sao foi era estar estao ter tem tenho temos tinha ha ir vai vou vao pode posso podem poderia quero queria gostaria saber fazer faz fazem faco nao sim ja mais muito bem so tambem depois antes ate sobre entre oi ola bom boa dia tarde noite favor ajuda duvida fica ficar ficam dar deu dao".split(" "),
 );
 /** Palavras da mesma família contam como uma só. */
 const FAMILIAS: [RegExp, string][] = [
@@ -139,6 +148,8 @@ const FAMILIAS: [RegExp, string][] = [
   [/^(exemplos?|portfolio|modelos?|trabalhos?)$/, "portfolio"],
   [/^(logo|logomarca|logotipo)$/, "logo"],
   [/^contratos?$/, "contrato"],
+  [/^(emit\w+|emiss\w+)$/, "emitir"],
+  [/^(atras\w+|vencid[oa]s?|venceu)$/, "atraso"],
   [/^assin\w+$/, "assinar"],
   [/^(anunci\w+|trafego|ads)$/, "anuncio"],
 ];
@@ -157,7 +168,9 @@ export function buscar(pergunta: string, itens: Pronta[]): Pronta | null {
   const total = [...peso.values()].reduce((a, b) => a + b, 0);
   let melhor: { i: Pronta; nota: number } | null = null;
   for (const x of indice) {
-    const nota = quer.reduce((s, p) => s + peso.get(p)! * (x.titulo.has(p) ? 1 : x.forte.has(p) ? 0.9 : x.fraca.has(p) ? 0.35 : 0), 0) / total;
+    const combina = quer.reduce((s, p) => s + peso.get(p)! * (x.titulo.has(p) ? 1 : x.forte.has(p) ? 0.9 : x.fraca.has(p) ? 0.35 : 0), 0) / total;
+    // Entre respostas que servem, a do dono passa na frente.
+    const nota = combina + (x.i.dono && combina >= 0.5 ? 0.5 : 0);
     if (!melhor || nota > melhor.nota + 1e-9) melhor = { i: x.i, nota };
   }
   return melhor && melhor.nota >= 0.5 ? melhor.i : null;
@@ -165,7 +178,6 @@ export function buscar(pergunta: string, itens: Pronta[]): Pronta | null {
 
 /** A busca pode escolher uma pergunta vizinha: a resposta diz qual pergunta está respondendo, a não ser que seja a mesma. */
 export function comPergunta(pergunta: string, p: Pronta): string {
-  const so = (s: string) => limpa(s).replace(/[^a-z0-9]/g, "");
   return p.q === p.a || so(p.q) === so(pergunta) ? p.a : `Sobre "${p.q}"\n${p.a}`;
 }
 

@@ -23,7 +23,8 @@
 | 2026-12-18 | Pix gerado pelo próprio site, com baixa manual; sem provedor por enquanto | O provedor ainda não foi escolhido. Não tem custo nem cadastro, e a confirmação automática entra depois sem refazer as telas |
 | 2026-12-18 | O modelo de contrato traz trechos `[DEFINIR]` que bloqueiam a assinatura | Multa, cancelamento e direitos sobre o projeto são escolhas do dono e precisam de advogado: o site não inventa |
 | 2026-12-18 | Assinar exige a senha, e o site recusa se o texto mudou depois que a página abriu | A prova precisa ser do texto que a pessoa leu |
-| 2026-12-18 | O site não sai do ar nem bloqueia nada por atraso | A agência decide caso a caso |
+| 2026-12-19 | Mensalidade atrasada: até 5 dias corridos depois do vencimento para pagar; sem isso, o site sai do ar | Decisão do dono (substitui a de 18/12, "a agência decide caso a caso"). A agência tira o site do ar à mão: o Financeiro separa quem passou do prazo. O número fica em `DIAS_TOLERANCIA` (`app/lib/financeiro.ts`) |
+| 2026-12-19 | A agência não emite notas fiscais | Decisão do dono; é o que o assistente responde |
 | 2026-12-18 | Assistente com Gemini na cota grátis, com chave de um projeto próprio | Decisão do dono (cota grátis). Chave separada para não gastar a cota dos robôs de notícias dos outros sites |
 | 2026-12-18 | A conversa com a IA não leva dados de pedidos nem de contas, e o site avisa antes | Na cota grátis o Google pode ler e usar as mensagens |
 | 2026-12-18 | Valor ou prazo que não esteja no texto de ajuda nunca aparece, mesmo que a IA escreva | O assistente não pode prometer pela agência |

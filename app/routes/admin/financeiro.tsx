@@ -5,7 +5,7 @@ import { AcoesCobranca } from "~/components/AcoesCobranca";
 import { LinhaCobranca, Valor } from "~/components/Contratacao";
 import { requireAdmin } from "~/lib/auth.server";
 import { garantirMensalidades, resumoFinanceiro, todasCobrancas } from "~/lib/contratacao.server";
-import { hoje, type Cobranca } from "~/lib/financeiro";
+import { DIAS_TOLERANCIA, hoje, limiteMensalidade, type Cobranca } from "~/lib/financeiro";
 import { reais } from "~/lib/precos";
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -40,6 +40,7 @@ export default function Financeiro({ loaderData }: Route.ComponentProps) {
   const { lista, totais, hoje } = loaderData;
   const abertas = lista.filter((c) => c.status === "aberta");
   const semAviso = abertas.filter((c) => !c.informadoEm);
+  const passou = (c: Cobranca) => !!limiteMensalidade(c, hoje)?.passou;
   const pagas = lista.filter((c) => c.status === "paga");
   return (
     <>
@@ -52,7 +53,8 @@ export default function Financeiro({ loaderData }: Route.ComponentProps) {
       {lista.length === 0 && <p className="lide mt-10 text-cinza">Nenhuma cobrança ainda. Elas nascem quando um cliente assina o contrato, ou na tela de contratação de cada pedido.</p>}
       <div className="mt-14 grid gap-14">
         <Grupo titulo="Para conferir: o cliente avisou que pagou" itens={abertas.filter((c) => c.informadoEm)} />
-        <Grupo titulo="Atrasadas" itens={semAviso.filter((c) => c.vencimento < hoje)} />
+        <Grupo titulo={`Mensalidades com mais de ${DIAS_TOLERANCIA} dias de atraso: o site pode sair do ar`} itens={semAviso.filter(passou)} />
+        <Grupo titulo="Atrasadas" itens={semAviso.filter((c) => c.vencimento < hoje && !passou(c))} />
         <Grupo titulo="A vencer" itens={semAviso.filter((c) => c.vencimento >= hoje)} />
         {pagas.length > 0 && (
           <details>

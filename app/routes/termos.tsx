@@ -1,5 +1,6 @@
 import { Link } from "~/components/Elo";
 import { Topo } from "~/components/ui";
+import { DIAS_TOLERANCIA } from "~/lib/financeiro";
 import { seo } from "~/lib/seo";
 import { SITE } from "~/lib/site";
 
@@ -8,7 +9,7 @@ export const meta = () => seo({ title: "Termos de serviço", path: "/termos", de
 export default function Termos() {
   return (
     <>
-      <Topo titulo="Termos de serviço">Como trabalhamos, do briefing à entrega. Atualizado em 18 de dezembro de 2026.</Topo>
+      <Topo titulo="Termos de serviço">Como trabalhamos, do briefing à entrega. Atualizado em 19 de dezembro de 2026.</Topo>
       <div className="caixa texto py-16">
         <h2 className="!mt-0">Briefing e proposta</h2>
         <p>O briefing é um pedido de orçamento. Enviar não gera cobrança nem obriga nenhuma das partes a fechar negócio.</p>
@@ -19,6 +20,7 @@ export default function Termos() {
 
         <h2>Pagamento</h2>
         <p>O valor do desenvolvimento é dividido em duas partes iguais: 50% para começar e 50% na aprovação do protótipo. O trabalho começa quando a primeira parcela é confirmada. No site cuidado, a mensalidade começa depois da publicação.</p>
+        <p>Se a mensalidade atrasar, você tem até {DIAS_TOLERANCIA} dias corridos, contados do vencimento, para pagar. Sem o pagamento nesse prazo, o site sai do ar.</p>
 
         <h2>Formatos de contratação</h2>
         <ul>
