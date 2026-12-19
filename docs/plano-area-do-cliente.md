@@ -10,7 +10,7 @@ do site. A agência recebe o pedido já filtrado e só entra quando precisa de u
 1. **Simula** em `/simular` (ou dentro do briefing): tipo de site + o que quer nele → faixa de preço na hora.
 2. **Envia o briefing** e cria a conta no último passo (e-mail já preenchido + senha). Antes de enviar, vê a estimativa.
 3. **Acompanha** em `/cliente`: cada pedido mostra a situação, o que já passou e **o que depende dele agora**.
-4. **Aprova a proposta** (valor final confirmado pela agência), lê e assina o contrato, paga a 1ª parcela.
+4. **Aprova a proposta** (valor final confirmado pela agência), lê e assina o termo de trabalho, paga a 1ª parcela.
 5. **Vê o protótipo** por link e responde "aprovar" ou "pedir ajustes".
 6. **Paga a 2ª parcela**, o site vai ao ar ou é entregue. No site cuidado, começam as mensalidades.
 7. **Pede ajuda** ao assistente; se não resolver, vira chamado para a agência.
@@ -23,7 +23,7 @@ do site. A agência recebe o pedido já filtrado e só entra quando precisa de u
 | Em análise | Agência | a agência abre o pedido |
 | Proposta enviada | Cliente | a agência confirma valor e prazo |
 | Aguardando assinatura | Cliente | a proposta é aceita |
-| Aguardando 1ª parcela | Cliente | o contrato é assinado |
+| Aguardando 1ª parcela | Cliente | o termo é assinado |
 | Em desenvolvimento | Agência | o pagamento é confirmado |
 | Aguardando seu feedback | Cliente | o protótipo é enviado |
 | Em ajustes | Agência | o cliente pede mudanças |
@@ -33,7 +33,7 @@ do site. A agência recebe o pedido já filtrado e só entra quando precisa de u
 | Pausado / Cancelado | - | a agência marca, com motivo |
 
 Toda mudança fica no histórico com data e autor. A mensalidade (em dia, vence em breve, atrasada) é separada da situação do
-pedido. Com 5 dias corridos de atraso na mensalidade, o site sai do ar; quem tira é a agência, à mão.
+pedido. Com 5 dias corridos de atraso na mensalidade, o site sai do ar; quem tira é a agência, à mão. Multa de 2%, e o site volta em até 24 horas depois do pagamento.
 
 ## Calculadora
 
@@ -59,7 +59,7 @@ perguntar ao cliente, regras técnicas da agência e o que entregar primeiro.
 | Tela | O que tem |
 |---|---|
 | Início | Pedidos e sites, com o próximo passo em destaque |
-| Pedido | Linha do tempo, proposta, contrato, protótipo, recados |
+| Pedido | Linha do tempo, proposta, termo de trabalho, protótipo, recados |
 | Financeiro | Parcelas e mensalidades: pagas, a vencer, atrasadas; botão de pagar |
 | Ajuda | Assistente e chamados |
 | Conta | Dados, senha, sair |

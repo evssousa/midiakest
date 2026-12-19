@@ -28,7 +28,7 @@ export function AcoesCobranca({ c }: { c: Cobranca }) {
   return (
     <div className="grid gap-2 md:justify-items-end">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-        <f.Form method="post" action={acao} className="flex flex-wrap items-center gap-4" onSubmit={pergunta(`Confirmar que ${reais(c.valor)} já entrou na conta?`)}>
+        <f.Form method="post" action={acao} className="flex flex-wrap items-center gap-4" onSubmit={pergunta(`Confirmar que ${reais(c.valor)}${c.multa ? ` (ou ${reais(c.valor + c.multa)} com a multa)` : ""} já entrou na conta?`)}>
           <input type="hidden" name="acao" value="confirmar" />
           <input type="hidden" name="cobranca" value={c.id} />
           <select name="forma" aria-label="Forma de pagamento" className="entrada !min-h-11 !w-auto !py-1.5">
@@ -36,6 +36,12 @@ export function AcoesCobranca({ c }: { c: Cobranca }) {
               <option key={x}>{x}</option>
             ))}
           </select>
+          {c.multa > 0 && (
+            <label className="flex items-center gap-2">
+              <input type="checkbox" name="multa" defaultChecked className="h-5 w-5 accent-verde-escuro" />
+              Recebi a multa de {reais(c.multa)}
+            </label>
+          )}
           <button className="btn btn-preto btn-p" disabled={ocupado}>
             Confirmar recebimento
           </button>

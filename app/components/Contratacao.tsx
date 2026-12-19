@@ -2,7 +2,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import type { Proposta } from "~/lib/contrato";
 import { dataHora } from "~/lib/datas";
-import { dataCurta, documentoLegivel, limiteMensalidade, parcelas, situacaoCobranca, type Cobranca } from "~/lib/financeiro";
+import { avisoAtraso, dataCurta, documentoLegivel, parcelas, situacaoCobranca, type Cobranca } from "~/lib/financeiro";
 import { reais } from "~/lib/precos";
 
 export function TextoContrato({ texto }: { texto: string }) {
@@ -88,7 +88,7 @@ export function ResumoProposta({ p }: { p: Pick<Proposta, "plano" | "escopo" | "
 /** Uma cobrança em linha. Os botões de cada painel entram como `children`. */
 export function LinhaCobranca({ c, empresa, children }: { c: Cobranca; empresa?: boolean; children?: ReactNode }) {
   const s = situacaoCobranca(c);
-  const l = limiteMensalidade(c);
+  const aviso = avisoAtraso(c);
   const cor = s.alerta ? "bg-erro text-white" : c.status === "paga" ? "bg-menta" : c.informadoEm ? "bg-verde" : "border border-preto";
   return (
     <li className="grid gap-x-8 gap-y-3 border-b border-linha py-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
@@ -96,11 +96,12 @@ export function LinhaCobranca({ c, empresa, children }: { c: Cobranca; empresa?:
         {empresa && <p className="break-words text-cinza">{c.empresa}</p>}
         <p className="text-lg font-semibold break-words">{c.descricao}</p>
         <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <span className="font-semibold">{reais(c.valor)}</span>
+          <span className="font-semibold">{reais(c.valor + c.multa)}</span>
+          {c.multa > 0 && <span className="text-cinza">com multa de {reais(c.multa)}</span>}
           <span className="text-cinza">{c.status === "paga" && c.pagoEm ? `paga em ${dataHora(c.pagoEm)}${c.forma ? `, ${c.forma}` : ""}` : `vence em ${dataCurta(c.vencimento)}`}</span>
           <span className={`px-2.5 text-[0.95rem] font-semibold ${cor}`}>{s.l}</span>
         </p>
-        {l && <p className="mt-1 font-semibold text-erro">{l.passou ? `O prazo para pagar terminou em ${dataCurta(l.limite)}.` : `Pagamento até ${dataCurta(l.limite)} evita que o site saia do ar.`}</p>}
+        {aviso && <p className="mt-1 font-semibold text-erro">{aviso}</p>}
       </div>
       {children}
     </li>

@@ -50,7 +50,7 @@ export default function Financeiro({ loaderData }: Route.ComponentProps) {
         <Valor t="Atrasado" v={reais(totais.atrasado)} alerta={totais.atrasado > 0} />
         <Valor t="Recebido neste mês" v={reais(totais.recebido)} />
       </dl>
-      {lista.length === 0 && <p className="lide mt-10 text-cinza">Nenhuma cobrança ainda. Elas nascem quando um cliente assina o contrato, ou na tela de contratação de cada pedido.</p>}
+      {lista.length === 0 && <p className="lide mt-10 text-cinza">Nenhuma cobrança ainda. Elas nascem quando um cliente assina o termo, ou na tela de contratação de cada pedido.</p>}
       <div className="mt-14 grid gap-14">
         <Grupo titulo="Para conferir: o cliente avisou que pagou" itens={abertas.filter((c) => c.informadoEm)} />
         <Grupo titulo={`Mensalidades com mais de ${DIAS_TOLERANCIA} dias de atraso: o site pode sair do ar`} itens={semAviso.filter(passou)} />

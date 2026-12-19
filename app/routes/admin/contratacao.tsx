@@ -111,7 +111,7 @@ export async function action({ request, params }: Route.ActionArgs) {
       if (mensal === undefined || mensal === null || (plano === "gestao" && !mensal)) return ruim("No site cuidado, informe a mensalidade. Exemplo: 120,00");
       if (!prazo) return ruim("Escreva o prazo.");
       if (!ehData(validade) || validade < hoje()) return ruim("A validade precisa ser hoje ou uma data futura.");
-      if (!(await enviarProposta(b.id, { plano, escopo, prazo, valor, mensal, validade }))) return ruim("O contrato deste pedido já foi assinado. A proposta não muda mais.");
+      if (!(await enviarProposta(b.id, { plano, escopo, prazo, valor, mensal, validade }))) return ruim("O termo deste pedido já foi assinado. A proposta não muda mais.");
       void avisarCliente(b.email, `A proposta do pedido ${b.protocolo} chegou`, `A proposta está pronta para você ler e responder. Ela vale até ${dataCurta(validade)}.`, caminho);
       return bom("Proposta enviada");
     }
@@ -131,7 +131,7 @@ export async function action({ request, params }: Route.ActionArgs) {
     case "confirmar": {
       const forma = s("forma", 30);
       if (!FORMAS.includes(forma)) return ruim("Escolha a forma de pagamento.");
-      if (!(await confirmarPagamento(id, b.id, forma))) return antiga();
+      if (!(await confirmarPagamento(id, b.id, forma, s("multa") === "on"))) return antiga();
       void avisarCliente(b.email, `Pagamento confirmado: ${b.protocolo}`, "Recebemos o seu pagamento. Obrigado!", caminho);
       return bom("Pagamento confirmado");
     }
@@ -192,7 +192,7 @@ function NovaProposta({ inicial, outra, erro, ocupado }: { inicial: Route.Compon
         <label className="sm:col-span-2">
           <span className="mb-2 block font-semibold">O que será feito</span>
           <textarea name="escopo" defaultValue={inicial.escopo} maxLength={8000} rows={8} className="entrada" />
-          <span className="mt-1.5 block text-[0.95rem] text-cinza">Entra no contrato. O que não estiver aqui vira orçamento à parte.</span>
+          <span className="mt-1.5 block text-[0.95rem] text-cinza">Entra no termo. O que não estiver aqui vira orçamento à parte.</span>
         </label>
         <Campo rotulo={gestao ? "Entrada pelo desenvolvimento" : "Valor do desenvolvimento"} name="valor" inputMode="decimal" autoComplete="off" defaultValue={campo(inicial.valor)} placeholder="1.500,00" ajuda="Dividido em 50% para começar e 50% na aprovação do protótipo." />
         {gestao && <Campo rotulo="Mensalidade" name="mensal" inputMode="decimal" autoComplete="off" defaultValue={campo(inicial.mensal)} placeholder="120,00" ajuda="Começa depois da publicação." />}
@@ -242,12 +242,12 @@ export default function TelaContratacao({ loaderData, actionData }: Route.Compon
         </section>
 
         <section>
-          <h2 className="t3">Contrato</h2>
+          <h2 className="t3">Termo de trabalho</h2>
           {contrato ? (
             <>
               <p className="mt-3">Assinado por {contrato.nome}.</p>
               <details className="mt-4">
-                <summary className={ABRE}>Ler o contrato assinado</summary>
+                <summary className={ABRE}>Ler o termo assinado</summary>
                 <div className="mt-5 border-2 border-linha p-6">
                   <TextoContrato texto={contrato.texto} />
                   <ProvaAssinatura c={contrato} />
@@ -257,10 +257,10 @@ export default function TelaContratacao({ loaderData, actionData }: Route.Compon
           ) : (
             <>
               {liberado ? (
-                <p className="mt-3">O contrato aparece para o cliente assim que ele aceitar a proposta.</p>
+                <p className="mt-3">O termo aparece para o cliente assim que ele aceitar a proposta.</p>
               ) : (
                 <p className="mt-3 max-w-[46rem]">
-                  A assinatura está desligada. O cliente pode aceitar a proposta, mas só assina depois que você completar e liberar o contrato em{" "}
+                  A assinatura está desligada. O cliente pode aceitar a proposta, mas só assina depois que você completar e liberar o termo em{" "}
                   <Link to="/admin/ajustes" className="ligacao">
                     Ajustes
                   </Link>
@@ -269,7 +269,7 @@ export default function TelaContratacao({ loaderData, actionData }: Route.Compon
               )}
               {previa && (
                 <details className="mt-4">
-                  <summary className={ABRE}>Ver como o contrato fica neste pedido</summary>
+                  <summary className={ABRE}>Ver como o termo fica neste pedido</summary>
                   <div className="mt-5 border-2 border-linha p-6">
                     <TextoContrato texto={previa} />
                   </div>

@@ -4,7 +4,7 @@ import type { RowDataPacket } from "mysql2/promise";
 import { CONTRATACAO_VAZIA, montarContrato, pendenciasContrato, type Contratacao, type Proposta } from "./contrato.ts";
 import { mudarSituacao } from "./conversa.server.ts";
 import { iso, linhas, muda, transacao } from "./db.server.ts";
-import { hoje, maisDias, mesesACobrar, nomeMes, parcelas, type Cobranca } from "./financeiro.ts";
+import { hoje, maisDias, mesesACobrar, MULTA, multaDe, nomeMes, parcelas, type Cobranca } from "./financeiro.ts";
 import type { SituacaoId } from "./pedidos.ts";
 
 // ───────────── Ajustes da agência ─────────────
@@ -90,16 +90,16 @@ export async function contratoParaAssinar(b: { id: number; protocolo: string }, 
 export const assinar = (b: { id: number; protocolo: string }, cliente: { id: number; email: string }, hashLido: string, prova: { ip: string; navegador: string }): Promise<string | null> =>
   transacao(async () => {
     const [t] = await linhas("SELECT status FROM briefings WHERE id = ? FOR UPDATE", [b.id]);
-    if (t?.status !== "assinatura" || (await contratoDe(b.id))) return "Este contrato já foi assinado ou não está mais disponível. Atualize a página.";
+    if (t?.status !== "assinatura" || (await contratoDe(b.id))) return "Este termo já foi assinado ou não está mais disponível. Atualize a página.";
     const c = await contratoParaAssinar(b, cliente);
-    if (!c || c.hash !== hashLido) return "O texto do contrato mudou depois que você abriu a página. Leia de novo antes de assinar.";
+    if (!c || c.hash !== hashLido) return "O texto do termo mudou depois que você abriu a página. Leia de novo antes de assinar.";
     await muda(
       "INSERT INTO contratos (briefing_id, proposta_id, cliente_id, texto, hash, nome, documento, email, ip, navegador, assinado_em) VALUES (?,?,?,?,?,?,?,?,?,?,UTC_TIMESTAMP())",
       [b.id, c.proposta.id, cliente.id, c.texto, c.hash, c.dados.nome, c.dados.documento, cliente.email, prova.ip.slice(0, 64), prova.navegador.slice(0, 300)],
     );
     const [p1] = parcelas(c.proposta.valor);
     if (p1) await criarCobranca(b.id, { chave: "parcela1", tipo: "parcela1", descricao: "1ª parcela: início do desenvolvimento", valor: p1, vencimento: maisDias(hoje(), c.dias) });
-    await mudarSituacao(b.id, p1 ? "parcela1" : "desenvolvimento", "cliente", "Contrato assinado.");
+    await mudarSituacao(b.id, p1 ? "parcela1" : "desenvolvimento", "cliente", "Termo assinado.");
     return null;
   });
 
@@ -132,10 +132,14 @@ async function buscar(filtro: string, v: (string | number)[]): Promise<Cobranca[
      ORDER BY c.status = 'aberta' DESC, CASE WHEN c.status = 'aberta' THEN c.vencimento END ASC, c.vencimento DESC, c.id DESC LIMIT 500`,
     v,
   );
-  return l.map((c) => ({
-    id: c.id, briefingId: c.briefing_id, protocolo: c.protocolo, empresa: c.empresa, tipo: c.tipo, descricao: c.descricao, valor: c.valor, vencimento: c.vencimento, status: c.status,
-    link: c.link ?? "", informadoEm: c.informado_em && iso(c.informado_em), pagoEm: c.pago_em && iso(c.pago_em), forma: c.forma ?? "",
-  }));
+  return l.map((c) => {
+    const informadoEm = c.informado_em && iso(c.informado_em);
+    const multa = c.status === "aberta" ? multaDe({ tipo: c.tipo, valor: c.valor, vencimento: c.vencimento, informadoEm }) : c.multa;
+    return {
+    id: c.id, briefingId: c.briefing_id, protocolo: c.protocolo, empresa: c.empresa, tipo: c.tipo, descricao: c.descricao, valor: c.valor, multa, vencimento: c.vencimento, status: c.status,
+    link: c.link ?? "", informadoEm, pagoEm: c.pago_em && iso(c.pago_em), forma: c.forma ?? "",
+    };
+  });
 }
 export const cobrancasDoPedido = (briefingId: number) => buscar("c.briefing_id = ?", [briefingId]);
 export const todasCobrancas = () => buscar("1 = 1", []);
@@ -147,10 +151,11 @@ export const cobrancaDoCliente = async (id: number, clienteId: number): Promise<
 export const informarPagamento = async (id: number) => (await muda("UPDATE cobrancas SET informado_em = UTC_TIMESTAMP() WHERE id = ? AND status = 'aberta' AND informado_em IS NULL", [id])).affectedRows > 0;
 
 const DEPOIS: Partial<Record<Cobranca["tipo"], [SituacaoId, SituacaoId]>> = { parcela1: ["parcela1", "desenvolvimento"], parcela2: ["parcela2", "entrega"] };
-/** Dá baixa e, se for parcela, faz o pedido andar. Repetir não tem efeito. */
-export const confirmarPagamento = (id: number, briefingId: number, forma: string) =>
+/** Dá baixa e, se for parcela, faz o pedido andar. Repetir não tem efeito. `comMulta`: a multa do atraso também entrou na conta. */
+export const confirmarPagamento = (id: number, briefingId: number, forma: string, comMulta = false) =>
   transacao(async () => {
-    const r = await muda("UPDATE cobrancas SET status = 'paga', pago_em = UTC_TIMESTAMP(), forma = ? WHERE id = ? AND briefing_id = ? AND status = 'aberta'", [forma, id, briefingId]);
+    const [aberta] = comMulta ? await buscar("c.id = ? AND c.briefing_id = ? AND c.status = 'aberta'", [id, briefingId]) : [];
+    const r = await muda("UPDATE cobrancas SET status = 'paga', pago_em = UTC_TIMESTAMP(), forma = ?, multa = ? WHERE id = ? AND briefing_id = ? AND status = 'aberta'", [forma, aberta?.multa ?? 0, id, briefingId]);
     if (!r.affectedRows) return false;
     const [c] = await linhas("SELECT tipo FROM cobrancas WHERE id = ?", [id]);
     const passo = DEPOIS[c.tipo as Cobranca["tipo"]];
@@ -158,16 +163,18 @@ export const confirmarPagamento = (id: number, briefingId: number, forma: string
     return true;
   });
 /** Desfaz uma baixa errada. A situação do pedido não volta sozinha. */
-export const reabrirCobranca = async (id: number, briefingId: number) => (await muda("UPDATE cobrancas SET status = 'aberta', pago_em = NULL, forma = NULL, informado_em = NULL WHERE id = ? AND briefing_id = ? AND status <> 'aberta'", [id, briefingId])).affectedRows > 0;
+export const reabrirCobranca = async (id: number, briefingId: number) => (await muda("UPDATE cobrancas SET status = 'aberta', pago_em = NULL, forma = NULL, multa = 0, informado_em = NULL WHERE id = ? AND briefing_id = ? AND status <> 'aberta'", [id, briefingId])).affectedRows > 0;
 export const cancelarCobranca = async (id: number, briefingId: number) => (await muda("UPDATE cobrancas SET status = 'cancelada' WHERE id = ? AND briefing_id = ? AND status = 'aberta'", [id, briefingId])).affectedRows > 0;
 export const ligarPagamento = (id: number, briefingId: number, link: string | null) => muda("UPDATE cobrancas SET link = ? WHERE id = ? AND briefing_id = ? AND status = 'aberta'", [link, id, briefingId]);
 
-/** Totais do financeiro da agência, em centavos. */
+/** A mesma conta de multaDe, para somar no banco. Recebe o dia de hoje. */
+const MULTA_SQL = `IF(tipo = 'mensalidade' AND COALESCE(DATE(informado_em - INTERVAL 3 HOUR), ?) > vencimento, ROUND(valor * ${MULTA} / 100), 0)`;
+/** Totais do financeiro da agência, em centavos, já com a multa. */
 export async function resumoFinanceiro() {
   const [r] = await linhas(
-    `SELECT COALESCE(SUM(IF(status = 'aberta', valor, 0)), 0) AS receber, COALESCE(SUM(IF(status = 'aberta' AND vencimento < ?, valor, 0)), 0) AS atrasado,
-       COALESCE(SUM(IF(status = 'paga' AND DATE_FORMAT(pago_em - INTERVAL 3 HOUR, '%Y-%m') = ?, valor, 0)), 0) AS recebido FROM cobrancas`,
-    [hoje(), hoje().slice(0, 7)],
+    `SELECT COALESCE(SUM(IF(status = 'aberta', valor + ${MULTA_SQL}, 0)), 0) AS receber, COALESCE(SUM(IF(status = 'aberta' AND vencimento < ?, valor + ${MULTA_SQL}, 0)), 0) AS atrasado,
+       COALESCE(SUM(IF(status = 'paga' AND DATE_FORMAT(pago_em - INTERVAL 3 HOUR, '%Y-%m') = ?, valor + multa, 0)), 0) AS recebido FROM cobrancas`,
+    [hoje(), hoje(), hoje(), hoje().slice(0, 7)],
   );
   return { receber: Number(r.receber), atrasado: Number(r.atrasado), recebido: Number(r.recebido) };
 }

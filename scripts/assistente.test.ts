@@ -29,6 +29,9 @@ test("acha a resposta pronta com as palavras da pessoa", () => {
     ["se eu atrasar a mensalidade o site sai do ar?", /atrasar/],
     ["esqueci de pagar, minha mensalidade está atrasada", /atrasar/],
     ["se eu parar de pagar o site sai do ar?", /atrasar/],
+    ["tem multa se atrasar a mensalidade?", /atrasar a mensalidade/],
+    ["e se eu atrasar a segunda parcela?", /atrasar uma parcela/],
+    ["como funciona o contrato?", /contrato/],
     ["meu site está fora do ar", /com problema/],
     ["quero cancelar", /cancelo/],
     ["onde vocês ficam", /Onde/],
@@ -82,7 +85,7 @@ test("tira dados pessoais da pergunta", () => {
 test("descarta resposta que inventa valor, prazo ou endereço", () => {
   const base = textoAjuda();
   for (const s of ["Custa R$ 500.", "Fica em 1.500 reais.", "Fica pronto em 10 dias.", "Leva duas semanas.", "Damos 20% de desconto.", "Dá para pagar em 12x.", "Parcelamos em 6 vezes.", "Veja https://mal.com", "Escreva para a@b.com", "Custa 2 mil."]) assert.ok(inventou(s, base), s);
-  for (const s of ["O pagamento é 50% para começar e 50% na aprovação.", "O link vale por 7 dias.", "Você tem até 5 dias corridos para pagar.", "São cinco etapas.", "O prazo vai escrito na proposta.", "Na área do cliente, abra o Financeiro."]) assert.ok(!inventou(s, base), s);
+  for (const s of ["O pagamento é 50% para começar e 50% na aprovação.", "O link vale por 7 dias.", "Você tem até 5 dias corridos para pagar.", "A multa é de 2% e o site volta em até 24 horas.", "São cinco etapas.", "O prazo vai escrito na proposta.", "Na área do cliente, abra o Financeiro."]) assert.ok(!inventou(s, base), s);
   assert.ok(!inventou("Custa a partir de R$ 900.", textoAjuda("Quanto custa?\nA partir de R$ 900.")));
 });
 

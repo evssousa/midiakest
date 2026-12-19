@@ -1,4 +1,4 @@
-// Dados que entram no contrato e no Pix, e a chave que libera a assinatura.
+// Dados que entram no termo de trabalho e no Pix, e a chave que libera a assinatura.
 import { data, Form, useNavigation } from "react-router";
 import type { Route } from "./+types/ajustes";
 import { Aviso, Campo } from "~/components/Painel";
@@ -41,7 +41,7 @@ export async function action({ request }: Route.ActionArgs) {
   if (Object.keys(erros).length) return data({ ok: "", erro: "Nada foi salvo. Corrija os campos marcados em vermelho.", erros }, { status: 400 });
 
   const novo: Contratacao = {
-    liberado: false, nome: s("nome", 160), documento: doc ?? "", endereco: s("endereco", 300), foro: s("foro", 120),
+    liberado: false, nome: s("nome", 160), documento: doc ?? "", endereco: s("endereco", 300), foro: f.has("foro") ? s("foro", 120) : (await lerContratacao()).foro,
     pixTipo, pixChave: pix ?? "", pixNome, pixCidade, diasParcela: Number(dias),
     contrato: s("contrato", 60_000).replace(/\r\n/g, "\n"),
   };
@@ -67,11 +67,11 @@ export default function Ajustes({ loaderData, actionData }: Route.ComponentProps
   return (
     <>
       <h1 className="t2">Ajustes</h1>
-      <p className="lide mt-4 text-cinza">Dados da agência para o contrato e para receber por Pix.</p>
+      <p className="lide mt-4 text-cinza">Dados da agência para o termo de trabalho e para receber por Pix.</p>
       <div className={`mt-6 max-w-[48rem] p-6 ${c.liberado ? "bg-verde" : "bg-menta"}`}>
         <h2 className="t3">{c.liberado ? "A assinatura está liberada" : "A assinatura está desligada"}</h2>
         {c.liberado ? (
-          <p className="mt-2">O cliente que aceita uma proposta já pode ler e assinar o contrato.</p>
+          <p className="mt-2">O cliente que aceita uma proposta já pode ler e assinar o termo.</p>
         ) : faltam.length ? (
           <>
             <p className="mt-2">Antes de liberar, falta:</p>
@@ -88,14 +88,14 @@ export default function Ajustes({ loaderData, actionData }: Route.ComponentProps
 
       <Form method="post" className="mt-12 grid max-w-[60rem] gap-14" noValidate>
         <section className="grid gap-6 sm:grid-cols-2">
-          <h2 className="t3 sm:col-span-2">Agência no contrato</h2>
+          <h2 className="t3 sm:col-span-2">Agência no termo</h2>
           <Campo rotulo="Nome completo ou razão social" name="nome" defaultValue={c.nome} maxLength={160} />
           <div>
             <Campo rotulo="CPF ou CNPJ" name="documento" defaultValue={c.documento && documentoLegivel(c.documento).replace(/^\w+ /, "")} maxLength={30} aria-invalid={e.documento ? true : undefined} />
             <Erro t={e.documento} />
           </div>
           <Campo rotulo="Endereço" name="endereco" defaultValue={c.endereco} maxLength={300} />
-          <Campo rotulo="Cidade do foro" name="foro" defaultValue={c.foro} maxLength={120} placeholder="Ex.: Fortaleza, CE" ajuda="Onde uma disputa seria resolvida." />
+          {c.contrato.includes("{{FORO}}") && <Campo rotulo="Cidade do foro" name="foro" defaultValue={c.foro} maxLength={120} placeholder="Ex.: Fortaleza, CE" ajuda="Onde uma disputa seria resolvida." />}
         </section>
 
         <section className="grid gap-6 sm:grid-cols-2">
@@ -129,12 +129,12 @@ export default function Ajustes({ loaderData, actionData }: Route.ComponentProps
         </section>
 
         <section>
-          <h2 className="t3">Texto do contrato</h2>
+          <h2 className="t3">Texto do termo de trabalho</h2>
           <p className="mt-2 max-w-[42rem] text-cinza">
-            Este modelo é um rascunho: peça a revisão de um advogado. Troque cada trecho <strong className="text-preto">[DEFINIR: ...]</strong> pela sua regra. As marcações entre chaves, como <strong className="text-preto">{"{{VALOR}}"}</strong>, são preenchidas
-            sozinhas em cada pedido. Mudar o texto não altera contratos já assinados.
+            É o que o cliente lê e assina antes de o projeto começar. Você pode mudar o que quiser. As marcações entre chaves, como <strong className="text-preto">{"{{VALOR}}"}</strong>, são preenchidas
+            sozinhas em cada pedido. Mudar o texto não altera termos já assinados.
           </p>
-          <textarea key={c.contrato} name="contrato" aria-label="Texto do contrato" defaultValue={c.contrato} maxLength={60000} className="entrada mt-5 !field-sizing-fixed h-[36rem]" />
+          <textarea key={c.contrato} name="contrato" aria-label="Texto do termo de trabalho" defaultValue={c.contrato} maxLength={60000} className="entrada mt-5 !field-sizing-fixed h-[36rem]" />
         </section>
 
         <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-x-8 gap-y-3 border-t-2 border-preto bg-white py-4 pl-1">
@@ -148,7 +148,7 @@ export default function Ajustes({ loaderData, actionData }: Route.ComponentProps
           <Aviso erro={ocupado ? "" : actionData?.erro} ok={ocupado ? "" : actionData?.ok} />
         </div>
       </Form>
-      <Form method="post" className="mt-10" onSubmit={(ev) => !confirm("Trocar o texto do contrato pelo modelo original? O texto atual será perdido.") && ev.preventDefault()}>
+      <Form method="post" className="mt-10" onSubmit={(ev) => !confirm("Trocar o texto do termo pelo modelo original? O texto atual será perdido.") && ev.preventDefault()}>
         <button name="acao" value="restaurar" className="py-2 font-semibold text-erro underline underline-offset-4">
           Voltar ao modelo original
         </button>

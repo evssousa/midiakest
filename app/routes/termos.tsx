@@ -1,6 +1,6 @@
 import { Link } from "~/components/Elo";
 import { Topo } from "~/components/ui";
-import { DIAS_TOLERANCIA } from "~/lib/financeiro";
+import { DIAS_TOLERANCIA, HORAS_VOLTA, MULTA } from "~/lib/financeiro";
 import { seo } from "~/lib/seo";
 import { SITE } from "~/lib/site";
 
@@ -15,12 +15,13 @@ export default function Termos() {
         <p>O briefing é um pedido de orçamento. Enviar não gera cobrança nem obriga nenhuma das partes a fechar negócio.</p>
         <p>A partir dele, enviamos uma proposta com o que será feito, o valor, o prazo e a forma de pagamento. Você aceita a proposta ou pede mudanças pela área do cliente. Aceitar não gera cobrança.</p>
 
-        <h2>Contrato e assinatura</h2>
-        <p>Depois do aceite, você lê o contrato e assina na própria área do cliente, confirmando a sua senha. Guardamos o texto assinado, a data e a hora, a conta, o endereço IP e o navegador, e a cópia fica disponível para você. Se o contrato disser algo diferente desta página, vale o contrato.</p>
+        <h2>Termo de trabalho</h2>
+        <p>Depois do aceite, você lê o termo de trabalho, que explica como trabalhamos no seu projeto, e assina na própria área do cliente, confirmando a sua senha. Guardamos o texto assinado, a data e a hora, a conta, o endereço IP e o navegador, e a cópia fica disponível para você. Se o termo assinado disser algo diferente desta página, vale o termo assinado.</p>
 
         <h2>Pagamento</h2>
         <p>O valor do desenvolvimento é dividido em duas partes iguais: 50% para começar e 50% na aprovação do protótipo. O trabalho começa quando a primeira parcela é confirmada. No site cuidado, a mensalidade começa depois da publicação.</p>
-        <p>Se a mensalidade atrasar, você tem até {DIAS_TOLERANCIA} dias corridos, contados do vencimento, para pagar. Sem o pagamento nesse prazo, o site sai do ar.</p>
+        <p>Se uma das parcelas atrasar, o prazo do projeto fica pausado e volta a contar de onde parou quando o pagamento for confirmado. O site é publicado ou entregue depois da segunda parcela.</p>
+        <p>Se a mensalidade atrasar, há uma multa única de {MULTA}% sobre o valor dela, e você tem até {DIAS_TOLERANCIA} dias corridos, contados do vencimento, para pagar. Sem o pagamento nesse prazo, o site sai do ar. Depois do pagamento, ele volta em até {HORAS_VOLTA} horas.</p>
 
         <h2>Formatos de contratação</h2>
         <ul>
@@ -28,7 +29,7 @@ export default function Termos() {
             <strong>Site entregue:</strong> valor único pelo projeto, em duas parcelas. Você recebe os arquivos do site e cuida da hospedagem. Suporte depois da entrega é contratado à parte.
           </li>
           <li>
-            <strong>Site cuidado:</strong> entrada pelo desenvolvimento, em duas parcelas, e mensalidade. O site fica no nosso servidor, com suporte. O que a mensalidade cobre, e as condições para cancelar ou levar o site para outra hospedagem, vão escritos no contrato.
+            <strong>Site cuidado:</strong> entrada pelo desenvolvimento, em duas parcelas, e mensalidade. O site fica no nosso servidor, com suporte. O que a mensalidade cobre, e as condições para cancelar ou levar o site para outra hospedagem, vão escritas na proposta ou no termo.
           </li>
         </ul>
 

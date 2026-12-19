@@ -21,9 +21,13 @@
 | 2026-12-18 | Saiu o modo arquivo (`data/briefings.json`): tudo no MariaDB | Contas, recados e chamados dependem de relações entre tabelas; manter dois modos esconderia erros |
 | 2026-12-18 | Parcelas de 50% para começar e 50% na aprovação do protótipo | Decisão do dono. No site cuidado, a divisão vale para a entrada |
 | 2026-12-18 | Pix gerado pelo próprio site, com baixa manual; sem provedor por enquanto | O provedor ainda não foi escolhido. Não tem custo nem cadastro, e a confirmação automática entra depois sem refazer as telas |
-| 2026-12-18 | O modelo de contrato traz trechos `[DEFINIR]` que bloqueiam a assinatura | Multa, cancelamento e direitos sobre o projeto são escolhas do dono e precisam de advogado: o site não inventa |
+| 2026-12-18 | (substituída em 2026-12-19) O modelo de contrato traz trechos `[DEFINIR]` que bloqueiam a assinatura | Multa, cancelamento e direitos sobre o projeto são escolhas do dono e precisam de advogado: o site não inventa |
 | 2026-12-18 | Assinar exige a senha, e o site recusa se o texto mudou depois que a página abriu | A prova precisa ser do texto que a pessoa leu |
 | 2026-12-19 | Mensalidade atrasada: até 5 dias corridos depois do vencimento para pagar; sem isso, o site sai do ar | Decisão do dono (substitui a de 18/12, "a agência decide caso a caso"). A agência tira o site do ar à mão: o Financeiro separa quem passou do prazo. O número fica em `DIAS_TOLERANCIA` (`app/lib/financeiro.ts`) |
+| 2026-12-19 | Multa única de 2% na mensalidade atrasada, a partir do dia seguinte ao vencimento, sem juros | O dono pediu uma multa pequena; 2% é o teto do Código de Defesa do Consumidor (art. 52, § 1º). Fica em `MULTA` (`app/lib/financeiro.ts`) e já entra no Pix. Quem avisou que pagou em dia não paga multa pela demora da conferência |
+| 2026-12-19 | Depois do pagamento, o site volta ao ar em até 24 horas | Decisão do dono (`HORAS_VOLTA`) |
+| 2026-12-19 | Parcela atrasada pausa o prazo do projeto, que volta a contar de onde parou; sem multa | Decisão do dono. O site só é publicado ou entregue depois da 2ª parcela |
+| 2026-12-19 | Em vez de contrato, um termo de trabalho curto, em linguagem simples, que o cliente assina | Decisão do dono. No código e no banco o nome continua `contrato`. Para o advogado, um termo assinado também cria obrigações para os dois lados |
 | 2026-12-19 | A agência não emite notas fiscais | Decisão do dono; é o que o assistente responde |
 | 2026-12-18 | Assistente com Gemini na cota grátis, com chave de um projeto próprio | Decisão do dono (cota grátis). Chave separada para não gastar a cota dos robôs de notícias dos outros sites |
 | 2026-12-18 | A conversa com a IA não leva dados de pedidos nem de contas, e o site avisa antes | Na cota grátis o Google pode ler e usar as mensagens |

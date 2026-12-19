@@ -6,7 +6,7 @@ import { Copiar } from "~/components/Contratacao";
 import { exigirCliente } from "~/lib/cliente.server";
 import { cobrancaDoCliente, informarPagamento, lerContratacao } from "~/lib/contratacao.server";
 import { avisarAgencia } from "~/lib/email.server";
-import { codigoPix, dataCurta, hoje, limiteMensalidade, situacaoCobranca } from "~/lib/financeiro";
+import { avisoAtraso, codigoPix, dataCurta, HORAS_VOLTA, hoje, limiteMensalidade, maisDias, DIAS_TOLERANCIA, situacaoCobranca } from "~/lib/financeiro";
 import { reais } from "~/lib/precos";
 
 async function minha(request: Request, id: string) {
@@ -20,14 +20,14 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const c = await minha(request, params.id);
   const a = await lerContratacao();
   if (c.status !== "aberta" || !a.pixChave) return { c, pix: null, hoje: hoje() };
-  const codigo = codigoPix({ chave: a.pixChave, nome: a.pixNome, cidade: a.pixCidade, valor: c.valor, id: `${c.protocolo}C${c.id}` });
+  const codigo = codigoPix({ chave: a.pixChave, nome: a.pixNome, cidade: a.pixCidade, valor: c.valor + c.multa, id: `${c.protocolo}C${c.id}` });
   // O desenho é feito no servidor: só o SVG vai para a página.
   return { c, pix: { codigo, qr: renderSVG(codigo, { border: 2 }), nome: a.pixNome }, hoje: hoje() };
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
   const c = await minha(request, params.id);
-  if (await informarPagamento(c.id)) void avisarAgencia(`Pagamento informado: ${c.protocolo}`, `${c.empresa} avisou que pagou "${c.descricao}", ${reais(c.valor)}. Confira na conta antes de confirmar.`, "/admin/financeiro");
+  if (await informarPagamento(c.id)) void avisarAgencia(`Pagamento informado: ${c.protocolo}`, `${c.empresa} avisou que pagou "${c.descricao}", ${reais(c.valor + c.multa)}. Confira na conta antes de confirmar.`, "/admin/financeiro");
   return null;
 }
 
@@ -36,15 +36,21 @@ export default function Pagar({ loaderData }: Route.ComponentProps) {
   const ocupado = useNavigation().state !== "idle";
   const aberta = c.status === "aberta";
   const limite = limiteMensalidade(c, hoje);
+  const saiu = c.tipo === "mensalidade" && hoje > maisDias(c.vencimento, DIAS_TOLERANCIA);
   return (
     <div className="caixa py-12">
       <Link to="/cliente/financeiro" className="ligacao">
         Todas as cobranças
       </Link>
-      <h1 className="t2 mt-6">{reais(c.valor)}</h1>
+      <h1 className="t2 mt-6">{reais(c.valor + c.multa)}</h1>
       <p className="lide mt-4 break-words">
         {c.descricao}, {c.empresa}
       </p>
+      {c.multa > 0 && (
+        <p className="mt-1 text-cinza">
+          Mensalidade de {reais(c.valor)} e multa de {reais(c.multa)} pelo atraso.
+        </p>
+      )}
       <p className={`mt-1 ${situacaoCobranca(c, hoje).alerta ? "font-semibold text-erro" : "text-cinza"}`}>
         {aberta ? `Vence em ${dataCurta(c.vencimento)}. ` : ""}
         {situacaoCobranca(c, hoje).l === "A vencer" ? "" : `${situacaoCobranca(c, hoje).l}.`}
@@ -54,7 +60,7 @@ export default function Pagar({ loaderData }: Route.ComponentProps) {
         <p className="mt-8 max-w-[40rem] border-2 border-erro p-6">
           {limite.passou ? (
             <>
-              <strong>O prazo para pagar terminou em {dataCurta(limite.limite)}</strong> e o site pode sair do ar. Pague e toque em "Já paguei" para a gente conferir.
+              <strong>O prazo para pagar terminou em {dataCurta(limite.limite)}</strong> e o site pode sair do ar. Se ele já saiu, volta em até {HORAS_VOLTA} horas depois do pagamento. Pague e toque em "Já paguei" para a gente conferir.
             </>
           ) : (
             <>
@@ -63,9 +69,11 @@ export default function Pagar({ loaderData }: Route.ComponentProps) {
           )}
         </p>
       )}
+      {!limite && avisoAtraso(c, hoje) && <p className="mt-8 max-w-[40rem] border-2 border-erro p-6 font-semibold">{avisoAtraso(c, hoje)}</p>}
       {aberta && c.informadoEm && (
         <p className="mt-8 max-w-[40rem] bg-verde p-6">
           <strong>Você avisou que pagou.</strong> Estamos conferindo, e a situação do pedido muda assim que confirmarmos. Se ainda não pagou, os dados continuam abaixo.
+          {saiu && ` Se o site saiu do ar, ele volta em até ${HORAS_VOLTA} horas depois do pagamento.`}
         </p>
       )}
       {aberta && !pix && !c.link && <p className="mt-8 max-w-[40rem] bg-menta p-6">Estamos preparando os dados de pagamento. Avisamos nos recados do pedido, e você não precisa fazer nada agora.</p>}

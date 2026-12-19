@@ -33,7 +33,7 @@ export default [
   layout("routes/cliente/layout.tsx", [
     route("cliente", "routes/cliente/inicio.tsx"),
     route("cliente/pedido/:protocolo", "routes/cliente/pedido.tsx"),
-    route("cliente/pedido/:protocolo/contrato", "routes/cliente/contrato.tsx"),
+    route("cliente/pedido/:protocolo/termo", "routes/cliente/contrato.tsx"),
     route("cliente/financeiro", "routes/cliente/financeiro.tsx"),
     route("cliente/financeiro/:id", "routes/cliente/pagar.tsx"),
     route("cliente/ajuda", "routes/cliente/ajuda.tsx"),

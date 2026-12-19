@@ -81,7 +81,7 @@ function TelaProposta({ p, vencida, erro }: { p: Proposta; vencida: boolean; err
   return (
     <section className="bg-verde p-[clamp(1.5rem,3vw,2.5rem)]">
       <h2 className="t3">Proposta</h2>
-      <p className="mt-2 mb-7">{vencida ? `Esta proposta venceu em ${validadeLegivel(p)}. Peça uma nova nos recados.` : `Vale até ${validadeLegivel(p)}. Aceitar não gera cobrança: o próximo passo é ler e assinar o contrato.`}</p>
+      <p className="mt-2 mb-7">{vencida ? `Esta proposta venceu em ${validadeLegivel(p)}. Peça uma nova nos recados.` : `Vale até ${validadeLegivel(p)}. Aceitar não gera cobrança: o próximo passo é ler e assinar o termo de trabalho.`}</p>
       <ResumoProposta p={p} />
       {!vencida && !mudar && (
         <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4 border-t-2 border-preto pt-6">
@@ -187,10 +187,10 @@ export default function Pedido({ loaderData, actionData }: Route.ComponentProps)
           {decidir && <TelaProposta key={p.proposta!.id} p={p.proposta!} vencida={p.vencida} erro={erro("aceitar", "mudar")} />}
           {p.status === "assinatura" && !p.assinado && (
             <section className={`p-[clamp(1.5rem,3vw,2.5rem)] ${p.contratoLiberado ? "bg-verde" : "bg-menta"}`}>
-              <h2 className="t3">Contrato</h2>
-              <p className="mt-2">{p.contratoLiberado ? "Leia com calma e assine por aqui mesmo. Você vai precisar do CPF ou CNPJ e da senha da sua conta." : "Você aceitou a proposta. Estamos preparando o contrato, e ele aparece aqui quando estiver pronto."}</p>
+              <h2 className="t3">Termo de trabalho</h2>
+              <p className="mt-2">{p.contratoLiberado ? "Ele explica como trabalhamos. Leia com calma e assine por aqui mesmo. Você vai precisar do CPF ou CNPJ e da senha da sua conta." : "Você aceitou a proposta. Estamos preparando o termo de trabalho, e ele aparece aqui quando estiver pronto."}</p>
               {p.contratoLiberado && (
-                <Link to={`/cliente/pedido/${p.protocolo}/contrato`} className="btn btn-preto mt-5 ml-1">
+                <Link to={`/cliente/pedido/${p.protocolo}/termo`} className="btn btn-preto mt-5 ml-1">
                   Ler e assinar
                 </Link>
               )}
@@ -225,8 +225,8 @@ export default function Pedido({ loaderData, actionData }: Route.ComponentProps)
             <section className="grid justify-items-start gap-3 border-t-2 border-preto pt-5">
               <h2 className="t3">Contratação</h2>
               {p.assinado && (
-                <Link to={`/cliente/pedido/${p.protocolo}/contrato`} className="ligacao">
-                  Ver o contrato assinado
+                <Link to={`/cliente/pedido/${p.protocolo}/termo`} className="ligacao">
+                  Ver o termo assinado
                 </Link>
               )}
               <details className="w-full">

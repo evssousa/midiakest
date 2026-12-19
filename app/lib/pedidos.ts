@@ -9,13 +9,13 @@ export interface Situacao {
   etapa: number;
 }
 
-export const ETAPAS_PEDIDO = ["Pedido", "Proposta", "Contrato", "Desenvolvimento", "Aprovação", "Entrega"];
+export const ETAPAS_PEDIDO = ["Pedido", "Proposta", "Termo", "Desenvolvimento", "Aprovação", "Entrega"];
 
 export const SITUACOES = {
   recebido: { l: "Recebido", vez: "agencia", etapa: 0, txt: "Recebemos o seu pedido. Vamos ler as respostas e falar com você por aqui." },
   analise: { l: "Em análise", vez: "agencia", etapa: 1, txt: "Estamos lendo o seu briefing e preparando a proposta." },
   proposta: { l: "Proposta enviada", vez: "cliente", etapa: 1, txt: "A proposta está logo abaixo. Leia com calma, aceite ou peça mudanças." },
-  assinatura: { l: "Aguardando assinatura", vez: "cliente", etapa: 2, txt: "Falta o contrato para o projeto começar. Ele aparece logo abaixo." },
+  assinatura: { l: "Aguardando assinatura", vez: "cliente", etapa: 2, txt: "Falta assinar o termo de trabalho para o projeto começar. Ele aparece logo abaixo." },
   parcela1: { l: "Aguardando 1ª parcela", vez: "cliente", etapa: 2, txt: "O desenvolvimento começa assim que a primeira parcela for confirmada." },
   desenvolvimento: { l: "Em desenvolvimento", vez: "agencia", etapa: 3, txt: "O seu projeto está sendo feito. Avisamos quando houver algo para ver." },
   feedback: { l: "Aguardando seu feedback", vez: "cliente", etapa: 4, txt: "O protótipo está pronto. Abra, teste no celular e diga o que achou." },

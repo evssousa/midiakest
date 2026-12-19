@@ -29,7 +29,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const [eventos, mensagens, proposta, contrato, registro] = await Promise.all([eventosDe(b.id), lerMensagens({ briefing: b.id }, "agencia"), propostaAtual(b.id), contratoDe(b.id), temRegistroFinanceiro(b.id)]);
   // Sem simulação gravada (estava desligada no envio), mostra a conta com a tabela de hoje.
   const hoje = b.estimativa ? null : calcular(limpar(b.respostas), await pegarPrecos());
-  const contratacao = contrato ? "Contrato assinado." : proposta ? { enviada: "Proposta enviada, esperando a resposta.", aceita: "Proposta aceita. Falta assinar o contrato.", recusada: "O cliente pediu mudanças na proposta.", substituida: "" }[proposta.status] : "Nenhuma proposta enviada.";
+  const contratacao = contrato ? "Termo assinado." : proposta ? { enviada: "Proposta enviada, esperando a resposta.", aceita: "Proposta aceita. Falta assinar o termo.", recusada: "O cliente pediu mudanças na proposta.", substituida: "" }[proposta.status] : "Nenhuma proposta enviada.";
   return { b, eventos, mensagens, contratacao, registro, temProposta: Boolean(proposta), estimativa: b.estimativa ?? hoje, deHoje: !b.estimativa, prompt: montarPrompt(b.respostas), email: emailLigado() };
 }
 
@@ -78,7 +78,7 @@ export async function action({ request, params }: Route.ActionArgs) {
       await gravarNotas(b.id, String(f.get("notas") ?? "").slice(0, 10_000));
       return bom("Salvo");
     case "apagar":
-      if (await temRegistroFinanceiro(b.id)) return ruim("Este pedido tem contrato ou cobranças e não pode ser apagado.");
+      if (await temRegistroFinanceiro(b.id)) return ruim("Este pedido tem termo assinado ou cobranças e não pode ser apagado.");
       await apagarBriefing(b.id);
       return redirect("/admin");
   }
@@ -251,7 +251,7 @@ export default function Detalhe({ loaderData, actionData }: Route.ComponentProps
             </div>
           )}
           {registro ? (
-            <p className="text-cinza">Este pedido tem contrato ou cobranças. Por isso, não pode ser apagado.</p>
+            <p className="text-cinza">Este pedido tem termo assinado ou cobranças. Por isso, não pode ser apagado.</p>
           ) : (
           <Form method="post" onSubmit={(e) => !confirm(`Apagar o pedido de ${b.empresa}, com recados e histórico? Não dá para desfazer.`) && e.preventDefault()}>
             <button name="acao" value="apagar" className="py-2 font-semibold text-erro underline underline-offset-4">

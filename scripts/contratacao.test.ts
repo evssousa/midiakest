@@ -2,11 +2,11 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { CONTRATACAO_VAZIA, montarContrato, pendenciasContrato, type Contratacao } from "../app/lib/contrato.ts";
-import { aprovarPrototipo, assinar, cancelarCobranca, cobrancaDoCliente, cobrancasDoCliente, cobrancasDoPedido, confirmarPagamento, contratoDe, contratoParaAssinar, enviarProposta, garantirMensalidades, gravarAssinatura, gravarContratacao, gravarDadosLegais, informarPagamento, lerContratacao, pararAssinatura, propostaAtual, responderProposta, temRegistroFinanceiro } from "../app/lib/contratacao.server.ts";
+import { aprovarPrototipo, assinar, cancelarCobranca, cobrancaDoCliente, cobrancasDoCliente, cobrancasDoPedido, confirmarPagamento, contratoDe, contratoParaAssinar, enviarProposta, garantirMensalidades, gravarAssinatura, gravarContratacao, gravarDadosLegais, informarPagamento, lerContratacao, pararAssinatura, propostaAtual, reabrirCobranca, responderProposta, resumoFinanceiro, temRegistroFinanceiro } from "../app/lib/contratacao.server.ts";
 import { criarConta, ligarPedido } from "../app/lib/cliente.server.ts";
 import { eventosDe, mudarSituacao } from "../app/lib/conversa.server.ts";
 import { db, linhas, muda, transacao } from "../app/lib/db.server.ts";
-import { codigoPix, documentoLegivel, ehData, hoje, lerChavePix, limiteMensalidade, lerDocumento, maisDias, mesesACobrar, parcelas, situacaoCobranca } from "../app/lib/financeiro.ts";
+import { codigoPix, documentoLegivel, ehData, hoje, lerChavePix, avisoAtraso, limiteMensalidade, multaDe, lerDocumento, maisDias, mesesACobrar, parcelas, situacaoCobranca } from "../app/lib/financeiro.ts";
 import { apagarBriefing, criarBriefing, pegarBriefing } from "../app/lib/store.server.ts";
 import { dbConfigFromEnv, migrate } from "../db/migrate.mjs";
 
@@ -30,6 +30,19 @@ test("mensalidade atrasada: 5 dias corridos depois do vencimento", () => {
   assert.deepEqual(limiteMensalidade(c, "2027-01-02"), { limite: "2027-01-02", passou: false });
   assert.deepEqual(limiteMensalidade(c, "2027-01-03"), { limite: "2027-01-02", passou: true });
   for (const x of [{ tipo: "parcela1" }, { status: "paga" }, { informadoEm: "2026-12-30T10:00:00Z" }] as const) assert.equal(limiteMensalidade({ ...c, ...x }, "2027-01-03"), null);
+});
+
+test("multa de 2% só na mensalidade, a partir do dia seguinte ao vencimento", () => {
+  const c = { tipo: "mensalidade", valor: 12_000, vencimento: "2026-12-28", informadoEm: null } as const;
+  assert.equal(multaDe(c, "2026-12-28"), 0);
+  assert.equal(multaDe(c, "2026-12-29"), 240);
+  assert.equal(multaDe(c, "2027-03-01"), 240);
+  // Avisou no dia do vencimento (23h30 de Brasília): a demora da conferência não gera multa.
+  assert.equal(multaDe({ ...c, informadoEm: "2026-12-29T02:30:00Z" }, "2027-01-05"), 0);
+  assert.equal(multaDe({ ...c, informadoEm: "2026-12-29T12:00:00Z" }, "2027-01-05"), 240);
+  for (const tipo of ["parcela1", "parcela2", "avulsa"] as const) assert.equal(multaDe({ ...c, tipo }, "2027-01-05"), 0);
+  assert.match(avisoAtraso({ ...c, tipo: "parcela2", status: "aberta" }, "2026-12-29"), /pausado/);
+  assert.equal(avisoAtraso({ ...c, tipo: "parcela2", status: "aberta" }, "2026-12-28"), "");
 });
 
 test("código Pix igual ao exemplo do manual do Banco Central", () => {
@@ -58,9 +71,11 @@ test("datas e mensalidades", () => {
 });
 
 const cliente = { nome: "Ana {{VALOR}}", documento: "52998224725", endereco: "Rua A, 1", email: "ana@x.com" };
-const pronta: Contratacao = { ...CONTRATACAO_VAZIA, liberado: true, nome: "Mídia Kest", documento: "11222333000181", endereco: "Rua B, 2", foro: "Fortaleza, CE", contrato: CONTRATACAO_VAZIA.contrato.replace(/\[DEFINIR[^\]]*\]/g, "Combinado.") };
-test("o modelo não pode ser assinado como está", () => {
-  assert.ok(pendenciasContrato(CONTRATACAO_VAZIA).some((p) => p.includes("[DEFINIR]")));
+const pronta: Contratacao = { ...CONTRATACAO_VAZIA, liberado: true, nome: "Mídia Kest", documento: "11222333000181", endereco: "Rua B, 2", foro: "Fortaleza, CE" };
+test("a assinatura só libera com os dados da agência e sem trecho a definir", () => {
+  assert.deepEqual(pendenciasContrato(CONTRATACAO_VAZIA), ["Nome ou razão social da agência", "CPF ou CNPJ da agência", "Endereço da agência"]);
+  assert.ok(pendenciasContrato({ ...pronta, contrato: `${pronta.contrato}\n[DEFINIR: x]` })[0].includes("[DEFINIR]"));
+  assert.deepEqual(pendenciasContrato({ ...pronta, foro: "", contrato: `${pronta.contrato}\n{{FORO}}` }), ["Cidade do foro"]);
   assert.deepEqual(pendenciasContrato(pronta), []);
   assert.ok(pendenciasContrato({ ...pronta, contrato: pronta.contrato.replace("{{VALOR}}", "{{VALR}}") }).length >= 2);
   assert.ok(pendenciasContrato({ ...pronta, contrato: pronta.contrato.replace("{{/ENTREGA}}", "") }).length);
@@ -70,9 +85,10 @@ test("contrato preenchido em cada formato", () => {
   const g = montarContrato(pronta, { ...d, plano: "gestao" });
   assert.match(g, /R\$ 3\.000, dividido em duas parcelas: R\$ 1\.500/);
   assert.match(g, /R\$ 120 por mês/);
-  assert.ok(!g.includes("## 5. Entrega") && g.includes("Ana {{VALOR}}"));
+  assert.match(g, /multa única de 2%.*5 dias corridos.*em até 24 horas/);
+  assert.ok(!g.includes("## Entrega") && g.includes("Ana {{VALOR}}"));
   const e = montarContrato(pronta, { ...d, plano: "entrega", mensal: 0 });
-  assert.ok(e.includes("## 5. Entrega") && !e.includes("## 5. Mensalidade"));
+  assert.ok(e.includes("## Entrega") && !e.includes("## Mensalidade"));
   assert.ok(!/\{\{[#/]/.test(g + e));
 });
 
@@ -173,6 +189,26 @@ test("protótipo aprovado sem contrato não cria cobrança", comBanco, async () 
   assert.equal((await pegarBriefing(b.id))!.status, "parcela2");
   assert.equal((await cobrancasDoPedido(b.id)).length, 0);
   await apagarBriefing(b.id);
+});
+
+test("a multa entra no valor, nos totais e some quando não foi recebida", comBanco, async () => {
+  const { b, cli } = await pedido();
+  await gravarAssinatura(b.id, { valor: 12_025, dia: Math.min(28, Number(hoje().slice(8))), inicio: hoje().slice(0, 7) });
+  await muda("UPDATE cobrancas SET status = 'cancelada' WHERE briefing_id <> ? AND status = 'aberta'", [b.id]);
+  await muda("UPDATE cobrancas SET vencimento = ? WHERE briefing_id = ?", [maisDias(hoje(), -2), b.id]);
+  const uma = async () => (await cobrancasDoCliente(cli.id))[0];
+  const c = await uma();
+  assert.equal(c.multa, 241);
+  const soma = (await cobrancasDoPedido(b.id)).reduce((s, x) => s + x.valor + x.multa, 0);
+  const t = await resumoFinanceiro();
+  assert.deepEqual([t.receber, t.atrasado], [soma, soma]);
+  await confirmarPagamento(c.id, b.id, "Pix", true);
+  assert.equal((await uma()).multa, 241);
+  assert.equal((await resumoFinanceiro()).recebido - t.recebido, 12_266);
+  await reabrirCobranca(c.id, b.id);
+  await confirmarPagamento(c.id, b.id, "Pix");
+  assert.equal((await uma()).multa, 0);
+  await pararAssinatura(b.id);
 });
 
 test("mensalidade é criada uma vez por mês e para quando desligada", comBanco, async () => {

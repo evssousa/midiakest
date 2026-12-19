@@ -41,7 +41,7 @@ export default function Lista({ loaderData }: Route.ComponentProps) {
       <h1 className="t2">Pedidos</h1>
       {loaderData.semContrato > 0 && (
         <p className="mt-6 max-w-[48rem] border-l-8 border-erro bg-menta p-4">
-          {loaderData.semContrato === 1 ? "Um cliente aceitou a proposta e espera o contrato." : `${loaderData.semContrato} clientes aceitaram a proposta e esperam o contrato.`} Complete os dados e libere a assinatura em{" "}
+          {loaderData.semContrato === 1 ? "Um cliente aceitou a proposta e espera o termo." : `${loaderData.semContrato} clientes aceitaram a proposta e esperam o termo.`} Complete os dados e libere a assinatura em{" "}
           <Link to="/admin/ajustes" className="ligacao">
             Ajustes
           </Link>

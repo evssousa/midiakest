@@ -200,7 +200,7 @@ export const COMPARACAO: { item: string; entrega: string; gestao: string }[] = [
 export const PROCESSO = [
   { t: "Briefing", d: "Você responde às perguntas no site. Não precisa saber nada técnico." },
   { t: "Proposta", d: "A gente lê, tira as dúvidas e envia valor e prazo por escrito. Você responde pelo site." },
-  { t: "Desenvolvimento", d: "Com o contrato assinado e a primeira parcela paga, começamos." },
+  { t: "Desenvolvimento", d: "Com o termo de trabalho assinado e a primeira parcela paga, começamos." },
   { t: "Ajustes", d: "Você testa o protótipo no seu celular, aponta o que mudar e aprova." },
   { t: "No ar", d: "Publicamos no nosso servidor ou entregamos os arquivos para a sua hospedagem." },
 ];

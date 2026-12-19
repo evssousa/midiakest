@@ -43,6 +43,8 @@ export interface Cobranca {
   tipo: "parcela1" | "parcela2" | "mensalidade" | "avulsa";
   descricao: string;
   valor: number;
+  /** Aberta: a multa de hoje. Paga: a que foi recebida. */
+  multa: number;
   vencimento: string;
   status: CobrancaStatus;
   link: string;
@@ -63,12 +65,30 @@ export function situacaoCobranca(c: Pick<Cobranca, "status" | "vencimento" | "in
 
 /** Dias corridos, depois do vencimento, para pagar a mensalidade antes de o site sair do ar. A agência tira o site do ar: nada é automático. */
 export const DIAS_TOLERANCIA = 5;
+/** Multa única da mensalidade atrasada, em %. O Código de Defesa do Consumidor (art. 52, § 1º) não deixa passar de 2%. */
+export const MULTA = 2;
+/** Horas para o site voltar ao ar depois do pagamento. */
+export const HORAS_VOLTA = 24;
+
+/** A multa vale a partir do dia seguinte ao vencimento. Quem já avisou que pagou fica com o valor do dia do aviso. */
+export function multaDe(c: Pick<Cobranca, "tipo" | "valor" | "vencimento" | "informadoEm">, dia = hoje()): number {
+  const quando = c.informadoEm ? hoje(new Date(c.informadoEm)) : dia;
+  return c.tipo === "mensalidade" && quando > c.vencimento ? Math.round((c.valor * MULTA) / 100) : 0;
+}
 
 /** Só para mensalidade atrasada: o último dia para pagar e se ele já passou. */
 export function limiteMensalidade(c: Pick<Cobranca, "tipo" | "status" | "vencimento" | "informadoEm">, dia = hoje()): { limite: string; passou: boolean } | null {
   if (c.tipo !== "mensalidade" || !situacaoCobranca(c, dia).alerta) return null;
   const limite = maisDias(c.vencimento, DIAS_TOLERANCIA);
   return { limite, passou: dia > limite };
+}
+
+/** O que muda quando a cobrança atrasa, em uma frase que serve para o cliente e para a agência. */
+export function avisoAtraso(c: Pick<Cobranca, "tipo" | "status" | "vencimento" | "informadoEm">, dia = hoje()): string {
+  const l = limiteMensalidade(c, dia);
+  if (l) return l.passou ? `O prazo para pagar terminou em ${dataCurta(l.limite)}.` : `Pagamento até ${dataCurta(l.limite)} evita que o site saia do ar.`;
+  if (!situacaoCobranca(c, dia).alerta) return "";
+  return c.tipo === "parcela1" ? "O projeto começa depois deste pagamento." : c.tipo === "parcela2" ? "O prazo do projeto está pausado até o pagamento." : "";
 }
 
 // ───────────── CPF e CNPJ ─────────────

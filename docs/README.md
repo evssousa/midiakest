@@ -27,14 +27,14 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 - Situações do pedido, de quem é a vez e os textos que o cliente lê: `app/lib/pedidos.ts`.
 - `/cliente`: pedidos, recados, resposta ao protótipo, ajuda (chamados) e conta. Contas em `app/lib/cliente.server.ts`,
   conversas em `app/lib/conversa.server.ts`. Toda consulta do cliente filtra pelo id dele.
-- **Contratação** (`app/lib/contratacao.server.ts`): proposta → aceite → contrato → 1ª parcela → protótipo aprovado → 2ª parcela → entrega.
+- **Contratação** (`app/lib/contratacao.server.ts`): proposta → aceite → termo de trabalho (no código, `contrato`) → 1ª parcela → protótipo aprovado → 2ª parcela → entrega.
   Cada passo grava o registro e muda a situação na mesma transação. Tela da agência: `/admin/briefing/:id/contratacao`.
-- `/admin/ajustes`: dados da agência, chave Pix e texto do contrato. A assinatura só libera sem `[DEFINIR` e com tudo preenchido
-  (`pendenciasContrato` em `app/lib/contrato.ts`). O contrato assinado guarda o texto exato, o SHA-256, a data, o IP e o navegador.
+- `/admin/ajustes`: dados da agência, chave Pix e texto do termo. A assinatura só libera sem `[DEFINIR` e com tudo preenchido
+  (`pendenciasContrato` em `app/lib/contrato.ts`). O termo assinado guarda o texto exato, o SHA-256, a data, o IP e o navegador.
 - Pagamento: QR code e copia e cola do Pix gerados por nós (`app/lib/financeiro.ts`), com baixa manual no `/admin/financeiro`.
   "Já paguei" só pede conferência. Cada cobrança também aceita um link de pagamento externo.
 - Mensalidades: criadas 10 dias antes de vencer, quando alguém abre um dos painéis (no máximo uma vez por hora). Sem tarefa agendada.
-- Pedido com contrato ou cobrança não pode ser apagado (o banco também impede).
+- Pedido com termo assinado ou cobrança não pode ser apagado (o banco também impede).
 - **Assistente** (`app/lib/ajuda.ts` e `assistente.server.ts`): botão "Ajuda" nas páginas públicas, `/ajuda` e `/cliente/ajuda`. Ordem da resposta:
   cumprimento ou pedido de atendente → Gemini (se houver `GEMINI_API_KEY` e a IA estiver ligada) → busca nas respostas prontas → "não sei" com o caminho para uma pessoa.
   - A IA recebe só o texto de ajuda e as últimas 8 mensagens, sem e-mail, telefone, documento, Pix e protocolo (`mascarar`). Nada de pedido, conta ou pagamento.
@@ -81,9 +81,8 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 
 ## Pendências suas
 
-- [ ] Preencher `/admin/ajustes`: nome, CPF ou CNPJ, endereço, cidade do foro e chave Pix.
-- [ ] Definir as regras marcadas com `[DEFINIR]` no contrato, pedir a revisão de um advogado e liberar a assinatura.
-- [ ] Confirmar com um contador se a agência pode mesmo não emitir nota fiscal, e com o advogado a regra de tirar o site do ar com 5 dias de atraso.
+- [ ] Preencher `/admin/ajustes`: nome, CPF ou CNPJ, endereço e chave Pix. Ler o termo de trabalho e marcar "Liberar a assinatura".
+- [ ] Confirmar com um contador se a agência pode mesmo não emitir nota fiscal, e com um advogado o termo de trabalho (regra dos 5 dias, multa e desistência).
 - [ ] Escolher Asaas ou Mercado Pago, se quiser confirmação automática e cartão.
 - [ ] Ler em `/admin/assistente` o que o assistente responde e corrigir o que não estiver certo.
 - [ ] Escolher o e-mail da agência, para os avisos e a recuperação de senha (sem ele, o painel gera os links).
