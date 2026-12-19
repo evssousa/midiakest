@@ -1,6 +1,6 @@
 # Plano: tudo dentro do site
 
-Pedido do dono em 2026-12-18. **Status: etapa 1 feita em 2026-12-18; etapa 2 feita em 2026-12-18; etapa 3 feita em 2026-12-18 (Pix com baixa manual); etapa 4 feita em 2026-12-18 (falta só a chave da IA).**
+Pedido do dono em 2026-12-18. **Status: etapa 1 feita em 2026-12-18; etapa 2 feita em 2026-12-18; etapa 3 feita em 2026-12-18 (Pix com baixa manual); etapa 4 feita em 2026-12-18; IA ligada em 2026-12-19.**
 
 Objetivo: o cliente simula o preço, faz o briefing, aprova a proposta, assina, paga, vê o protótipo e pede ajuda sem sair
 do site. A agência recebe o pedido já filtrado e só entra quando precisa de uma pessoa.

@@ -66,14 +66,13 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 | Logo em vetor, ícones, imagem de compartilhamento, foto de perfil para redes | ✅ |
 | Endereço provisório na VPS: https://midiakest.189-24-17-85.sslip.io (fora do Google) | ✅ 2026-12-18, testado com o MariaDB |
 | Publicação definitiva (domínio próprio) | ⏳ depende do domínio |
-| Tudo dentro do site (área do cliente, pagamento, assistente) | Etapa 1 ✅ 2026-12-18 (simulação desligada até ter preços). Etapa 2 ✅ 2026-12-18 (conta, acompanhamento, protótipo, recados, chamados). Etapa 3 ✅ 2026-12-18 (proposta, contrato, parcelas, mensalidades; assinatura desligada até o contrato ficar pronto). Etapa 4 ✅ 2026-12-18 (assistente, atendimento sem conta, WhatsApp da agência retirado; IA desligada até ter a chave). |
+| Tudo dentro do site (área do cliente, pagamento, assistente) | Etapa 1 ✅ 2026-12-18 (simulação desligada até ter preços). Etapa 2 ✅ 2026-12-18 (conta, acompanhamento, protótipo, recados, chamados). Etapa 3 ✅ 2026-12-18 (proposta, contrato, parcelas, mensalidades; assinatura desligada até o contrato ficar pronto). Etapa 4 ✅ 2026-12-18 (assistente, atendimento sem conta, WhatsApp da agência retirado). IA ligada e testada com perguntas reais em 2026-12-19. |
 | Instagram e posts patrocinados | 💤 |
 
 ## Próximos passos
 
 1. Ajustes de visual e texto que o dono pedir (conferir no local e publicar no provisório).
-2. Quando o dono criar a chave do Gemini: colocar `GEMINI_API_KEY` no `app.env` da VPS, recriar o contêiner e testar perguntas reais (até aqui a IA só foi testada com respostas simuladas).
-   Confirmação automática de pagamento: quando o dono tiver conta no Asaas ou Mercado Pago.
+2. Olhar de vez em quando as perguntas sem resposta em `/admin/assistente` e completar o texto de ajuda. Confirmação automática de pagamento: quando o dono tiver conta no Asaas ou Mercado Pago.
 3. Quando o dono tiver o domínio: trocar o e-mail de exemplo (`SITE` em `app/lib/site.ts`) e o domínio, criar
    repositório, banco e app no Coolify e testar o briefing em produção.
 4. Depois de 04/01, quando a Yone Jalecos voltar do recesso, conferir se a captura ainda é igual ao site no ar.
@@ -85,8 +84,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 - [ ] Preencher `/admin/ajustes`: nome, CPF ou CNPJ, endereço, cidade do foro e chave Pix.
 - [ ] Definir as regras marcadas com `[DEFINIR]` no contrato, pedir a revisão de um advogado e liberar a assinatura.
 - [ ] Escolher Asaas ou Mercado Pago, se quiser confirmação automática e cartão.
-- [ ] Criar a chave grátis do Gemini (aistudio.google.com/apikey, em um projeto novo só deste site e sem faturamento) e colar em `projetos/_segredos/midiakest-vps.env`, na linha `GEMINI_API_KEY=`.
-- [ ] Ler em `/admin/assistente` o que o assistente responde e corrigir o que não estiver certo.
+- [ ] Ler em `/admin/assistente` o que o assistente responde e corrigir o que não estiver certo. Escrever ali a resposta de "Vocês emitem nota fiscal?" e "Se eu atrasar a mensalidade, o site sai do ar?", que ele ainda não sabe.
 - [ ] Escolher o e-mail da agência, para os avisos e a recuperação de senha (sem ele, o painel gera os links).
 - [ ] Ver a nova versão e dizer o que mudar no visual e nos textos.
 - [ ] Comprar o domínio (`midiakest.com.br` é provisório; disponibilidade não conferida).
