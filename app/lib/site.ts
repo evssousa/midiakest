@@ -6,18 +6,14 @@ export const SITE = {
   description:
     "Landing pages, sites institucionais, lojas virtuais e sistemas web sob medida. Preencha o briefing, receba a proposta e acompanhe o desenvolvimento.",
   url: (import.meta.env?.VITE_SITE_URL as string | undefined)?.replace(/\/$/, "") || "https://midiakest.com.br",
-  // CONTATOS DE EXEMPLO: trocar pelos reais antes de publicar (o número não existe e o domínio ainda não foi comprado).
+  // CONTATO DE EXEMPLO: trocar pelo real antes de publicar (o domínio ainda não foi comprado).
   email: "contato@midiakest.com.br",
-  whatsapp: "5585900000000",
-  whatsappLabel: "(85) 90000-0000",
   cidade: "Fortaleza, CE",
   /** Preencher quando a conta existir (ex.: "midiakest"): o link aparece sozinho no rodapé e no contato. */
   instagram: "" as string,
 } as const;
 
 export const absoluteUrl = (path: string) => `${SITE.url}${path.startsWith("/") ? path : `/${path}`}`;
-export const whatsappUrl = (texto = "Olá! Vim pelo site da Mídia Kest e quero conversar sobre um projeto.") =>
-  `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(texto)}`;
 
 // ───────────── Serviços ─────────────
 

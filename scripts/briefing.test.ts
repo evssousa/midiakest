@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
-import { CAMPOS, errosDe, limpar, mensagemWhatsapp, resumo } from "../app/lib/briefing.ts";
+import { CAMPOS, errosDe, limpar, resumo } from "../app/lib/briefing.ts";
 import { PROJETOS, SERVICOS } from "../app/lib/site.ts";
 
 const completo = { tipo: "loja", objetivo: "Vender", empresa: "Loja X", ramo: "Roupas", plano: "gestao", nome: "Ana", whatsapp: "(85) 99999-0000", email: "ana@x.com.br" };
@@ -35,12 +35,8 @@ test("e-mail e telefone inválidos", () => {
   assert.ok(errosDe(CAMPOS, { ...completo, whatsapp: "9999" }).whatsapp);
 });
 
-test("resumo e mensagem usam os rótulos", () => {
+test("resumo usa os rótulos", () => {
   assert.equal(resumo(limpar(completo))[0].itens[0].valor, "Loja virtual");
-  const m = mensagemWhatsapp({ ...completo, objetivo: "x".repeat(2000) }, "MKABC234");
-  assert.match(m, /MKABC234/);
-  assert.match(m, /Site cuidado/);
-  assert.ok(m.length < 700);
 });
 
 test("todo projeto tem imagem e todo slug é único", () => {

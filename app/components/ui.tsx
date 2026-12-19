@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { MARCA_A, MARCA_B } from "~/lib/marca";
-import { TIPO_LABEL, whatsappUrl, type Projeto } from "~/lib/site";
+import { TIPO_LABEL, type Projeto } from "~/lib/site";
+import { BotaoAjuda } from "./Assistente";
 import { Link } from "./Elo";
 import { Titulo } from "./Movimento";
 
@@ -25,12 +26,6 @@ export function Logo({ entra = false }: { entra?: boolean }) {
   );
 }
 
-export const IconeWhats = ({ className = "h-5 w-5" }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="currentColor">
-    <path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.98L2 22l5.16-1.5A9.93 9.93 0 1 0 12.04 2Zm0 1.8a8.13 8.13 0 1 1-4.3 15.02l-.3-.19-2.95.86.88-2.86-.2-.31A8.12 8.12 0 0 1 12.04 3.8ZM8.6 7.4c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.23.9 2.43 1.03 2.6.12.16 1.75 2.8 4.32 3.81 2.13.84 2.57.67 3.03.63.46-.04 1.5-.61 1.7-1.2.21-.6.21-1.1.15-1.2-.06-.11-.23-.17-.48-.3-.25-.12-1.5-.74-1.72-.82-.23-.08-.4-.13-.57.13-.17.25-.65.82-.8.99-.15.17-.3.19-.55.06-.25-.12-1.06-.39-2.02-1.25a7.6 7.6 0 0 1-1.4-1.74c-.15-.25-.02-.39.11-.51.11-.11.25-.3.38-.44.12-.15.16-.25.25-.42.08-.17.04-.31-.02-.44-.06-.12-.56-1.38-.78-1.88-.2-.5-.41-.43-.56-.43H8.6Z" />
-  </svg>
-);
-
 export const Check = () => (
   <svg viewBox="0 0 20 20" aria-hidden="true" className="mt-[0.3em] h-4 w-4 shrink-0">
     <path d="M1 10 6 4l3 5 7-8 3 3L9 18Z" className="fill-verde" />
@@ -47,15 +42,6 @@ export function Lista({ itens }: { itens: string[] }) {
         </li>
       ))}
     </ul>
-  );
-}
-
-export function BotaoWhats({ children = "Conversar no WhatsApp", texto, className = "btn btn-linha" }: { children?: ReactNode; texto?: string; className?: string }) {
-  return (
-    <a href={whatsappUrl(texto)} target="_blank" rel="noreferrer" className={className}>
-      <IconeWhats />
-      {children}
-    </a>
   );
 }
 
@@ -115,7 +101,7 @@ export function Fecho({ para = "/briefing" }: { para?: string }) {
           <Link to={para} className="btn">
             Preencher o briefing
           </Link>
-          <BotaoWhats />
+          <BotaoAjuda />
         </div>
       </div>
     </section>

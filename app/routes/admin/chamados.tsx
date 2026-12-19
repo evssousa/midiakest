@@ -17,7 +17,7 @@ export default function Chamados({ loaderData }: Route.ComponentProps) {
     <>
       <h1 className="t2">Chamados</h1>
       {chamados.length === 0 ? (
-        <p className="lide mt-8 text-cinza">Nenhum chamado. Os pedidos de ajuda dos clientes aparecem aqui.</p>
+        <p className="lide mt-8 text-cinza">Nenhum chamado. As mensagens de clientes e de visitantes do site aparecem aqui.</p>
       ) : (
         <ul className="mt-8 border-t-2 border-preto">
           {chamados.map((h) => (
@@ -29,7 +29,7 @@ export default function Chamados({ loaderData }: Route.ComponentProps) {
                 </span>
                 <span>
                   {h.cliente}
-                  {h.empresa && <span className="block text-[0.95rem] text-cinza">{h.empresa}</span>}
+                  {(h.empresa || !h.clienteId) && <span className="block text-[0.95rem] text-cinza">{h.empresa || "Sem conta, pelo site"}</span>}
                 </span>
                 <time dateTime={h.atualizadoEm} title={dataHora(h.atualizadoEm)} className="text-cinza">
                   {data(h.atualizadoEm)}

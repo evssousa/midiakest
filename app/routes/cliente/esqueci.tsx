@@ -1,7 +1,6 @@
 import { data, Form, Link, useNavigation } from "react-router";
 import type { Route } from "./+types/esqueci";
 import { Aviso, Campo, TelaAcesso } from "~/components/Painel";
-import { BotaoWhats } from "~/components/ui";
 import { clientIp, loginBlocked, registerFail } from "~/lib/auth.server";
 import { exigirOrigem, idPorEmail, linkSenha } from "~/lib/cliente.server";
 import { emailLigado, enviarLinkSenha } from "~/lib/email.server";
@@ -38,8 +37,10 @@ export default function Esqueci({ loaderData, actionData }: Route.ComponentProps
         </Form>
       ) : (
         <>
-          <p className="text-nevoa">Fale com a gente e enviamos um link para você criar outra senha.</p>
-          <BotaoWhats className="btn mx-1 justify-self-start" texto="Olá! Esqueci a senha da área do cliente e preciso de um link novo." />
+          <p className="text-nevoa">Avise a agência que você esqueceu a senha, com o e-mail da sua conta. O link para criar outra é enviado para o contato do seu cadastro.</p>
+          <Link to="/ajuda#pessoa" className="btn mx-1 justify-self-start">
+            Avisar a agência
+          </Link>
         </>
       )}
       <p>

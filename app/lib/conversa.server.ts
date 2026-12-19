@@ -1,8 +1,7 @@
 // Situação dos pedidos, recados e chamados. Tudo o que é do cliente recebe o id dele e filtra por ele.
 import { iso, linhas, muda } from "./db.server.ts";
-import type { Autor, ChamadoStatus, Evento, Mensagem, SituacaoId } from "./pedidos.ts";
+import { erroConta, TEXTO_MAX, type Autor, type ChamadoStatus, type Evento, type Mensagem, type SituacaoId } from "./pedidos.ts";
 
-export const TEXTO_MAX = 4000;
 const LIMITE_HORA = 40;
 
 // ───────────── Pedidos ─────────────
@@ -70,13 +69,16 @@ export async function escrever(onde: Onde, autor: Autor, texto: string): Promise
 
 export interface Chamado {
   id: number;
-  clienteId: number;
+  /** null: pessoa sem conta, que responde pelo endereço secreto da conversa. */
+  clienteId: number | null;
   cliente: string;
   email: string;
   empresa: string;
   protocolo: string;
   briefingId: number | null;
   assunto: string;
+  /** Cópia do que a pessoa falou com o assistente antes de abrir. */
+  conversa: string;
   status: ChamadoStatus;
   novas: number;
   criadoEm: string;
@@ -85,15 +87,15 @@ export interface Chamado {
 
 async function buscarChamados(filtro: string, v: (string | number)[], leitor: Autor): Promise<Chamado[]> {
   const l = await linhas(
-    `SELECT h.*, c.nome, c.email, b.empresa, b.protocolo,
+    `SELECT h.*, COALESCE(c.nome, h.nome) AS pessoa, COALESCE(c.email, h.email) AS contato, b.empresa, b.protocolo,
        (SELECT COUNT(*) FROM mensagens m WHERE m.chamado_id = h.id AND m.autor <> ? AND m.lida = 0) AS novas
-     FROM chamados h JOIN clientes c ON c.id = h.cliente_id LEFT JOIN briefings b ON b.id = h.briefing_id
+     FROM chamados h LEFT JOIN clientes c ON c.id = h.cliente_id LEFT JOIN briefings b ON b.id = h.briefing_id
      WHERE ${filtro} ORDER BY h.status = 'resolvido', h.atualizado_em DESC LIMIT 300`,
     [leitor, ...v],
   );
   return l.map((h) => ({
-    id: h.id, clienteId: h.cliente_id, cliente: h.nome, email: h.email, empresa: h.empresa ?? "", protocolo: h.protocolo ?? "", briefingId: h.briefing_id,
-    assunto: h.assunto, status: h.status, novas: Number(h.novas), criadoEm: iso(h.criado_em), atualizadoEm: iso(h.atualizado_em),
+    id: h.id, clienteId: h.cliente_id, cliente: h.pessoa, email: h.contato, empresa: h.empresa ?? "", protocolo: h.protocolo ?? "", briefingId: h.briefing_id,
+    assunto: h.assunto, conversa: h.conversa ?? "", status: h.status, novas: Number(h.novas), criadoEm: iso(h.criado_em), atualizadoEm: iso(h.atualizado_em),
   }));
 }
 export const chamadosDoCliente = (clienteId: number) => buscarChamados("h.cliente_id = ?", [clienteId], "cliente");
@@ -101,17 +103,43 @@ export const chamadoDoCliente = async (id: number, clienteId: number): Promise<C
 export const todosChamados = () => buscarChamados("1 = 1", [], "agencia");
 export const chamado = async (id: number): Promise<Chamado | undefined> => (await buscarChamados("h.id = ?", [id], "agencia"))[0];
 
-export async function abrirChamado(clienteId: number, assunto: string, texto: string, briefingId: number | null): Promise<{ id: number } | { erro: string }> {
-  const a = assunto.trim().slice(0, 160);
-  if (!a) return { erro: "Escreva o assunto do chamado." };
-  if (!texto.trim()) return { erro: "Conte o que está acontecendo." };
-  if (texto.trim().length > TEXTO_MAX) return { erro: `A descrição passou de ${TEXTO_MAX} caracteres. Encurte e envie de novo.` };
-  const [n] = await linhas("SELECT COUNT(*) AS n FROM chamados WHERE cliente_id = ? AND criado_em > UTC_TIMESTAMP() - INTERVAL 1 DAY", [clienteId]);
-  if (Number(n.n) >= 10) return { erro: "Você já abriu 10 chamados hoje. Continue a conversa em um deles." };
-  const r = await muda("INSERT INTO chamados (cliente_id, briefing_id, assunto, criado_em, atualizado_em) VALUES (?,?,?,UTC_TIMESTAMP(),UTC_TIMESTAMP())", [clienteId, briefingId, a]);
-  await escrever({ chamado: r.insertId }, "cliente", texto);
+function erroChamado(assunto: string, texto: string): string | null {
+  if (!assunto) return "Escreva o assunto do chamado.";
+  if (!texto.trim()) return "Conte o que está acontecendo.";
+  if (texto.trim().length > TEXTO_MAX) return `A descrição passou de ${TEXTO_MAX} caracteres. Encurte e envie de novo.`;
+  return null;
+}
+async function gravarChamado(c: { clienteId: number | null; nome?: string; email?: string; briefingId: number | null; assunto: string; texto: string; conversa: string | null }) {
+  const r = await muda("INSERT INTO chamados (cliente_id, nome, email, briefing_id, assunto, conversa, criado_em, atualizado_em) VALUES (?,?,?,?,?,?,UTC_TIMESTAMP(),UTC_TIMESTAMP())", [c.clienteId, c.nome ?? "", c.email ?? "", c.briefingId, c.assunto, c.conversa]);
+  await escrever({ chamado: r.insertId }, "cliente", c.texto);
   return { id: r.insertId };
 }
+
+export async function abrirChamado(clienteId: number, assunto: string, texto: string, briefingId: number | null, conversa: string | null = null): Promise<{ id: number } | { erro: string }> {
+  const a = assunto.trim().slice(0, 160);
+  const erro = erroChamado(a, texto);
+  if (erro) return { erro };
+  const [n] = await linhas("SELECT COUNT(*) AS n FROM chamados WHERE cliente_id = ? AND criado_em > UTC_TIMESTAMP() - INTERVAL 1 DAY", [clienteId]);
+  if (Number(n.n) >= 10) return { erro: "Você já abriu 10 chamados hoje. Continue a conversa em um deles." };
+  return gravarChamado({ clienteId, briefingId, assunto: a, texto, conversa });
+}
+
+/** Chamado de quem não tem conta. O limite por pessoa fica na página, que conhece o endereço de rede. */
+export async function abrirChamadoVisitante(v: { nome: string; email: string; texto: string; conversa: string | null }): Promise<{ id: number } | { erro: string }> {
+  const nome = v.nome.trim().slice(0, 120);
+  const email = v.email.trim().toLowerCase().slice(0, 190);
+  const assunto = assuntoDe(v.texto);
+  const erro = erroConta({ nome, email }) ?? (v.texto.trim() ? erroChamado(assunto, v.texto) : "Escreva a sua mensagem.");
+  return erro ? { erro } : gravarChamado({ clienteId: null, nome, email, briefingId: null, assunto, texto: v.texto, conversa: v.conversa });
+}
+/** O começo da mensagem, para quem não escreveu um assunto. */
+export function assuntoDe(texto: string) {
+  const t = texto.trim().replace(/\s+/g, " ");
+  return t.length <= 70 ? t : `${t.slice(0, 70).replace(/\s\S*$/, "")}...`;
+}
+export const chamadoDoVisitante = async (id: number): Promise<Chamado | undefined> => (await buscarChamados("h.id = ? AND h.cliente_id IS NULL", [id], "cliente"))[0];
+/** Só os de quem não tem conta: os dos clientes somem junto com a conta. */
+export const apagarChamadoVisitante = (id: number) => muda("DELETE FROM chamados WHERE id = ? AND cliente_id IS NULL", [id]);
 export const mudarChamado = (id: number, status: ChamadoStatus) => muda("UPDATE chamados SET status = ?, atualizado_em = UTC_TIMESTAMP() WHERE id = ?", [status, id]);
 
 /** O que espera pela agência, para os avisos no menu do painel. */

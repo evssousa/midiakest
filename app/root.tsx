@@ -3,7 +3,8 @@ import { isRouteErrorResponse, Link, Links, Meta, Outlet, Scripts, ScrollRestora
 import type { Route } from "./+types/root";
 import fonte from "@fontsource-variable/host-grotesk/files/host-grotesk-latin-wght-normal.woff2?url";
 import "./app.css";
-import { Cabecalho, Rodape, WhatsFlutuante } from "./components/Casca";
+import { AjudaFlutuante } from "./components/Assistente";
+import { Cabecalho, Rodape } from "./components/Casca";
 import { ligarIma, ligarRolagemSuave } from "./lib/movimento";
 import { guardarOrigem } from "./lib/origem";
 import { precosPublicos } from "./lib/store.server";
@@ -44,7 +45,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           {children}
         </main>
         {!painel && <Rodape />}
-        {!painel && pathname !== "/briefing" && pathname !== "/simular" && <WhatsFlutuante />}
+        {!painel && !/^\/(briefing|simular|ajuda|conversa)(\/|$)/.test(pathname) && <AjudaFlutuante />}
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -67,7 +68,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
     <section className="caixa faixa grid justify-items-start gap-6">
       <title>{nao ? "Página não encontrada | Mídia Kest" : "Erro | Mídia Kest"}</title>
       <h1 className="t1">{nao ? "Esta página não existe" : "A página não carregou"}</h1>
-      <p className="lide text-cinza">{nao ? "O endereço pode ter mudado. Comece pela página inicial ou vá direto ao briefing." : "Atualize a página. Se continuar, fale com a gente pelo WhatsApp."}</p>
+      <p className="lide text-cinza">{nao ? "O endereço pode ter mudado. Comece pela página inicial ou vá direto ao briefing." : "Atualize a página. Se continuar, avise a gente pela página de ajuda."}</p>
       {import.meta.env.DEV && error instanceof Error && <pre className="max-w-full overflow-auto text-sm">{error.stack}</pre>}
       <div className="flex flex-wrap gap-5">
         <Link to="/" className="btn">

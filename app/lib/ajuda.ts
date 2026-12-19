@@ -1,0 +1,187 @@
+// O que o assistente sabe e as regras que valem para qualquer resposta dele. Sem rede e sem banco: tudo aqui é testável.
+import { SITUACOES } from "./pedidos.ts";
+import { COMPARACAO, DUVIDAS, PLANOS, PROCESSO, SERVICOS, SITE, TIPO_LABEL } from "./site.ts";
+
+export const PERGUNTA_MAX = 500;
+export const REGRAS_MAX = 6000;
+
+/** Páginas que o assistente pode indicar. Ele nunca escreve um endereço por conta própria. */
+export const PAGINAS: Record<string, string> = {
+  "/briefing": "Preencher o briefing",
+  "/simular": "Simular o preço",
+  "/planos": "Comparar os formatos",
+  "/servicos": "Ver os serviços",
+  ...Object.fromEntries(SERVICOS.map((s) => [`/servicos/${s.slug}`, `Ver ${TIPO_LABEL[s.tipo].toLowerCase()}`])),
+  "/portfolio": "Ver o portfólio",
+  "/cliente": "Abrir os meus pedidos",
+  "/cliente/financeiro": "Abrir o financeiro",
+  "/cliente/ajuda": "Abrir os meus chamados",
+  "/cliente/conta": "Abrir a minha conta",
+  "/cliente/senha": "Criar uma senha nova",
+  "/termos": "Ler os termos",
+  "/privacidade": "Ler a política de privacidade",
+};
+
+export interface Pronta {
+  q: string;
+  a: string;
+  link?: string;
+  /** Outras palavras que a pessoa pode usar. Só para a busca. */
+  termos?: string;
+}
+
+/** Como usar o site e a área do cliente. Só descreve o que já funciona. */
+export const USO: Pronta[] = [
+  { q: "Como peço uma proposta?", a: "Preencha o briefing. São cinco etapas com perguntas simples sobre o seu negócio, sem custo e sem compromisso. A proposta chega na sua área do cliente, com valor e prazo por escrito.", link: "/briefing", termos: "orcamento contratar comecar proposta criar pedido novo" },
+  { q: "O que vocês fazem?", a: "Landing pages, sites institucionais, lojas virtuais, sistemas web, blogs e portais. Também cuidamos de sites que já existem, com suporte e manutenção.", link: "/servicos", termos: "servicos tipos trabalham oferecem desenvolvem agencia" },
+  { q: "Qual é a diferença entre site entregue e site cuidado?", a: "No site entregue, você paga um valor único, em duas parcelas, recebe os arquivos e cuida da hospedagem. No site cuidado, você paga uma entrada, em duas parcelas, e uma mensalidade: o site fica no nosso servidor, com suporte e cópias de segurança incluídos.", link: "/planos", termos: "formatos planos mensalidade hospedagem comparar escolher melhor" },
+  { q: "Como acompanho o meu pedido?", a: "Entre na área do cliente. Cada pedido mostra em que etapa está, o que já passou e o que depende de você agora. Eu não consigo ver os pedidos daqui.", link: "/cliente", termos: "andamento situacao status etapa cade ver projeto pronto" },
+  { q: "Como crio a minha conta?", a: "A conta é criada no fim do briefing, quando você escolhe uma senha. O link para criar a conta vale por 7 dias. Se ele venceu, fale com uma pessoa da agência para receber outro.", termos: "cadastro cadastrar acesso convite link venceu expirou" },
+  { q: "Esqueci a minha senha. O que eu faço?", a: "Na tela de entrada, toque em \"Esqueci a senha\" e siga as instruções para criar outra.", link: "/cliente/senha", termos: "entrar login trocar acessar consigo conta" },
+  { q: "Como pago uma parcela?", a: "Abra o Financeiro na área do cliente e escolha a cobrança. Aparece um QR code e um código copia e cola do Pix, já com o valor certo. Depois de pagar, toque em \"Já paguei\" para a agência conferir.", link: "/cliente/financeiro", termos: "pix qr code cobranca mensalidade fatura" },
+  { q: "Já paguei e ainda aparece em aberto. É normal?", a: "Sim. O pagamento é conferido por uma pessoa da agência. Toque em \"Já paguei\" na cobrança e aguarde a confirmação, que aparece no Financeiro. Se demorar, fale com a gente.", link: "/cliente/financeiro", termos: "confirmacao confirmado confirmou pendente comprovante caiu" },
+  { q: "Posso pagar com cartão ou boleto?", a: "Hoje o pagamento pelo site é por Pix. Se precisar de outra forma, fale com uma pessoa da agência antes de fechar.", termos: "aceita credito debito forma formas" },
+  { q: "Como vejo o protótipo e peço ajustes?", a: "Quando o protótipo fica pronto, o link aparece no seu pedido, na área do cliente. Abra, teste no celular e escolha entre aprovar ou pedir ajustes, escrevendo o que mudar.", link: "/cliente", termos: "previa aprovar mudanca alterar testar versao" },
+  { q: "Como funciona o contrato?", a: "Depois que você aceita a proposta, o contrato aparece no seu pedido. Leia com calma e assine ali mesmo, confirmando a sua senha. Uma cópia fica guardada na sua área.", link: "/cliente", termos: "assinar assinatura documento copia" },
+  { q: "Meu site está com problema. O que eu faço?", a: "Abra um chamado na área do cliente. Conte em qual página aconteceu, o que você fez e o que apareceu. A resposta chega no mesmo lugar.", link: "/cliente/ajuda", termos: "erro fora ar abre funciona conserto suporte chamado lento texto foto trocar" },
+  { q: "Como cancelo?", a: "As condições de cancelamento estão no seu contrato. Fale com uma pessoa da agência: ela explica o seu caso e combina os próximos passos.", termos: "cancelar desistir encerrar reembolso devolucao dinheiro volta" },
+  { q: "Onde vocês ficam?", a: `A Mídia Kest fica em ${SITE.cidade}, e atende todo o Brasil pela internet.`, termos: "endereco cidade local escritorio atendem regiao estado fortaleza onde localizacao" },
+  { q: "Vocês atendem por WhatsApp ou telefone?", a: "O atendimento é aqui pelo site, para tudo ficar registrado em um lugar só. Se eu não resolver, uma pessoa da agência responde.", termos: "whats numero contato atendimento" },
+  { q: "Posso ver trabalhos que vocês já fizeram?", a: "Sim. O portfólio mostra os projetos próprios e os feitos para clientes.", link: "/portfolio", termos: "exemplos portfolio referencias projetos feitos clientes" },
+  { q: "O que vocês fazem com os meus dados?", a: "Usamos para entender o seu pedido, preparar a proposta e falar com você sobre o projeto. Não vendemos nem repassamos para anunciantes. A política de privacidade explica os detalhes e como pedir a exclusão.", link: "/privacidade", termos: "lgpd privacidade excluir apagar informacoes" },
+];
+
+const SIMULAR: Pronta = { q: "Dá para saber o preço agora?", a: "Dá para ter uma ideia. A simulação mostra uma faixa de valor na hora, conforme o tipo de site e o que você quer nele. O valor final vem na proposta.", link: "/simular", termos: "valor simular simulacao estimativa faixa" };
+const LINK_DUVIDA: Record<string, string> = { "Quanto custa um site?": "/briefing", "Como funciona o pagamento?": "/planos", "Já tenho um site. Vocês melhoram ou refazem?": "/briefing" };
+const TERMOS_DUVIDA: Record<string, string> = {
+  "Quanto custa um site?": "valor investimento",
+  "Em quanto tempo fica pronto?": "prazo demora dias entrega",
+  "Se eu escolher a mensalidade, o domínio é meu?": "endereco registro nome proprio dono",
+  "Como funciona o pagamento?": "parcelas entrada dividir metade",
+  "Já tenho um site. Vocês melhoram ou refazem?": "reformar atual antigo redesenho atualizar existente",
+};
+
+/** Regras escritas pelo dono em /admin/assistente: blocos separados por linha em branco, com a pergunta na primeira linha. */
+export function lerRegras(regras: string): Pronta[] {
+  return regras
+    .replace(/\r/g, "")
+    .split(/\n\s*\n/)
+    .map((b) => b.trim().split("\n"))
+    .filter((l) => l[0])
+    .map(([q, ...a]) => ({ q: q.trim(), a: a.join("\n").trim() || q.trim() }));
+}
+
+/** Tudo o que tem resposta pronta. As do dono vêm primeiro: no empate, valem elas. */
+export function prontas(regras = "", simulador = false): Pronta[] {
+  return [
+    ...lerRegras(regras),
+    ...(simulador ? [SIMULAR] : []),
+    ...DUVIDAS.map((d) => ({ ...d, link: LINK_DUVIDA[d.q], termos: TERMOS_DUVIDA[d.q] })),
+    ...USO,
+    ...SERVICOS.flatMap((s) => s.perguntas.map((p) => ({ ...p, link: `/servicos/${s.slug}`, termos: TIPO_LABEL[s.tipo] }))),
+  ];
+}
+
+/** O texto que a IA recebe como única fonte. */
+export function textoAjuda(regras = "", simulador = false): string {
+  return [
+    ...(regras.trim() ? ["# Regras da agência (valem mais do que o resto)", regras.trim(), ""] : []),
+    "# Perguntas e respostas",
+    ...prontas("", simulador).map((d) => `- ${d.q} ${d.a}`),
+    "",
+    "# Serviços",
+    ...SERVICOS.map((s) => `- ${TIPO_LABEL[s.tipo]} (/servicos/${s.slug}): ${s.resumo} Inclui: ${s.inclui.join("; ")}. Para: ${s.para.join("; ")}.`),
+    "",
+    "# Formatos de contratação",
+    ...PLANOS.map((p) => `- ${p.nome} (${p.pagamento}): ${p.resumo} ${p.itens.join("; ")}. ${p.ideal}`),
+    ...COMPARACAO.map((c) => `- ${c.item}: no site entregue, ${c.entrega}; no site cuidado, ${c.gestao}`),
+    "",
+    "# Etapas do trabalho",
+    ...PROCESSO.map((p, i) => `${i + 1}. ${p.t}: ${p.d}`),
+    "",
+    "# Situações que aparecem no pedido",
+    ...Object.values(SITUACOES).map((s) => `- ${s.l}: ${s.txt}`),
+  ].join("\n");
+}
+
+// ───────────── Dados pessoais ─────────────
+
+/** Tira o que identifica alguém antes de guardar a pergunta e de mandar para a IA. Nomes não são reconhecidos: a tela pede para não escrever. */
+export const mascarar = (s: string) =>
+  s
+    .replace(/\S*\/(?:cliente\/(?:convite|senha)|conversa)\/[\w-]+/gi, "[link]")
+    .replace(/[^\s@<>()]+@[^\s@<>()]+\.[^\s@<>(),;]+/g, "[e-mail]")
+    .replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi, "[chave]")
+    .replace(/\b[0-9a-z]{2}\.[0-9a-z]{3}\.[0-9a-z]{3}\/[0-9a-z]{4}-\d{2}\b/gi, "[documento]")
+    .replace(/\+?\(?\d[\d\s().\/-]{6,}\d/g, (n) => (n.replace(/\D/g, "").length >= 8 ? "[número]" : n))
+    .replace(/\bMK[A-Z2-9]{6}\b/g, "[protocolo]");
+
+// ───────────── Busca nas respostas prontas ─────────────
+
+const limpa = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const VAZIAS = new Set(
+  "a o as os um uma uns umas de do da dos das em no na nos nas por para pra pro com sem e ou que se eu voce voces meu minha meus minhas seu sua seus suas me te lhe a gente ele ela eles elas isso isto esse essa este esta aqui ai la como qual quais quando quem ser sou sao foi era estar estao ter tem tenho temos tinha ha ir vai vou vao pode posso podem poderia quero queria gostaria saber fazer faz fazem faco nao sim ja mais muito bem so tambem depois antes ate sobre entre oi ola bom boa dia tarde noite favor ajuda duvida fica ficar ficam dar deu".split(" "),
+);
+/** Palavras da mesma família contam como uma só. */
+const FAMILIAS: [RegExp, string][] = [
+  [/^(pag(ar|o|a|am|amento|amentos|uei|ando)|pix)$/, "pagar"],
+  [/^(prec\w+|cust\w+|valor\w*|quanto|orcament\w+|cobram?|caro|barato)$/, "preco"],
+  [/^(praz\w+|demor\w+|semanas?|rapid\w+|urgente|tempo)$/, "prazo"],
+  [/^(cancel\w+|desist\w+|reembols\w+)$/, "cancelar"],
+  [/^(senhas?|login|logar)$/, "senha"],
+  [/^(esquec\w+|esqueci|perdi|recuper\w+)$/, "esqueci"],
+  [/^(hosped\w+|servidor)$/, "hospedar"],
+  [/^mensal\w*$/, "mensal"],
+  [/^parcel\w+$/, "parcela"],
+  [/^(lojas?|ecommerce|vender|vendas?)$/, "loja"],
+  [/^(erros?|problemas?|defeito|bug|quebr\w+|travou|caiu)$/, "problema"],
+  [/^(whats|whatsapp|zap|telefone|ligar|ligacao)$/, "whats"],
+  [/^(exemplos?|portfolio|modelos?|trabalhos?)$/, "portfolio"],
+  [/^(logo|logomarca|logotipo)$/, "logo"],
+  [/^contratos?$/, "contrato"],
+  [/^assin\w+$/, "assinar"],
+  [/^(anunci\w+|trafego|ads)$/, "anuncio"],
+];
+const palavras = (s: string) => {
+  const l = limpa(s).match(/[a-z0-9]+/g) ?? [];
+  return [...new Set(l.filter((p) => p.length > 1 && !VAZIAS.has(p)).map((p) => FAMILIAS.find(([r]) => r.test(p))?.[1] ?? p.replace(/(oes|aes)$/, "ao").replace(/s$/, "")))];
+};
+
+/** A resposta pronta que melhor combina, ou null quando nenhuma chega perto: melhor oferecer uma pessoa do que responder outra coisa. */
+export function buscar(pergunta: string, itens: Pronta[]): Pronta | null {
+  const quer = palavras(pergunta);
+  if (!quer.length) return null;
+  const indice = itens.map((i) => ({ i, titulo: new Set(palavras(i.q)), forte: new Set(palavras(i.termos ?? "")), fraca: new Set(palavras(i.a)) }));
+  // Palavra rara vale mais; palavra que ninguém usa conta contra.
+  const peso = new Map(quer.map((p) => [p, Math.log(1 + itens.length / (1 + indice.filter((x) => x.titulo.has(p) || x.forte.has(p)).length))]));
+  const total = [...peso.values()].reduce((a, b) => a + b, 0);
+  let melhor: { i: Pronta; nota: number } | null = null;
+  for (const x of indice) {
+    const nota = quer.reduce((s, p) => s + peso.get(p)! * (x.titulo.has(p) ? 1 : x.forte.has(p) ? 0.9 : x.fraca.has(p) ? 0.35 : 0), 0) / total;
+    if (!melhor || nota > melhor.nota + 1e-9) melhor = { i: x.i, nota };
+  }
+  return melhor && melhor.nota >= 0.5 ? melhor.i : null;
+}
+
+// ───────────── Respostas que não precisam de IA ─────────────
+
+export function respostaSimples(pergunta: string): { texto: string; pessoa?: boolean } | null {
+  const t = limpa(pergunta).replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
+  if (/^(oi+|ola|opa|e ai|bom dia|boa tarde|boa noite|tudo bem|oi tudo bem|ola tudo bem)$/.test(t)) return { texto: "Olá! Pergunte sobre serviços, formatos, pagamento ou como usar a área do cliente." };
+  if (/^(muito )?(obrigad[oa]|valeu|vlw|ok|certo|entendi|beleza|perfeito|show)( muito)?( obrigad[oa])?$/.test(t)) return { texto: "De nada! Se surgir outra dúvida, é só escrever." };
+  if (/\b(falar|conversar|chamar?|atendimento)\b.*\b(atendente|humano|humana|pessoa|alguem|responsavel|vendedor)\b/.test(t) || /^(atendente|humano|pessoa)$/.test(t))
+    return { texto: "Claro. Escreva a sua mensagem no formulário e uma pessoa da agência responde.", pessoa: true };
+  return null;
+}
+
+// ───────────── Conferência do que a IA escreveu ─────────────
+
+const NUM = "(?:\\d[\\d.,]*|um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|doze|quinze|vinte|trinta)";
+const COMPROMISSO = new RegExp(`r\\$\\s*[\\d.,]+|\\b${NUM}\\s*(?:%|(?:por cento|reais|mil|horas?|dias?|semanas?|mes|meses|anos?|x|vezes|parcelas)(?![a-z]))`, "g");
+const compromissos = (s: string) => (limpa(s).match(COMPROMISSO) ?? []).map((c) => c.replace(/\s+/g, " ").replace(/[.,]+$/, ""));
+
+/** Verdadeiro quando a resposta cita valor, prazo, porcentagem ou parcelas que não estão no texto de ajuda. Essa resposta não é mostrada. */
+export function inventou(resposta: string, base: string): boolean {
+  const pode = new Set(compromissos(base));
+  return compromissos(resposta).some((c) => !pode.has(c)) || /https?:|www\.|@/i.test(resposta);
+}

@@ -37,6 +37,8 @@ export const nomeNoPainel = (s: string) => (s === "feedback" ? "Aguardando o cli
 export const CHAMADO = { aberto: "Aguardando resposta", respondido: "Respondido", resolvido: "Resolvido" } as const;
 export type ChamadoStatus = keyof typeof CHAMADO;
 
+/** Tamanho máximo de um recado ou mensagem de chamado. */
+export const TEXTO_MAX = 4000;
 export type Autor = "cliente" | "agencia";
 export interface Mensagem {
   id: number;

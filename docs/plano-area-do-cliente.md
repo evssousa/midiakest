@@ -1,6 +1,6 @@
 # Plano: tudo dentro do site
 
-Pedido do dono em 2026-12-18. **Status: etapa 1 feita em 2026-12-18; etapa 2 feita em 2026-12-18; etapa 3 feita em 2026-12-18 (Pix com baixa manual); etapa 4 não começou.**
+Pedido do dono em 2026-12-18. **Status: etapa 1 feita em 2026-12-18; etapa 2 feita em 2026-12-18; etapa 3 feita em 2026-12-18 (Pix com baixa manual); etapa 4 feita em 2026-12-18 (falta só a chave da IA).**
 
 Objetivo: o cliente simula o preço, faz o briefing, aprova a proposta, assina, paga, vê o protótipo e pede ajuda sem sair
 do site. A agência recebe o pedido já filtrado e só entra quando precisa de uma pessoa.
@@ -117,4 +117,5 @@ Já decidido: caminho aprovado e preço simulado visível para todos (2026-12-18
 Parcelas 50% e 50%, com a entrada do site cuidado também dividida (2026-12-18).
 
 1. Provedor de pagamento (confirmação automática, boleto e cartão), e se a conta será em CPF ou CNPJ.
-2. IA do assistente: cota grátis (como no animeprofile) ou paga.
+
+Decidido em 2026-12-18: IA do assistente com cota grátis (Gemini).

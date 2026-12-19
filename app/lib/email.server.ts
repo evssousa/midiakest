@@ -35,9 +35,9 @@ export function avisarBriefing(r: Respostas, protocolo: string, estimativa: Esti
 /** Aviso curto para a agência, com o endereço da tela do painel. */
 export const avisarAgencia = (assunto: string, texto: string, caminho: string) => enviar({ para: process.env.BRIEFING_PARA, assunto, texto: `${texto}\n\nAbrir: ${absoluteUrl(caminho)}` });
 
-/** Aviso curto para o cliente. O conteúdo completo fica na área dele. */
+/** Aviso curto para o cliente ou visitante. O conteúdo completo fica no site. */
 export const avisarCliente = (para: string, assunto: string, texto: string, caminho: string) =>
-  enviar({ para, assunto, texto: `${texto}\n\nVer na sua área: ${absoluteUrl(caminho)}\n\nMídia Kest` });
+  enviar({ para, assunto, texto: `${texto}\n\nLer no site: ${absoluteUrl(caminho)}\n\nMídia Kest` });
 
 export const enviarLinkSenha = (para: string, caminho: string) =>
   enviar({ para, assunto: "Criar uma senha nova na Mídia Kest", texto: `Para criar uma senha nova, abra este endereço em até 24 horas:\n${absoluteUrl(caminho)}\n\nSe não foi você que pediu, ignore esta mensagem. A sua senha continua a mesma.` });

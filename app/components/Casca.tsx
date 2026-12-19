@@ -1,11 +1,11 @@
-// Cabeçalho, rodapé e botão flutuante do WhatsApp.
+// Cabeçalho e rodapé das páginas públicas.
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useRouteLoaderData } from "react-router";
 import type { loader as raiz } from "~/root";
 import { useCena } from "~/lib/movimento";
-import { SERVICOS, SITE, TIPO_LABEL, whatsappUrl } from "~/lib/site";
+import { SERVICOS, SITE, TIPO_LABEL } from "~/lib/site";
 import { Link, NavLink } from "./Elo";
-import { IconeWhats, Logo } from "./ui";
+import { Logo } from "./ui";
 
 const MENU = [
   { to: "/servicos", l: "Serviços" },
@@ -132,9 +132,9 @@ export function Rodape() {
           <h2 className="text-lg">Fale com a gente</h2>
           <ul className="mt-4 grid gap-1 text-nevoa">
             <li>
-              <a href={whatsappUrl()} target="_blank" rel="noreferrer" className="inline-block py-1 hover:text-white hover:underline">
-                WhatsApp {SITE.whatsappLabel}
-              </a>
+              <Link to="/ajuda" className="inline-block py-1 hover:text-white hover:underline">
+                Ajuda e atendimento
+              </Link>
             </li>
             <li>
               <a href={`mailto:${SITE.email}`} className="inline-block py-1 hover:text-white hover:underline">
@@ -156,13 +156,5 @@ export function Rodape() {
         <span>Mídia Kest</span>
       </div>
     </footer>
-  );
-}
-
-export function WhatsFlutuante() {
-  return (
-    <a href={whatsappUrl()} target="_blank" rel="noreferrer" aria-label="Conversar no WhatsApp" className="btn whats fixed right-5 bottom-5 z-30 !min-h-12 !px-4 drop-shadow-lg max-md:right-3 max-md:bottom-3 md:!min-h-14 md:!px-5 focus-visible:outline-preto">
-      <IconeWhats className="h-6 w-6 md:h-7 md:w-7" />
-    </a>
   );
 }

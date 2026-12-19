@@ -3,11 +3,12 @@ import { data, Link, useFetcher, useSearchParams } from "react-router";
 import type { Route } from "./+types/briefing";
 import { CampoForm } from "~/components/CampoForm";
 import { PainelEstimativa } from "~/components/Estimativa";
-import { BotaoWhats, Marca } from "~/components/ui";
+import { Marca } from "~/components/ui";
 import { clientIp, sameOrigin } from "~/lib/auth.server";
 import { clienteAtual, linkConvite } from "~/lib/cliente.server";
-import { CAMPOS, errosDe, ETAPAS, limpar, mensagemWhatsapp, resumo, visivel, type Respostas } from "~/lib/briefing";
+import { CAMPOS, errosDe, ETAPAS, limpar, resumo, visivel, type Respostas } from "~/lib/briefing";
 import { avisarBriefing } from "~/lib/email.server";
+import { limite } from "~/lib/limite.server";
 import { CAMPOS_ORIGEM, lerOrigem } from "~/lib/origem";
 import { acrescimo, calcular } from "~/lib/precos";
 import { apagarRascunho, comRascunho, guardarRascunho } from "~/lib/rascunho";
@@ -27,16 +28,8 @@ export const meta = () => seo({ title: "Briefing", path: "/briefing", descriptio
 /** `acesso`: onde a pessoa acompanha o pedido (a tela dele, ou a de criar a conta). */
 type Resultado = { ok: true; protocolo: string; acesso?: string } | { ok: false; erro: string; erros?: Record<string, string> };
 
-const envios = new Map<string, number[]>();
 /** No máximo 6 briefings por hora do mesmo IP. */
-function passouDoLimite(ip: string) {
-  const agora = Date.now();
-  for (const [k, l] of envios) if (l.every((t) => agora - t > 3600_000)) envios.delete(k);
-  const l = (envios.get(ip) ?? []).filter((t) => agora - t < 3600_000);
-  if (l.length >= 6) return true;
-  envios.set(ip, [...l, agora]);
-  return false;
-}
+const passouDoLimite = limite(6, 3600_000);
 
 export async function action({ request }: Route.ActionArgs) {
   const falha = (status: number, erro: string, erros?: Record<string, string>) => data<Resultado>({ ok: false, erro, erros }, { status });
@@ -56,7 +49,7 @@ export async function action({ request }: Route.ActionArgs) {
   const erros = errosDe(CAMPOS, r);
   if (Object.keys(erros).length) return falha(400, "Faltou preencher alguma resposta.", erros);
   if (corpo.aceite !== true) return falha(400, "Marque que leu a política de privacidade para enviar.");
-  if (passouDoLimite(clientIp(request))) return falha(429, "Recebemos muitos envios seguidos. Espere uma hora ou mande pelo WhatsApp.");
+  if (passouDoLimite(clientIp(request))) return falha(429, "Recebemos muitos envios seguidos. Espere uma hora e tente de novo: as respostas ficam guardadas neste navegador.");
 
   const o = (corpo.origem && typeof corpo.origem === "object" ? corpo.origem : {}) as Record<string, unknown>;
   const origem: Record<string, string> = {};
@@ -74,7 +67,7 @@ export async function action({ request }: Route.ActionArgs) {
     return data<Resultado>({ ok: true, protocolo, acesso });
   } catch (err) {
     console.error("[briefing] não gravou:", (err as Error).message);
-    return falha(500, "O briefing não foi gravado. Suas respostas continuam aqui: tente de novo ou mande pelo WhatsApp.");
+    return falha(500, "O briefing não foi gravado. Suas respostas estão guardadas neste navegador: tente de novo em alguns minutos.");
   }
 }
 
@@ -178,9 +171,11 @@ export default function BriefingPagina({ loaderData }: Route.ComponentProps) {
                 {cliente ? "Ver o meu pedido" : "Criar a minha conta"}
               </Link>
             )}
-            <BotaoWhats className="btn btn-linha" texto={mensagemWhatsapp(r, enviado.protocolo)}>
-              Continuar no WhatsApp
-            </BotaoWhats>
+            {!enviado.acesso && (
+              <Link to="/ajuda#pessoa" className="btn">
+                Pedir o acesso à agência
+              </Link>
+            )}
           </div>
         </div>
       </section>
@@ -312,13 +307,6 @@ export default function BriefingPagina({ loaderData }: Route.ComponentProps) {
           {aviso && (
             <div className="mt-8 border-l-8 border-erro bg-[#fdf0ef] p-5">
               <p className="font-semibold text-erro">{aviso}</p>
-              {fetcher.data && !fetcher.data.ok && !fetcher.data.erros && (
-                <p className="mt-3">
-                  <BotaoWhats className="ligacao inline-flex items-center gap-2" texto={mensagemWhatsapp(r)}>
-                    Mandar o resumo pelo WhatsApp
-                  </BotaoWhats>
-                </p>
-              )}
             </div>
           )}
         </div>

@@ -158,10 +158,21 @@
       clip-path: polygon(0 0, calc(50% + var(--k) - var(--w)) 0, calc(50% - var(--k) - var(--w)) 100%, 0 100%, 0 0, calc(50% + var(--k) + var(--w)) 0, calc(100% + 100vw) 0, calc(100% + 100vw) 100%, calc(50% - var(--k) + var(--w)) 100%, calc(50% + var(--k) + var(--w)) 0); }
   }
 
-  /* O WhatsApp flutuante não cobre a frase da abertura. */
-  .whats { transition: translate 0.45s var(--ease-k), opacity 0.3s, visibility 0.3s; }
-  .whats::before { box-shadow: 0 0 0 2px var(--color-preto); }
-  body:has(.cab:is([data-solto], [data-fim])) .whats { opacity: 0; visibility: hidden; }
+  /* O botão de ajuda não cobre a frase da abertura. */
+  .flutua { transition: translate 0.45s var(--ease-k), opacity 0.3s, visibility 0.3s; }
+  .flutua::before { box-shadow: 0 0 0 2px var(--color-preto); }
+  body:has(.cab:is([data-solto], [data-fim])) .flutua { opacity: 0; visibility: hidden; }
+  .ajuda-janela { position: fixed; inset: auto 1.25rem 1.25rem auto; width: min(27rem, 100vw - 2.5rem); max-width: none; height: min(42rem, 100dvh - 2.5rem); max-height: none; margin: 0; padding: 0; border: 2px solid var(--color-preto); box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.35); }
+  .ajuda-janela::backdrop { background: rgb(10 13 11 / 0.45); }
+  @media (max-width: 47.99rem) { .ajuda-janela { inset: 0; width: 100%; height: 100dvh; border: 0; } }
+  .digita { display: flex; gap: 0.4rem; }
+  .digita i { width: 0.6rem; height: 0.6rem; background: var(--color-verde-escuro); transform: skewX(var(--corte-leve)); }
+  @media (prefers-reduced-motion: no-preference) {
+    .ajuda-janela[open] { animation: janela 0.3s var(--ease-k); }
+    .digita i { animation: digita 1s infinite; }
+    .digita i:nth-child(2) { animation-delay: 0.15s; }
+    .digita i:nth-child(3) { animation-delay: 0.3s; }
+  }
 
   /* ── Monte seu site ── */
   .monte { position: relative; overflow: clip; background: var(--color-verde); }
@@ -318,3 +329,5 @@
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
   *, ::before, ::after { transition-duration: 0.01ms !important; }
 }
+@keyframes janela { from { opacity: 0; translate: 0 1.5rem; } }
+@keyframes digita { 0%, 60%, 100% { opacity: 0.3; } 30% { opacity: 1; } }

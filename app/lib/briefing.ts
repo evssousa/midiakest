@@ -1,4 +1,4 @@
-// Perguntas do briefing. Esta lista alimenta o formulário, a validação no servidor, o painel, o e-mail e o WhatsApp.
+// Perguntas do briefing. Esta lista alimenta o formulário, a validação no servidor, o painel e o e-mail.
 import { FAIXAS_PRODUTOS, RECURSOS } from "./recursos.ts";
 import { TIPO_LABEL } from "./site.ts";
 
@@ -201,22 +201,3 @@ export const resumo = (r: Respostas) =>
       .map((c) => ({ id: c.id, label: c.label, valor: valorLegivel(c, r) }))
       .filter((i) => i.valor),
   })).filter((g) => g.itens.length);
-
-const campo = (id: string) => CAMPOS.find((c) => c.id === id)!;
-
-/** Mensagem curta para o WhatsApp (o link tem limite de tamanho). */
-export function mensagemWhatsapp(r: Respostas, protocolo?: string) {
-  const corta = (s: unknown, n: number) => (String(s).length > n ? `${String(s).slice(0, n)}...` : String(s));
-  const linhas = [
-    protocolo ? `Olá! Enviei o briefing ${protocolo} pelo site.` : "Olá! Quero pedir uma proposta.",
-    "",
-    `Projeto: ${valorLegivel(campo("tipo"), r) || "a definir"}`,
-    r.empresa ? `Empresa: ${r.empresa}` : null,
-    r.ramo ? `Ramo: ${corta(r.ramo, 120)}` : null,
-    r.objetivo ? `Objetivo: ${corta(r.objetivo, 300)}` : null,
-    r.plano ? `Formato: ${valorLegivel(campo("plano"), r)}` : null,
-    r.nome ? `Nome: ${r.nome}` : null,
-  ];
-  return linhas.filter((x) => x !== null).join("\n");
-}
-

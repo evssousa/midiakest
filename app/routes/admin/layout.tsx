@@ -25,6 +25,7 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
           { to: "/admin/chamados", l: "Chamados", n: loaderData.chamados },
           { to: "/admin/financeiro", l: "Financeiro", n: loaderData.conferir },
           { to: "/admin/clientes", l: "Clientes" },
+          { to: "/admin/assistente", l: "Assistente" },
           { to: "/admin/precos", l: "Preços" },
           { to: "/admin/ajustes", l: "Ajustes" },
         ]}

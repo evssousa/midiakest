@@ -19,7 +19,6 @@ export const meta = () => [
       logo: absoluteUrl("/logo-512.png"),
       image: absoluteUrl("/og.png"),
       email: SITE.email,
-      telephone: `+${SITE.whatsapp}`,
       address: { "@type": "PostalAddress", addressLocality: "Fortaleza", addressRegion: "CE", addressCountry: "BR" },
       areaServed: "BR",
     },
