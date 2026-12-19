@@ -11,6 +11,8 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 | [design.md](design.md) | Cores, logo, fonte, movimento e regras do visual |
 | [decisoes.md](decisoes.md) | O que foi decidido, quando e por quê |
 | [ecossistema.md](ecossistema.md) | Sites dos clientes ligados ao painel, Mercado Pago, o que acontece sozinho, designs de base |
+| [equipe.md](equipe.md) | Funções e acessos de cada pessoa da agência |
+| [ideias.md](ideias.md) | Ideias para o dono escolher |
 | [../modelos/README.md](../modelos/README.md) | O que todo projeto de cliente copia ao começar |
 | [plano-area-do-cliente.md](plano-area-do-cliente.md) | Plano: simulação, painel do cliente, pagamento, contrato e assistente |
 
@@ -27,6 +29,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 - **Copiar prompt** no pedido: `app/lib/prompt.ts`. Segue o padrão dos nossos sites: pasta `docs/` primeiro, fases com o OK do dono, e os modelos de `modelos/`.
   Sem nome, contato, orçamento nem link de arquivos.
 - `/admin`: pedidos (o que espera por você primeiro), recados, protótipo, chamados, clientes, preços, anotações e campanha (`utm_*`).
+- **Equipe** (`/admin/equipe`): cada pessoa com uma ou mais funções. Toda página e ação do painel passa por `exigir(request, "<acesso>")`. Regras em [equipe.md](equipe.md).
 - Situações do pedido, de quem é a vez e os textos que o cliente lê: `app/lib/pedidos.ts`.
 - `/cliente`: pedidos, recados, resposta ao protótipo, ajuda (chamados) e conta. Contas em `app/lib/cliente.server.ts`,
   conversas em `app/lib/conversa.server.ts`. Toda consulta do cliente filtra pelo id dele.
@@ -75,25 +78,29 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 | Publicação definitiva (domínio próprio) | ⏳ depende do domínio |
 | Tudo dentro do site (área do cliente, pagamento, assistente) | Etapa 1 ✅ 2026-12-18 (simulação desligada até ter preços). Etapa 2 ✅ 2026-12-18 (conta, acompanhamento, protótipo, recados, chamados). Etapa 3 ✅ 2026-12-18 (proposta, contrato, parcelas, mensalidades; assinatura desligada até o contrato ficar pronto). Etapa 4 ✅ 2026-12-18 (assistente, atendimento sem conta, WhatsApp da agência retirado). IA ligada e testada com perguntas reais em 2026-12-19. |
 | Ecossistema: sites ligados ao painel, cobrança automática e prompt no padrão dos docs ([ecossistema.md](ecossistema.md)) | ✅ 2026-12-19, com o Mercado Pago testado só em simulação |
-| Mercado Pago de verdade | ❓ depende da aplicação criada pelo dono |
+| Equipe: funções, acessos específicos, convite e registro do que foi feito ([equipe.md](equipe.md)) | ✅ 2026-12-19 |
+| Mercado Pago de verdade | 💤 o dono deixou para depois (2026-12-19); depende da aplicação criada por ele |
 | Designs de base por tipo de site | 💤 rever com 3 projetos entregues |
 | Instagram e posts patrocinados | 💤 |
 
 ## Próximos passos
 
-1. Quando o dono criar a aplicação no Mercado Pago: colocar as 2 variáveis no servidor e acompanhar o teste de R$ 1 ([ecossistema.md](ecossistema.md)).
-2. No primeiro site cuidado: ligar ao painel e testar tirar e colocar no ar antes de entregar.
-3. Ajustes de visual e texto que o dono pedir (conferir no local e publicar no provisório).
-4. Olhar de vez em quando as perguntas sem resposta em `/admin/assistente` e completar o texto de ajuda.
-5. Quando o dono tiver o domínio: trocar o e-mail de exemplo (`SITE` em `app/lib/site.ts`) e o domínio, criar
+1. O que o dono escolher em [ideias.md](ideias.md). Sugestão: aviso no celular, arquivos nos recados e responsável por pedido.
+2. Quando o dono criar a aplicação no Mercado Pago: colocar as 2 variáveis no servidor e acompanhar o teste de R$ 1 ([ecossistema.md](ecossistema.md)).
+3. No primeiro site cuidado: ligar ao painel e testar tirar e colocar no ar antes de entregar.
+4. Ajustes de visual e texto que o dono pedir (conferir no local e publicar no provisório).
+5. Olhar de vez em quando as perguntas sem resposta em `/admin/assistente` e completar o texto de ajuda.
+6. Quando o dono tiver o domínio: trocar o e-mail de exemplo (`SITE` em `app/lib/site.ts`) e o domínio, criar
    repositório, banco e app no Coolify e testar o briefing em produção. Trocar também o endereço do aviso no Mercado Pago e o `MIDIAKEST_URL` de cada site ligado.
-6. Depois de 04/01, quando a Yone Jalecos voltar do recesso, conferir se a captura ainda é igual ao site no ar.
-7. Search Console e Pixel da Meta (exige aviso de cookies: copiar `app/analytics` do animeprofile e rever `/privacidade`).
-8. Instagram: perfil, artes e textos dos posts patrocinados.
+7. Depois de 04/01, quando a Yone Jalecos voltar do recesso, conferir se a captura ainda é igual ao site no ar.
+8. Search Console e Pixel da Meta (exige aviso de cookies: copiar `app/analytics` do animeprofile e rever `/privacidade`).
+9. Instagram: perfil, artes e textos dos posts patrocinados.
 
 ## Pendências suas
 
-- [ ] Criar a aplicação **Mídia Kest** no Mercado Pago, colar o token e a assinatura secreta em `_segredos/midiakest-vps.env` e pagar o teste de R$ 1 (passo a passo em [ecossistema.md](ecossistema.md)).
+- [ ] Adicionar os funcionários em `/admin/equipe` e enviar o convite de cada um.
+- [ ] Ler [ideias.md](ideias.md) e dizer quais fazer primeiro.
+- [ ] (depois) Criar a aplicação **Mídia Kest** no Mercado Pago, colar o token e a assinatura secreta em `_segredos/midiakest-vps.env` e pagar o teste de R$ 1 (passo a passo em [ecossistema.md](ecossistema.md)).
 - [ ] Preencher `/admin/ajustes`: nome, CPF ou CNPJ, endereço e chave Pix. Ler o termo de trabalho e marcar "Liberar a assinatura".
 - [ ] Confirmar com um contador se a agência pode mesmo não emitir nota fiscal, e com um advogado o termo de trabalho (regra dos 5 dias, multa e desistência).
 - [ ] Ler em `/admin/assistente` o que o assistente responde e corrigir o que não estiver certo.

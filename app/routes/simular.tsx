@@ -5,7 +5,7 @@ import type { Route } from "./+types/simular";
 import { CampoForm } from "~/components/CampoForm";
 import { Link } from "~/components/Elo";
 import { PainelEstimativa } from "~/components/Estimativa";
-import { isAdmin } from "~/lib/auth.server";
+import { quemE } from "~/lib/auth.server";
 import { CAMPOS, limpar, visivel, type Respostas } from "~/lib/briefing";
 import { acrescimo, calcular, estimativaCurta, faixa, reais, temPreco } from "~/lib/precos";
 import { comRascunho, guardarRascunho } from "~/lib/rascunho";
@@ -17,7 +17,7 @@ export const meta = () => seo({ title: "Simular preço", path: "/simular", descr
 export async function loader({ request }: Route.LoaderArgs) {
   const publicos = await precosPublicos();
   if (publicos) return { precos: publicos, previa: false };
-  if (await isAdmin(request)) {
+  if ((await quemE(request))?.acessos.includes("precos")) {
     const precos = await pegarPrecos();
     if (temPreco(precos)) return { precos, previa: true };
     throw redirect("/admin/precos");

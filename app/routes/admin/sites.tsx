@@ -4,21 +4,22 @@ import { data as resposta, Form, Link, useNavigation, useRevalidator, useSearchP
 import type { Route } from "./+types/sites";
 import { Copiar } from "~/components/Contratacao";
 import { Aviso, Campo } from "~/components/Painel";
-import { requireAdmin, sameOrigin } from "~/lib/auth.server";
+import { conferir, exigir, sameOrigin } from "~/lib/auth.server";
+import { anotar } from "~/lib/equipe.server";
 import { dataHora } from "~/lib/datas";
 import { urlPrototipo } from "~/lib/pedidos";
 import { absoluteUrl } from "~/lib/site";
 import { apagarSite, criarSite, eventosDosSites, listarSites, mudarEndereco, mudarModo, pedidosSemSite, registrarMudancas, trocarChave, type Site } from "~/lib/sites.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  await requireAdmin(request);
+  const { acessos } = await exigir(request, "sites");
   await registrarMudancas();
   const [sites, eventos, livres] = await Promise.all([listarSites(), eventosDosSites(), pedidosSemSite()]);
-  return { sites, eventos, livres };
+  return { sites, eventos, livres, apaga: acessos.includes("apagar") };
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  await requireAdmin(request);
+  const eu = await exigir(request, "sites");
   if (!sameOrigin(request)) throw resposta(null, { status: 403 });
   const f = await request.formData();
   const s = (k: string, max: number) => String(f.get(k) ?? "").trim().slice(0, max);
@@ -38,10 +39,14 @@ export async function action({ request }: Route.ActionArgs) {
     const nome = pedido?.empresa || s("nome", 160);
     if (!nome) return ruim("Escolha um pedido ou escreva o nome do site.");
     const r = await criarSite({ briefingId, nome: nome.slice(0, 160), endereco: url });
+    if (r) await anotar(eu, `Ligou o site ${nome} ao painel`, "/admin/sites");
     return r ? bom(`${nome} está no painel. Falta colocar as variáveis abaixo no servidor do site.`, env(r.chave)) : ruim("Este pedido já tem um site ligado.");
   }
   const site = (await listarSites()).find((x) => x.id === id);
   if (!site) throw resposta(null, { status: 404 });
+  const FEITO: Record<string, string> = { desligar: "Tirou do ar o site", ligar: "Colocou no ar o site", auto: "Voltou ao automático o site", endereco: "Mudou o endereço do site", chave: "Trocou a chave do site", apagar: "Apagou do painel o site" };
+  if (acao === "apagar") conferir(eu, "apagar");
+  if (FEITO[acao]) await anotar(eu, `${FEITO[acao]} ${site.nome}`, "/admin/sites");
   switch (acao) {
     case "desligar":
       await mudarModo(id, "desligado", s("motivo", 300));
@@ -75,7 +80,7 @@ function explicacao(s: Site) {
 }
 
 export default function Sites({ loaderData, actionData }: Route.ComponentProps) {
-  const { sites, eventos, livres } = loaderData;
+  const { sites, eventos, livres, apaga } = loaderData;
   const ocupado = useNavigation().state !== "idle";
   const pedido = useSearchParams()[0].get("pedido") ?? "";
   const { revalidate } = useRevalidator();
@@ -173,9 +178,9 @@ export default function Sites({ loaderData, actionData }: Route.ComponentProps) 
                         <button name="acao" value="chave" className={LINK} disabled={ocupado} onClick={(e) => !confirm("Criar outra chave? O site perde o contato até a chave nova ser colocada no servidor dele.") && e.preventDefault()}>
                           Trocar a chave
                         </button>
-                        <button name="acao" value="apagar" className={`${LINK} text-erro`} disabled={ocupado} onClick={(e) => !confirm(`Apagar ${s.nome} do painel? O site fica no estado em que está e deixa de ser controlado.`) && e.preventDefault()}>
+                        {apaga && <button name="acao" value="apagar" className={`${LINK} text-erro`} disabled={ocupado} onClick={(e) => !confirm(`Apagar ${s.nome} do painel? O site fica no estado em que está e deixa de ser controlado.`) && e.preventDefault()}>
                           Apagar do painel
-                        </button>
+                        </button>}
                       </div>
                     </Form>
                   </div>

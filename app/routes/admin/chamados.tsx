@@ -1,13 +1,13 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/chamados";
 import { Novas } from "~/components/Painel";
-import { requireAdmin } from "~/lib/auth.server";
+import { exigir } from "~/lib/auth.server";
 import { todosChamados } from "~/lib/conversa.server";
 import { data, dataHora } from "~/lib/datas";
 import { CHAMADO } from "~/lib/pedidos";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  await requireAdmin(request);
+  await exigir(request, "chamados");
   return { chamados: await todosChamados() };
 }
 

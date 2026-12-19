@@ -37,7 +37,7 @@ export default function Conta({ loaderData, actionData }: Route.ComponentProps) 
         <Form method="post" className="grid max-w-[32rem] content-start gap-6">
           <h2 className="t3">Seus dados</h2>
           <Campo rotulo="Nome" name="nome" defaultValue={loaderData.nome} required maxLength={120} autoComplete="name" />
-          <Campo rotulo="WhatsApp" name="whatsapp" type="tel" defaultValue={loaderData.whatsapp} maxLength={40} autoComplete="tel" />
+          <Campo rotulo="Telefone (opcional)" name="whatsapp" type="tel" defaultValue={loaderData.whatsapp} maxLength={40} autoComplete="tel" />
           <p className="text-cinza">
             E-mail de acesso: <strong className="break-all text-preto">{loaderData.email}</strong>. Para trocar, abra um chamado.
           </p>

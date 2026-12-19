@@ -2,13 +2,14 @@
 import { data, Form, useNavigation } from "react-router";
 import type { Route } from "./+types/ajustes";
 import { Aviso, Campo } from "~/components/Painel";
-import { requireAdmin, sameOrigin } from "~/lib/auth.server";
+import { exigir, sameOrigin } from "~/lib/auth.server";
 import { gravarContratacao, lerContratacao } from "~/lib/contratacao.server";
 import { MODELO, pendenciasContrato, type Contratacao } from "~/lib/contrato";
 import { documentoLegivel, lerChavePix, lerDocumento, TIPOS_PIX } from "~/lib/financeiro";
+import { anotar } from "~/lib/equipe.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  await requireAdmin(request);
+  await exigir(request, "ajustes");
   const c = await lerContratacao();
   return { c, faltam: pendenciasContrato(c) };
 }
@@ -16,12 +17,13 @@ export async function loader({ request }: Route.LoaderArgs) {
 type Erros = Partial<Record<"documento" | "pixChave" | "pixNome" | "diasParcela", string>>;
 
 export async function action({ request }: Route.ActionArgs) {
-  await requireAdmin(request);
+  const eu = await exigir(request, "ajustes");
   if (!sameOrigin(request)) throw data(null, { status: 403 });
   const f = await request.formData();
   const semErros: Erros = {};
   if (f.get("acao") === "restaurar") {
     await gravarContratacao({ ...(await lerContratacao()), contrato: MODELO, liberado: false });
+    await anotar(eu, "Voltou o termo ao modelo original", "/admin/ajustes");
     return data({ ok: "O modelo original voltou. A assinatura ficou desligada.", erro: "", erros: semErros });
   }
   const s = (k: string, max: number) => String(f.get(k) ?? "").trim().slice(0, max);
@@ -48,7 +50,9 @@ export async function action({ request }: Route.ActionArgs) {
   const quer = f.get("liberado") === "on";
   const falta = pendenciasContrato(novo).length > 0;
   novo.liberado = quer && !falta;
+  const antes = await lerContratacao();
   await gravarContratacao(novo);
+  await anotar(eu, antes.pixChave !== novo.pixChave ? "Mudou a chave Pix que recebe os pagamentos" : "Salvou os ajustes da agência", "/admin/ajustes");
   if (quer && falta) return data({ ok: "", erro: "Os dados foram salvos, mas a assinatura continua desligada. Veja no começo da página o que falta.", erros });
   return data({ ok: "Ajustes salvos", erro: "", erros });
 }

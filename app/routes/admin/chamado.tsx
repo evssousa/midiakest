@@ -2,7 +2,8 @@ import { data as resposta, Form, Link, redirect } from "react-router";
 import type { Route } from "./+types/chamado";
 import { Conversa } from "~/components/Painel";
 import { caminhoConversa } from "~/lib/assistente.server";
-import { requireAdmin } from "~/lib/auth.server";
+import { conferir, exigir } from "~/lib/auth.server";
+import { anotar } from "~/lib/equipe.server";
 import { apagarChamadoVisitante, chamado, escrever, lerMensagens, mudarChamado } from "~/lib/conversa.server";
 import { avisarCliente, emailLigado } from "~/lib/email.server";
 import { CHAMADO } from "~/lib/pedidos";
@@ -15,32 +16,35 @@ async function pegar(id: string) {
 }
 
 export async function loader({ request, params }: Route.LoaderArgs) {
-  await requireAdmin(request);
+  const { nome, acessos } = await exigir(request, "chamados");
   const h = await pegar(params.id);
-  return { h, mensagens: await lerMensagens({ chamado: h.id }, "agencia"), link: h.clienteId ? "" : absoluteUrl(caminhoConversa(h.id)), email: emailLigado() };
+  return { h, nome, pedidos: acessos.includes("pedidos"), apaga: acessos.includes("apagar"), mensagens: await lerMensagens({ chamado: h.id }, "agencia"), link: h.clienteId ? "" : absoluteUrl(caminhoConversa(h.id)), email: emailLigado() };
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
-  await requireAdmin(request);
+  const eu = await exigir(request, "chamados");
   const h = await pegar(params.id);
   const f = await request.formData();
   if (f.get("acao") === "resolver") {
     await mudarChamado(h.id, "resolvido");
+    await anotar(eu, `Resolveu o chamado "${h.assunto}"`, `/admin/chamados/${h.id}`);
     return { erro: null };
   }
   if (f.get("acao") === "apagar" && !h.clienteId) {
+    conferir(eu, "apagar");
     await apagarChamadoVisitante(h.id);
+    await anotar(eu, `Apagou a conversa "${h.assunto}"`);
     return redirect("/admin/chamados");
   }
   const texto = String(f.get("texto") ?? "");
-  const erro = await escrever({ chamado: h.id }, "agencia", texto);
+  const erro = await escrever({ chamado: h.id }, "agencia", texto, eu.nome);
   if (erro) return resposta({ erro }, { status: 400 });
   void avisarCliente(h.email, `Resposta no chamado "${h.assunto}"`, texto, h.clienteId ? `/cliente/ajuda/${h.id}` : caminhoConversa(h.id));
   return { erro: null };
 }
 
 export default function ChamadoAdmin({ loaderData }: Route.ComponentProps) {
-  const { h, mensagens, link, email } = loaderData;
+  const { h, nome, pedidos, apaga, mensagens, link, email } = loaderData;
   return (
     <div className="max-w-[60rem]">
       <Link to="/admin/chamados" className="ligacao">
@@ -51,7 +55,7 @@ export default function ChamadoAdmin({ loaderData }: Route.ComponentProps) {
         <p className="text-cinza">
           {h.status === "aberto" ? "Esperando você" : CHAMADO[h.status]}, de {h.cliente}
         </p>
-        {h.briefingId && (
+        {h.briefingId && pedidos && (
           <Link to={`/admin/briefing/${h.briefingId}`} className="ligacao">
             Pedido de {h.empresa}
           </Link>
@@ -87,8 +91,8 @@ export default function ChamadoAdmin({ loaderData }: Route.ComponentProps) {
           <p className="max-w-[42rem] pb-6 break-words whitespace-pre-line text-cinza">{h.conversa}</p>
         </details>
       )}
-      <Conversa mensagens={mensagens} eu="agencia" outro={h.cliente} vazio="" rotulo="Responder" />
-      {!h.clienteId && (
+      <Conversa mensagens={mensagens} eu="agencia" meuNome={nome} outro={h.cliente} vazio="" rotulo="Responder" />
+      {!h.clienteId && apaga && (
         <Form method="post" className="mt-12" onSubmit={(e) => !confirm("Apagar esta conversa? Ela some também para a pessoa.") && e.preventDefault()}>
           <button name="acao" value="apagar" className="py-2 font-semibold text-erro underline underline-offset-4">
             Apagar esta conversa

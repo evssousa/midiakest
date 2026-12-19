@@ -64,6 +64,17 @@ export default function App() {
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const nao = isRouteErrorResponse(error) && error.status === 404;
+  if (isRouteErrorResponse(error) && error.status === 403)
+    return (
+      <section className="caixa faixa grid justify-items-start gap-6">
+        <title>Sem acesso | Mídia Kest</title>
+        <h1 className="t1">Você não tem acesso a esta parte</h1>
+        <p className="lide text-cinza">Se precisar dela no seu trabalho, peça a um administrador da agência.</p>
+        <Link to="/admin" className="btn">
+          Voltar ao painel
+        </Link>
+      </section>
+    );
   return (
     <section className="caixa faixa grid justify-items-start gap-6">
       <title>{nao ? "Página não encontrada | Mídia Kest" : "Erro | Mídia Kest"}</title>

@@ -41,3 +41,7 @@
 | 2026-12-19 | Prompt e projetos dos clientes seguem o padrão dos nossos sites: `docs/` primeiro e fases com OK | Pedido do dono. Os modelos ficam em `modelos/` |
 | 2026-12-19 | (proposta, o dono ainda decide) Designs de base só depois de 3 projetos entregues, começando pelas funções que se repetem | Visual pronto deixaria os clientes parecidos |
 | 2026-12-19 | RaiaFi sai do portfólio; o prompt passa a citar os docs do vibecoin no lugar dos dele | Projeto abandonado e excluído pelo dono |
+| 2026-12-19 | Acessos por função (desenvolvimento, financeiro, atendimento, administração), que se somam, mais acessos avulsos | Pedido do dono. Cada pessoa vê só o que precisa, o que também protege os dados do cliente (LGPD) |
+| 2026-12-19 | Só administradores cuidam da equipe, e a conta principal fica fora do banco | Ninguém aumenta os próprios acessos nem tranca o dono do lado de fora |
+| 2026-12-19 | Sem WhatsApp com o cliente: saiu o botão do pedido, a pergunta de horário e a obrigação do telefone no briefing | Decisão do dono: todo o atendimento é pelo site. O telefone ficou opcional, para uma urgência |
+| 2026-12-19 | Mercado Pago fica para depois da divisão de acessos | Decisão do dono. Até lá, Pix com confirmação manual |

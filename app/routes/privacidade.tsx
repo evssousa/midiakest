@@ -7,15 +7,15 @@ export const meta = () => seo({ title: "Política de privacidade", path: "/priva
 export default function Privacidade() {
   return (
     <>
-      <Topo titulo="Política de privacidade">O que recebemos, para que usamos e como pedir a exclusão. Atualizado em 18 de dezembro de 2026.</Topo>
+      <Topo titulo="Política de privacidade">O que recebemos, para que usamos e como pedir a exclusão. Atualizado em 19 de dezembro de 2026.</Topo>
       <div className="caixa texto py-16">
         <h2 className="!mt-0">O que recebemos</h2>
         <ul>
           <li>
-            <strong>O que você escreve no briefing:</strong> nome, WhatsApp, e-mail, dados da empresa e do projeto.
+            <strong>O que você escreve no briefing:</strong> nome, telefone (se quiser informar), e-mail, dados da empresa e do projeto.
           </li>
           <li>
-            <strong>Na sua conta:</strong> nome, e-mail, WhatsApp, recados, chamados e respostas aos protótipos. A senha é guardada de um jeito que nem nós conseguimos ler.
+            <strong>Na sua conta:</strong> nome, e-mail, telefone, recados, chamados e respostas aos protótipos. A senha é guardada de um jeito que nem nós conseguimos ler.
           </li>
           <li>
             <strong>Se você escrever para a agência pela Ajuda:</strong> nome, e-mail e mensagens.
@@ -37,7 +37,7 @@ export default function Privacidade() {
         <h2>Para que usamos</h2>
         <p>Para entender o seu pedido, preparar a proposta e o termo de trabalho, receber os pagamentos e falar com você sobre o projeto. Não vendemos nem repassamos esses dados para anunciantes.</p>
         <p>
-          Podemos usar ferramentas de inteligência artificial para planejar e desenvolver o projeto. Nesse caso, elas recebem as informações sobre o negócio e o projeto que você escreveu no briefing. O seu nome, o WhatsApp, o e-mail e o orçamento
+          Podemos usar ferramentas de inteligência artificial para planejar e desenvolver o projeto. Nesse caso, elas recebem as informações sobre o negócio e o projeto que você escreveu no briefing. O seu nome, o telefone, o e-mail e o orçamento
           informados nos campos próprios ficam de fora, e também os dados do termo e dos pagamentos.
         </p>
 
@@ -53,7 +53,7 @@ export default function Privacidade() {
         <p>O rascunho do briefing fica salvo no seu próprio navegador e é apagado quando você envia. A origem da visita fica guardada só até você fechar a aba. Quem entra na área do cliente recebe um cookie que mantém o acesso por até 30 dias, e só serve para isso. Ao usar o assistente, outro cookie guarda o código da conversa até você fechar o navegador. Se você escrever para a agência sem ter conta, o endereço da conversa fica salvo no navegador para você voltar a ela. Este site não usa cookies de publicidade nem de estatística.</p>
 
         <h2>Onde ficam e por quanto tempo</h2>
-        <p>Os briefings, as contas e as conversas ficam em nosso servidor, com acesso por senha, enquanto a conversa ou o projeto durar, e pelo tempo que a lei exigir depois disso. Você pode pedir a exclusão antes. Termos assinados e registros de pagamento são a exceção: guardamos pelo prazo necessário para cumprir a lei e para a defesa de direitos.</p>
+        <p>Os briefings, as contas e as conversas ficam em nosso servidor, com acesso por senha. Na agência, cada pessoa da equipe vê só o que o trabalho dela pede. Guardamos esses dados enquanto a conversa ou o projeto durar, e pelo tempo que a lei exigir depois disso. Você pode pedir a exclusão antes. Termos assinados e registros de pagamento são a exceção: guardamos pelo prazo necessário para cumprir a lei e para a defesa de direitos.</p>
 
         <h2>Seus direitos</h2>
         <p>

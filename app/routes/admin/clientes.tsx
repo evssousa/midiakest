@@ -1,24 +1,29 @@
 import { data as resposta, Form, useNavigation } from "react-router";
 import type { Route } from "./+types/clientes";
-import { requireAdmin } from "~/lib/auth.server";
+import { conferir, exigir } from "~/lib/auth.server";
+import { anotar } from "~/lib/equipe.server";
 import { apagarCliente, linkSenha, listarClientes } from "~/lib/cliente.server";
 import { data } from "~/lib/datas";
 import { absoluteUrl } from "~/lib/site";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  await requireAdmin(request);
-  return { clientes: await listarClientes() };
+  const { acessos } = await exigir(request, "clientes");
+  return { clientes: await listarClientes(), apaga: acessos.includes("apagar") };
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  await requireAdmin(request);
+  const eu = await exigir(request, "clientes");
   const f = await request.formData();
   const id = Number(f.get("id")) || 0;
-  if (!(await listarClientes()).some((c) => c.id === id)) throw resposta(null, { status: 404 });
+  const c = (await listarClientes()).find((x) => x.id === id);
+  if (!c) throw resposta(null, { status: 404 });
   if (f.get("acao") === "apagar") {
+    conferir(eu, "apagar");
     await apagarCliente(id);
+    await anotar(eu, `Apagou a conta de ${c.nome}`, "/admin/clientes");
     return { id, link: "" };
   }
+  await anotar(eu, `Gerou um link de senha nova para ${c.nome}`, "/admin/clientes");
   return { id, link: absoluteUrl(await linkSenha(id)) };
 }
 
@@ -45,9 +50,11 @@ export default function Clientes({ loaderData, actionData }: Route.ComponentProp
                 <button name="acao" value="senha" className="ligacao py-2" disabled={ocupado}>
                   Link para nova senha
                 </button>
-                <button name="acao" value="apagar" className="py-2 font-semibold text-erro underline underline-offset-4" disabled={ocupado}>
-                  Apagar conta
-                </button>
+                {loaderData.apaga && (
+                  <button name="acao" value="apagar" className="py-2 font-semibold text-erro underline underline-offset-4" disabled={ocupado}>
+                    Apagar conta
+                  </button>
+                )}
               </Form>
               {actionData?.id === c.id && actionData.link && (
                 <label className="md:col-span-3">

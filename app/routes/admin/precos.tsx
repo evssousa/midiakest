@@ -1,14 +1,15 @@
 // Tabela de preços da simulação. Campo vazio significa "sem preço": a simulação avisa que o valor vai na proposta.
 import { data, Form, Link, useNavigation } from "react-router";
 import type { Route } from "./+types/precos";
-import { requireAdmin, sameOrigin } from "~/lib/auth.server";
+import { exigir, sameOrigin } from "~/lib/auth.server";
+import { anotar } from "~/lib/equipe.server";
 import { lerReais, normalizar, temPreco, TIPOS, type Preco, type Precos } from "~/lib/precos";
 import { FAIXAS_PRODUTOS, RECURSOS } from "~/lib/recursos";
 import { TIPO_LABEL } from "~/lib/site";
 import { gravarPrecos, pegarPrecos } from "~/lib/store.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  await requireAdmin(request);
+  await exigir(request, "precos");
   const precos = await pegarPrecos();
   return { precos, pronta: temPreco(precos) };
 }
@@ -16,7 +17,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 type Erros = Record<string, string>;
 
 export async function action({ request }: Route.ActionArgs) {
-  await requireAdmin(request);
+  const eu = await exigir(request, "precos");
   if (!sameOrigin(request)) throw data(null, { status: 403 });
   const f = await request.formData();
   const erros: Erros = {};
@@ -47,6 +48,7 @@ export async function action({ request }: Route.ActionArgs) {
   const precos = normalizar(novo);
   if (precos.ativo && !temPreco(precos)) return falha("Nada foi salvo. Para mostrar a simulação, preencha o valor de pelo menos um tipo de projeto.");
   await gravarPrecos(precos);
+  await anotar(eu, precos.ativo ? "Salvou os preços, com a simulação ligada" : "Salvou os preços, com a simulação desligada", "/admin/precos");
   return data({ salvo: true, erro: "", erros });
 }
 

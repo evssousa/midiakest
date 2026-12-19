@@ -3,23 +3,25 @@ import { data as resposta, Form, Link } from "react-router";
 import type { Route } from "./+types/financeiro";
 import { AcoesCobranca } from "~/components/AcoesCobranca";
 import { LinhaCobranca, Valor } from "~/components/Contratacao";
-import { requireAdmin, sameOrigin } from "~/lib/auth.server";
+import { exigir, sameOrigin } from "~/lib/auth.server";
+import { anotar } from "~/lib/equipe.server";
 import { garantirMensalidades, resumoFinanceiro, todasCobrancas } from "~/lib/contratacao.server";
 import { DIAS_TOLERANCIA, hoje, limiteMensalidade, type Cobranca } from "~/lib/financeiro";
 import { mpLigado, problemasDePagamento, resolverProblema } from "~/lib/mercadopago.server";
 import { reais } from "~/lib/precos";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  await requireAdmin(request);
+  await exigir(request, "financeiro");
   await garantirMensalidades();
   const [lista, totais, problemas] = await Promise.all([todasCobrancas(), resumoFinanceiro(), problemasDePagamento()]);
   return { lista, totais, problemas, mp: mpLigado(), hoje: hoje() };
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  await requireAdmin(request);
+  const eu = await exigir(request, "financeiro");
   if (!sameOrigin(request)) throw resposta(null, { status: 403 });
   await resolverProblema(Number((await request.formData()).get("problema")) || 0);
+  await anotar(eu, "Marcou um aviso de pagamento como resolvido", "/admin/financeiro");
   return null;
 }
 

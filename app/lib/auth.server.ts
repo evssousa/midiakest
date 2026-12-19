@@ -1,10 +1,12 @@
-// Acesso ao painel /admin: um único administrador, definido por variáveis de ambiente.
+// Acesso ao painel /admin. A conta principal vem das variáveis de ambiente; os funcionários, do banco (equipe.server.ts).
 //   ADMIN_EMAIL           e-mail de login
 //   ADMIN_PASSWORD_HASH   hash scrypt da senha (gerado por `npm run admin:hash`, nunca a senha)
 //   SESSION_SECRET        segredo que assina o cookie de sessão (32+ caracteres aleatórios)
 import { randomBytes, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { createCookieSessionStorage, redirect } from "react-router";
+import { acessosDe, FUNCAO_IDS, lerLista, TODOS, type Acesso } from "./acessos.ts";
+import { linhas, muda, temBanco } from "./db.server.ts";
 
 const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, len: number, opts: { N: number; r: number; p: number; maxmem: number }) => Promise<Buffer>;
 
@@ -60,7 +62,8 @@ export function adminConfig() {
   return { ready: problems.length === 0, problems, email, hash, secret };
 }
 
-type SessionData = { admin: string };
+/** `admin`: e-mail da conta principal. `f` e `v`: funcionário e versão da senha dele. */
+type SessionData = { admin: string; f: number; v: number };
 let storage: ReturnType<typeof createCookieSessionStorage<SessionData>> | undefined;
 function sessions() {
   const { secret } = adminConfig();
@@ -102,22 +105,30 @@ export function registerFail(ip: string) {
 
 // ───────────── Sessão ─────────────
 
+export async function abrirSessao(d: Partial<SessionData>) {
+  const session = await sessions().getSession();
+  for (const [k, v] of Object.entries(d)) session.set(k as keyof SessionData, v);
+  return sessions().commitSession(session);
+}
+
 export async function login(request: Request, email: string, password: string): Promise<{ ok: true; cookie: string } | { ok: false; error: string }> {
   const cfg = adminConfig();
   if (!cfg.ready) return { ok: false, error: "Painel não configurado." };
   const ip = clientIp(request);
   if (loginBlocked(ip)) return { ok: false, error: "Muitas tentativas. Espere 15 minutos." };
-  const emailOk = email.trim().toLowerCase() === cfg.email;
+  const e = email.trim().toLowerCase();
+  const principal = e === cfg.email;
+  const [f] = !principal && temBanco() ? await linhas("SELECT id, senha_hash, versao FROM funcionarios WHERE email = ? AND ativo = 1 AND senha_hash <> ''", [e]) : [];
   // Sempre calcula o hash (mesmo com e-mail errado) para não revelar pelo tempo de resposta.
-  const passOk = await verifyPassword(password, cfg.hash!);
-  if (!emailOk || !passOk) {
+  const passOk = await verifyPassword(password.slice(0, 200), f?.senha_hash ?? cfg.hash!);
+  if (!passOk || !(principal || f)) {
     registerFail(ip);
     return { ok: false, error: "E-mail ou senha incorretos." };
   }
   fails.delete(ip);
-  const session = await sessions().getSession();
-  session.set("admin", cfg.email!);
-  return { ok: true, cookie: await sessions().commitSession(session) };
+  if (principal) return { ok: true, cookie: await abrirSessao({ admin: cfg.email! }) };
+  await muda("UPDATE funcionarios SET entrou_em = UTC_TIMESTAMP() WHERE id = ?", [f.id]);
+  return { ok: true, cookie: await abrirSessao({ f: f.id, v: f.versao }) };
 }
 
 export async function logout(request: Request) {
@@ -125,22 +136,49 @@ export async function logout(request: Request) {
   return sessions().destroySession(session);
 }
 
-/** Exige sessão de admin; sem ela, manda para o login. Em ações (POST), confere também a origem. */
-export async function requireAdmin(request: Request) {
-  const cfg = adminConfig();
-  if (!cfg.ready) throw redirect("/admin/login");
-  const session = await sessions().getSession(request.headers.get("Cookie"));
-  if (session.get("admin") !== cfg.email) throw redirect("/admin/login");
-  if (request.method !== "GET" && !sameOrigin(request)) throw new Response("Origem inválida", { status: 403 });
-  return cfg.email!;
+/** A pessoa da agência que está usando o painel. */
+export interface Quem {
+  /** null: conta principal. */
+  id: number | null;
+  /** Vazio na conta principal. */
+  nome: string;
+  email: string;
+  admin: boolean;
+  acessos: Acesso[];
 }
 
-/** Há sessão de admin válida? (sem redirecionar; usado na pré-visualização de rascunhos) */
-export async function isAdmin(request: Request) {
+/** Quem está no painel, ou null. Lido do banco a cada pedido: bloquear ou mudar um acesso vale na hora. */
+export async function quemE(request: Request): Promise<Quem | null> {
+  const cookie = request.headers.get("Cookie");
   const cfg = adminConfig();
-  if (!cfg.ready) return false;
-  const session = await sessions().getSession(request.headers.get("Cookie"));
-  return session.get("admin") === cfg.email;
+  if (!cfg.ready || !cookie?.includes("__midiakest_admin=")) return null;
+  const s = await sessions().getSession(cookie);
+  if (s.get("admin") === cfg.email) return { id: null, nome: "", email: cfg.email!, admin: true, acessos: TODOS };
+  const id = s.get("f");
+  if (!id || !temBanco()) return null;
+  const [f] = await linhas("SELECT id, nome, email, funcoes, extras FROM funcionarios WHERE id = ? AND versao = ? AND ativo = 1", [id, s.get("v") ?? 0]);
+  if (!f) return null;
+  const funcoes = lerLista(FUNCAO_IDS, f.funcoes.split(","));
+  return { id: f.id, nome: f.nome, email: f.email, admin: funcoes.includes("admin"), acessos: acessosDe(funcoes, lerLista(TODOS, f.extras.split(","))) };
+}
+
+/** Exige sessão no painel e, se pedido, um dos acessos. Toda página e ação do painel passa por aqui. Em ações (POST), confere também a origem. */
+export async function exigir(request: Request, ...algum: Acesso[]): Promise<Quem> {
+  const q = await quemE(request);
+  if (!q) throw redirect("/admin/login");
+  if (request.method !== "GET" && !sameOrigin(request)) throw new Response("Origem inválida", { status: 403 });
+  if (algum.length) conferir(q, ...algum);
+  return q;
+}
+/** Para quem já passou por `exigir`: barra se não tiver nenhum destes acessos. */
+export function conferir(q: Quem, ...algum: Acesso[]) {
+  if (!algum.some((a) => q.acessos.includes(a))) throw new Response("Sem acesso", { status: 403 });
+}
+/** Só administradores: cuidar da equipe. Não é um acesso que se possa dar avulso, para ninguém aumentar os próprios acessos. */
+export async function exigirAdmin(request: Request): Promise<Quem> {
+  const q = await exigir(request);
+  if (!q.admin) throw new Response("Sem acesso", { status: 403 });
+  return q;
 }
 
 /** Formulário enviado do próprio site (o cookie SameSite=Lax já barra a maioria; isto fecha o resto). */

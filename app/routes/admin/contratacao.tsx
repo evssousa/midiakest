@@ -5,7 +5,7 @@ import type { Route } from "./+types/contratacao";
 import { AcoesCobranca } from "~/components/AcoesCobranca";
 import { LinhaCobranca, ProvaAssinatura, ResumoProposta, TextoContrato } from "~/components/Contratacao";
 import { Aviso, Campo } from "~/components/Painel";
-import { requireAdmin, sameOrigin } from "~/lib/auth.server";
+import { conferir, exigir, sameOrigin } from "~/lib/auth.server";
 import {
   assinaturaDe,
   cancelarCobranca,
@@ -27,6 +27,7 @@ import {
 } from "~/lib/contratacao.server";
 import { montarContrato, validadeLegivel } from "~/lib/contrato";
 import { avisarCliente } from "~/lib/email.server";
+import { anotar } from "~/lib/equipe.server";
 import { dataCurta, ehData, FORMAS, hoje, maisDias } from "~/lib/financeiro";
 import { nomeNoPainel, urlPrototipo } from "~/lib/pedidos";
 import { lerReais, reais } from "~/lib/precos";
@@ -53,7 +54,8 @@ function escopoInicial(b: Briefing) {
 }
 
 export async function loader({ request, params }: Route.LoaderArgs) {
-  await requireAdmin(request);
+  const { acessos } = await exigir(request, "propostas", "financeiro");
+  const dinheiro = acessos.includes("financeiro");
   const b = await pedido(params.id);
   await garantirMensalidades();
   const [proposta, contrato, cobrancas, mensalidade, c, dados] = await Promise.all([propostaAtual(b.id), contratoDe(b.id), cobrancasDoPedido(b.id), assinaturaDe(b.id), lerContratacao(), b.clienteId ? dadosLegais(b.clienteId) : null]);
@@ -67,8 +69,11 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     b: { id: b.id, empresa: b.empresa, protocolo: b.protocolo, status: b.status, temConta: Boolean(b.clienteId) },
     proposta,
     contrato,
-    cobrancas,
-    mensalidade,
+    cobrancas: dinheiro ? cobrancas : [],
+    mensalidade: dinheiro ? mensalidade : null,
+    dinheiro,
+    propoe: acessos.includes("propostas"),
+    ajusta: acessos.includes("ajustes"),
     previa,
     liberado: c.liberado,
     temPix: Boolean(c.pixChave),
@@ -87,14 +92,19 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
-  await requireAdmin(request);
+  const eu = await exigir(request, "propostas", "financeiro");
   if (!sameOrigin(request)) throw resposta(null, { status: 403 });
   const b = await pedido(params.id);
   const f = await request.formData();
   const acao = String(f.get("acao"));
   const s = (k: string, max = 200) => String(f.get(k) ?? "").trim().slice(0, max);
+  conferir(eu, acao === "proposta" ? "propostas" : "financeiro");
   const id = Number(f.get("cobranca")) || 0;
-  const bom = (ok: string) => resposta({ acao, ok, erro: "" });
+  const alvo = id ? (await cobrancasDoPedido(b.id)).find((c) => c.id === id) : undefined;
+  const bom = async (ok: string) => {
+    await anotar(eu, `${ok}: ${b.empresa}${alvo ? `, ${alvo.descricao}, ${reais(alvo.valor)}` : ""}`, `/admin/briefing/${b.id}/contratacao`);
+    return resposta({ acao, ok, erro: "" });
+  };
   const ruim = (erro: string) => resposta({ acao, ok: "", erro }, { status: 400 });
   const antiga = () => ruim("Esta cobrança já mudou. Atualize a página.");
   const caminho = `/cliente/pedido/${b.protocolo}`;
@@ -213,7 +223,14 @@ function NovaProposta({ inicial, outra, erro, ocupado }: { inicial: Route.Compon
 }
 
 export default function TelaContratacao({ loaderData, actionData }: Route.ComponentProps) {
-  const { b, proposta, contrato, cobrancas, mensalidade, previa, liberado, temPix, inicial, proximoMes } = loaderData;
+  const { b, proposta, contrato, cobrancas, mensalidade, previa, liberado, temPix, inicial, proximoMes, dinheiro, propoe, ajusta } = loaderData;
+  const ajustes = ajusta ? (
+    <Link to="/admin/ajustes" className="ligacao">
+      Ajustes
+    </Link>
+  ) : (
+    "Ajustes (peça a um administrador)"
+  );
   const ocupado = useNavigation().state !== "idle";
   const de = (acao: string): { erro?: string; ok?: string } => (!ocupado && actionData?.acao === acao ? { erro: actionData.erro, ok: actionData.ok } : {});
   const vencida = proposta?.status === "enviada" && proposta.validade < loaderData.hoje;
@@ -240,7 +257,7 @@ export default function TelaContratacao({ loaderData, actionData }: Route.Compon
               <ResumoProposta p={proposta} />
             </div>
           )}
-          {!contrato && <NovaProposta key={proposta?.id ?? 0} inicial={inicial} outra={Boolean(proposta)} erro={de("proposta").erro} ocupado={ocupado} />}
+          {!contrato && propoe && <NovaProposta key={proposta?.id ?? 0} inicial={inicial} outra={Boolean(proposta)} erro={de("proposta").erro} ocupado={ocupado} />}
           <Aviso ok={de("proposta").ok} />
         </section>
 
@@ -264,10 +281,7 @@ export default function TelaContratacao({ loaderData, actionData }: Route.Compon
               ) : (
                 <p className="mt-3 max-w-[46rem]">
                   A assinatura está desligada. O cliente pode aceitar a proposta, mas só assina depois que você completar e liberar o termo em{" "}
-                  <Link to="/admin/ajustes" className="ligacao">
-                    Ajustes
-                  </Link>
-                  .
+                  {ajustes}.
                 </p>
               )}
               {previa && (
@@ -282,14 +296,12 @@ export default function TelaContratacao({ loaderData, actionData }: Route.Compon
           )}
         </section>
 
-        <section>
+        {dinheiro && <section>
           <h2 className="t3">Cobranças</h2>
           {!temPix && (
             <p className="mt-4 max-w-[46rem] border-l-8 border-erro bg-menta p-4">
               Sem chave Pix, o cliente não vê como pagar. Cadastre em{" "}
-              <Link to="/admin/ajustes" className="ligacao">
-                Ajustes
-              </Link>{" "}
+              {ajustes}{" "}
               ou coloque um link de pagamento em cada cobrança.
             </p>
           )}
@@ -320,9 +332,9 @@ export default function TelaContratacao({ loaderData, actionData }: Route.Compon
             </Form>
           </details>
           <Aviso ok={de("avulsa").ok} />
-        </section>
+        </section>}
 
-        <section>
+        {dinheiro && <section>
           <h2 className="t3">Mensalidade</h2>
           <p className="mt-3 max-w-[46rem] text-cinza">
             {mensalidade?.ativa
@@ -348,7 +360,7 @@ export default function TelaContratacao({ loaderData, actionData }: Route.Compon
               <Aviso {...de("parar")} />
             </div>
           </Form>
-        </section>
+        </section>}
       </div>
     </>
   );

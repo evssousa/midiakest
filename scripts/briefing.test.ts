@@ -9,7 +9,7 @@ const completo = { tipo: "loja", objetivo: "Vender", empresa: "Loja X", ramo: "R
 test("briefing completo não tem erros", () => assert.deepEqual(errosDe(CAMPOS, limpar(completo)), {}));
 
 test("aponta cada campo obrigatório vazio", () =>
-  assert.deepEqual(Object.keys(errosDe(CAMPOS, {})).sort(), ["email", "empresa", "nome", "objetivo", "plano", "ramo", "tipo", "whatsapp"]));
+  assert.deepEqual(Object.keys(errosDe(CAMPOS, {})).sort(), ["email", "empresa", "nome", "objetivo", "plano", "ramo", "tipo"]));
 
 test("pergunta que só existe em um tipo só é exigida nele", () => {
   assert.ok(errosDe(CAMPOS, limpar({ ...completo, tipo: "sistema" })).rotina);

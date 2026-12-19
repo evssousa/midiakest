@@ -189,6 +189,18 @@ export async function temRegistroFinanceiro(briefingId: number) {
   return Boolean(r.tem);
 }
 
+/** Quem não cuida do dinheiro só leva o pedido para uma etapa que já foi paga. Devolve o motivo, ou null. */
+export async function faltaPagar(briefingId: number, para: SituacaoId): Promise<string | null> {
+  if (para === "parcela1" || para === "parcela2") return "Esta situação muda sozinha, com o termo e os pagamentos.";
+  const fim = para === "entrega" || para === "concluido";
+  if (!fim && !["desenvolvimento", "feedback", "ajustes"].includes(para)) return null;
+  const [p, contrato, cobrancas] = await Promise.all([propostaAtual(briefingId), contratoDe(briefingId), cobrancasDoPedido(briefingId)]);
+  if (!contrato || !p) return "O cliente ainda não assinou o termo de trabalho.";
+  for (const [i, tipo] of (fim ? (["parcela1", "parcela2"] as const) : (["parcela1"] as const)).entries())
+    if (parcelas(p.valor)[i] && !cobrancas.some((c) => c.tipo === tipo && c.status === "paga")) return `A ${i + 1}ª parcela ainda não foi confirmada. Fale com o financeiro.`;
+  return null;
+}
+
 // ───────────── Mensalidades ─────────────
 
 export interface Assinatura {

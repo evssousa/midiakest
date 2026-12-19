@@ -43,6 +43,8 @@ export type Autor = "cliente" | "agencia";
 export interface Mensagem {
   id: number;
   autor: Autor;
+  /** Funcionário que escreveu. Vazio: cliente ou conta principal. */
+  por: string;
   texto: string;
   criadoEm: string;
 }

@@ -5,22 +5,24 @@ import { Aviso } from "~/components/Painel";
 import { Duvidas } from "~/components/ui";
 import { prontas, REGRAS_MAX } from "~/lib/ajuda";
 import { gravarAjustes, lerAjustes, resumoAssistente, temChave } from "~/lib/assistente.server";
-import { requireAdmin } from "~/lib/auth.server";
+import { exigir } from "~/lib/auth.server";
+import { anotar } from "~/lib/equipe.server";
 import { data as dia } from "~/lib/datas";
 import { precosPublicos } from "~/lib/store.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  await requireAdmin(request);
+  await exigir(request, "assistente");
   const [ajustes, resumo, precos] = await Promise.all([lerAjustes(), resumoAssistente(), precosPublicos()]);
   return { ajustes, resumo, chave: temChave(), sabe: prontas(ajustes.regras, Boolean(precos)).map(({ q, a }) => ({ q, a })) };
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  await requireAdmin(request);
+  const eu = await exigir(request, "assistente");
   const f = await request.formData();
   const regras = String(f.get("regras") ?? "").replace(/\r\n/g, "\n").trim();
   if (regras.length > REGRAS_MAX) return data({ ok: "", erro: `O texto passou de ${REGRAS_MAX} caracteres. Encurte e salve de novo.` }, { status: 400 });
   await gravarAjustes({ ia: f.get("ia") === "on", regras });
+  await anotar(eu, "Salvou os ajustes do assistente", "/admin/assistente");
   return data({ ok: "Salvo", erro: "" });
 }
 

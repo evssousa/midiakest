@@ -1,7 +1,8 @@
-import { Link, useSearchParams } from "react-router";
+import { Link, redirect, useSearchParams } from "react-router";
 import type { Route } from "./+types/lista";
 import { Novas } from "~/components/Painel";
-import { requireAdmin } from "~/lib/auth.server";
+import { ehComigo, inicioDe } from "~/lib/acessos";
+import { exigir } from "~/lib/auth.server";
 import { lerContratacao } from "~/lib/contratacao.server";
 import { data, dataHora } from "~/lib/datas";
 import { nomeNoPainel, situacao } from "~/lib/pedidos";
@@ -10,14 +11,20 @@ import { TIPO_LABEL, type TipoId } from "~/lib/site";
 import { listarBriefings } from "~/lib/store.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  await requireAdmin(request);
+  const eu = await exigir(request);
+  const pode = (a: (typeof eu.acessos)[number]) => eu.acessos.includes(a);
+  if (!pode("pedidos")) throw redirect(inicioDe(eu.acessos));
+  const valores = pode("propostas") || pode("financeiro");
   const lista = await listarBriefings();
   const esperando = lista.filter((b) => b.status === "assinatura").length;
   return {
-    semContrato: esperando > 0 && !(await lerContratacao()).liberado ? esperando : 0,
+    equipe: !eu.admin,
+    semContrato: pode("ajustes") && esperando > 0 && !(await lerContratacao()).liberado ? esperando : 0,
     lista: lista.map(({ id, status, nome, empresa, tipo, plano, criadoEm, origem, estimativa, novas }) => ({
-      id, status, nome, empresa, tipo, criadoEm, novas,
-      valor: estimativa ? estimativaCurta(estimativa, plano) : "",
+      id, status, nome, empresa, tipo, criadoEm,
+      novas: pode("recados") ? novas : 0,
+      comigo: ehComigo(status, eu.acessos),
+      valor: valores && estimativa ? estimativaCurta(estimativa, plano) : "",
       campanha: origem.utm_campaign ?? origem.utm_source ?? origem.referencia ?? "",
     })),
   };
@@ -25,7 +32,8 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 type Item = Route.ComponentProps["loaderData"]["lista"][number];
 const FILTROS: { id: string; l: string; vazio: string; vale: (b: Item) => boolean }[] = [
-  { id: "", l: "Esperando você", vazio: "Nada esperando por você agora.", vale: (b) => situacao(b.status).vez === "agencia" || b.novas > 0 },
+  { id: "", l: "Esperando você", vazio: "Nada esperando por você agora.", vale: (b) => b.comigo || b.novas > 0 },
+  { id: "equipe", l: "Com outra pessoa da equipe", vazio: "Nenhum pedido com outra pessoa da equipe.", vale: (b) => situacao(b.status).vez === "agencia" && !b.comigo },
   { id: "cliente", l: "Esperando o cliente", vazio: "Nenhum pedido esperando o cliente.", vale: (b) => situacao(b.status).vez === "cliente" },
   { id: "encerrados", l: "Encerrados e pausados", vazio: "Nenhum pedido encerrado ou pausado.", vale: (b) => situacao(b.status).vez === null },
   { id: "todos", l: "Todos", vazio: "Nenhum pedido ainda. Os briefings enviados pelo site aparecem aqui.", vale: () => true },
@@ -33,7 +41,8 @@ const FILTROS: { id: string; l: string; vazio: string; vale: (b: Item) => boolea
 
 export default function Lista({ loaderData }: Route.ComponentProps) {
   const [params] = useSearchParams();
-  const filtro = FILTROS.find((f) => f.id === (params.get("ver") ?? "")) ?? FILTROS[0];
+  const filtros = FILTROS.filter((f) => f.id !== "equipe" || loaderData.equipe);
+  const filtro = filtros.find((f) => f.id === (params.get("ver") ?? "")) ?? filtros[0];
   const { lista } = loaderData;
   const itens = lista.filter(filtro.vale);
   return (
@@ -49,7 +58,7 @@ export default function Lista({ loaderData }: Route.ComponentProps) {
         </p>
       )}
       <nav aria-label="Filtrar pedidos" className="mt-6 flex flex-wrap gap-2">
-        {FILTROS.map((f) => (
+        {filtros.map((f) => (
           <Link key={f.id} to={f.id ? `?ver=${f.id}` : "/admin"} aria-current={f === filtro ? "page" : undefined} className={`border-2 border-preto px-4 py-2 font-semibold ${f === filtro ? "bg-preto text-white" : "hover:bg-menta"}`}>
             {f.l} {lista.filter(f.vale).length}
           </Link>

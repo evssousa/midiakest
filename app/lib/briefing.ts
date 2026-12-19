@@ -124,9 +124,8 @@ export const ETAPAS: Etapa[] = [
     intro: "Usamos esses dados só para responder ao seu pedido.",
     campos: [
       { id: "nome", tipo: "texto", label: "Seu nome", obrigatorio: true, max: 120, auto: "name" },
-      { id: "whatsapp", tipo: "tel", label: "WhatsApp com DDD", obrigatorio: true, max: 40, placeholder: "(85) 90000-0000", auto: "tel" },
+      { id: "whatsapp", tipo: "tel", label: "Telefone com DDD", max: 40, ajuda: "Só para uma urgência. O atendimento é feito aqui pelo site.", placeholder: "(85) 90000-0000", auto: "tel" },
       { id: "email", tipo: "email", label: "E-mail", obrigatorio: true, max: 190, auto: "email" },
-      { id: "horario", tipo: "escolha", label: "Melhor horário para conversar", opcoes: op("Manhã", "Tarde", "Noite", "Qualquer horário") },
       { id: "observacoes", tipo: "area", label: "Quer contar mais alguma coisa?", max: 3000 },
     ],
   },

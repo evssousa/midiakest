@@ -93,8 +93,16 @@ interface ConversaProps {
   outro: string;
   vazio: string;
   rotulo?: string;
+  /** Nome de quem está no painel: separa as respostas dela das do resto da equipe. */
+  meuNome?: string;
+  /** Só leitura, sem o campo de escrever. */
+  leitura?: boolean;
 }
-export function Conversa({ mensagens, eu, outro, vazio, rotulo = "Escrever recado" }: ConversaProps) {
+function autorDe(m: Mensagem, eu: Autor, meuNome: string, outro: string) {
+  if (m.autor === eu) return m.por === meuNome ? "Você" : m.por || "Conta principal";
+  return m.por ? `${m.por}, ${outro}` : outro;
+}
+export function Conversa({ mensagens, eu, outro, vazio, rotulo = "Escrever recado", meuNome = "", leitura }: ConversaProps) {
   useNovidades();
   const f = useFetcher<{ erro?: string | null }>();
   const form = useRef<HTMLFormElement>(null);
@@ -112,14 +120,14 @@ export function Conversa({ mensagens, eu, outro, vazio, rotulo = "Escrever recad
           {mensagens.map((m) => (
             <li key={m.id} className={`max-w-[38rem] p-4 ${m.autor === eu ? "justify-self-end bg-menta" : "justify-self-start border-2 border-linha"}`}>
               <p className="text-[0.95rem] text-cinza">
-                <span className="font-semibold text-preto">{m.autor === eu ? "Você" : outro}</span>, {dataHora(m.criadoEm)}
+                <span className="font-semibold text-preto">{autorDe(m, eu, meuNome, outro)}</span>, {dataHora(m.criadoEm)}
               </p>
               <p className="mt-1 break-words whitespace-pre-line">{m.texto}</p>
             </li>
           ))}
         </ul>
       )}
-      <f.Form ref={form} method="post" className="mt-6 grid gap-3">
+      {!leitura && <f.Form ref={form} method="post" className="mt-6 grid gap-3">
         <input type="hidden" name="acao" value="escrever" />
         <label>
           <span className="mb-2 block font-semibold">{rotulo}</span>
@@ -133,7 +141,7 @@ export function Conversa({ mensagens, eu, outro, vazio, rotulo = "Escrever recad
         <button className="btn btn-preto ml-1 justify-self-start" disabled={ocupado}>
           {ocupado ? "Enviando..." : "Enviar"}
         </button>
-      </f.Form>
+      </f.Form>}
     </div>
   );
 }

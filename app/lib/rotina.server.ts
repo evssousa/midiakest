@@ -2,6 +2,7 @@
 import { garantirMensalidades } from "./contratacao.server.ts";
 import { linhas, muda } from "./db.server.ts";
 import { avisarCliente, emailLigado } from "./email.server.ts";
+import { limparRegistros } from "./equipe.server.ts";
 import { avisoAtraso, dataCurta, hoje, maisDias, multaDe } from "./financeiro.ts";
 import { conferirPagamentos } from "./mercadopago.server.ts";
 import { reais } from "./precos.ts";
@@ -31,7 +32,7 @@ let rodando = false;
 export async function rotina() {
   if (rodando) return;
   rodando = true;
-  const partes: [string, () => Promise<void>][] = [["mensalidades", () => garantirMensalidades(true)], ["pagamentos", conferirPagamentos], ["sites", registrarMudancas], ["lembretes", lembrar]];
+  const partes: [string, () => Promise<void>][] = [["mensalidades", () => garantirMensalidades(true)], ["pagamentos", conferirPagamentos], ["sites", registrarMudancas], ["lembretes", lembrar], ["registros", limparRegistros]];
   try {
     // Uma parte com erro não impede as outras.
     for (const [nome, parte] of partes) await parte().catch((e: Error) => console.error(`[rotina] ${nome}:`, e.message));

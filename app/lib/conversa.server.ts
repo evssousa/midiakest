@@ -42,16 +42,16 @@ export async function idDoPedido(protocolo: string, clienteId: number): Promise<
 type Onde = { briefing: number } | { chamado: number };
 const coluna = (o: Onde): [string, number] => ("briefing" in o ? ["briefing_id", o.briefing] : ["chamado_id", o.chamado]);
 
-/** Lê a conversa e marca como lido o que veio do outro lado. */
-export async function lerMensagens(onde: Onde, leitor: Autor): Promise<Mensagem[]> {
+/** Lê a conversa e, com `marcar`, deixa como lido o que veio do outro lado. O cliente vê só o primeiro nome de quem respondeu. */
+export async function lerMensagens(onde: Onde, leitor: Autor, marcar = true): Promise<Mensagem[]> {
   const [col, id] = coluna(onde);
-  const l = await linhas(`SELECT id, autor, texto, criado_em FROM mensagens WHERE ${col} = ? ORDER BY id DESC LIMIT 300`, [id]);
-  await muda(`UPDATE mensagens SET lida = 1 WHERE ${col} = ? AND autor <> ? AND lida = 0`, [id, leitor]);
-  return l.reverse().map((m) => ({ id: m.id, autor: m.autor, texto: m.texto, criadoEm: iso(m.criado_em) }));
+  const l = await linhas(`SELECT id, autor, por, texto, criado_em FROM mensagens WHERE ${col} = ? ORDER BY id DESC LIMIT 300`, [id]);
+  if (marcar) await muda(`UPDATE mensagens SET lida = 1 WHERE ${col} = ? AND autor <> ? AND lida = 0`, [id, leitor]);
+  return l.reverse().map((m) => ({ id: m.id, autor: m.autor, por: leitor === "cliente" ? m.por.split(" ")[0] : m.por, texto: m.texto, criadoEm: iso(m.criado_em) }));
 }
 
 /** Devolve o erro para mostrar, ou null quando gravou. */
-export async function escrever(onde: Onde, autor: Autor, texto: string): Promise<string | null> {
+export async function escrever(onde: Onde, autor: Autor, texto: string, por = ""): Promise<string | null> {
   const t = texto.trim();
   if (!t) return "Escreva a mensagem antes de enviar.";
   if (t.length > TEXTO_MAX) return `A mensagem passou de ${TEXTO_MAX} caracteres. Divida em duas.`;
@@ -60,7 +60,7 @@ export async function escrever(onde: Onde, autor: Autor, texto: string): Promise
     const [n] = await linhas(`SELECT COUNT(*) AS n FROM mensagens WHERE ${col} = ? AND autor = 'cliente' AND criado_em > UTC_TIMESTAMP() - INTERVAL 1 HOUR`, [id]);
     if (Number(n.n) >= LIMITE_HORA) return "Você enviou muitas mensagens em pouco tempo. Espere um pouco e tente de novo.";
   }
-  await muda(`INSERT INTO mensagens (${col}, autor, texto, criado_em) VALUES (?,?,?,UTC_TIMESTAMP())`, [id, autor, t]);
+  await muda(`INSERT INTO mensagens (${col}, autor, por, texto, criado_em) VALUES (?,?,?,?,UTC_TIMESTAMP())`, [id, autor, por, t]);
   if ("chamado" in onde) await muda("UPDATE chamados SET status = ?, atualizado_em = UTC_TIMESTAMP() WHERE id = ?", [autor === "agencia" ? "respondido" : "aberto", id]);
   return null;
 }
