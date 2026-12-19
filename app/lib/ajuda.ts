@@ -163,6 +163,12 @@ export function buscar(pergunta: string, itens: Pronta[]): Pronta | null {
   return melhor && melhor.nota >= 0.5 ? melhor.i : null;
 }
 
+/** A busca pode escolher uma pergunta vizinha: a resposta diz qual pergunta está respondendo, a não ser que seja a mesma. */
+export function comPergunta(pergunta: string, p: Pronta): string {
+  const so = (s: string) => limpa(s).replace(/[^a-z0-9]/g, "");
+  return p.q === p.a || so(p.q) === so(pergunta) ? p.a : `Sobre "${p.q}"\n${p.a}`;
+}
+
 // ───────────── Respostas que não precisam de IA ─────────────
 
 export function respostaSimples(pergunta: string): { texto: string; pessoa?: boolean } | null {

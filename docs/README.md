@@ -39,7 +39,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
   cumprimento ou pedido de atendente → Gemini (se houver `GEMINI_API_KEY` e a IA estiver ligada) → busca nas respostas prontas → "não sei" com o caminho para uma pessoa.
   - A IA recebe só o texto de ajuda e as últimas 8 mensagens, sem e-mail, telefone, documento, Pix e protocolo (`mascarar`). Nada de pedido, conta ou pagamento.
   - Resposta que cite valor, prazo, porcentagem ou parcelas fora do texto de ajuda é descartada (`inventou`). A página sugerida sai de uma lista fechada (`PAGINAS`).
-  - Limites: 250 respostas com IA por dia, 40 perguntas por conversa e 40 por hora por IP. Fila de 3 modelos: quando a cota de um acaba, entra o próximo.
+  - Limites: 250 respostas com IA por dia, 40 perguntas por conversa e 40 por hora por IP. Fila de 4 modelos (`MODELOS`): quando um passa da cota ou demora, entra o próximo. A cota também é por minuto.
   - Texto de ajuda: `DUVIDAS` e `SERVICOS` (`site.ts`), `USO` (`ajuda.ts`) e as respostas do dono em `/admin/assistente`. Mudou uma tela do cliente? Rever `USO`.
 - **Quem não tem conta** escreve em `/ajuda` e acompanha em `/conversa/:token` (endereço secreto, calculado com o `SESSION_SECRET`: trocar o segredo derruba os endereços).
   É um chamado sem `cliente_id`. A identidade não é confirmada: nunca mandar link de senha ou de acesso por ali.

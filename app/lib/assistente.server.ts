@@ -1,7 +1,7 @@
 // Assistente de ajuda: guarda a conversa, pergunta à IA (Gemini, cota grátis) e, sem ela, usa as respostas prontas.
 // Na cota grátis o Google pode ler e usar o que recebe: só vai o texto de ajuda e a conversa sem os dados pessoais reconhecidos.
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { buscar, inventou, mascarar, PAGINAS, PERGUNTA_MAX, prontas, respostaSimples, textoAjuda } from "./ajuda.ts";
+import { buscar, comPergunta, inventou, mascarar, PAGINAS, PERGUNTA_MAX, prontas, respostaSimples, textoAjuda } from "./ajuda.ts";
 import { adminConfig } from "./auth.server.ts";
 import { iso, linhas, muda, temBanco } from "./db.server.ts";
 import { precosPublicos } from "./store.server.ts";
@@ -82,10 +82,11 @@ export async function conversaEmTexto(request: Request): Promise<string | null> 
 
 // ───────────── Gemini ─────────────
 
-// A cota grátis é por modelo: quando um esgota, o próximo assume. Começa pelo mais rápido.
-const MODELOS = ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.8-flash"];
-const TEMPO_TOTAL = 20_000;
-const TEMPO_MODELO = 9_000;
+// A cota grátis é por modelo: quando um esgota, o próximo assume. Ordem medida em 2026-12-19: os três primeiros respondem em
+// 1 a 2 s; o 3.6 e o 3.8 viviam congestionados na cota grátis, então só o 3.6 fica, por último.
+const MODELOS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3-flash-preview", "gemini-3.6-flash"];
+const TEMPO_TOTAL = 14_000;
+const TEMPO_MODELO = 6_000;
 /** Até quando cada modelo fica fora da fila. */
 const descanso = new Map<string, number>();
 
@@ -190,7 +191,7 @@ async function responder(conversa: string, pergunta: string): Promise<Fala> {
     }
   }
   const p = buscar(pergunta, prontas(regras, simulador));
-  return p ? { autor: "robo", texto: p.a, fonte: "pronta", link: p.link } : { autor: "robo", texto: NAO_SEI, fonte: "nenhuma" };
+  return p ? { autor: "robo", texto: comPergunta(pergunta, p), fonte: "pronta", link: p.link } : { autor: "robo", texto: NAO_SEI, fonte: "nenhuma" };
 }
 
 let limpeza = 0;

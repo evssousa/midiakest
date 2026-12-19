@@ -2,7 +2,7 @@
 // A parte com banco só roda em banco terminado em "_teste" (ver cliente.test.ts). A IA é sempre simulada.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { buscar, inventou, lerRegras, mascarar, PAGINAS, prontas, respostaSimples, textoAjuda } from "../app/lib/ajuda.ts";
+import { buscar, comPergunta, inventou, lerRegras, mascarar, PAGINAS, prontas, respostaSimples, textoAjuda } from "../app/lib/ajuda.ts";
 import { caminhoConversa, conversaEmTexto, estadoAssistente, gravarAjustes, idDaConversa, limparDescanso, perguntar, perguntarIA, resumoAssistente } from "../app/lib/assistente.server.ts";
 import { criarConta } from "../app/lib/cliente.server.ts";
 import { abrirChamado, abrirChamadoVisitante, apagarChamadoVisitante, assuntoDe, chamado, chamadoDoCliente, chamadoDoVisitante, todosChamados } from "../app/lib/conversa.server.ts";
@@ -42,6 +42,13 @@ test("acha a resposta pronta com as palavras da pessoa", () => {
 test("não responde outra coisa quando não sabe", () => {
   const passou = ["qual a capital da França?", "me conta uma piada", "quem ganhou o jogo ontem?", "vocês vendem celular usado?", "receita de bolo", "???", "vocês emitem nota fiscal eletrônica para o exterior?"].map((p) => [p, buscar(p, prontas())?.q]).filter(([, q]) => q);
   assert.deepEqual(passou, []);
+});
+
+test("a resposta pronta diz a qual pergunta responde", () => {
+  const p = { q: "Vocês emitem nota fiscal?", a: "Sim." };
+  assert.equal(comPergunta("emite nota?", p), 'Sobre "Vocês emitem nota fiscal?"\nSim.');
+  assert.equal(comPergunta("voces emitem nota fiscal", p), "Sim.");
+  assert.equal(comPergunta("nota", { q: "Emitimos nota.", a: "Emitimos nota." }), "Emitimos nota.");
 });
 
 test("as regras do dono valem mais, e a simulação só aparece ligada", () => {
