@@ -43,4 +43,13 @@ export async function transacao<T>(fn: () => Promise<T>): Promise<T> {
 type Valor = string | number | null;
 export const linhas = async (sql: string, v: Valor[] = []) => (await (emCurso.getStore() ?? db()).query<RowDataPacket[]>(sql, v))[0];
 export const muda = async (sql: string, v: Valor[] = []) => (await (emCurso.getStore() ?? db()).query<ResultSetHeader>(sql, v))[0];
+/** Como `muda`, mas aceita arquivos: os bytes vão direto, sem virar texto. */
+export const gravaBytes = async (sql: string, v: (Valor | Buffer)[]) => (await (emCurso.getStore() ?? db()).execute<ResultSetHeader>(sql, v))[0];
+/** Uma configuração guardada em JSON. null: ainda não existe. */
+export async function lerConfig<T>(chave: string): Promise<T | null> {
+  const [r] = await linhas("SELECT valor FROM configuracoes WHERE chave = ?", [chave]);
+  return r ? JSON.parse(r.valor) : null;
+}
+export const gravarConfig = (chave: string, valor: unknown) => muda("INSERT INTO configuracoes (chave, valor) VALUES (?, ?) ON DUPLICATE KEY UPDATE valor = VALUES(valor)", [chave, JSON.stringify(valor)]);
+export const apagarConfig = (chave: string) => muda("DELETE FROM configuracoes WHERE chave = ?", [chave]);
 export const iso = (d: unknown) => `${String(d).replace(" ", "T")}Z`;

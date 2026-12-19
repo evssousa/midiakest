@@ -81,7 +81,7 @@ test("convite liga o pedido uma única vez, e um cliente não vê o pedido do ou
   assert.equal((await pedidosDoCliente(ana.id))[0].novas, 0);
   assert.ok(await escrever({ briefing: p.id }, "cliente", "   "));
   await escrever({ briefing: p.id }, "cliente", "Oi");
-  assert.deepEqual(await pendencias(), { chamados: 1, recados: 1 });
+  assert.deepEqual(await pendencias(), { chamados: 1, meus: 0, passados: 0, recados: 1 });
   await escrever({ chamado: h.id }, "agencia", "Resposta");
   assert.equal((await chamadoDoCliente(h.id, ana.id))!.status, "respondido");
 

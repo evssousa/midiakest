@@ -1,4 +1,5 @@
 // As situações de um pedido: nome, de quem é a vez e o que o cliente lê em cada uma.
+import type { Arquivo } from "./arquivos.ts";
 
 export interface Situacao {
   l: string;
@@ -44,6 +45,14 @@ export interface Mensagem {
   id: number;
   autor: Autor;
   /** Funcionário que escreveu. Vazio: cliente ou conta principal. */
+  por: string;
+  texto: string;
+  arquivos: Arquivo[];
+  criadoEm: string;
+}
+/** Anotação de um chamado que só a equipe lê. */
+export interface Nota {
+  id: number;
   por: string;
   texto: string;
   criadoEm: string;

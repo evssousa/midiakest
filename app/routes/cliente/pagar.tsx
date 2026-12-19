@@ -41,7 +41,7 @@ export async function action({ request, params }: Route.ActionArgs) {
     const r = await linkMercadoPago(c, cliente.email);
     return "link" in r ? redirect(r.link) : r;
   }
-  if (await informarPagamento(c.id)) void avisarAgencia(`Pagamento informado: ${c.protocolo}`, `${c.empresa} avisou que pagou "${c.descricao}", ${reais(c.valor + c.multa)}. Confira na conta antes de confirmar.`, "/admin/financeiro");
+  if (await informarPagamento(c.id)) void avisarAgencia(`Pagamento informado: ${c.protocolo}`, `${c.empresa} avisou que pagou "${c.descricao}", ${reais(c.valor + c.multa)}. Confira na conta antes de confirmar.`, "/admin/financeiro", "financeiro");
   return null;
 }
 

@@ -28,7 +28,9 @@ import {
 import { montarContrato, validadeLegivel } from "~/lib/contrato";
 import { avisarCliente } from "~/lib/email.server";
 import { anotar } from "~/lib/equipe.server";
+import { avisarExtraPago } from "~/lib/extras.server";
 import { dataCurta, ehData, FORMAS, hoje, maisDias } from "~/lib/financeiro";
+import { lerIndicacao, saldoDo, usarCredito } from "~/lib/indicacoes.server";
 import { nomeNoPainel, urlPrototipo } from "~/lib/pedidos";
 import { lerReais, reais } from "~/lib/precos";
 import { RECURSOS } from "~/lib/recursos";
@@ -65,7 +67,11 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     proposta && !contrato
       ? montarContrato(c, { ...proposta, protocolo: b.protocolo, cliente: { nome: dados?.nome ?? "[nome do cliente]", documento: dados?.documento ?? "", endereco: dados?.endereco ?? "[endereço do cliente]", email: b.email } })
       : "";
+  const [indicacao, credito] = await Promise.all([b.indicadoPor ? lerIndicacao() : null, b.clienteId && dinheiro ? saldoDo(b.clienteId) : 0]);
   return {
+    credito,
+    // null: não veio por indicação.
+    indicado: indicacao ? indicacao.desconto : null,
     b: { id: b.id, empresa: b.empresa, protocolo: b.protocolo, status: b.status, temConta: Boolean(b.clienteId) },
     proposta,
     contrato,
@@ -123,7 +129,7 @@ export async function action({ request, params }: Route.ActionArgs) {
       if (!prazo) return ruim("Escreva o prazo.");
       if (!ehData(validade) || validade < hoje()) return ruim("A validade precisa ser hoje ou uma data futura.");
       if (!(await enviarProposta(b.id, { plano, escopo, prazo, valor, mensal, validade }))) return ruim("O termo deste pedido já foi assinado. A proposta não muda mais.");
-      void avisarCliente(b.email, `A proposta do pedido ${b.protocolo} chegou`, `A proposta está pronta para você ler e responder. Ela vale até ${dataCurta(validade)}.`, caminho);
+      void avisarCliente(b, `A proposta do pedido ${b.protocolo} chegou`, `A proposta está pronta para você ler e responder. Ela vale até ${dataCurta(validade)}.`, caminho);
       return bom("Proposta enviada");
     }
     case "avulsa": {
@@ -136,15 +142,23 @@ export async function action({ request, params }: Route.ActionArgs) {
       const codigo = s("codigo", 16);
       if (!/^[0-9a-f]{16}$/.test(codigo)) return ruim("Atualize a página e tente de novo.");
       await cobrancaAvulsa(b.id, codigo, { descricao, valor, vencimento });
-      void avisarCliente(b.email, `Nova cobrança no pedido ${b.protocolo}`, `${descricao}: ${reais(valor)}, com vencimento em ${dataCurta(vencimento)}.`, "/cliente/financeiro");
+      void avisarCliente(b, `Nova cobrança no pedido ${b.protocolo}`, `${descricao}: ${reais(valor)}, com vencimento em ${dataCurta(vencimento)}.`, "/cliente/financeiro");
       return bom("Cobrança criada");
     }
     case "confirmar": {
       const forma = s("forma", 30);
       if (!FORMAS.includes(forma)) return ruim("Escolha a forma de pagamento.");
       if (!(await confirmarPagamento(id, b.id, forma, s("multa") === "on"))) return antiga();
-      void avisarCliente(b.email, `Pagamento confirmado: ${b.protocolo}`, "Recebemos o seu pagamento. Obrigado!", caminho);
+      void avisarCliente(b, `Pagamento confirmado: ${b.protocolo}`, "Recebemos o seu pagamento. Obrigado!", caminho);
+      await avisarExtraPago(id);
       return bom("Pagamento confirmado");
+    }
+    case "credito": {
+      const r = await usarCredito(id, b.id);
+      if ("erro" in r) return ruim(r.erro);
+      if (r.quitou && (await confirmarPagamento(id, b.id, "Crédito"))) await avisarExtraPago(id);
+      void avisarCliente(b, `Crédito usado no pedido ${b.protocolo}`, `Abatemos ${reais(r.abatido)} do seu crédito em "${alvo?.descricao}".`, "/cliente/financeiro");
+      return bom(`Crédito de ${reais(r.abatido)} usado`);
     }
     case "nao-recebi":
       return (await naoRecebido(id, b.id)) ? bom("Aviso desfeito") : antiga();
@@ -257,6 +271,11 @@ export default function TelaContratacao({ loaderData, actionData }: Route.Compon
               <ResumoProposta p={proposta} />
             </div>
           )}
+          {loaderData.indicado !== null && !contrato && (
+            <p className="mt-5 max-w-[46rem] border-l-8 border-verde bg-menta p-4">
+              Este cliente veio por indicação.{loaderData.indicado > 0 && ` Desconto prometido a ele: ${reais(loaderData.indicado)}. Tire do valor da proposta.`}
+            </p>
+          )}
           {!contrato && propoe && <NovaProposta key={proposta?.id ?? 0} inicial={inicial} outra={Boolean(proposta)} erro={de("proposta").erro} ocupado={ocupado} />}
           <Aviso ok={de("proposta").ok} />
         </section>
@@ -305,11 +324,12 @@ export default function TelaContratacao({ loaderData, actionData }: Route.Compon
               ou coloque um link de pagamento em cada cobrança.
             </p>
           )}
+          {loaderData.credito > 0 && <p className="mt-4 max-w-[46rem] border-l-8 border-verde bg-menta p-4">Este cliente tem {reais(loaderData.credito)} de crédito por indicação. Abata em uma cobrança aberta.</p>}
           {cobrancas.length ? (
             <ul className="mt-4 border-t-2 border-preto">
               {cobrancas.map((c) => (
                 <LinhaCobranca key={`${c.id}${c.status}`} c={c}>
-                  <AcoesCobranca c={c} />
+                  <AcoesCobranca c={c} credito={loaderData.credito} />
                 </LinhaCobranca>
               ))}
             </ul>

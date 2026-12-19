@@ -5,21 +5,27 @@ import { CopiarPrompt } from "~/components/CopiarPrompt";
 import { PainelEstimativa } from "~/components/Estimativa";
 import { Aviso, Campo, Conversa, Historico } from "~/components/Painel";
 import type { Acesso } from "~/lib/acessos";
-import { conferir, exigir } from "~/lib/auth.server";
+import { arquivosDo, ENVIO_GRANDE, lerFormulario } from "~/lib/arquivos.server";
+import { conferir, exigir, numeroDe } from "~/lib/auth.server";
 import { limpar, resumo } from "~/lib/briefing";
 import { linkConvite } from "~/lib/cliente.server";
+import { faltamNa, itensDa, marcar } from "~/lib/conferencia";
 import { contratoDe, faltaPagar, iniciarMensalidade, propostaAtual, temRegistroFinanceiro } from "~/lib/contratacao.server";
-import { enviarPrototipo, escrever, eventosDe, lerMensagens, mudarSituacao } from "~/lib/conversa.server";
+import { enviarPrototipo, escrever, eventosDe, lerMensagens, mudarSituacao, resumoMensagem } from "~/lib/conversa.server";
 import { dataHora } from "~/lib/datas";
-import { avisarCliente, emailLigado } from "~/lib/email.server";
-import { anotar } from "~/lib/equipe.server";
+import { depoimentoDo } from "~/lib/depoimentos.server";
+import { avisarCliente, avisarPessoa, emailLigado } from "~/lib/email.server";
+import { concluirExtra, extrasDoPedido } from "~/lib/extras.server";
+import { anotar, colegas } from "~/lib/equipe.server";
 import { ehSituacao, nomeNoPainel, situacao, SITUACOES, urlPrototipo } from "~/lib/pedidos";
+import { marcacoesDo } from "~/lib/marcacoes.server";
 import { calcular } from "~/lib/precos";
 import { montarPrompt } from "~/lib/prompt";
-import { dataCurta } from "~/lib/financeiro";
+import { dataCurta, ehData, hoje as dataDeHoje } from "~/lib/financeiro";
+import { respostasPara } from "~/lib/respostas.server";
 import { absoluteUrl } from "~/lib/site";
 import { siteDoPedido } from "~/lib/sites.server";
-import { apagarBriefing, gravarNotas, pegarBriefing, pegarPrecos } from "~/lib/store.server";
+import { apagarBriefing, gravarConferencia, gravarNotas, gravarResponsavel, pegarBriefing, pegarPrecos } from "~/lib/store.server";
 
 async function pedido(id: string) {
   const b = await pegarBriefing(Number(id) || 0);
@@ -30,6 +36,7 @@ async function pedido(id: string) {
 // Perguntas do briefing que só algumas pessoas veem.
 const CONTATO = ["whatsapp", "email"];
 const DINHEIRO = ["investimento"];
+const ehCuidado = (plano: string) => plano !== "entrega";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const { nome: meuNome, acessos } = await exigir(request, "pedidos");
@@ -38,27 +45,35 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const contato = pode("recados") || pode("clientes") || pode("propostas") || pode("financeiro");
   const dinheiro = pode("propostas") || pode("financeiro");
   const oculto = [...(contato ? [] : CONTATO), ...(dinheiro ? [] : DINHEIRO)];
-  const [eventos, mensagens, proposta, contrato, registro, site] = await Promise.all([eventosDe(b.id), lerMensagens({ briefing: b.id }, "agencia", pode("recados")), propostaAtual(b.id), contratoDe(b.id), temRegistroFinanceiro(b.id), siteDoPedido(b.id)]);
+  const [eventos, mensagens, proposta, contrato, registro, site, equipe, extras, marcacoes, depoimento, respostasProntas] = await Promise.all([eventosDe(b.id), lerMensagens({ briefing: b.id }, "agencia", pode("recados")), propostaAtual(b.id), contratoDe(b.id), temRegistroFinanceiro(b.id), siteDoPedido(b.id), colegas(), extrasDoPedido(b.id), marcacoesDo(b.id), depoimentoDo(b.id), pode("recados") ? respostasPara(b) : []]);
   // Sem simulação gravada (estava desligada no envio), mostra a conta com a tabela de hoje.
   const hoje = b.estimativa ? null : calcular(limpar(b.respostas), await pegarPrecos());
   const contratacao = contrato ? "Termo assinado." : proposta ? { enviada: "Proposta enviada, esperando a resposta.", aceita: "Proposta aceita. Falta assinar o termo.", recusada: "O cliente pediu mudanças na proposta.", substituida: "" }[proposta.status] : "Nenhuma proposta enviada.";
   // Só vai para o navegador o que a pessoa pode ver.
-  const { id, protocolo, status, nome, empresa, tipo, plano, origem, prototipo, notas, criadoEm } = b;
+  const { id, protocolo, status, nome, empresa, tipo, plano, origem, prototipo, notas, criadoEm, responsavel, prazo } = b;
+  const cuidado = ehCuidado(proposta?.plano ?? b.plano);
+  const enviadas = marcacoes.filter((m) => m.enviada);
   return {
-    acessos, meuNome, site: site ?? null, cuidado: (proposta?.plano ?? b.plano) !== "entrega",
-    b: { id, protocolo, status, nome, empresa, tipo, plano, origem, prototipo, notas, criadoEm, email: contato ? b.email : "", temConta: Boolean(b.clienteId) },
+    acessos, meuNome, site: site ?? null, cuidado, respostasProntas,
+    equipe: equipe.filter((c) => c.acessos.includes("pedidos")).map((c) => ({ id: c.id, nome: c.nome })), hoje: dataDeHoje(),
+    extras: extras.filter((x) => x.status === "paga").map(({ id, nome, detalhes, feitoEm }) => ({ id, nome, detalhes, feitoEm })),
+    comentarios: { total: enviadas.length, faltam: enviadas.filter((m) => !m.feita).length },
+    depoimento: depoimento !== null, indicado: b.indicadoPor !== null,
+    conferencia: itensDa(cuidado).map((i) => ({ id: i.id, l: i.l, feito: b.conferencia[i.id] ?? null })),
+    b: { id, protocolo, status, nome, empresa, tipo, plano, origem, prototipo, notas, criadoEm, responsavel, prazo, email: contato ? b.email : "", temConta: Boolean(b.clienteId) },
     respostas: resumo(b.respostas).map((g) => ({ ...g, itens: g.itens.filter((i) => !oculto.includes(i.id)) })).filter((g) => g.itens.length),
     eventos, mensagens, contratacao, registro, temProposta: Boolean(proposta), estimativa: dinheiro ? (b.estimativa ?? hoje) : null, deHoje: !b.estimativa,
     prompt: pode("desenvolver") ? montarPrompt(b.respostas) : "", email: emailLigado(),
   };
 }
 
-const ACESSO_DA_ACAO: Record<string, Acesso> = { escrever: "recados", situacao: "situacao", prototipo: "desenvolver", convite: "clientes", apagar: "apagar" };
+const ACESSO_DA_ACAO: Record<string, Acesso> = { escrever: "recados", situacao: "situacao", responsavel: "situacao", conferencia: "desenvolver", extra: "desenvolver", prototipo: "desenvolver", convite: "clientes", apagar: "apagar" };
 
 export async function action({ request, params }: Route.ActionArgs) {
   const eu = await exigir(request, "pedidos");
   const b = await pedido(params.id);
-  const f = await request.formData();
+  const f = await lerFormulario(request);
+  if (!f) return resposta({ acao: "escrever", ok: "", erro: ENVIO_GRANDE, link: "" }, { status: 413 });
   const acao = String(f.get("acao"));
   if (ACESSO_DA_ACAO[acao]) conferir(eu, ACESSO_DA_ACAO[acao]);
   const aqui = `/admin/briefing/${b.id}`;
@@ -69,10 +84,38 @@ export async function action({ request, params }: Route.ActionArgs) {
 
   switch (acao) {
     case "escrever": {
-      const erro = await escrever({ briefing: b.id }, "agencia", texto, eu.nome);
+      const arquivos = arquivosDo(f);
+      const erro = await escrever({ briefing: b.id }, "agencia", texto, eu.nome, arquivos);
       if (erro) return ruim(erro);
-      void avisarCliente(b.email, `Recado novo sobre o pedido ${b.protocolo}`, texto, caminho);
+      void avisarCliente(b, `Recado novo sobre o pedido ${b.protocolo}`, resumoMensagem(texto, arquivos.length), caminho);
       return bom("Enviado");
+    }
+    case "responsavel": {
+      const v = String(f.get("responsavel") ?? "");
+      const quem = v === "" ? null : (await colegas()).find((c) => String(c.id) === v && c.acessos.includes("pedidos"));
+      if (quem === undefined) return ruim("Esta pessoa não pode mais receber pedidos. Escolha outra.");
+      const prazo = String(f.get("prazo") ?? "");
+      if (prazo && !ehData(prazo)) return ruim("Confira a data.");
+      await gravarResponsavel(b.id, quem?.id ?? null, prazo || null);
+      if ((quem?.id ?? null) !== b.responsavel) {
+        await anotar(eu, quem ? `Passou ${b.empresa} para ${quem.nome}` : `Deixou ${b.empresa} sem responsável`, aqui);
+        if (quem && quem.id !== numeroDe(eu)) void avisarPessoa(quem.id, `${b.empresa} está com você`, [nomeNoPainel(b.status), prazo && `prazo ${dataCurta(prazo)}`].filter(Boolean).join(", "), aqui);
+      }
+      return bom("Salvo");
+    }
+    case "conferencia": {
+      const p = await propostaAtual(b.id);
+      const nova = marcar(b.conferencia, f.getAll("item").map(String), eu.nome);
+      await gravarConferencia(b.id, nova);
+      const faltam = faltamNa(nova, ehCuidado(p?.plano ?? b.plano)).length;
+      return bom(faltam ? `Salvo. ${faltam === 1 ? "Falta 1 item." : `Faltam ${faltam} itens.`}` : "Tudo conferido. O pedido já pode ir para Concluído.");
+    }
+    case "extra": {
+      const x = (await extrasDoPedido(b.id)).find((e) => e.id === Number(f.get("id")));
+      if (!x || !(await concluirExtra(b.id, x.id))) return ruim("Este extra já foi marcado ou ainda não está pago.");
+      await anotar(eu, `Fez o extra "${x.nome}" de ${b.empresa}`, aqui);
+      void avisarCliente(b, `Extra pronto: ${x.nome}`, "Está feito. Abra o pedido para conferir.", caminho);
+      return bom("Marcado como feito");
     }
     case "situacao": {
       const s = String(f.get("status"));
@@ -84,11 +127,16 @@ export async function action({ request, params }: Route.ActionArgs) {
         if (s === "proposta" && p?.status !== "enviada") return ruim("Envie a proposta em Contratação: a situação muda sozinha.");
         if (s === "assinatura" && (p?.status !== "aceita" || (await contratoDe(b.id)))) return ruim("Esta situação começa quando o cliente aceita a proposta.");
       }
+      if (s === "concluido") {
+        const p = await propostaAtual(b.id);
+        const faltam = faltamNa(b.conferencia, ehCuidado(p?.plano ?? b.plano)).length;
+        if (faltam) return ruim(`Termine a lista de conferência antes de concluir: ${faltam === 1 ? "falta 1 item" : `faltam ${faltam} itens`}.`);
+      }
       const falta = eu.acessos.includes("financeiro") ? null : await faltaPagar(b.id, s);
       if (falta) return ruim(falta);
       await mudarSituacao(b.id, s, "agencia", texto);
       await anotar(eu, `Mudou ${b.empresa} para "${nomeNoPainel(s)}"`, aqui);
-      void avisarCliente(b.email, `Pedido ${b.protocolo}: ${situacao(s).l}`, [situacao(s).txt, texto].filter(Boolean).join("\n\n"), caminho);
+      void avisarCliente(b, `Pedido ${b.protocolo}: ${situacao(s).l}`, [situacao(s).txt, s === "concluido" && "Conte como foi trabalhar com a gente: o espaço para o depoimento está no pedido.", texto].filter(Boolean).join("\n\n"), caminho);
       const m = s === "concluido" ? await iniciarMensalidade(b.id) : null;
       return bom(m ? `Situação atualizada. A mensalidade começa em ${dataCurta(`${m.inicio}-${String(m.dia).padStart(2, "0")}`)}.` : "Situação atualizada");
     }
@@ -99,7 +147,7 @@ export async function action({ request, params }: Route.ActionArgs) {
       if (falta) return ruim(falta);
       await enviarPrototipo(b.id, url, texto);
       await anotar(eu, `Enviou o protótipo de ${b.empresa}`, aqui);
-      void avisarCliente(b.email, `O protótipo do pedido ${b.protocolo} está pronto`, [situacao("feedback").txt, texto].filter(Boolean).join("\n\n"), caminho);
+      void avisarCliente(b, `O protótipo do pedido ${b.protocolo} está pronto`, [situacao("feedback").txt, texto].filter(Boolean).join("\n\n"), caminho);
       return bom("Protótipo enviado");
     }
     case "convite":
@@ -121,12 +169,17 @@ export async function action({ request, params }: Route.ActionArgs) {
 const ORIGEM: Record<string, string> = { utm_source: "Rede", utm_medium: "Formato", utm_campaign: "Campanha", utm_content: "Anúncio", referencia: "Site de origem", entrada: "Primeira página" };
 
 export default function Detalhe({ loaderData, actionData }: Route.ComponentProps) {
-  const { b, site, cuidado, eventos, mensagens, contratacao, registro, temProposta, estimativa, deHoje, prompt, email, respostas, acessos, meuNome } = loaderData;
+  const { b, site, cuidado, equipe, hoje, extras, comentarios, depoimento, indicado, conferencia, respostasProntas, eventos, mensagens, contratacao, registro, temProposta, estimativa, deHoje, prompt, email, respostas, acessos, meuNome } = loaderData;
   const pode = (a: Acesso) => acessos.includes(a);
   const ocupado = useNavigation().state !== "idle";
   const origem = Object.entries(b.origem).filter(([, v]) => v);
   const de = (acao: string) => (!ocupado && actionData?.acao === acao ? { erro: actionData.erro, ok: actionData.ok } : {});
   const s = situacao(b.status);
+  const atrasado = s.vez === "agencia" && b.prazo !== "" && b.prazo < hoje;
+  const cuida = equipe.find((c) => c.id === b.responsavel)?.nome;
+  const aFazer = extras.filter((x) => !x.feitoEm);
+  const marcados = conferencia.filter((i) => i.feito).length;
+  const confere = ["desenvolvimento", "feedback", "ajustes", "parcela2", "entrega"].includes(b.status);
   return (
     <>
       <Link to="/admin" className="ligacao">
@@ -138,13 +191,39 @@ export default function Detalhe({ loaderData, actionData }: Route.ComponentProps
         <span className="text-cinza">
           Protocolo {b.protocolo}, recebido em {dataHora(b.criadoEm)}
         </span>
+        {atrasado && <span className="bg-erro px-3 py-1 font-semibold text-white">Atrasado</span>}
       </p>
       <div className="mt-10 grid gap-12 lg:grid-cols-[1.6fr_1fr]">
         <div className="grid min-w-0 content-start gap-14">
+          {extras.length > 0 && (
+            <section className={aFazer.length ? "bg-verde p-6" : "border-t-2 border-preto pt-5"}>
+              <h2 className="t3">{aFazer.length ? "Extras pagos, para fazer" : "Extras feitos"}</h2>
+              <ul className="mt-4 grid gap-4">
+                {extras.map((x) => (
+                  <li key={x.id} className="flex flex-wrap items-start justify-between gap-x-8 gap-y-2">
+                    <div className="min-w-0">
+                      <p className="font-semibold break-words">{x.nome}</p>
+                      {x.detalhes && <p className="break-words whitespace-pre-line">{x.detalhes}</p>}
+                      {x.feitoEm && <p className="text-[0.95rem]">Feito em {dataHora(x.feitoEm)}</p>}
+                    </div>
+                    {!x.feitoEm && pode("desenvolver") && (
+                      <Form method="post">
+                        <input type="hidden" name="id" value={x.id} />
+                        <button name="acao" value="extra" className="btn btn-preto btn-p mx-1" disabled={ocupado}>
+                          Marcar como feito
+                        </button>
+                      </Form>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <Aviso {...de("extra")} />
+            </section>
+          )}
           <section>
             <h2 className="t3 mb-5">Recados</h2>
             {!b.temConta && <p className="mb-5 border-l-8 border-verde bg-menta p-4">O cliente ainda não criou a conta, então não vê os recados.{pode("clientes") && " Gere o link ao lado e envie para ele."}</p>}
-            <Conversa mensagens={mensagens} eu="agencia" meuNome={meuNome} leitura={!pode("recados")} outro={b.nome} vazio="Nenhum recado ainda." />
+            <Conversa anexos respostas={respostasProntas} mensagens={mensagens} eu="agencia" meuNome={meuNome} leitura={!pode("recados")} outro={b.nome} vazio="Nenhum recado ainda." />
           </section>
           <div className="grid gap-8">
             {respostas.map((g) => (
@@ -163,6 +242,37 @@ export default function Detalhe({ loaderData, actionData }: Route.ComponentProps
           </div>
         </div>
         <aside className="grid min-w-0 content-start gap-10">
+          <section className="border-t-2 border-preto pt-5">
+            <h2 className="t3">Quem cuida</h2>
+            {pode("situacao") ? (
+              <Form key={`r${b.responsavel}${b.prazo}`} method="post" className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+                <label>
+                  <span className="mb-2 block font-semibold">Pessoa</span>
+                  <select name="responsavel" defaultValue={cuida ? String(b.responsavel) : ""} className="entrada">
+                    <option value="">Ninguém em especial</option>
+                    {equipe.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.nome}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <Campo rotulo="Prazo do próximo passo" name="prazo" type="date" defaultValue={b.prazo} ajuda="Só a equipe vê. Se passar, quem cuida recebe um aviso." />
+                <div className="flex flex-wrap items-center gap-5 pl-1 sm:col-span-2 lg:col-span-1">
+                  <button name="acao" value="responsavel" className="btn btn-preto" disabled={ocupado}>
+                    Salvar
+                  </button>
+                  <Aviso {...de("responsavel")} />
+                </div>
+              </Form>
+            ) : (
+              <p className="mt-2">
+                {cuida ?? "Ninguém em especial"}
+                {b.prazo && `. Prazo do próximo passo: ${dataCurta(b.prazo)}`}
+              </p>
+            )}
+          </section>
+
           <div className="grid gap-4 border-2 border-preto p-6">
             <h2 className="t3">Contratação</h2>
             <p>{contratacao}</p>
@@ -183,6 +293,34 @@ export default function Detalhe({ loaderData, actionData }: Route.ComponentProps
                 {site ? "Abrir em Sites" : "Ligar ao painel"}
               </Link>
             </div>
+          )}
+
+          {(confere || marcados > 0) && (
+            <details className="border-2 border-preto p-6" open={b.status === "entrega" || undefined}>
+              <summary className="font-semibold">
+                Conferência da entrega: {marcados} de {conferencia.length}
+              </summary>
+              <Form key={JSON.stringify(conferencia)} method="post" className="mt-5 grid gap-4">
+                <p className="text-cinza">O pedido só vai para Concluído com tudo marcado.</p>
+                {conferencia.map((i) => (
+                  <label key={i.id} className="flex gap-3">
+                    <input type="checkbox" name="item" value={i.id} defaultChecked={i.feito !== null} disabled={!pode("desenvolver")} className="mt-1 h-5 w-5 shrink-0 accent-verde-escuro" />
+                    <span>
+                      {i.l}
+                      {i.feito && <span className="block text-[0.95rem] text-cinza">{`${i.feito.por}, ${dataHora(i.feito.em)}`}</span>}
+                    </span>
+                  </label>
+                ))}
+                {pode("desenvolver") && (
+                  <div className="flex flex-wrap items-center gap-5 pl-1">
+                    <button name="acao" value="conferencia" className="btn btn-preto" disabled={ocupado}>
+                      Salvar conferência
+                    </button>
+                    <Aviso {...de("conferencia")} />
+                  </div>
+                )}
+              </Form>
+            </details>
           )}
 
           {pode("situacao") && <Form key={`s${b.status}`} method="post" className="grid gap-5 border-t-2 border-preto pt-5">
@@ -211,7 +349,15 @@ export default function Detalhe({ loaderData, actionData }: Route.ComponentProps
 
           {pode("desenvolver") && <Form key={`p${eventos[0]?.id}`} method="post" className="grid gap-5 border-t-2 border-preto pt-5">
             <h2 className="t3">Protótipo</h2>
-            <Campo rotulo="Endereço" name="url" type="url" required defaultValue={b.prototipo} placeholder="https://" ajuda="O cliente recebe o link e os botões de aprovar ou pedir ajustes." />
+            {comentarios.total > 0 && (
+              <p className={comentarios.faltam ? "bg-verde p-4" : ""}>
+                {comentarios.faltam ? `${comentarios.faltam === 1 ? "1 comentário" : `${comentarios.faltam} comentários`} do cliente para resolver. ` : "Todos os comentários do cliente foram resolvidos. "}
+                <Link to={`/admin/briefing/${b.id}/revisar`} className="font-semibold underline underline-offset-4">
+                  Ver em cima do protótipo
+                </Link>
+              </p>
+            )}
+            <Campo rotulo="Endereço" name="url" type="url" required defaultValue={b.prototipo} placeholder="https://" ajuda="O cliente abre, comenta em cima da página e aprova ou pede ajustes. Para os comentários funcionarem, o protótipo precisa da linha do revisar.js (modelos/README.md)." />
             <label>
               <span className="mb-2 block font-semibold">O que ele deve olhar (opcional)</span>
               <textarea name="texto" maxLength={4000} rows={2} className="entrada !min-h-20" />
@@ -227,6 +373,17 @@ export default function Detalhe({ loaderData, actionData }: Route.ComponentProps
           <div className="grid gap-4 bg-menta p-6">
             <h2 className="t3">Cliente</h2>
             <p>{b.temConta ? `${b.nome} tem conta e acompanha o pedido.` : `${b.nome} ainda não criou a conta.`}</p>
+            {indicado && <p>Veio por indicação de outro cliente.</p>}
+            {depoimento && (
+              <p>
+                Deixou um depoimento.{" "}
+                {pode("clientes") && (
+                  <Link to="/admin/depoimentos" className="font-semibold underline underline-offset-4">
+                    Ler
+                  </Link>
+                )}
+              </p>
+            )}
             {!b.temConta && pode("clientes") && (
               <Form method="post" className="grid gap-3">
                 <button name="acao" value="convite" className="btn btn-preto mx-1 justify-self-start" disabled={ocupado}>

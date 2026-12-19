@@ -31,8 +31,15 @@ pessoa, ou acessos específicos. O cliente fala com a agência só pelo site, se
 **Tela ou ação nova:** comece por `exigir` com o acesso certo, registre com `anotar` se mexer em dinheiro, site, acesso ou apagar algo, e inclua na
 lista do teste `scripts/equipe.test.ts`.
 
+## Responsável, chamados passados e duas etapas
+
+- **Responsável** (`briefings.responsavel`, 0 é a conta principal): o pedido aparece em "Esperando você" só para ele. Sem responsável, aparece para quem tem a função da etapa.
+- **Chamado passado**: quem recebe abre só aquele chamado, mesmo sem o acesso Chamados e sem ver o e-mail. Ao passar adiante, deixa de ver.
+- **Nota interna**: fica em `chamado_notas`, separada das mensagens. Nenhuma leitura do cliente passa por essa tabela.
+- **Confirmação em duas etapas** (`app/lib/duasetapas.server.ts`): cada um liga em Conta, com aplicativo autenticador e 8 códigos de emergência. O administrador desliga a de quem perdeu o celular
+  e pode exigir de todos: quem não ligou só abre a Conta. O segredo é cifrado com o `SESSION_SECRET`: trocar essa variável obriga todos a ligar de novo.
+- **Conta principal sem celular e sem códigos**: apagar a linha `2e_principal` da tabela `configuracoes`, direto no servidor.
+
 ## Ainda não tem
 
-- Responsável por pedido: hoje, quem tem a função vê todos. Ver [ideias.md](ideias.md).
-- Avisos por e-mail para cada pessoa: hoje todos vão para `BRIEFING_PARA`, e dependem do e-mail da agência.
-- Confirmação em duas etapas.
+- Avisos por e-mail para cada pessoa: os e-mails vão para `BRIEFING_PARA` e dependem do e-mail da agência. Os avisos no aparelho já são por pessoa.

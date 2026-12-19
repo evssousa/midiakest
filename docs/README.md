@@ -12,7 +12,8 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 | [decisoes.md](decisoes.md) | O que foi decidido, quando e por quê |
 | [ecossistema.md](ecossistema.md) | Sites dos clientes ligados ao painel, Mercado Pago, o que acontece sozinho, designs de base |
 | [equipe.md](equipe.md) | Funções e acessos de cada pessoa da agência |
-| [ideias.md](ideias.md) | Ideias para o dono escolher |
+| [prototipo.md](prototipo.md) | Comentários do cliente em cima do protótipo |
+| [ideias.md](ideias.md) | Ideias do dono, com o lugar de cada uma no site |
 | [../modelos/README.md](../modelos/README.md) | O que todo projeto de cliente copia ao começar |
 | [plano-area-do-cliente.md](plano-area-do-cliente.md) | Plano: simulação, painel do cliente, pagamento, contrato e assistente |
 
@@ -30,6 +31,16 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
   Sem nome, contato, orçamento nem link de arquivos.
 - `/admin`: pedidos (o que espera por você primeiro), recados, protótipo, chamados, clientes, preços, anotações e campanha (`utm_*`).
 - **Equipe** (`/admin/equipe`): cada pessoa com uma ou mais funções. Toda página e ação do painel passa por `exigir(request, "<acesso>")`. Regras em [equipe.md](equipe.md).
+- **Avisos no aparelho** (`app/lib/avisos.server.ts`, `public/sw.js`): notificação do navegador para cliente e equipe, ligada em Conta. As chaves nascem sozinhas em `configuracoes` (`push`):
+  apagá-las desliga todos os aparelhos. O aviso da agência vai para quem tem o acesso ou, se o pedido tem responsável com aparelho ligado, só para ele.
+- **Arquivos** (`app/lib/arquivos.server.ts`): nos recados e chamados, guardados no banco. Até 10 MB cada, 5 por envio e 200 MB por conversa. Só imagem conferida abre na tela; o resto baixa.
+  Quem não tem conta não envia nem recebe. Todo arquivo passa por `/arquivo/:id`, que confere o dono.
+- **Responsável e prazo** por pedido, **conferência da entrega** (`app/lib/conferencia.ts`; sem ela completa, ninguém conclui) e **comentários no protótipo** ([prototipo.md](prototipo.md)).
+- **Extras** e **indicação** (`/admin/extras`, a partir de Preços): vazios e desligados até o dono definir os valores. Extra pago vira tarefa no pedido. O crédito nasce na 1ª parcela do indicado
+  e o financeiro usa em Contratação. O desconto do indicado é aplicado por quem faz a proposta.
+- **Origem dos pedidos** (`/admin/origens`), **depoimentos** (`/admin/depoimentos`) e **respostas prontas** (`/admin/respostas`): links em Pedidos, Clientes e Chamados.
+- **Relatório do mês** (`app/lib/relatorio.server.ts`): visitas (contadas pelo `painel-midiakest.mjs`), tempo no ar e o que foi feito. Só números medidos. A rotina confere os sites a cada 5 minutos
+  e avisa a agência depois de 2 falhas seguidas.
 - Situações do pedido, de quem é a vez e os textos que o cliente lê: `app/lib/pedidos.ts`.
 - `/cliente`: pedidos, recados, resposta ao protótipo, ajuda (chamados) e conta. Contas em `app/lib/cliente.server.ts`,
   conversas em `app/lib/conversa.server.ts`. Toda consulta do cliente filtra pelo id dele.
@@ -55,7 +66,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
   É um chamado sem `cliente_id`. A identidade não é confirmada: nunca mandar link de senha ou de acesso por ali.
 - A conta nasce de um link de uso único (`links_acesso`): no fim do briefing (7 dias) ou gerado no pedido, no `/admin`.
   Link de senha nova: `/admin/clientes`, ou por e-mail quando houver SMTP (`SMTP_*` e `BRIEFING_PARA`).
-- Testes com banco: `scripts/cliente.test.ts`, `contratacao.test.ts`, `assistente.test.ts` e `ecossistema.test.ts` só rodam em banco com nome terminado em `_teste` (o primeiro apaga as tabelas).
+- Testes com banco: `scripts/cliente.test.ts`, `contratacao.test.ts`, `assistente.test.ts`, `equipe.test.ts`, `ecossistema.test.ts` e `ideias.test.ts` só rodam em banco com nome terminado em `_teste` (o primeiro apaga as tabelas).
 - Links de anúncio: `/servicos/landing-page?utm_source=instagram&utm_campaign=nome-da-campanha`.
 - Rodar: `npm run dev` (banco novo: `npm run db:migrate` antes). Testes: `npm test`. Variáveis: `.env.example`.
 
@@ -79,15 +90,16 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 | Tudo dentro do site (área do cliente, pagamento, assistente) | Etapa 1 ✅ 2026-12-18 (simulação desligada até ter preços). Etapa 2 ✅ 2026-12-18 (conta, acompanhamento, protótipo, recados, chamados). Etapa 3 ✅ 2026-12-18 (proposta, contrato, parcelas, mensalidades; assinatura desligada até o contrato ficar pronto). Etapa 4 ✅ 2026-12-18 (assistente, atendimento sem conta, WhatsApp da agência retirado). IA ligada e testada com perguntas reais em 2026-12-19. |
 | Ecossistema: sites ligados ao painel, cobrança automática e prompt no padrão dos docs ([ecossistema.md](ecossistema.md)) | ✅ 2026-12-19, com o Mercado Pago testado só em simulação |
 | Equipe: funções, acessos específicos, convite e registro do que foi feito ([equipe.md](equipe.md)) | ✅ 2026-12-19 |
+| As 16 ideias de [ideias.md](ideias.md) (avisos, arquivos, protótipo com comentários, extras, relatório, duas etapas e outras) | ✅ 2026-12-19. Falta ligar os avisos em um celular de verdade |
 | Mercado Pago de verdade | 💤 o dono deixou para depois (2026-12-19); depende da aplicação criada por ele |
 | Designs de base por tipo de site | 💤 rever com 3 projetos entregues |
 | Instagram e posts patrocinados | 💤 |
 
 ## Próximos passos
 
-1. O que o dono escolher em [ideias.md](ideias.md). Sugestão: aviso no celular, arquivos nos recados e responsável por pedido.
+1. Conferir com o dono o aviso em um celular de verdade (Android e iPhone) e ajustar o que ele estranhar nas telas novas.
 2. Quando o dono criar a aplicação no Mercado Pago: colocar as 2 variáveis no servidor e acompanhar o teste de R$ 1 ([ecossistema.md](ecossistema.md)).
-3. No primeiro site cuidado: ligar ao painel e testar tirar e colocar no ar antes de entregar.
+3. No primeiro projeto: colocar a linha do `revisar.js` no protótipo. Se for site cuidado, ligar ao painel, testar tirar e colocar no ar e ver se as visitas contam.
 4. Ajustes de visual e texto que o dono pedir (conferir no local e publicar no provisório).
 5. Olhar de vez em quando as perguntas sem resposta em `/admin/assistente` e completar o texto de ajuda.
 6. Quando o dono tiver o domínio: trocar o e-mail de exemplo (`SITE` em `app/lib/site.ts`) e o domínio, criar
@@ -99,7 +111,10 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 ## Pendências suas
 
 - [ ] Adicionar os funcionários em `/admin/equipe` e enviar o convite de cada um.
-- [ ] Ler [ideias.md](ideias.md) e dizer quais fazer primeiro.
+- [ ] Entrar no painel pelo celular, abrir Conta e tocar em "Ligar avisos". Pedir o mesmo para a equipe.
+- [ ] Ligar a confirmação em duas etapas em Conta e guardar os códigos de emergência. Depois, se quiser, exigir da equipe em Equipe.
+- [ ] Definir em Preços, "Extras e indicação": quais extras vender e por quanto, e os valores do crédito e do desconto por indicação.
+- [ ] Ler as 4 respostas prontas em Chamados e mudar o que não for o jeito da agência.
 - [ ] (depois) Criar a aplicação **Mídia Kest** no Mercado Pago, colar o token e a assinatura secreta em `_segredos/midiakest-vps.env` e pagar o teste de R$ 1 (passo a passo em [ecossistema.md](ecossistema.md)).
 - [ ] Preencher `/admin/ajustes`: nome, CPF ou CNPJ, endereço e chave Pix. Ler o termo de trabalho e marcar "Liberar a assinatura".
 - [ ] Confirmar com um contador se a agência pode mesmo não emitir nota fiscal, e com um advogado o termo de trabalho (regra dos 5 dias, multa e desistência).

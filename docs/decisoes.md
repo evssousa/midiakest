@@ -45,3 +45,13 @@
 | 2026-12-19 | Só administradores cuidam da equipe, e a conta principal fica fora do banco | Ninguém aumenta os próprios acessos nem tranca o dono do lado de fora |
 | 2026-12-19 | Sem WhatsApp com o cliente: saiu o botão do pedido, a pergunta de horário e a obrigação do telefone no briefing | Decisão do dono: todo o atendimento é pelo site. O telefone ficou opcional, para uma urgência |
 | 2026-12-19 | Mercado Pago fica para depois da divisão de acessos | Decisão do dono. Até lá, Pix com confirmação manual |
+| 2026-12-19 | Fazer todas as 16 ideias da lista | Decisão do dono |
+| 2026-12-19 | Aviso pelo próprio navegador, sem aplicativo nem serviço pago | Sem WhatsApp e sem e-mail, é o único jeito de o cliente saber na hora. No iPhone só funciona com o site na tela de início: regra da Apple |
+| 2026-12-19 | Arquivos dentro do banco, com limite por conversa | Entram na mesma cópia de segurança e não dependem de uma pasta no servidor. Rever se o banco passar de alguns GB |
+| 2026-12-19 | Visitante sem conta não envia nem recebe arquivos | Não sabemos quem é, e o endereço da conversa pode ser repassado |
+| 2026-12-19 | Comentário no protótipo por uma linha de código nele, e não por captura de tela | O cliente comenta no site de verdade, em qualquer página e no celular |
+| 2026-12-19 | A conferência da entrega vale para todos, inclusive a conta principal | É para proteger o cliente de um esquecimento, não para controlar pessoas |
+| 2026-12-19 | Extras e indicação começam vazios e desligados | Os valores são do dono |
+| 2026-12-19 | Depoimento só aparece com autorização do cliente e publicação da agência, e sai quando ele mudar de ideia | LGPD, e nenhum depoimento inventado |
+| 2026-12-19 | O relatório conta aberturas de página, sem identificar ninguém | Não exige aviso de cookies no site do cliente |
+| 2026-12-19 | Mudança da chave Pix por um funcionário mostra um alerta que só a conta principal dispensa | É o ponto por onde o dinheiro poderia ser desviado |

@@ -8,9 +8,10 @@ import { clientIp, sameOrigin } from "~/lib/auth.server";
 import { clienteAtual, linkConvite } from "~/lib/cliente.server";
 import { CAMPOS, errosDe, ETAPAS, limpar, resumo, visivel, type Respostas } from "~/lib/briefing";
 import { avisarBriefing } from "~/lib/email.server";
+import { lerIndicacao, quemIndicou } from "~/lib/indicacoes.server";
 import { limite } from "~/lib/limite.server";
 import { CAMPOS_ORIGEM, lerOrigem } from "~/lib/origem";
-import { acrescimo, calcular } from "~/lib/precos";
+import { acrescimo, calcular, reais } from "~/lib/precos";
 import { apagarRascunho, comRascunho, guardarRascunho } from "~/lib/rascunho";
 import { seo } from "~/lib/seo";
 import { criarBriefing, precosPublicos } from "~/lib/store.server";
@@ -18,7 +19,8 @@ import { criarBriefing, precosPublicos } from "~/lib/store.server";
 export async function loader({ request }: Route.LoaderArgs) {
   // Quem já tem conta não digita o contato de novo.
   const c = await clienteAtual(request).catch(() => null);
-  return { precos: await precosPublicos(), cliente: c && { nome: c.nome, email: c.email, whatsapp: c.whatsapp } };
+  const i = await lerIndicacao().catch(() => null);
+  return { desconto: i?.ativo ? i.desconto : 0, precos: await precosPublicos(), cliente: c && { nome: c.nome, email: c.email, whatsapp: c.whatsapp } };
 }
 
 export const meta = () => seo({ title: "Briefing", path: "/briefing", description: "Conte o que você precisa em cinco etapas e receba uma proposta da Mídia Kest com valor e prazo. Não custa nada e não obriga a contratar." });
@@ -60,8 +62,8 @@ export async function action({ request }: Route.ActionArgs) {
     const precos = await precosPublicos();
     const estimativa = precos && calcular(r, precos);
     const cliente = await clienteAtual(request).catch(() => null);
-    const { id, protocolo } = await criarBriefing(r, origem, estimativa, cliente?.id);
-    void avisarBriefing(r, protocolo, estimativa);
+    const { id, protocolo } = await criarBriefing(r, origem, estimativa, cliente?.id, await quemIndicou(origem.indicacao, cliente?.id ?? null, String(r.email ?? "")));
+    void avisarBriefing(id, r, protocolo, estimativa);
     // Sem o link, o pedido continua gravado: a agência consegue gerar outro no painel.
     const acesso = cliente ? `/cliente/pedido/${protocolo}` : await linkConvite(id).catch(() => undefined);
     return data<Resultado>({ ok: true, protocolo, acesso });
@@ -74,7 +76,8 @@ export async function action({ request }: Route.ActionArgs) {
 // ───────────── Página ─────────────
 
 export default function BriefingPagina({ loaderData }: Route.ComponentProps) {
-  const { precos, cliente } = loaderData;
+  const { precos, cliente, desconto } = loaderData;
+  const [indicado, setIndicado] = useState(false);
   const [params] = useSearchParams();
   const [r, setR] = useState<Respostas>(() => limpar({ tipo: params.get("tipo"), plano: params.get("plano"), empresa: params.get("empresa") }));
   const [n, setN] = useState(0);
@@ -96,6 +99,7 @@ export default function BriefingPagina({ loaderData }: Route.ComponentProps) {
       return { ...s, nome: s.nome || cliente?.nome || "", email: s.email || cliente?.email || "", whatsapp: s.whatsapp || cliente?.whatsapp || "" };
     });
     setPronto(true);
+    setIndicado(Boolean(lerOrigem().indicacao));
   }, []);
   useEffect(() => {
     if (pronto && !enviado) guardarRascunho(r);
@@ -188,6 +192,7 @@ export default function BriefingPagina({ loaderData }: Route.ComponentProps) {
         <div className={precos ? "lg:sticky lg:top-10" : "lg:sticky lg:top-32"}>
         <p className="text-xl font-semibold max-lg:sr-only">Briefing</p>
         <p className="mt-3 text-nevoa max-lg:hidden [@media(max-height:46rem)]:hidden">As respostas ficam salvas neste navegador até você enviar.</p>
+        {indicado && desconto > 0 && <p className="mt-4 border-l-4 border-verde pl-4 max-lg:mt-0 max-lg:mb-4">Você veio por indicação. Se ela for confirmada, a proposta sai com {reais(desconto)} de desconto.</p>}
         <ol className="flex gap-1.5 lg:mt-8 lg:grid lg:gap-1" aria-label="Etapas">
           {passos.map((p, i) => (
             <li key={p} className="max-lg:flex-1">

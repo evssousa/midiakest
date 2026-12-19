@@ -120,7 +120,12 @@ export default function TelaPrecos({ loaderData, actionData }: Route.ComponentPr
   const grupos = [...new Set(RECURSOS.map((r) => r.g))];
   return (
     <>
-      <h1 className="t2">Preços</h1>
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+        <h1 className="t2">Preços</h1>
+        <Link to="/admin/extras" className="ligacao py-1">
+          Extras e indicação
+        </Link>
+      </div>
       <p className="lide mt-4 text-cinza">Estes valores alimentam a simulação do site. {p.ativo ? "Ela está ligada e qualquer pessoa pode ver." : "Ela está desligada: só você vê."}</p>
       {loaderData.pronta && (
         <p className="mt-3">

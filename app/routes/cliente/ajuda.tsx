@@ -2,8 +2,10 @@ import { useState } from "react";
 import { data as resposta, Form, Link, redirect, useNavigation } from "react-router";
 import type { Route } from "./+types/ajuda";
 import { Assistente } from "~/components/Assistente";
+import { CampoArquivos } from "~/components/Arquivos";
 import { Aviso, Campo, Novas } from "~/components/Painel";
 import { Duvidas } from "~/components/ui";
+import { arquivosDo, ENVIO_GRANDE, lerFormulario } from "~/lib/arquivos.server";
 import { conversaEmTexto, estadoAssistente } from "~/lib/assistente.server";
 import { exigirCliente } from "~/lib/cliente.server";
 import { abrirChamado, chamadosDoCliente, idDoPedido, pedidosDoCliente } from "~/lib/conversa.server";
@@ -20,12 +22,13 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export async function action({ request }: Route.ActionArgs) {
   const c = await exigirCliente(request);
-  const f = await request.formData();
+  const f = await lerFormulario(request);
+  if (!f) return resposta({ erro: ENVIO_GRANDE }, { status: 413 });
   const protocolo = String(f.get("pedido") ?? "");
   const texto = String(f.get("texto") ?? "");
-  const r = await abrirChamado(c.id, String(f.get("assunto") ?? ""), texto, protocolo ? await idDoPedido(protocolo, c.id) : null, f.get("junto") === "on" ? await conversaEmTexto(request) : null);
+  const r = await abrirChamado(c.id, String(f.get("assunto") ?? ""), texto, protocolo ? await idDoPedido(protocolo, c.id) : null, f.get("junto") === "on" ? await conversaEmTexto(request) : null, arquivosDo(f));
   if ("erro" in r) return resposta(r, { status: 400 });
-  void avisarAgencia(`Chamado novo de ${c.nome}`, texto, `/admin/chamados/${r.id}`);
+  void avisarAgencia(`Chamado novo de ${c.nome}`, texto, `/admin/chamados/${r.id}`, "chamados");
   return redirect(`/cliente/ajuda/${r.id}`);
 }
 
@@ -45,7 +48,7 @@ export default function Ajuda({ loaderData, actionData }: Route.ComponentProps) 
           <section id="pessoa" className="scroll-mt-6">
             <h2 className="t3">Falar com uma pessoa</h2>
             <p className="mt-2 text-cinza">Conte o que aconteceu e abrimos um chamado. A resposta chega nesta página.</p>
-            <Form method="post" className="mt-6 grid gap-6">
+            <Form method="post" encType="multipart/form-data" className="mt-6 grid gap-6">
               <Campo rotulo="Assunto" name="assunto" required maxLength={160} placeholder="Ex.: o formulário não envia" />
               {pedidos.length > 0 && (
                 <label>
@@ -64,6 +67,7 @@ export default function Ajuda({ loaderData, actionData }: Route.ComponentProps) 
                 <span className="mb-2 block font-semibold">O que está acontecendo?</span>
                 <textarea name="texto" required maxLength={4000} rows={5} className="entrada" placeholder="Em qual página, o que você fez e o que apareceu" />
               </label>
+              <CampoArquivos />
               {conversou && (
                 <label className="flex items-start gap-3">
                   <input type="checkbox" name="junto" defaultChecked className="mt-1 h-5 w-5 shrink-0 accent-verde-escuro" />

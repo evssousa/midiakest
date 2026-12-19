@@ -1,6 +1,8 @@
 # Ligar um site ao painel da Mídia Kest
 
 Com este arquivo, o site pergunta ao painel a cada minuto se pode ficar no ar. O painel decide pela mensalidade ou pela escolha da agência.
+Na mesma pergunta, ele manda quantas páginas foram abertas. É o número de visitas do relatório do mês. Só a quantidade: nenhum dado de
+quem visitou, e robôs conhecidos ficam de fora.
 
 ## Passos
 

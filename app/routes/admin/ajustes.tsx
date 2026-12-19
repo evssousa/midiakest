@@ -1,11 +1,13 @@
 // Dados que entram no termo de trabalho e no Pix, e a chave que libera a assinatura.
-import { data, Form, useNavigation } from "react-router";
+import { data, Form, redirect, useNavigation } from "react-router";
 import type { Route } from "./+types/ajustes";
 import { Aviso, Campo } from "~/components/Painel";
 import { exigir, sameOrigin } from "~/lib/auth.server";
 import { gravarContratacao, lerContratacao } from "~/lib/contratacao.server";
 import { MODELO, pendenciasContrato, type Contratacao } from "~/lib/contrato";
 import { documentoLegivel, lerChavePix, lerDocumento, TIPOS_PIX } from "~/lib/financeiro";
+import { apagarConfig, gravarConfig } from "~/lib/db.server";
+import { avisarDono } from "~/lib/email.server";
 import { anotar } from "~/lib/equipe.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -21,6 +23,13 @@ export async function action({ request }: Route.ActionArgs) {
   if (!sameOrigin(request)) throw data(null, { status: 403 });
   const f = await request.formData();
   const semErros: Erros = {};
+  // O alerta só some quando o dono, pela conta principal, confirma.
+  if (f.get("acao") === "pix-ok") {
+    if (eu.id !== null) throw data(null, { status: 403 });
+    await apagarConfig("pix_alerta");
+    await anotar(eu, "Confirmou a mudança da chave Pix", "/admin/ajustes");
+    throw redirect("/admin/ajustes");
+  }
   if (f.get("acao") === "restaurar") {
     await gravarContratacao({ ...(await lerContratacao()), contrato: MODELO, liberado: false });
     await anotar(eu, "Voltou o termo ao modelo original", "/admin/ajustes");
@@ -53,6 +62,10 @@ export async function action({ request }: Route.ActionArgs) {
   const antes = await lerContratacao();
   await gravarContratacao(novo);
   await anotar(eu, antes.pixChave !== novo.pixChave ? "Mudou a chave Pix que recebe os pagamentos" : "Salvou os ajustes da agência", "/admin/ajustes");
+  if (antes.pixChave !== novo.pixChave) {
+    if (eu.id !== null) await gravarConfig("pix_alerta", { quem: eu.nome, em: new Date().toISOString(), antes: antes.pixChave, depois: novo.pixChave });
+    void avisarDono("A chave Pix da agência mudou", `${eu.nome || "A conta principal"} mudou a chave que recebe os pagamentos. Se não foi você, corrija agora em Ajustes.`, "/admin/ajustes");
+  }
   if (quer && falta) return data({ ok: "", erro: "Os dados foram salvos, mas a assinatura continua desligada. Veja no começo da página o que falta.", erros });
   return data({ ok: "Ajustes salvos", erro: "", erros });
 }

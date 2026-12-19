@@ -119,8 +119,9 @@ export default function Sites({ loaderData, actionData }: Route.ComponentProps) 
                   <div className="min-w-0">
                     <h2 className="t3 flex flex-wrap items-center gap-x-4 gap-y-2 break-words">
                       {s.nome}
-                      <span className={`px-2.5 text-[0.95rem] leading-7 font-semibold tracking-normal ${s.ligado ? "bg-verde" : "bg-erro text-white"}`}>{s.ligado ? "No ar" : "Fora do ar"}</span>
+                      <span className={`px-2.5 text-[0.95rem] leading-7 font-semibold tracking-normal ${s.ligado && !s.caiuEm ? "bg-verde" : "bg-erro text-white"}`}>{s.caiuEm ? "Não responde" : s.ligado ? "No ar" : "Fora do ar"}</span>
                     </h2>
+                    {s.caiuEm && <p className="mt-2 font-semibold text-erro">O site não responde desde {dataHora(s.caiuEm)}. Veja o servidor dele.</p>}
                     <p className="mt-2">{explicacao(s)}</p>
                     <p className={`mt-1 ${s.conectado ? "text-cinza" : "font-semibold text-erro"}`}>
                       {s.conectado ? `Conectado, última pergunta em ${dataHora(s.vistoEm!)}.` : s.vistoEm ? `Sem contato desde ${dataHora(s.vistoEm)}. Ligar ou desligar aqui não chega até ele.` : "Ainda não conectou. Coloque as variáveis no servidor do site."}
@@ -136,6 +137,9 @@ export default function Sites({ loaderData, actionData }: Route.ComponentProps) 
                           Pedido {s.protocolo}
                         </Link>
                       )}
+                      <Link to={`/admin/sites/${s.id}/relatorio`} className="ligacao">
+                        Relatório e o que foi feito
+                      </Link>
                     </p>
                   </div>
                   <Form key={`${s.modo}${s.ligado}`} method="post" className="grid gap-3 md:w-72">

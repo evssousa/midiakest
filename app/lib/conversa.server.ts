@@ -1,6 +1,8 @@
 // Situação dos pedidos, recados e chamados. Tudo o que é do cliente recebe o id dele e filtra por ele.
-import { iso, linhas, muda } from "./db.server.ts";
-import { erroConta, TEXTO_MAX, type Autor, type ChamadoStatus, type Evento, type Mensagem, type SituacaoId } from "./pedidos.ts";
+import { erroArquivos } from "./arquivos.ts";
+import { arquivosDas, cabeNaConversa, gravarArquivo, prepararArquivo } from "./arquivos.server.ts";
+import { iso, linhas, muda, transacao } from "./db.server.ts";
+import { erroConta, TEXTO_MAX, type Autor, type ChamadoStatus, type Evento, type Mensagem, type Nota, type SituacaoId } from "./pedidos.ts";
 
 const LIMITE_HORA = 40;
 
@@ -47,23 +49,34 @@ export async function lerMensagens(onde: Onde, leitor: Autor, marcar = true): Pr
   const [col, id] = coluna(onde);
   const l = await linhas(`SELECT id, autor, por, texto, criado_em FROM mensagens WHERE ${col} = ? ORDER BY id DESC LIMIT 300`, [id]);
   if (marcar) await muda(`UPDATE mensagens SET lida = 1 WHERE ${col} = ? AND autor <> ? AND lida = 0`, [id, leitor]);
-  return l.reverse().map((m) => ({ id: m.id, autor: m.autor, por: leitor === "cliente" ? m.por.split(" ")[0] : m.por, texto: m.texto, criadoEm: iso(m.criado_em) }));
+  const anexos = await arquivosDas(l.map((m) => m.id));
+  return l.reverse().map((m) => ({ id: m.id, autor: m.autor, por: leitor === "cliente" ? m.por.split(" ")[0] : m.por, texto: m.texto, arquivos: anexos.get(m.id) ?? [], criadoEm: iso(m.criado_em) }));
 }
 
 /** Devolve o erro para mostrar, ou null quando gravou. */
-export async function escrever(onde: Onde, autor: Autor, texto: string, por = ""): Promise<string | null> {
+export async function escrever(onde: Onde, autor: Autor, texto: string, por = "", arquivos: File[] = []): Promise<string | null> {
   const t = texto.trim();
-  if (!t) return "Escreva a mensagem antes de enviar.";
+  if (!t && !arquivos.length) return "Escreva a mensagem antes de enviar.";
   if (t.length > TEXTO_MAX) return `A mensagem passou de ${TEXTO_MAX} caracteres. Divida em duas.`;
+  const erro = erroArquivos(arquivos);
+  if (erro) return erro;
   const [col, id] = coluna(onde);
+  if (arquivos.length && !(await cabeNaConversa(col as "briefing_id" | "chamado_id", id, arquivos.reduce((s, a) => s + a.size, 0)))) return "Esta conversa já tem muitos arquivos. Envie um link do Google Drive no lugar.";
   if (autor === "cliente") {
     const [n] = await linhas(`SELECT COUNT(*) AS n FROM mensagens WHERE ${col} = ? AND autor = 'cliente' AND criado_em > UTC_TIMESTAMP() - INTERVAL 1 HOUR`, [id]);
     if (Number(n.n) >= LIMITE_HORA) return "Você enviou muitas mensagens em pouco tempo. Espere um pouco e tente de novo.";
   }
-  await muda(`INSERT INTO mensagens (${col}, autor, por, texto, criado_em) VALUES (?,?,?,?,UTC_TIMESTAMP())`, [id, autor, por, t]);
-  if ("chamado" in onde) await muda("UPDATE chamados SET status = ?, atualizado_em = UTC_TIMESTAMP() WHERE id = ?", [autor === "agencia" ? "respondido" : "aberto", id]);
+  const prontos: Awaited<ReturnType<typeof prepararArquivo>>[] = [];
+  for (const a of arquivos) prontos.push(await prepararArquivo(a));
+  await transacao(async () => {
+    const { insertId } = await muda(`INSERT INTO mensagens (${col}, autor, por, texto, criado_em) VALUES (?,?,?,?,UTC_TIMESTAMP())`, [id, autor, por, t]);
+    for (const a of prontos) await gravarArquivo(insertId, a);
+    if ("chamado" in onde) await muda("UPDATE chamados SET status = ?, atualizado_em = UTC_TIMESTAMP() WHERE id = ?", [autor === "agencia" ? "respondido" : "aberto", id]);
+  });
   return null;
 }
+/** O que vai no aviso de uma mensagem nova. */
+export const resumoMensagem = (texto: string, arquivos: number) => texto.trim() || (arquivos === 1 ? "Enviou um arquivo." : `Enviou ${arquivos} arquivos.`);
 
 // ───────────── Chamados ─────────────
 
@@ -81,6 +94,11 @@ export interface Chamado {
   conversa: string;
   status: ChamadoStatus;
   novas: number;
+  /** Quem cuida. 0: conta principal. null: ninguém em especial. */
+  responsavel: number | null;
+  /** De 1 a 5, dada por quem abriu o chamado. */
+  nota: number | null;
+  notaTexto: string;
   criadoEm: string;
   atualizadoEm: string;
 }
@@ -95,7 +113,7 @@ async function buscarChamados(filtro: string, v: (string | number)[], leitor: Au
   );
   return l.map((h) => ({
     id: h.id, clienteId: h.cliente_id, cliente: h.pessoa, email: h.contato, empresa: h.empresa ?? "", protocolo: h.protocolo ?? "", briefingId: h.briefing_id,
-    assunto: h.assunto, conversa: h.conversa ?? "", status: h.status, novas: Number(h.novas), criadoEm: iso(h.criado_em), atualizadoEm: iso(h.atualizado_em),
+    assunto: h.assunto, conversa: h.conversa ?? "", status: h.status, novas: Number(h.novas), responsavel: h.responsavel, nota: h.nota, notaTexto: h.nota_texto, criadoEm: iso(h.criado_em), atualizadoEm: iso(h.atualizado_em),
   }));
 }
 export const chamadosDoCliente = (clienteId: number) => buscarChamados("h.cliente_id = ?", [clienteId], "cliente");
@@ -109,19 +127,19 @@ function erroChamado(assunto: string, texto: string): string | null {
   if (texto.trim().length > TEXTO_MAX) return `A descrição passou de ${TEXTO_MAX} caracteres. Encurte e envie de novo.`;
   return null;
 }
-async function gravarChamado(c: { clienteId: number | null; nome?: string; email?: string; briefingId: number | null; assunto: string; texto: string; conversa: string | null }) {
+async function gravarChamado(c: { clienteId: number | null; nome?: string; email?: string; briefingId: number | null; assunto: string; texto: string; conversa: string | null }, arquivos: File[] = []) {
   const r = await muda("INSERT INTO chamados (cliente_id, nome, email, briefing_id, assunto, conversa, criado_em, atualizado_em) VALUES (?,?,?,?,?,?,UTC_TIMESTAMP(),UTC_TIMESTAMP())", [c.clienteId, c.nome ?? "", c.email ?? "", c.briefingId, c.assunto, c.conversa]);
-  await escrever({ chamado: r.insertId }, "cliente", c.texto);
+  await escrever({ chamado: r.insertId }, "cliente", c.texto, "", arquivos);
   return { id: r.insertId };
 }
 
-export async function abrirChamado(clienteId: number, assunto: string, texto: string, briefingId: number | null, conversa: string | null = null): Promise<{ id: number } | { erro: string }> {
+export async function abrirChamado(clienteId: number, assunto: string, texto: string, briefingId: number | null, conversa: string | null = null, arquivos: File[] = []): Promise<{ id: number } | { erro: string }> {
   const a = assunto.trim().slice(0, 160);
-  const erro = erroChamado(a, texto);
+  const erro = erroChamado(a, texto) ?? erroArquivos(arquivos);
   if (erro) return { erro };
   const [n] = await linhas("SELECT COUNT(*) AS n FROM chamados WHERE cliente_id = ? AND criado_em > UTC_TIMESTAMP() - INTERVAL 1 DAY", [clienteId]);
   if (Number(n.n) >= 10) return { erro: "Você já abriu 10 chamados hoje. Continue a conversa em um deles." };
-  return gravarChamado({ clienteId, briefingId, assunto: a, texto, conversa });
+  return gravarChamado({ clienteId, briefingId, assunto: a, texto, conversa }, arquivos);
 }
 
 /** Chamado de quem não tem conta. O limite por pessoa fica na página, que conhece o endereço de rede. */
@@ -142,10 +160,26 @@ export const chamadoDoVisitante = async (id: number): Promise<Chamado | undefine
 export const apagarChamadoVisitante = (id: number) => muda("DELETE FROM chamados WHERE id = ? AND cliente_id IS NULL", [id]);
 export const mudarChamado = (id: number, status: ChamadoStatus) => muda("UPDATE chamados SET status = ?, atualizado_em = UTC_TIMESTAMP() WHERE id = ?", [status, id]);
 
-/** O que espera pela agência, para os avisos no menu do painel. */
-export async function pendencias() {
+/** Nota de quem abriu o chamado. Só depois de resolvido, e uma vez. */
+export const avaliarChamado = async (id: number, nota: number, texto: string) =>
+  Number.isInteger(nota) && nota >= 1 && nota <= 5 && (await muda("UPDATE chamados SET nota = ?, nota_texto = ? WHERE id = ? AND status = 'resolvido' AND nota IS NULL", [nota, texto.trim().slice(0, 1000), id])).affectedRows > 0;
+export async function mediaDasNotas() {
+  const [r] = await linhas("SELECT AVG(nota) AS media, COUNT(nota) AS n FROM chamados WHERE criado_em > UTC_TIMESTAMP() - INTERVAL 90 DAY");
+  return Number(r.n) ? { media: Number(r.media), n: Number(r.n) } : null;
+}
+
+/** Notas internas: nenhuma leitura do cliente passa por esta tabela. */
+export async function notasDo(chamadoId: number): Promise<Nota[]> {
+  return (await linhas("SELECT * FROM chamado_notas WHERE chamado_id = ? ORDER BY id", [chamadoId])).map((n) => ({ id: n.id, por: n.por, texto: n.texto, criadoEm: iso(n.criado_em) }));
+}
+export const anotarChamado = (chamadoId: number, por: string, texto: string) => muda("INSERT INTO chamado_notas (chamado_id, por, texto, criado_em) VALUES (?,?,?,UTC_TIMESTAMP())", [chamadoId, por || "Conta principal", texto.slice(0, TEXTO_MAX)]);
+export const passarChamado = (id: number, para: number | null) => muda("UPDATE chamados SET responsavel = ? WHERE id = ?", [para, id]);
+
+/** O que espera pela agência, para os avisos no menu do painel. `eu`: conta os chamados passados para esta pessoa. */
+export async function pendencias(eu = -1) {
   const [r] = await linhas(
-    "SELECT (SELECT COUNT(*) FROM chamados WHERE status = 'aberto') AS chamados, (SELECT COUNT(DISTINCT briefing_id) FROM mensagens WHERE briefing_id IS NOT NULL AND autor = 'cliente' AND lida = 0) AS recados",
+    "SELECT (SELECT COUNT(*) FROM chamados WHERE status = 'aberto') AS chamados, (SELECT COUNT(*) FROM chamados WHERE status = 'aberto' AND responsavel = ?) AS meus, (SELECT COUNT(*) FROM chamados WHERE responsavel = ?) AS passados, (SELECT COUNT(DISTINCT briefing_id) FROM mensagens WHERE briefing_id IS NOT NULL AND autor = 'cliente' AND lida = 0) AS recados",
+    [eu, eu],
   );
-  return { chamados: Number(r.chamados), recados: Number(r.recados) };
+  return { chamados: Number(r.chamados), meus: Number(r.meus), passados: Number(r.passados), recados: Number(r.recados) };
 }

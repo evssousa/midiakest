@@ -15,10 +15,22 @@ export default function Privacidade() {
             <strong>O que você escreve no briefing:</strong> nome, telefone (se quiser informar), e-mail, dados da empresa e do projeto.
           </li>
           <li>
-            <strong>Na sua conta:</strong> nome, e-mail, telefone, recados, chamados e respostas aos protótipos. A senha é guardada de um jeito que nem nós conseguimos ler.
+            <strong>Na sua conta:</strong> nome, e-mail, telefone, recados, chamados, notas de atendimento, arquivos que você anexar e comentários nos protótipos. A senha é guardada de um jeito que nem nós conseguimos ler.
           </li>
           <li>
             <strong>Se você escrever para a agência pela Ajuda:</strong> nome, e-mail e mensagens.
+          </li>
+          <li>
+            <strong>Se você ligar os avisos:</strong> o endereço de notificação do seu aparelho, criado pelo navegador. O aviso passa pelo serviço do próprio navegador (Google, Apple, Mozilla ou Microsoft), com o texto cifrado. Ao desligar os avisos ou sair da conta, apagamos esse endereço.
+          </li>
+          <li>
+            <strong>Se você escrever um depoimento:</strong> o texto, o nome e o negócio. Ele só aparece no site se você autorizar, e sai quando você retirar a autorização no seu pedido.
+          </li>
+          <li>
+            <strong>Se você chegar pela indicação de um cliente:</strong> qual cliente indicou. Ele recebe um crédito se o projeto for fechado, sem ver os seus dados.
+          </li>
+          <li>
+            <strong>Se cuidarmos do seu site:</strong> quantas páginas foram abertas por dia e se o site estava no ar, para o relatório do mês. Contamos só a quantidade, sem dados de quem visitou.
           </li>
           <li>
             <strong>Se você contratar:</strong> nome ou razão social, CPF ou CNPJ e endereço, que entram no termo de trabalho. Na assinatura, guardamos o texto assinado, a data e a hora, a conta, o endereço IP e o navegador, como prova.
@@ -50,7 +62,7 @@ export default function Privacidade() {
         <p>As perguntas ficam em nosso servidor por cerca de 30 dias, sem ligação com a sua conta, para melhorarmos as respostas. Se você pedir para enviar a conversa junto com uma mensagem à agência, uma cópia fica guardada com ela.</p>
 
         <h2>O que fica no seu navegador</h2>
-        <p>O rascunho do briefing fica salvo no seu próprio navegador e é apagado quando você envia. A origem da visita fica guardada só até você fechar a aba. Quem entra na área do cliente recebe um cookie que mantém o acesso por até 30 dias, e só serve para isso. Ao usar o assistente, outro cookie guarda o código da conversa até você fechar o navegador. Se você escrever para a agência sem ter conta, o endereço da conversa fica salvo no navegador para você voltar a ela. Este site não usa cookies de publicidade nem de estatística.</p>
+        <p>O rascunho do briefing fica salvo no seu próprio navegador e é apagado quando você envia. A origem da visita, com a indicação, fica guardada só até você fechar a aba. Se você ligar os avisos, o navegador lembra dessa escolha neste aparelho. Quem entra na área do cliente recebe um cookie que mantém o acesso por até 30 dias, e só serve para isso. Ao usar o assistente, outro cookie guarda o código da conversa até você fechar o navegador. Se você escrever para a agência sem ter conta, o endereço da conversa fica salvo no navegador para você voltar a ela. Este site não usa cookies de publicidade nem de estatística.</p>
 
         <h2>Onde ficam e por quanto tempo</h2>
         <p>Os briefings, as contas e as conversas ficam em nosso servidor, com acesso por senha. Na agência, cada pessoa da equipe vê só o que o trabalho dela pede. Guardamos esses dados enquanto a conversa ou o projeto durar, e pelo tempo que a lei exigir depois disso. Você pode pedir a exclusão antes. Termos assinados e registros de pagamento são a exceção: guardamos pelo prazo necessário para cumprir a lei e para a defesa de direitos.</p>

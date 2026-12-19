@@ -10,7 +10,7 @@ const pergunta = (t: string) => (e: FormEvent) => {
 };
 const MENOR = "py-2 font-semibold underline underline-offset-4";
 
-export function AcoesCobranca({ c }: { c: Cobranca }) {
+export function AcoesCobranca({ c, credito = 0 }: { c: Cobranca; credito?: number }) {
   const f = useFetcher<{ erro: string }>();
   const ocupado = f.state !== "idle";
   const acao = `/admin/briefing/${c.briefingId}/contratacao`;
@@ -52,6 +52,15 @@ export function AcoesCobranca({ c }: { c: Cobranca }) {
             <input type="hidden" name="cobranca" value={c.id} />
             <button className={MENOR} disabled={ocupado}>
               Não recebi
+            </button>
+          </f.Form>
+        )}
+        {credito > 0 && !c.informadoEm && c.valor > 0 && (
+          <f.Form method="post" action={acao} onSubmit={pergunta(`Abater ${reais(Math.min(credito, c.valor))} de crédito em "${c.descricao}"?`)}>
+            <input type="hidden" name="acao" value="credito" />
+            <input type="hidden" name="cobranca" value={c.id} />
+            <button className={MENOR} disabled={ocupado}>
+              Usar crédito
             </button>
           </f.Form>
         )}

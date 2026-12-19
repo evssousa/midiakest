@@ -2,6 +2,7 @@
 import { randomInt } from "node:crypto";
 import type { RowDataPacket } from "mysql2/promise";
 import type { Respostas } from "./briefing.ts";
+import type { Conferencia } from "./conferencia.ts";
 import { iso, linhas, muda, temBanco } from "./db.server.ts";
 import { normalizar, type Estimativa, type Precos } from "./precos.ts";
 
@@ -22,6 +23,12 @@ export interface Briefing {
   estimativa: Estimativa | null;
   prototipo: string;
   notas: string;
+  /** Quem cuida. 0: conta principal. null: quem tiver a função. */
+  responsavel: number | null;
+  /** Data combinada na equipe para o próximo passo. O cliente não vê. */
+  prazo: string;
+  conferencia: Conferencia;
+  indicadoPor: number | null;
   criadoEm: string;
 }
 
@@ -41,6 +48,10 @@ const linha = (r: RowDataPacket): Briefing => ({
   estimativa: r.estimativa ? JSON.parse(r.estimativa) : null,
   prototipo: r.prototipo_url ?? "",
   notas: r.notas ?? "",
+  responsavel: r.responsavel,
+  prazo: r.prazo ?? "",
+  conferencia: r.conferencia ? JSON.parse(r.conferencia) : {},
+  indicadoPor: r.indicado_por,
   criadoEm: iso(r.criado_em),
 });
 
@@ -48,19 +59,19 @@ const linha = (r: RowDataPacket): Briefing => ({
 const ALFA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const novoProtocolo = () => `MK${Array.from({ length: 6 }, () => ALFA[randomInt(ALFA.length)]).join("")}`;
 
-export async function criarBriefing(r: Respostas, origem: Record<string, string>, estimativa: Estimativa | null, clienteId: number | null = null): Promise<{ id: number; protocolo: string }> {
+export async function criarBriefing(r: Respostas, origem: Record<string, string>, estimativa: Estimativa | null, clienteId: number | null = null, indicadoPor: number | null = null): Promise<{ id: number; protocolo: string }> {
   const protocolo = novoProtocolo();
   const s = (k: string) => String(r[k] ?? "");
   const res = await muda(
-    "INSERT INTO briefings (protocolo, cliente_id, nome, empresa, whatsapp, email, tipo, plano, respostas, origem, estimativa, criado_em) VALUES (?,?,?,?,?,?,?,?,?,?,?,UTC_TIMESTAMP())",
-    [protocolo, clienteId, s("nome"), s("empresa"), s("whatsapp"), s("email"), s("tipo"), s("plano"), JSON.stringify(r), JSON.stringify(origem), estimativa && JSON.stringify(estimativa)],
+    "INSERT INTO briefings (protocolo, cliente_id, indicado_por, nome, empresa, whatsapp, email, tipo, plano, respostas, origem, estimativa, criado_em) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,UTC_TIMESTAMP())",
+    [protocolo, clienteId, indicadoPor, s("nome"), s("empresa"), s("whatsapp"), s("email"), s("tipo"), s("plano"), JSON.stringify(r), JSON.stringify(origem), estimativa && JSON.stringify(estimativa)],
   );
   return { id: res.insertId, protocolo };
 }
 
-export async function listarBriefings(): Promise<(Briefing & { novas: number })[]> {
-  const l = await linhas("SELECT b.*, (SELECT COUNT(*) FROM mensagens m WHERE m.briefing_id = b.id AND m.autor = 'cliente' AND m.lida = 0) AS novas FROM briefings b ORDER BY b.criado_em DESC, b.id DESC LIMIT 500");
-  return l.map((r) => ({ ...linha(r), novas: Number(r.novas) }));
+export async function listarBriefings(): Promise<(Briefing & { novas: number; extras: number })[]> {
+  const l = await linhas("SELECT b.*, (SELECT COUNT(*) FROM mensagens m WHERE m.briefing_id = b.id AND m.autor = 'cliente' AND m.lida = 0) AS novas, (SELECT COUNT(*) FROM extra_pedidos x JOIN cobrancas c ON c.id = x.cobranca_id WHERE x.briefing_id = b.id AND x.feito_em IS NULL AND c.status = 'paga') AS extras FROM briefings b ORDER BY b.criado_em DESC, b.id DESC LIMIT 500");
+  return l.map((r) => ({ ...linha(r), novas: Number(r.novas), extras: Number(r.extras) }));
 }
 
 export async function pegarBriefing(id: number): Promise<Briefing | undefined> {
@@ -69,6 +80,10 @@ export async function pegarBriefing(id: number): Promise<Briefing | undefined> {
 }
 
 export const gravarNotas = (id: number, notas: string) => muda("UPDATE briefings SET notas = ? WHERE id = ?", [notas, id]);
+export const gravarConferencia = (id: number, c: Conferencia) => muda("UPDATE briefings SET conferencia = ? WHERE id = ?", [JSON.stringify(c), id]);
+/** Mudar o prazo libera um aviso novo. */
+export const gravarResponsavel = (id: number, responsavel: number | null, prazo: string | null) =>
+  muda("UPDATE briefings SET responsavel = ?, prazo_avisado = IF(prazo <=> ?, prazo_avisado, NULL), prazo = ? WHERE id = ?", [responsavel, prazo, prazo, id]);
 export const apagarBriefing = (id: number) => muda("DELETE FROM briefings WHERE id = ?", [id]);
 
 // ───────────── Preços da simulação ─────────────

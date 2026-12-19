@@ -80,7 +80,7 @@ export function montarPrompt(r: Respostas) {
         "**Fase 1, layout:** duas ou três direções visuais diferentes em `docs/prototipo-layout.html` (um arquivo só, abre no navegador), com o conteúdo real do cliente, no celular e no computador. Termina com a escolha de uma.",
         "**Fase 2, base:** projeto criado, páginas principais com o layout escolhido, textos e imagens.",
         "**Fase 3, recursos:** um de cada vez, na ordem do plano, cada um testado antes do próximo.",
-        "**Fase 4, protótipo:** endereço provisório, fora do Google, para o cliente avaliar pelo painel da Mídia Kest. Os ajustes pedidos entram em `docs/`.",
+        "**Fase 4, protótipo:** endereço provisório, fora do Google, para o cliente avaliar pelo painel da Mídia Kest. Siga \"Comentários em cima do protótipo\" em `../midiakest/modelos/README.md`, para ele comentar direto na página, e tire essa linha antes de publicar. Os ajustes pedidos entram em `docs/`.",
         `**Fase 5, no ar:** ${entrega ? "arquivos, banco e instruções de instalação entregues ao cliente" : "domínio do cliente, cópias de segurança e site ligado ao painel da Mídia Kest"}, e conferência final no celular.`,
       ];
 

@@ -4,6 +4,7 @@ import type { RowDataPacket } from "mysql2/promise";
 import { CONTRATACAO_VAZIA, montarContrato, pendenciasContrato, type Contratacao, type Proposta } from "./contrato.ts";
 import { mudarSituacao } from "./conversa.server.ts";
 import { iso, linhas, muda, transacao } from "./db.server.ts";
+import { creditarIndicacao, devolverCredito } from "./indicacoes.server.ts";
 import { hoje, maisDias, mesesACobrar, MULTA, multaDe, nomeMes, parcelas, type Cobranca } from "./financeiro.ts";
 import type { SituacaoId } from "./pedidos.ts";
 
@@ -160,13 +161,26 @@ export const confirmarPagamento = (id: number, briefingId: number, forma: string
     const [c] = await linhas("SELECT tipo FROM cobrancas WHERE id = ?", [id]);
     const passo = DEPOIS[c.tipo as Cobranca["tipo"]];
     if (passo) await mudarSituacao(briefingId, passo[1], "agencia", "Pagamento confirmado.", passo[0]);
+    if (c.tipo === "parcela1") await creditarIndicacao(briefingId);
     return true;
   });
 /** O cliente avisou, mas o dinheiro não entrou: a cobrança volta a contar como aberta ou atrasada. */
 export const naoRecebido = async (id: number, briefingId: number) => (await muda("UPDATE cobrancas SET informado_em = NULL WHERE id = ? AND briefing_id = ? AND status = 'aberta' AND informado_em IS NOT NULL", [id, briefingId])).affectedRows > 0;
 /** Desfaz uma baixa errada. A situação do pedido não volta sozinha. */
-export const reabrirCobranca = async (id: number, briefingId: number) => (await muda("UPDATE cobrancas SET status = 'aberta', pago_em = NULL, forma = NULL, multa = 0, informado_em = NULL WHERE id = ? AND briefing_id = ? AND status <> 'aberta'", [id, briefingId])).affectedRows > 0;
-export const cancelarCobranca = async (id: number, briefingId: number) => (await muda("UPDATE cobrancas SET status = 'cancelada' WHERE id = ? AND briefing_id = ? AND status = 'aberta'", [id, briefingId])).affectedRows > 0;
+export const reabrirCobranca = (id: number, briefingId: number) =>
+  transacao(async () => {
+    if (!(await muda("UPDATE cobrancas SET status = 'aberta', pago_em = NULL, forma = NULL, multa = 0, informado_em = NULL WHERE id = ? AND briefing_id = ? AND status <> 'aberta'", [id, briefingId])).affectedRows) return false;
+    // Quitada só com crédito: reabrir devolve o crédito e o valor.
+    if ((await linhas("SELECT valor FROM cobrancas WHERE id = ?", [id]))[0].valor === 0) await devolverCredito(id);
+    return true;
+  });
+/** O crédito de indicação usado nela volta para o cliente. */
+export const cancelarCobranca = (id: number, briefingId: number) =>
+  transacao(async () => {
+    if (!(await muda("UPDATE cobrancas SET status = 'cancelada' WHERE id = ? AND briefing_id = ? AND status = 'aberta'", [id, briefingId])).affectedRows) return false;
+    await devolverCredito(id);
+    return true;
+  });
 export const ligarPagamento = (id: number, briefingId: number, link: string | null) => muda("UPDATE cobrancas SET link = ? WHERE id = ? AND briefing_id = ? AND status = 'aberta'", [link, id, briefingId]);
 
 /** A mesma conta de multaDe, para somar no banco. Recebe o dia de hoje. */

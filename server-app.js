@@ -41,7 +41,7 @@ app.use((_req, res, next) => {
 app.use(compression());
 // Painéis e conversas: nada em cache e fora dos buscadores. Inclui os dados que a navegação interna busca (".data").
 app.use((req, res, next) => {
-  if (!/^\/(admin|cliente|conversa|assistente)(\/|\.|$)/.test(req.path)) return next();
+  if (!/^\/(admin|cliente|conversa|assistente|avisos)(\/|\.|$)/.test(req.path)) return next();
   res.setHeader("X-Robots-Tag", "noindex, nofollow");
   res.setHeader("Cache-Control", "no-store");
   next();

@@ -5,6 +5,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { confirmarPagamento } from "./contratacao.server.ts";
 import { iso, linhas, muda, transacao } from "./db.server.ts";
 import { avisarAgencia, avisarCliente } from "./email.server.ts";
+import { avisarExtraPago } from "./extras.server.ts";
 import type { Cobranca } from "./financeiro.ts";
 import { reais } from "./precos.ts";
 import { registrarMudancas } from "./sites.server.ts";
@@ -94,7 +95,7 @@ export async function linkMercadoPago(c: Cobranca, email: string): Promise<{ lin
 const FORMA: Record<string, string> = { bank_transfer: "Pix", pix: "Pix", credit_card: "Cartão", debit_card: "Cartão", ticket: "Boleto", account_money: "Saldo Mercado Pago" };
 async function problema(id: number, texto: string) {
   await muda("UPDATE pagamentos_mp SET problema = ? WHERE id = ?", [texto.slice(0, 400), id]);
-  void avisarAgencia("Pagamento precisa de atenção", texto, "/admin/financeiro");
+  void avisarAgencia("Pagamento precisa de atenção", texto, "/admin/financeiro", "financeiro");
 }
 
 /** Aviso, volta do cliente e conferência periódica passam por aqui. Repetir não dá baixa duas vezes. */
@@ -110,7 +111,7 @@ export async function processarOrder(orderId: string): Promise<string> {
   const id = Number(/^mkt-(\d{1,10})$/.exec(o.external_reference ?? "")?.[1] ?? 0);
   if (!id) return "não é deste site";
   const [p] = await linhas(
-    `SELECT p.*, c.briefing_id, c.valor AS base, c.descricao, b.protocolo, b.empresa, b.email FROM pagamentos_mp p JOIN cobrancas c ON c.id = p.cobranca_id
+    `SELECT p.*, c.briefing_id, c.valor AS base, c.descricao, b.protocolo, b.empresa, b.email, b.cliente_id FROM pagamentos_mp p JOIN cobrancas c ON c.id = p.cobranca_id
      JOIN briefings b ON b.id = c.briefing_id WHERE p.id = ? AND p.order_id = ?`,
     [id, o.id],
   );
@@ -138,8 +139,9 @@ export async function processarOrder(orderId: string): Promise<string> {
   });
   if (r2 === "sobrou") await problema(id, `${nome}: chegou um pagamento de ${reais(pago)}, mas a cobrança já estava paga ou cancelada. Devolva pelo Mercado Pago (${o.id}).`);
   if (r2 === "pago") {
-    void avisarCliente(p.email, `Pagamento confirmado: ${p.protocolo}`, "Recebemos o seu pagamento. Obrigado!", `/cliente/pedido/${p.protocolo}`);
-    void avisarAgencia(`Pagamento recebido: ${p.protocolo}`, `${nome}: ${reais(pago)}.`, `/admin/briefing/${p.briefing_id}/contratacao`);
+    void avisarCliente({ email: p.email, clienteId: p.cliente_id }, `Pagamento confirmado: ${p.protocolo}`, "Recebemos o seu pagamento. Obrigado!", `/cliente/pedido/${p.protocolo}`);
+    void avisarAgencia(`Pagamento recebido: ${p.protocolo}`, `${nome}: ${reais(pago)}.`, `/admin/briefing/${p.briefing_id}/contratacao`, "financeiro");
+    await avisarExtraPago(p.cobranca_id);
     await registrarMudancas();
   }
   return r2;

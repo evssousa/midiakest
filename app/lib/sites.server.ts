@@ -1,7 +1,7 @@
 // Sites de clientes ligados ao painel. Cada site pergunta ao painel se pode ficar no ar (docs/ecossistema.md).
 import { createHash, randomBytes } from "node:crypto";
 import { iso, linhas, muda } from "./db.server.ts";
-import { avisarCliente } from "./email.server.ts";
+import { avisarAgencia, avisarCliente } from "./email.server.ts";
 import { DIAS_TOLERANCIA, HORAS_VOLTA, hoje, maisDias } from "./financeiro.ts";
 
 export type Modo = "auto" | "ligado" | "desligado";
@@ -19,6 +19,9 @@ export interface Site {
   vistoEm: string | null;
   /** O site perguntou ao painel nos últimos 10 minutos. Sem contato, ligar ou desligar não chega até ele. */
   conectado: boolean;
+  /** Desde quando não responde. null: está respondendo. */
+  caiuEm: string | null;
+  criadoEm: string;
 }
 
 /** A regra inteira: a escolha da agência vale mais; no automático, quem decide é a mensalidade. */
@@ -27,20 +30,20 @@ export const deveFicarNoAr = (modo: Modo, atrasado: boolean) => modo === "ligado
 const hash = (chave: string) => createHash("sha256").update(chave).digest("hex");
 const novaChave = () => `mk_${randomBytes(32).toString("base64url")}`;
 
-type Linha = Site & { registrado: boolean; email: string };
+type Linha = Site & { registrado: boolean; email: string; clienteId: number | null; falhas: number };
 async function buscar(filtro: string, v: (string | number)[]): Promise<Linha[]> {
   const l = await linhas(
-    `SELECT s.*, b.protocolo, b.email, EXISTS (SELECT 1 FROM cobrancas c WHERE c.briefing_id = s.briefing_id AND c.tipo = 'mensalidade' AND c.status = 'aberta' AND c.informado_em IS NULL AND c.vencimento < ?) AS atrasado,
+    `SELECT s.*, b.protocolo, b.email, b.cliente_id, EXISTS (SELECT 1 FROM cobrancas c WHERE c.briefing_id = s.briefing_id AND c.tipo = 'mensalidade' AND c.status = 'aberta' AND c.informado_em IS NULL AND c.vencimento < ?) AS atrasado,
        s.visto_em > UTC_TIMESTAMP() - INTERVAL 10 MINUTE AS conectado
      FROM sites s LEFT JOIN briefings b ON b.id = s.briefing_id WHERE ${filtro} ORDER BY s.nome, s.id`,
     [maisDias(hoje(), -DIAS_TOLERANCIA), ...v],
   );
   return l.map((s) => ({
     id: s.id, briefingId: s.briefing_id, protocolo: s.protocolo ?? "", nome: s.nome, endereco: s.endereco, modo: s.modo, atrasado: Boolean(s.atrasado), ligado: deveFicarNoAr(s.modo, Boolean(s.atrasado)),
-    vistoEm: s.visto_em && iso(s.visto_em), conectado: Boolean(s.conectado), registrado: Boolean(s.ligado), email: s.email ?? "",
+    vistoEm: s.visto_em && iso(s.visto_em), conectado: Boolean(s.conectado), caiuEm: s.caiu_em && iso(s.caiu_em), criadoEm: iso(s.criado_em), registrado: Boolean(s.ligado), email: s.email ?? "", clienteId: s.cliente_id, falhas: s.falhas,
   }));
 }
-const publico = ({ registrado: _r, email: _e, ...s }: Linha): Site => s;
+const publico = ({ registrado: _r, email: _e, clienteId: _c, falhas: _f, ...s }: Linha): Site => s;
 export const listarSites = async () => (await buscar("1 = 1", [])).map(publico);
 export const siteDoPedido = async (briefingId: number): Promise<Site | undefined> => (await buscar("s.briefing_id = ?", [briefingId])).map(publico)[0];
 
@@ -99,17 +102,54 @@ export async function registrarMudancas() {
     const auto = s.modo === "auto";
     await registrar(s.id, "automatico", s.ligado ? "O site voltou ao ar." : auto ? `O site saiu do ar: mensalidade com mais de ${DIAS_TOLERANCIA} dias de atraso.` : "O site saiu do ar.");
     if (!s.email || !s.protocolo) continue;
-    if (s.ligado) void avisarCliente(s.email, `Seu site voltou ao ar: ${s.nome}`, "O seu site está no ar de novo.", `/cliente/pedido/${s.protocolo}`);
-    else if (auto) void avisarCliente(s.email, `Seu site saiu do ar: ${s.nome}`, `A mensalidade passou do prazo e o site saiu do ar. Depois do pagamento, ele volta em até ${HORAS_VOLTA} horas.`, "/cliente/financeiro");
-    else void avisarCliente(s.email, `Seu site saiu do ar: ${s.nome}`, "O seu site está fora do ar. Se tiver dúvida, escreva nos recados do pedido.", `/cliente/pedido/${s.protocolo}`);
+    if (s.ligado) void avisarCliente(s, `Seu site voltou ao ar: ${s.nome}`, "O seu site está no ar de novo.", `/cliente/pedido/${s.protocolo}`);
+    else if (auto) void avisarCliente(s, `Seu site saiu do ar: ${s.nome}`, `A mensalidade passou do prazo e o site saiu do ar. Depois do pagamento, ele volta em até ${HORAS_VOLTA} horas.`, "/cliente/financeiro");
+    else void avisarCliente(s, `Seu site saiu do ar: ${s.nome}`, "O seu site está fora do ar. Se tiver dúvida, escreva nos recados do pedido.", `/cliente/pedido/${s.protocolo}`);
   }
 }
 
-/** Resposta para o site do cliente. Só diz se ele fica no ar: o motivo não sai do painel. null: chave desconhecida. */
-export async function estadoPorChave(chave: string): Promise<{ ligado: boolean } | null> {
+/** Abre o endereço do site. Sem endereço, vale o contato com o painel. null: ainda não dá para saber. */
+async function responde(s: Linha): Promise<boolean | null> {
+  if (!s.endereco) return s.vistoEm ? s.conectado : null;
+  try {
+    const r = await fetch(s.endereco, { headers: { "User-Agent": "MidiaKest-Monitor" }, signal: AbortSignal.timeout(20_000) });
+    void r.body?.cancel().catch(() => {});
+    return r.status < 500;
+  } catch {
+    return false;
+  }
+}
+/** A cada rotina (5 minutos): confere se cada site responde. Duas falhas seguidas são uma queda, e a agência é avisada. */
+export async function vigiarSites() {
+  await Promise.all(
+    (await buscar("1 = 1", [])).map(async (s) => {
+      // Tirado do ar por nós não é queda.
+      if (!s.ligado) return muda("UPDATE sites SET falhas = 0, caiu_em = NULL WHERE id = ?", [s.id]);
+      const ok = await responde(s);
+      if (ok === null) return;
+      await muda("INSERT INTO site_dias (site_id, dia, checagens, falhas) VALUES (?,?,1,?) ON DUPLICATE KEY UPDATE checagens = checagens + 1, falhas = falhas + VALUES(falhas)", [s.id, hoje(), Number(!ok)]);
+      if (ok) {
+        if ((await muda("UPDATE sites SET falhas = 0, caiu_em = NULL WHERE id = ? AND caiu_em IS NOT NULL", [s.id])).affectedRows) {
+          await registrar(s.id, "automatico", "O site voltou a responder.");
+          void avisarAgencia(`Voltou: ${s.nome}`, "O site está respondendo de novo.", "/admin/sites", "sites");
+        } else if (s.falhas) await muda("UPDATE sites SET falhas = 0 WHERE id = ?", [s.id]);
+        return;
+      }
+      await muda("UPDATE sites SET falhas = LEAST(falhas + 1, 200) WHERE id = ?", [s.id]);
+      if (s.falhas + 1 >= 2 && (await muda("UPDATE sites SET caiu_em = UTC_TIMESTAMP() WHERE id = ? AND caiu_em IS NULL", [s.id])).affectedRows) {
+        await registrar(s.id, "automatico", "O site parou de responder.");
+        void avisarAgencia(`Site caído: ${s.nome}`, "Duas verificações seguidas sem resposta. Veja o servidor do site.", "/admin/sites", "sites");
+      }
+    }),
+  );
+}
+
+/** Resposta para o site do cliente. Só diz se ele fica no ar: o motivo não sai do painel. null: chave desconhecida. `visitas`: quantas aberturas o site contou desde a última pergunta. */
+export async function estadoPorChave(chave: string, visitas = 0): Promise<{ ligado: boolean } | null> {
   if (!/^mk_[\w-]{43}$/.test(chave)) return null;
   const [s] = await buscar("s.chave_hash = ?", [hash(chave)]);
   if (!s) return null;
   await muda("UPDATE sites SET visto_em = UTC_TIMESTAMP() WHERE id = ?", [s.id]);
+  if (Number.isInteger(visitas) && visitas > 0 && visitas <= 100_000) await muda("INSERT INTO site_dias (site_id, dia, visitas) VALUES (?,?,?) ON DUPLICATE KEY UPDATE visitas = visitas + VALUES(visitas)", [s.id, hoje(), visitas]);
   return { ligado: s.ligado };
 }

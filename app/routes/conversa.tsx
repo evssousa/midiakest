@@ -3,10 +3,11 @@ import { useEffect, useState } from "react";
 import { data as resposta, Form, useLocation } from "react-router";
 import type { Route } from "./+types/conversa";
 import { Link } from "~/components/Elo";
+import { Avaliar } from "~/components/Avaliar";
 import { Conversa } from "~/components/Painel";
 import { caminhoConversa, idDaConversa } from "~/lib/assistente.server";
 import { sameOrigin } from "~/lib/auth.server";
-import { chamadoDoVisitante, escrever, lerMensagens, mudarChamado } from "~/lib/conversa.server";
+import { avaliarChamado, chamadoDoVisitante, escrever, lerMensagens, mudarChamado } from "~/lib/conversa.server";
 import { avisarAgencia, emailLigado } from "~/lib/email.server";
 import { CHAMADO } from "~/lib/pedidos";
 
@@ -21,7 +22,7 @@ async function pegar(token: string) {
 
 export async function loader({ params }: Route.LoaderArgs) {
   const h = await pegar(params.token);
-  return { assunto: h.assunto, status: h.status, mensagens: await lerMensagens({ chamado: h.id }, "cliente"), avisa: emailLigado() ? h.email : "", caminho: caminhoConversa(h.id) };
+  return { assunto: h.assunto, status: h.status, nota: h.nota, mensagens: await lerMensagens({ chamado: h.id }, "cliente"), avisa: emailLigado() ? h.email : "", caminho: caminhoConversa(h.id) };
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
@@ -32,15 +33,16 @@ export async function action({ request, params }: Route.ActionArgs) {
     await mudarChamado(h.id, "resolvido");
     return { erro: null };
   }
+  if (f.get("acao") === "avaliar") return { erro: (await avaliarChamado(h.id, Number(f.get("nota")), String(f.get("texto") ?? ""))) ? null : "Escolha uma nota de 1 a 5." };
   const texto = String(f.get("texto") ?? "");
   const erro = await escrever({ chamado: h.id }, "cliente", texto);
   if (erro) return resposta({ erro }, { status: 400 });
-  void avisarAgencia(`Mensagem de ${h.cliente}`, texto, `/admin/chamados/${h.id}`);
+  void avisarAgencia(`Mensagem de ${h.cliente}`, texto, `/admin/chamados/${h.id}`, "chamados", h.responsavel);
   return { erro: null };
 }
 
 export default function ConversaVisitante({ loaderData }: Route.ComponentProps) {
-  const { assunto, status, mensagens, avisa, caminho } = loaderData;
+  const { assunto, status, nota, mensagens, avisa, caminho } = loaderData;
   const { pathname } = useLocation();
   const [copiado, setCopiado] = useState<"" | "sim" | "nao">("");
   useEffect(() => {
@@ -72,6 +74,7 @@ export default function ConversaVisitante({ loaderData }: Route.ComponentProps) 
           </p>
         </div>
       </div>
+      {status === "resolvido" && <Avaliar nota={nota} />}
       <Conversa mensagens={mensagens} eu="cliente" outro="Mídia Kest" vazio="" rotulo={status === "resolvido" ? "Escrever e reabrir a conversa" : "Escrever mais"} />
       <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-2">
         {status !== "resolvido" && (

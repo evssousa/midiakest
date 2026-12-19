@@ -12,10 +12,15 @@ colocar de volta acontece sozinho, e tudo também pode ser feito à mão no pain
 | Cliente aprova o protótipo | Cria a 2ª parcela |
 | Agência muda para **Concluído** (site cuidado) | Liga a mensalidade da proposta. A primeira vence um mês depois, no mesmo dia (no máximo dia 28) |
 | 10 dias antes de vencer | Cria a mensalidade do mês |
-| 3 dias antes, e de novo quando atrasa | Lembra o cliente por e-mail (depende do e-mail da agência) |
+| 3 dias antes, e de novo quando atrasa | Lembra o cliente no aparelho, se ele ligou os avisos, e por e-mail, quando a agência tiver um |
 | Dia seguinte ao vencimento | Soma a multa de 2% |
 | Mais de 5 dias corridos de atraso | Tira o site do ar |
 | Pagamento confirmado | Coloca o site no ar em até 1 minuto |
+| 1ª parcela de um cliente indicado | Dá o crédito a quem indicou, se a indicação estiver ligada |
+| Extra pago | Vira tarefa no pedido e avisa quem desenvolve |
+| Site sem responder por 2 verificações seguidas (uns 10 minutos) | Avisa quem cuida dos sites, e avisa de novo quando volta |
+| Prazo de um pedido chega | Avisa a pessoa responsável, uma vez |
+| Começo do mês | Avisa o cliente do site cuidado que o relatório está pronto |
 
 Quem roda isso é `app/lib/rotina.server.ts`, chamado pelo próprio servidor a cada 5 minutos. Não há tarefa agendada fora do site.
 
@@ -68,7 +73,7 @@ Só entra quando fizer falta. Todos usam a mesma chave e a mesma pergunta de 1 e
 | Ideia | Para quê | Status |
 |---|---|---|
 | Versão publicada e última cópia de segurança | Saber quais sites estão desatualizados | 💤 |
-| Visitas do mês | O cliente vê o resultado em `/cliente` | 💤 |
+| Visitas do mês | O cliente vê no relatório do mês | ✅ 2026-12-19 |
 | Aviso no topo do site, só para o dono dele | Lembrar do vencimento dentro do painel do site | 💤 |
 | Criar o site no servidor pelo painel | Menos passos na publicação | 💤 avaliar com 5 ou mais clientes |
 

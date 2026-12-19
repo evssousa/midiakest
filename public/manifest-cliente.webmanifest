@@ -1,0 +1,12 @@
+{
+  "name": "Mídia Kest",
+  "short_name": "Mídia Kest",
+  "id": "/cliente",
+  "start_url": "/cliente",
+  "scope": "/",
+  "display": "standalone",
+  "lang": "pt-BR",
+  "background_color": "#0a0d0b",
+  "theme_color": "#0a0d0b",
+  "icons": [{ "src": "/logo-512.png", "sizes": "512x512", "type": "image/png" }]
+}

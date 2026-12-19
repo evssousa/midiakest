@@ -7,6 +7,7 @@ import { promisify } from "node:util";
 import { createCookieSessionStorage, redirect } from "react-router";
 import { acessosDe, FUNCAO_IDS, lerLista, TODOS, type Acesso } from "./acessos.ts";
 import { linhas, muda, temBanco } from "./db.server.ts";
+import { EXIGIR, PRINCIPAL_2E, tem2e, usar2e } from "./duasetapas.server.ts";
 
 const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, len: number, opts: { N: number; r: number; p: number; maxmem: number }) => Promise<Buffer>;
 
@@ -62,8 +63,8 @@ export function adminConfig() {
   return { ready: problems.length === 0, problems, email, hash, secret };
 }
 
-/** `admin`: e-mail da conta principal. `f` e `v`: funcionário e versão da senha dele. */
-type SessionData = { admin: string; f: number; v: number };
+/** `admin`: e-mail da conta principal. `f` e `v`: funcionário e versão da senha dele. `espera`: senha certa, falta o código; até quando vale. */
+type SessionData = { admin: string; f: number; v: number; espera: number };
 let storage: ReturnType<typeof createCookieSessionStorage<SessionData>> | undefined;
 function sessions() {
   const { secret } = adminConfig();
@@ -111,7 +112,7 @@ export async function abrirSessao(d: Partial<SessionData>) {
   return sessions().commitSession(session);
 }
 
-export async function login(request: Request, email: string, password: string): Promise<{ ok: true; cookie: string } | { ok: false; error: string }> {
+export async function login(request: Request, email: string, password: string): Promise<{ ok: true; cookie: string; codigo: boolean } | { ok: false; error: string }> {
   const cfg = adminConfig();
   if (!cfg.ready) return { ok: false, error: "Painel não configurado." };
   const ip = clientIp(request);
@@ -126,9 +127,39 @@ export async function login(request: Request, email: string, password: string): 
     return { ok: false, error: "E-mail ou senha incorretos." };
   }
   fails.delete(ip);
-  if (principal) return { ok: true, cookie: await abrirSessao({ admin: cfg.email! }) };
-  await muda("UPDATE funcionarios SET entrou_em = UTC_TIMESTAMP() WHERE id = ?", [f.id]);
-  return { ok: true, cookie: await abrirSessao({ f: f.id, v: f.versao }) };
+  const dados: Partial<SessionData> = principal ? { admin: cfg.email! } : { f: f.id, v: f.versao };
+  // Se o banco não responde, o erro sobe: melhor não entrar do que entrar sem o código.
+  if (temBanco() && (await tem2e(principal ? null : f.id))) return { ok: true, codigo: true, cookie: await abrirSessao({ ...dados, espera: Date.now() + 10 * 60_000 }) };
+  if (!principal) await entrou(f.id);
+  return { ok: true, codigo: false, cookie: await abrirSessao(dados) };
+}
+const entrou = (id: number) => muda("UPDATE funcionarios SET entrou_em = UTC_TIMESTAMP() WHERE id = ?", [id]);
+
+/** Quem já acertou a senha e ainda deve o código. */
+async function esperando(request: Request) {
+  const cfg = adminConfig();
+  if (!cfg.ready) return null;
+  const s = await sessions().getSession(request.headers.get("Cookie"));
+  if (!((s.get("espera") ?? 0) > Date.now())) return null;
+  if (s.get("admin") === cfg.email) return { id: null, dados: { admin: cfg.email! } };
+  const [f] = await linhas("SELECT id, versao FROM funcionarios WHERE id = ? AND versao = ? AND ativo = 1", [s.get("f") ?? 0, s.get("v") ?? 0]);
+  return f ? { id: f.id as number, dados: { f: f.id as number, v: f.versao as number } } : null;
+}
+export const esperaCodigo = async (request: Request) => Boolean(await esperando(request));
+/** Segunda etapa: o código do aplicativo ou um de emergência. */
+export async function confirmarCodigo(request: Request, digitado: string): Promise<{ ok: true; cookie: string } | { ok: false; error: string }> {
+  const e = await esperando(request);
+  if (!e) return { ok: false, error: "O tempo acabou. Entre de novo com a senha." };
+  // O limite é por conta: trocar de rede não dá mais tentativas.
+  const chave = `2e:${e.id ?? 0}`;
+  if (loginBlocked(chave)) return { ok: false, error: "Muitas tentativas. Espere 15 minutos." };
+  if (!(await usar2e(e.id, digitado))) {
+    registerFail(chave);
+    return { ok: false, error: "Código incorreto. Confira no aplicativo e digite o que aparece agora." };
+  }
+  fails.delete(chave);
+  if (e.id !== null) await entrou(e.id);
+  return { ok: true, cookie: await abrirSessao(e.dados) };
 }
 
 export async function logout(request: Request) {
@@ -145,7 +176,11 @@ export interface Quem {
   email: string;
   admin: boolean;
   acessos: Acesso[];
+  /** A agência exige a confirmação em duas etapas e esta pessoa ainda não ligou: só a tela da conta abre. */
+  falta2e?: boolean;
 }
+/** Como a pessoa é guardada em "responsável": a conta principal é 0. */
+export const numeroDe = (q: Pick<Quem, "id">) => q.id ?? 0;
 
 /** Quem está no painel, ou null. Lido do banco a cada pedido: bloquear ou mudar um acesso vale na hora. */
 export async function quemE(request: Request): Promise<Quem | null> {
@@ -153,19 +188,24 @@ export async function quemE(request: Request): Promise<Quem | null> {
   const cfg = adminConfig();
   if (!cfg.ready || !cookie?.includes("__midiakest_admin=")) return null;
   const s = await sessions().getSession(cookie);
-  if (s.get("admin") === cfg.email) return { id: null, nome: "", email: cfg.email!, admin: true, acessos: TODOS };
+  if (s.get("espera")) return null;
+  if (s.get("admin") === cfg.email) {
+    const l = temBanco() ? await linhas("SELECT chave FROM configuracoes WHERE chave IN (?, ?)", [EXIGIR, PRINCIPAL_2E]) : [];
+    return { id: null, nome: "", email: cfg.email!, admin: true, acessos: TODOS, falta2e: l.length === 1 && l[0].chave === EXIGIR };
+  }
   const id = s.get("f");
   if (!id || !temBanco()) return null;
-  const [f] = await linhas("SELECT id, nome, email, funcoes, extras FROM funcionarios WHERE id = ? AND versao = ? AND ativo = 1", [id, s.get("v") ?? 0]);
+  const [f] = await linhas("SELECT id, nome, email, funcoes, extras, duas_etapas IS NULL AND EXISTS (SELECT 1 FROM configuracoes WHERE chave = ?) AS falta FROM funcionarios WHERE id = ? AND versao = ? AND ativo = 1", [EXIGIR, id, s.get("v") ?? 0]);
   if (!f) return null;
   const funcoes = lerLista(FUNCAO_IDS, f.funcoes.split(","));
-  return { id: f.id, nome: f.nome, email: f.email, admin: funcoes.includes("admin"), acessos: acessosDe(funcoes, lerLista(TODOS, f.extras.split(","))) };
+  return { id: f.id, nome: f.nome, email: f.email, admin: funcoes.includes("admin"), acessos: acessosDe(funcoes, lerLista(TODOS, f.extras.split(","))), falta2e: Boolean(f.falta) };
 }
 
 /** Exige sessão no painel e, se pedido, um dos acessos. Toda página e ação do painel passa por aqui. Em ações (POST), confere também a origem. */
 export async function exigir(request: Request, ...algum: Acesso[]): Promise<Quem> {
   const q = await quemE(request);
   if (!q) throw redirect("/admin/login");
+  if (q.falta2e && !/^\/admin\/conta(\.data)?$/.test(new URL(request.url).pathname)) throw redirect("/admin/conta");
   if (request.method !== "GET" && !sameOrigin(request)) throw new Response("Origem inválida", { status: 403 });
   if (algum.length) conferir(q, ...algum);
   return q;

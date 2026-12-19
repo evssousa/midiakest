@@ -1,18 +1,22 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/inicio";
+import { Copiar } from "~/components/Contratacao";
 import { exigirCliente } from "~/lib/cliente.server";
 import { pedidosDoCliente } from "~/lib/conversa.server";
 import { data } from "~/lib/datas";
+import { codigoDo, lerIndicacao, saldoDo } from "~/lib/indicacoes.server";
 import { situacao } from "~/lib/pedidos";
-import { TIPO_LABEL, type TipoId } from "~/lib/site";
+import { reais } from "~/lib/precos";
+import { absoluteUrl, TIPO_LABEL, type TipoId } from "~/lib/site";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const c = await exigirCliente(request);
-  return { nome: c.nome.split(" ")[0], pedidos: await pedidosDoCliente(c.id) };
+  const [pedidos, { ativo, credito, desconto }, saldo] = await Promise.all([pedidosDoCliente(c.id), lerIndicacao(), saldoDo(c.id)]);
+  return { nome: c.nome.split(" ")[0], pedidos, saldo, indique: ativo ? { credito, desconto, link: absoluteUrl(`/?i=${await codigoDo(c.id)}`) } : null };
 }
 
 export default function Inicio({ loaderData }: Route.ComponentProps) {
-  const { nome, pedidos } = loaderData;
+  const { nome, pedidos, saldo, indique } = loaderData;
   // Primeiro o que depende do cliente.
   const ordem = [...pedidos].sort((a, b) => Number(situacao(b.status).vez === "cliente") - Number(situacao(a.status).vez === "cliente"));
   return (
@@ -51,6 +55,24 @@ export default function Inicio({ loaderData }: Route.ComponentProps) {
             );
           })}
         </ul>
+      )}
+      {(indique || saldo > 0) && (
+        <section className="mt-14 max-w-[46rem] border-t-2 border-preto pt-6">
+          <h2 className="t3">{indique ? "Indique a Mídia Kest" : "Seu crédito"}</h2>
+          {indique && (
+            <>
+              <p className="mt-3">
+                Mande o seu endereço para quem precisa de um site.
+                {indique.desconto > 0 && ` A pessoa ganha ${reais(indique.desconto)} de desconto no projeto.`}
+                {indique.credito > 0 && ` Você ganha ${reais(indique.credito)} de crédito quando ela pagar a primeira parcela.`}
+              </p>
+              <div className="mt-5">
+                <Copiar rotulo="Seu endereço de indicação" texto={indique.link} botao="Copiar endereço" />
+              </div>
+            </>
+          )}
+          {saldo > 0 && <p className="mt-5 bg-menta p-5 font-semibold">Você tem {reais(saldo)} de crédito. Para usar em uma cobrança, peça nos recados do pedido.</p>}
+        </section>
       )}
     </div>
   );

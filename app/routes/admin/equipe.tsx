@@ -7,13 +7,15 @@ import { Aviso, Campo } from "~/components/Painel";
 import { ACESSOS, acessosDe, FUNCAO_IDS, FUNCOES, lerLista, TODOS, type Acesso, type Funcao } from "~/lib/acessos";
 import { exigirAdmin } from "~/lib/auth.server";
 import { dataHora } from "~/lib/datas";
+import { apagarConfig, gravarConfig, lerConfig } from "~/lib/db.server";
+import { desligar2e, EXIGIR, tem2e } from "~/lib/duasetapas.server";
 import { anotar, apagarFuncionario, bloquear, criarFuncionario, linkEquipe, listarEquipe, registros, salvarFuncionario, type Funcionario } from "~/lib/equipe.server";
 import { absoluteUrl } from "~/lib/site";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const eu = await exigirAdmin(request);
-  const [equipe, feitos] = await Promise.all([listarEquipe(), registros()]);
-  return { equipe, feitos, eu: eu.id };
+  const [equipe, feitos, exige, minha] = await Promise.all([listarEquipe(), registros(), lerConfig(EXIGIR), tem2e(eu.id)]);
+  return { equipe, feitos, eu: eu.id, exige: Boolean(exige), minha };
 }
 
 const resumoAcessos = (funcoes: Funcao[], extras: Acesso[]) => [...funcoes.map((f) => FUNCOES[f].l), ...extras.map((a) => ACESSOS[a].l)].join(", ");
@@ -28,6 +30,14 @@ export async function action({ request }: Route.ActionArgs) {
   const ruim = (erro: string) => resposta({ id, ok: "", erro, link: "" }, { status: 400 });
   const dados = { nome: s("nome", 120), email: s("email", 190).toLowerCase(), funcoes: lerLista(FUNCAO_IDS, f.getAll("funcoes").map(String)), extras: lerLista(TODOS, f.getAll("extras").map(String)) };
 
+  if (acao === "exigir" || acao === "nao-exigir") {
+    const liga = acao === "exigir";
+    // Quem liga a regra precisa já estar protegido: ninguém se tranca do lado de fora sem querer.
+    if (liga && !(await tem2e(eu.id))) return resposta({ id: -1, ok: "", link: "", erro: "Ligue primeiro a sua, em Conta." }, { status: 400 });
+    await (liga ? gravarConfig(EXIGIR, true) : apagarConfig(EXIGIR));
+    await anotar(eu, liga ? "Passou a exigir a confirmação em duas etapas de toda a equipe" : "Deixou de exigir a confirmação em duas etapas", "/admin/equipe");
+    return bom(liga ? "Agora é obrigatória" : "Voltou a ser opcional", "", -1);
+  }
   if (acao === "criar") {
     const r = await criarFuncionario(dados);
     if ("erro" in r) return ruim(r.erro);
@@ -49,6 +59,10 @@ export async function action({ request }: Route.ActionArgs) {
       if (!p.ativo) return ruim("Desbloqueie o acesso antes de gerar o link.");
       await anotar(eu, `Gerou um link de acesso para ${p.nome}`, "/admin/equipe");
       return bom("Link criado. Os anteriores não valem mais.", absoluteUrl(await linkEquipe(id)));
+    case "2e":
+      await desligar2e(id);
+      await anotar(eu, `Desligou a confirmação em duas etapas de ${p.nome}`, "/admin/equipe");
+      return bom("Desligada. A pessoa entra só com a senha e pode ligar de novo em Conta.");
     case "bloquear":
     case "desbloquear":
       await bloquear(id, acao === "bloquear");
@@ -108,7 +122,7 @@ function Acessos({ p }: { p?: Funcionario }) {
 }
 
 export default function Equipe({ loaderData, actionData }: Route.ComponentProps) {
-  const { equipe, feitos, eu } = loaderData;
+  const { equipe, feitos, eu, exige, minha } = loaderData;
   const ocupado = useNavigation().state !== "idle";
   const retorno = (id: number) =>
     actionData?.id === id && !ocupado ? (
@@ -143,6 +157,7 @@ export default function Equipe({ loaderData, actionData }: Route.ComponentProps)
               {p.entrouEm && `. Último acesso em ${dataHora(p.entrouEm)}`}
             </p>
             <p>{resumoAcessos(p.funcoes, p.extras)}</p>
+            <p className="text-[0.95rem] text-cinza">Confirmação em duas etapas {p.duasEtapas ? "ligada" : "desligada"}</p>
             {retorno(p.id)}
             {p.id === eu ? (
               <p className="text-cinza">Este é o seu acesso. Outro administrador pode mudar.</p>
@@ -161,6 +176,11 @@ export default function Equipe({ loaderData, actionData }: Route.ComponentProps)
                     {p.ativo && (
                       <button name="acao" value="link" className={MENOR} disabled={ocupado}>
                         {p.pronto ? "Link para nova senha" : "Novo convite"}
+                      </button>
+                    )}
+                    {p.duasEtapas && (
+                      <button name="acao" value="2e" className={MENOR} disabled={ocupado} onClick={(e) => !confirm(`Desligar a confirmação em duas etapas de ${p.nome}? Faça isso só se a própria pessoa pediu porque perdeu o celular.`) && e.preventDefault()}>
+                        Desligar duas etapas
                       </button>
                     )}
                     <button name="acao" value={p.ativo ? "bloquear" : "desbloquear"} className={MENOR} disabled={ocupado}>
@@ -191,6 +211,17 @@ export default function Equipe({ loaderData, actionData }: Route.ComponentProps)
           </div>
         </Form>
       </section>
+
+      <Form method="post" className="mt-16 grid max-w-[60rem] justify-items-start gap-3 border-t-2 border-preto pt-5">
+        <h2 className="t3">Confirmação em duas etapas</h2>
+        <p className="max-w-[46rem] text-cinza">
+          {exige ? "Obrigatória: quem ainda não ligou só abre a tela Conta." : `Opcional: cada pessoa liga a sua em Conta.${minha ? "" : " Para exigir de todos, ligue primeiro a sua."}`}
+        </p>
+        <button name="acao" value={exige ? "nao-exigir" : "exigir"} className={MENOR} disabled={ocupado}>
+          {exige ? "Deixar opcional" : "Exigir de toda a equipe"}
+        </button>
+        {retorno(-1)}
+      </Form>
 
       <section className="mt-16 max-w-[60rem]">
         <h2 className="t3">O que a equipe fez</h2>

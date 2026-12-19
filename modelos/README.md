@@ -7,6 +7,22 @@ O que todo projeto de cliente copia ao começar. O prompt do painel (`/admin`, "
 | [docs/](docs/) | Esqueleto da pasta `docs/` do projeto | Sempre, na fase 0 |
 | [painel-midiakest/](painel-midiakest/) | Arquivo que liga o site ao painel da agência (no ar, fora do ar) | Todo **site cuidado**, na fase 4 |
 
+| `https://<endereço da agência>/revisar.js` | Comentários do cliente em cima do protótipo | Todo **protótipo**, na fase 4 |
+
+## Comentários em cima do protótipo
+
+1. Coloque esta linha no `<head>` do protótipo, com o endereço atual da agência:
+
+   ```html
+   <script src="https://ENDERECO-DA-AGENCIA/revisar.js" defer></script>
+   ```
+2. Deixe o protótipo abrir dentro do painel. No servidor dele, não envie `X-Frame-Options` e envie
+   `Content-Security-Policy: frame-ancestors 'self' https://ENDERECO-DA-AGENCIA`.
+3. No painel, envie o protótipo e abra o pedido: se a tela de comentários não carregar o arquivo, ela avisa.
+4. **Antes de publicar o site de verdade**, tire a linha do `<head>` e volte a proibir a abertura dentro de outros sites.
+
+Fora da tela de revisão o arquivo não faz nada, nem guarda dados de quem visita.
+
 Designs de base por tipo de site ainda não existem. Plano em `../docs/ecossistema.md`.
 
 ## Como começar um projeto

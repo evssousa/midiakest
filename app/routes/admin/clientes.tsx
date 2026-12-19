@@ -1,4 +1,4 @@
-import { data as resposta, Form, useNavigation } from "react-router";
+import { data as resposta, Form, Link, useNavigation } from "react-router";
 import type { Route } from "./+types/clientes";
 import { conferir, exigir } from "~/lib/auth.server";
 import { anotar } from "~/lib/equipe.server";
@@ -31,7 +31,12 @@ export default function Clientes({ loaderData, actionData }: Route.ComponentProp
   const ocupado = useNavigation().state !== "idle";
   return (
     <>
-      <h1 className="t2">Clientes</h1>
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+        <h1 className="t2">Clientes</h1>
+        <Link to="/admin/depoimentos" className="ligacao py-1">
+          Depoimentos
+        </Link>
+      </div>
       {loaderData.clientes.length === 0 ? (
         <p className="lide mt-8 text-cinza">Ninguém criou conta ainda. O convite aparece no fim do briefing, e você também pode gerar um link em cada pedido.</p>
       ) : (

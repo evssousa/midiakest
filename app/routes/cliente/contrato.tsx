@@ -55,8 +55,8 @@ export async function action({ request, params }: Route.ActionArgs) {
     const erro = await assinar(b, cliente, s("hash", 64), { ip: clientIp(request), navegador: request.headers.get("user-agent") ?? "" });
     // Sem código de erro: assim o React Router busca de novo e mostra o texto atual.
     if (erro) return { erro };
-    void avisarAgencia(`Termo assinado: ${b.protocolo}`, `${b.empresa} assinou o termo de trabalho.`, `/admin/briefing/${b.id}/contratacao`);
-    void avisarCliente(cliente.email, `Termo assinado: ${b.protocolo}`, "O termo está assinado. A cópia fica na sua área, junto com a primeira parcela.", `/cliente/pedido/${b.protocolo}`);
+    void avisarAgencia(`Termo assinado: ${b.protocolo}`, `${b.empresa} assinou o termo de trabalho.`, `/admin/briefing/${b.id}/contratacao`, "financeiro");
+    void avisarCliente({ email: cliente.email, clienteId: cliente.id }, `Termo assinado: ${b.protocolo}`, "O termo está assinado. A cópia fica na sua área, junto com a primeira parcela.", `/cliente/pedido/${b.protocolo}`);
     return redirect(`/cliente/pedido/${b.protocolo}`);
   }
   throw resposta(null, { status: 400 });

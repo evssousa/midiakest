@@ -40,14 +40,14 @@ export async function action({ request }: Route.ActionArgs) {
     if (c) {
       const r = await abrirChamado(c.id, assuntoDe(texto), texto, null, conversa);
       if ("erro" in r) return falha(r.erro);
-      void avisarAgencia(`Chamado novo de ${c.nome}`, texto, `/admin/chamados/${r.id}`);
+      void avisarAgencia(`Chamado novo de ${c.nome}`, texto, `/admin/chamados/${r.id}`, "chamados");
       return redirect(`/cliente/ajuda/${r.id}`);
     }
     // O limite conta só o que seria gravado: errar o e-mail não gasta a vez.
     if (s("nome").trim() && s("email").trim() && texto.trim() && passou(clientIp(request))) return falha("Recebemos muitas mensagens seguidas. Espere uma hora e tente de novo.", 429);
     const r = await abrirChamadoVisitante({ nome: s("nome"), email: s("email"), texto, conversa });
     if ("erro" in r) return falha(r.erro);
-    void avisarAgencia(`Mensagem nova de ${s("nome").trim()}`, texto, `/admin/chamados/${r.id}`);
+    void avisarAgencia(`Mensagem nova de ${s("nome").trim()}`, texto, `/admin/chamados/${r.id}`, "chamados");
     return redirect(caminhoConversa(r.id));
   } catch (e) {
     console.error("[ajuda] não gravou:", (e as Error).message);
