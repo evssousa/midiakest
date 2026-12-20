@@ -21,7 +21,7 @@ import { base32, codigo, confere, desligar2e, EXIGIR, ligar2e, novoSegredo, pass
 import { apagarFuncionario, criarFuncionario, linkEquipe, usarLinkEquipe } from "../app/lib/equipe.server.ts";
 import { concluirExtra, desistirExtra, extrasDoPedido, listarExtras, pedirExtra, salvarExtra } from "../app/lib/extras.server.ts";
 import { hoje } from "../app/lib/financeiro.ts";
-import { codigoDo, quemIndicou, saldoDo, usarCredito } from "../app/lib/indicacoes.server.ts";
+import { codigoDo, parte, porcento, quemIndicou, saldoDo, usarCredito } from "../app/lib/indicacoes.server.ts";
 import { apagarMarcacao, enviarMarcacoes, marcacoesDo, marcar, resolverMarcacao } from "../app/lib/marcacoes.server.ts";
 import { agrupar } from "../app/lib/origens.server.ts";
 import { mesesDesde, relatorioDe } from "../app/lib/relatorio.server.ts";
@@ -306,10 +306,12 @@ test("indicação: crédito na primeira parcela, uma vez, e volta se a cobrança
   const cod = await codigoDo(quem.cliente);
   assert.equal(await codigoDo(quem.cliente), cod);
   assert.equal(await quemIndicou(cod, null, "novo@x.com"), null); // desligada
-  await gravarConfig("indicacao", { ativo: true, credito: 8_000, desconto: 5_000 });
+  await gravarConfig("indicacao", { ativo: true, creditoPct: 8, descontoPct: 5, teto: 30_000 });
   const [{ email }] = await linhas("SELECT email FROM clientes WHERE id = ?", [quem.cliente]);
   assert.deepEqual([await quemIndicou(cod, null, "novo@x.com"), await quemIndicou(cod, quem.cliente, "novo@x.com"), await quemIndicou(cod, null, email), await quemIndicou("AAAAAAAA", null, "n@x.com")], [quem.cliente, null, null, null]);
   const novo = await assinado(quem.cliente);
+  // O desconto sai sozinho da proposta; o crédito conta sobre o valor cheio.
+  assert.deepEqual(Object.values((await linhas("SELECT valor, desconto FROM propostas WHERE briefing_id = ?", [novo.id]))[0]), [95_000, 5_000]);
   assert.equal(await saldoDo(quem.cliente), 0);
   await confirmarPagamento(novo.parcela1, novo.id, "Pix");
   await reabrirCobranca(novo.parcela1, novo.id);
@@ -320,6 +322,11 @@ test("indicação: crédito na primeira parcela, uma vez, e volta se a cobrança
   assert.ok("erro" in (await usarCredito(quem.parcela1, quem.id)));
   await cancelarCobranca(quem.parcela1, quem.id);
   assert.equal(await saldoDo(quem.cliente), 8_000);
+});
+
+test("indicação: porcentagem com teto", () => {
+  assert.deepEqual([parte(100_000, 10, 30_000), parte(600_000, 10, 30_000), parte(99_999, 10, 0), parte(100_000, 0, 30_000)], [10_000, 30_000, 9_999, 0]);
+  assert.deepEqual([porcento(10, 30_000, " de desconto"), porcento(7.5, 0)].map((t) => t.replace(/\s/g, " ")), ["10% de desconto, até R$ 300", "7,5%"]);
 });
 
 test("chamado: nota interna não chega ao cliente, passagem e avaliação", comBanco, async () => {

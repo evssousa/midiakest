@@ -4,7 +4,7 @@ import type { RowDataPacket } from "mysql2/promise";
 import { CONTRATACAO_VAZIA, montarContrato, pendenciasContrato, type Contratacao, type Proposta } from "./contrato.ts";
 import { mudarSituacao } from "./conversa.server.ts";
 import { iso, linhas, muda, transacao } from "./db.server.ts";
-import { creditarIndicacao, devolverCredito } from "./indicacoes.server.ts";
+import { creditarIndicacao, descontoDe, devolverCredito } from "./indicacoes.server.ts";
 import { hoje, maisDias, mesesACobrar, MULTA, multaDe, nomeMes, parcelas, proximoMes, type Cobranca } from "./financeiro.ts";
 import type { SituacaoId } from "./pedidos.ts";
 
@@ -21,20 +21,21 @@ export const gravarContratacao = (c: Contratacao) =>
 
 // ───────────── Proposta ─────────────
 
-const proposta = (r: RowDataPacket): Proposta => ({ id: r.id, plano: r.plano, escopo: r.escopo, prazo: r.prazo, valor: r.valor, mensal: r.mensal, validade: r.validade, status: r.status, criadoEm: iso(r.criado_em) });
+const proposta = (r: RowDataPacket): Proposta => ({ id: r.id, plano: r.plano, escopo: r.escopo, prazo: r.prazo, valor: r.valor, desconto: r.desconto ?? 0, mensal: r.mensal, validade: r.validade, status: r.status, criadoEm: iso(r.criado_em) });
 
 export async function propostaAtual(briefingId: number): Promise<Proposta | null> {
   const [r] = await linhas("SELECT * FROM propostas WHERE briefing_id = ? ORDER BY id DESC LIMIT 1", [briefingId]);
   return r ? proposta(r) : null;
 }
 
-/** Envia uma proposta no lugar da anterior. Depois do contrato assinado, não muda mais. */
+/** Envia uma proposta no lugar da anterior. Depois do contrato assinado, não muda mais. `valor` é o cheio: o desconto de indicação sai aqui. */
 export const enviarProposta = (briefingId: number, p: Pick<Proposta, "plano" | "escopo" | "prazo" | "valor" | "mensal" | "validade">) =>
   transacao(async () => {
     await linhas("SELECT id FROM briefings WHERE id = ? FOR UPDATE", [briefingId]);
     if (await contratoDe(briefingId)) return false;
     await muda("UPDATE propostas SET status = 'substituida' WHERE briefing_id = ? AND status IN ('enviada', 'aceita')", [briefingId]);
-    await muda("INSERT INTO propostas (briefing_id, plano, escopo, prazo, valor, mensal, validade, criado_em) VALUES (?,?,?,?,?,?,?,UTC_TIMESTAMP())", [briefingId, p.plano, p.escopo, p.prazo, p.valor, p.plano === "gestao" ? p.mensal : 0, p.validade]);
+    const desconto = Math.min(await descontoDe(briefingId, p.valor), p.valor - 1);
+    await muda("INSERT INTO propostas (briefing_id, plano, escopo, prazo, valor, desconto, mensal, validade, criado_em) VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP())", [briefingId, p.plano, p.escopo, p.prazo, p.valor - desconto, desconto, p.plano === "gestao" ? p.mensal : 0, p.validade]);
     return mudarSituacao(briefingId, "proposta", "agencia");
   });
 

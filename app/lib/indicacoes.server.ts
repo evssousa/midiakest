@@ -1,19 +1,33 @@
 // Indicação: cada cliente tem um endereço próprio. Quem indica ganha crédito quando a pessoa indicada paga a primeira parcela.
-// Os valores são decisão do dono, em /admin/extras. Com tudo em zero, nada aparece para o cliente.
+// Os dois valores são porcentagens do valor cheio do desenvolvimento, com um teto em reais. Decisão do dono, em /admin/extras.
+// Com as duas porcentagens em zero, nada aparece para o cliente.
 import { randomInt } from "node:crypto";
 import { lerConfig, linhas, muda, transacao } from "./db.server.ts";
 import { reais } from "./precos.ts";
 
 export interface Indicacao {
   ativo: boolean;
-  /** Para quem indica, em centavos. */
-  credito: number;
-  /** Para quem chega indicado, em centavos. A agência desconta na proposta. */
-  desconto: number;
+  /** Para quem indica, em % do valor cheio do desenvolvimento. */
+  creditoPct: number;
+  /** Para quem chega indicado, em %. Sai sozinho do valor da proposta. */
+  descontoPct: number;
+  /** Limite de cada um, em centavos. 0: sem limite. */
+  teto: number;
 }
 export async function lerIndicacao(): Promise<Indicacao> {
-  const c = { ativo: false, credito: 0, desconto: 0, ...(await lerConfig<Partial<Indicacao>>("indicacao")) };
-  return { ...c, ativo: c.ativo && (c.credito > 0 || c.desconto > 0) };
+  const c = { ativo: false, creditoPct: 0, descontoPct: 0, teto: 0, ...(await lerConfig<Partial<Indicacao>>("indicacao")) };
+  return { ...c, ativo: c.ativo && (c.creditoPct > 0 || c.descontoPct > 0) };
+}
+/** A parte de um valor, arredondada para baixo e limitada pelo teto. */
+export const parte = (valor: number, pct: number, teto: number) => Math.min(Math.floor((valor * pct) / 100), teto || Infinity);
+/** Como aparece para o cliente: porcento(10, 30000, " de desconto") dá "10% de desconto, até R$ 300". */
+export const porcento = (pct: number, teto: number, meio = "") => `${pct.toLocaleString("pt-BR")}%${meio}${teto ? `, até ${reais(teto)}` : ""}`;
+/** Desconto da proposta de um pedido que veio por indicação, sobre o valor cheio. 0 se a indicação estiver desligada. */
+export async function descontoDe(briefingId: number, cheio: number): Promise<number> {
+  const [b] = await linhas("SELECT indicado_por, cliente_id FROM briefings WHERE id = ?", [briefingId]);
+  if (!b?.indicado_por || b.indicado_por === b.cliente_id) return 0;
+  const i = await lerIndicacao();
+  return i.ativo ? parte(cheio, i.descontoPct, i.teto) : 0;
 }
 
 const ALFA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -37,10 +51,14 @@ export async function quemIndicou(codigo: string | undefined, clienteId: number 
 
 /** Chamado quando a 1ª parcela é paga. A coluna indicado_id é única: cada indicação vale uma vez. */
 export async function creditarIndicacao(briefingId: number) {
-  const { ativo, credito } = await lerIndicacao();
-  if (!ativo || !credito) return;
+  const { ativo, creditoPct, teto } = await lerIndicacao();
+  if (!ativo || !creditoPct) return;
   const [b] = await linhas("SELECT empresa, indicado_por, cliente_id FROM briefings WHERE id = ?", [briefingId]);
   if (!b?.indicado_por || b.indicado_por === b.cliente_id) return;
+  // A proposta que foi assinada, pelo valor cheio (antes do desconto do indicado).
+  const [p] = await linhas("SELECT p.valor + p.desconto AS cheio FROM contratos k JOIN propostas p ON p.id = k.proposta_id WHERE k.briefing_id = ? ORDER BY k.id DESC LIMIT 1", [briefingId]);
+  const credito = p ? parte(Number(p.cheio), creditoPct, teto) : 0;
+  if (!credito) return;
   await muda("INSERT IGNORE INTO creditos (cliente_id, valor, motivo, indicado_id, criado_em) VALUES (?,?,?,?,UTC_TIMESTAMP())", [b.indicado_por, credito, "Indicação que virou projeto", briefingId]);
 }
 

@@ -8,7 +8,7 @@ import { clientIp, sameOrigin } from "~/lib/auth.server";
 import { clienteAtual, linkConvite } from "~/lib/cliente.server";
 import { CAMPOS, errosDe, ETAPAS, limpar, resumo, visivel, type Respostas } from "~/lib/briefing";
 import { avisarBriefing } from "~/lib/email.server";
-import { lerIndicacao, quemIndicou } from "~/lib/indicacoes.server";
+import { lerIndicacao, porcento, quemIndicou } from "~/lib/indicacoes.server";
 import { limite } from "~/lib/limite.server";
 import { CAMPOS_ORIGEM, lerOrigem } from "~/lib/origem";
 import { acrescimo, calcular, reais } from "~/lib/precos";
@@ -20,7 +20,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   // Quem já tem conta não digita o contato de novo.
   const c = await clienteAtual(request).catch(() => null);
   const i = await lerIndicacao().catch(() => null);
-  return { desconto: i?.ativo ? i.desconto : 0, precos: await precosPublicos(), cliente: c && { nome: c.nome, email: c.email, whatsapp: c.whatsapp } };
+  return { desconto: i?.ativo && i.descontoPct ? porcento(i.descontoPct, i.teto, " de desconto no desenvolvimento") : "", precos: await precosPublicos(), cliente: c && { nome: c.nome, email: c.email, whatsapp: c.whatsapp } };
 }
 
 export const meta = () => seo({ title: "Briefing", path: "/briefing", description: "Conte o que você precisa em cinco etapas e receba uma proposta da Mídia Kest com valor e prazo. Não custa nada e não obriga a contratar." });
@@ -192,7 +192,7 @@ export default function BriefingPagina({ loaderData }: Route.ComponentProps) {
         <div className={precos ? "lg:sticky lg:top-10" : "lg:sticky lg:top-32"}>
         <p className="text-xl font-semibold max-lg:sr-only">Briefing</p>
         <p className="mt-3 text-nevoa max-lg:hidden [@media(max-height:46rem)]:hidden">As respostas ficam salvas neste navegador até você enviar.</p>
-        {indicado && desconto > 0 && <p className="mt-4 border-l-4 border-verde pl-4 max-lg:mt-0 max-lg:mb-4">Você veio por indicação. Se ela for confirmada, a proposta sai com {reais(desconto)} de desconto.</p>}
+        {indicado && desconto && <p className="mt-4 border-l-4 border-verde pl-4 max-lg:mt-0 max-lg:mb-4">Você veio por indicação. Se ela for confirmada, a proposta sai com {desconto}.</p>}
         <ol className="flex gap-1.5 lg:mt-8 lg:grid lg:gap-1" aria-label="Etapas">
           {passos.map((p, i) => (
             <li key={p} className="max-lg:flex-1">

@@ -17,6 +17,6 @@ Em 2026-12-19 o dono pediu todas as 16, e todas foram feitas. Ideia nova entra n
 | Relatório do mês | Pedido do cliente, "Ver o relatório do mês". Registrar o que foi feito em Sites |
 | Depoimento | Pedido concluído. Publicar em Clientes, "Depoimentos" |
 | De qual anúncio vieram | Pedidos, "De onde vêm os pedidos" |
-| Desconto por indicação | Preços, "Extras e indicação". O cliente vê o endereço dele na página inicial |
+| Desconto por indicação | Preços, "Extras e indicação": porcentagem do desenvolvimento, com teto. O desconto sai sozinho da proposta. O cliente vê o endereço dele na página inicial |
 | Confirmação em duas etapas | Conta. Exigir de todos em Equipe |
 | Aviso de mudança na chave Pix | Faixa vermelha no painel da conta principal e aviso no aparelho |

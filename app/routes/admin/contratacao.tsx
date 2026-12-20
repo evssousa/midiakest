@@ -30,7 +30,7 @@ import { avisarCliente } from "~/lib/email.server";
 import { anotar } from "~/lib/equipe.server";
 import { avisarExtraPago } from "~/lib/extras.server";
 import { dataCurta, ehData, FORMAS, hoje, maisDias } from "~/lib/financeiro";
-import { lerIndicacao, saldoDo, usarCredito } from "~/lib/indicacoes.server";
+import { lerIndicacao, porcento, saldoDo, usarCredito } from "~/lib/indicacoes.server";
 import { nomeNoPainel, urlPrototipo } from "~/lib/pedidos";
 import { lerReais, reais } from "~/lib/precos";
 import { RECURSOS } from "~/lib/recursos";
@@ -71,7 +71,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   return {
     credito,
     // null: não veio por indicação.
-    indicado: indicacao ? indicacao.desconto : null,
+    indicado: indicacao ? (indicacao.ativo && indicacao.descontoPct ? porcento(indicacao.descontoPct, indicacao.teto, " de desconto no desenvolvimento") : "") : null,
     b: { id: b.id, empresa: b.empresa, protocolo: b.protocolo, status: b.status, temConta: Boolean(b.clienteId) },
     proposta,
     contrato,
@@ -89,7 +89,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       plano,
       escopo: proposta?.escopo ?? escopoInicial(b),
       prazo: proposta?.prazo ?? "",
-      valor: proposta?.valor ?? (e ? (plano === "gestao" ? e.gestao.de : e.entrega.de) : null),
+      valor: proposta ? proposta.valor + proposta.desconto : (e ? (plano === "gestao" ? e.gestao.de : e.entrega.de) : null),
       mensal: proposta?.mensal || (e?.gestao.mensal ?? null),
       validade: maisDias(hoje(), 15),
     },
@@ -273,7 +273,7 @@ export default function TelaContratacao({ loaderData, actionData }: Route.Compon
           )}
           {loaderData.indicado !== null && !contrato && (
             <p className="mt-5 max-w-[46rem] border-l-8 border-verde bg-menta p-4">
-              Este cliente veio por indicação.{loaderData.indicado > 0 && ` Desconto prometido a ele: ${reais(loaderData.indicado)}. Tire do valor da proposta.`}
+              Este cliente veio por indicação.{loaderData.indicado && ` Ele tem ${loaderData.indicado}. Escreva o valor cheio: o desconto sai sozinho e aparece para ele na proposta.`}
             </p>
           )}
           {!contrato && propoe && <NovaProposta key={proposta?.id ?? 0} inicial={inicial} outra={Boolean(proposta)} erro={de("proposta").erro} ocupado={ocupado} />}

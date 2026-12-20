@@ -118,6 +118,8 @@ export interface Proposta {
   escopo: string;
   prazo: string;
   valor: number;
+  /** Desconto de indicação já tirado do valor. */
+  desconto: number;
   mensal: number;
   validade: string;
   status: "enviada" | "aceita" | "recusada" | "substituida";

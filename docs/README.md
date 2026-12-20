@@ -111,7 +111,6 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 
 ## Pendências suas
 
-- [ ] Definir em Preços, "Extras e indicação": quais extras vender e por quanto, e os valores do crédito e do desconto por indicação.
 - [ ] Ler as 4 respostas prontas em Chamados e mudar o que não for o jeito da agência.
 - [ ] (depois) Criar a aplicação **Mídia Kest** no Mercado Pago, colar o token e a assinatura secreta em `_segredos/midiakest-vps.env` e pagar o teste de R$ 1 (passo a passo em [ecossistema.md](ecossistema.md)).
 - [ ] Preencher `/admin/ajustes`: nome, CPF ou CNPJ, endereço e chave Pix. Ler o termo de trabalho e marcar "Liberar a assinatura".

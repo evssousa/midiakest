@@ -4,7 +4,7 @@ import { Copiar } from "~/components/Contratacao";
 import { exigirCliente } from "~/lib/cliente.server";
 import { pedidosDoCliente } from "~/lib/conversa.server";
 import { data } from "~/lib/datas";
-import { codigoDo, lerIndicacao, saldoDo } from "~/lib/indicacoes.server";
+import { codigoDo, lerIndicacao, porcento, saldoDo } from "~/lib/indicacoes.server";
 import { situacao } from "~/lib/pedidos";
 import { reais } from "~/lib/precos";
 import { absoluteUrl, TIPO_LABEL, type TipoId } from "~/lib/site";
@@ -12,9 +12,9 @@ import { sitesDoCliente } from "~/lib/sites.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const c = await exigirCliente(request);
-  const [pedidos, { ativo, credito, desconto }, saldo, sites] = await Promise.all([pedidosDoCliente(c.id), lerIndicacao(), saldoDo(c.id), sitesDoCliente(c.id)]);
+  const [pedidos, { ativo, creditoPct, descontoPct, teto }, saldo, sites] = await Promise.all([pedidosDoCliente(c.id), lerIndicacao(), saldoDo(c.id), sitesDoCliente(c.id)]);
   const noAr = Object.fromEntries(sites.map((s) => [s.briefingId, s.ligado]));
-  return { nome: c.nome.split(" ")[0], saldo, pedidos: pedidos.map((p) => ({ ...p, noAr: noAr[p.id] as boolean | undefined })), indique: ativo ? { credito, desconto, link: absoluteUrl(`/?i=${await codigoDo(c.id)}`) } : null };
+  return { nome: c.nome.split(" ")[0], saldo, pedidos: pedidos.map((p) => ({ ...p, noAr: noAr[p.id] as boolean | undefined })), indique: ativo ? { credito: creditoPct ? porcento(creditoPct, teto, " do valor do projeto dela em crédito") : "", desconto: descontoPct ? porcento(descontoPct, teto, " de desconto no projeto") : "", link: absoluteUrl(`/?i=${await codigoDo(c.id)}`) } : null };
 }
 
 export default function Inicio({ loaderData }: Route.ComponentProps) {
@@ -68,8 +68,8 @@ export default function Inicio({ loaderData }: Route.ComponentProps) {
             <>
               <p className="mt-3">
                 Mande o seu endereço para quem precisa de um site.
-                {indique.desconto > 0 && ` A pessoa ganha ${reais(indique.desconto)} de desconto no projeto.`}
-                {indique.credito > 0 && ` Você ganha ${reais(indique.credito)} de crédito quando ela pagar a primeira parcela.`}
+                {indique.desconto && ` A pessoa ganha ${indique.desconto}.`}
+                {indique.credito && ` Você ganha ${indique.credito}, quando ela pagar a primeira parcela.`}
               </p>
               <div className="mt-5">
                 <Copiar rotulo="Seu endereço de indicação" texto={indique.link} botao="Copiar endereço" />

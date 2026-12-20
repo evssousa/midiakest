@@ -23,12 +23,18 @@ export async function action({ request }: Route.ActionArgs) {
   const bom = (ok: string) => resposta({ acao, id, ok, erro: "" });
   const ruim = (erro: string) => resposta({ acao, id, ok: "", erro }, { status: 400 });
   if (acao === "indicacao") {
-    const [credito, desconto] = [lerReais(s("credito", 30)), lerReais(s("desconto", 30))];
-    if (credito === undefined || desconto === undefined) return ruim("Confira os valores. Exemplo: 100,00");
+    const pct = (k: string) => {
+      const t = s(k, 6).replace(/\s|%/g, "").replace(",", ".");
+      const n = t ? Number(t) : 0;
+      return Number.isFinite(n) && n >= 0 && n <= 50 && Math.round(n * 10) === n * 10 ? n : null;
+    };
+    const [creditoPct, descontoPct, teto] = [pct("credito"), pct("desconto"), lerReais(s("teto", 30))];
+    if (creditoPct === null || descontoPct === null) return ruim("As porcentagens vão de 0 a 50. Exemplo: 10");
+    if (teto === undefined) return ruim("Confira o teto. Exemplo: 300,00");
     const ativo = f.get("ativo") === "on";
-    if (ativo && !credito && !desconto) return ruim("Para ligar, preencha pelo menos um dos dois valores.");
-    await gravarConfig("indicacao", { ativo, credito: credito ?? 0, desconto: desconto ?? 0 });
-    await anotar(eu, ativo ? `Ligou a indicação: ${reais(credito ?? 0)} para quem indica e ${reais(desconto ?? 0)} para o indicado` : "Desligou a indicação", "/admin/extras");
+    if (ativo && !creditoPct && !descontoPct) return ruim("Para ligar, preencha pelo menos uma das duas porcentagens.");
+    await gravarConfig("indicacao", { ativo, creditoPct, descontoPct, teto: teto ?? 0 });
+    await anotar(eu, ativo ? `Ligou a indicação: ${creditoPct}% para quem indica e ${descontoPct}% para o indicado${teto ? `, até ${reais(teto)}` : ""}` : "Desligou a indicação", "/admin/extras");
     return bom(ativo ? "Indicação ligada" : "Indicação desligada");
   }
   if (acao === "apagar") {
@@ -113,11 +119,12 @@ export default function Extras({ loaderData, actionData }: Route.ComponentProps)
       <section className="mt-16 border-t-2 border-preto pt-6">
         <h2 className="t3">Indicação</h2>
         <p className="mt-2 max-w-[46rem] text-cinza">
-          Cada cliente ganha um endereço para mandar a quem ele quiser. O crédito dele nasce quando a pessoa indicada paga a primeira parcela, e o financeiro abate em uma cobrança. O desconto do indicado aparece para você na hora de fazer a proposta.
+          Cada cliente ganha um endereço para mandar a quem ele quiser. O crédito dele nasce quando a pessoa indicada paga a primeira parcela, e o financeiro abate em uma cobrança. O desconto do indicado sai sozinho da proposta. As duas porcentagens são do valor do desenvolvimento, sem a mensalidade.
         </p>
         <Form key={JSON.stringify(indicacao)} method="post" className="mt-6 grid gap-6 sm:grid-cols-2" noValidate>
-          <Campo rotulo="Crédito para quem indica" name="credito" inputMode="decimal" autoComplete="off" defaultValue={campo(indicacao.credito)} placeholder="100,00" />
-          <Campo rotulo="Desconto para o indicado" name="desconto" inputMode="decimal" autoComplete="off" defaultValue={campo(indicacao.desconto)} placeholder="50,00" />
+          <Campo rotulo="Crédito para quem indica, em %" name="credito" inputMode="decimal" autoComplete="off" defaultValue={indicacao.creditoPct ? String(indicacao.creditoPct).replace(".", ",") : ""} placeholder="10" />
+          <Campo rotulo="Desconto para o indicado, em %" name="desconto" inputMode="decimal" autoComplete="off" defaultValue={indicacao.descontoPct ? String(indicacao.descontoPct).replace(".", ",") : ""} placeholder="10" />
+          <Campo rotulo="Teto de cada um" name="teto" inputMode="decimal" autoComplete="off" defaultValue={campo(indicacao.teto)} placeholder="300,00" ajuda="Vazio: sem limite." />
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pl-1 sm:col-span-2">
             <label className="flex items-center gap-3 font-semibold">
               <input type="checkbox" name="ativo" defaultChecked={indicacao.ativo} className="h-5 w-5 accent-verde-escuro" />
