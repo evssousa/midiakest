@@ -111,7 +111,6 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 
 ## Pendências suas
 
-- [ ] Ler as 4 respostas prontas em Chamados e mudar o que não for o jeito da agência.
 - [ ] (depois) Criar a aplicação **Mídia Kest** no Mercado Pago, colar o token e a assinatura secreta em `_segredos/midiakest-vps.env` e pagar o teste de R$ 1 (passo a passo em [ecossistema.md](ecossistema.md)).
 - [ ] Preencher `/admin/ajustes`: nome, CPF ou CNPJ, endereço e chave Pix. Ler o termo de trabalho e marcar "Liberar a assinatura".
 - [ ] Confirmar com um contador se a agência pode mesmo não emitir nota fiscal, e com um advogado o termo de trabalho (regra dos 5 dias, multa e desistência).
