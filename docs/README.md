@@ -91,14 +91,14 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 | Ecossistema: sites ligados ao painel, cobrança automática e prompt no padrão dos docs ([ecossistema.md](ecossistema.md)) | ✅ 2026-12-19, com o Mercado Pago testado só em simulação |
 | Os 4 sites próprios ligados ao painel, na conta de cliente do dono, sem mensalidade ([ecossistema.md](ecossistema.md), "Sites ligados") | ✅ 2026-12-19 |
 | Equipe: funções, acessos específicos, convite e registro do que foi feito ([equipe.md](equipe.md)) | ✅ 2026-12-19 |
-| As 16 ideias de [ideias.md](ideias.md) (avisos, arquivos, protótipo com comentários, extras, relatório, duas etapas e outras) | ✅ 2026-12-19. Falta ligar os avisos em um celular de verdade |
+| As 16 ideias de [ideias.md](ideias.md) (avisos, arquivos, protótipo com comentários, extras, relatório, duas etapas e outras) | ✅ 2026-12-19. Avisos e duas etapas conferidos pelo dono no celular em 2026-12-20 |
 | Mercado Pago de verdade | 💤 o dono deixou para depois (2026-12-19); depende da aplicação criada por ele |
 | Designs de base por tipo de site | 💤 rever com 3 projetos entregues |
 | Instagram e posts patrocinados | 💤 |
 
 ## Próximos passos
 
-1. Conferir com o dono o aviso em um celular de verdade (Android e iPhone) e ajustar o que ele estranhar nas telas novas.
+1. Ajustar o que o dono estranhar nas telas novas.
 2. Quando o dono criar a aplicação no Mercado Pago: colocar as 2 variáveis no servidor e acompanhar o teste de R$ 1 ([ecossistema.md](ecossistema.md)).
 3. No primeiro projeto: colocar a linha do `revisar.js` no protótipo. Se for site cuidado, ligar ao painel, testar tirar e colocar no ar e ver se as visitas contam.
 4. Ajustes de visual e texto que o dono pedir (conferir no local e publicar no provisório).
@@ -111,9 +111,6 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 
 ## Pendências suas
 
-- [ ] Adicionar os funcionários em `/admin/equipe` e enviar o convite de cada um.
-- [ ] Entrar no painel pelo celular, abrir Conta e tocar em "Ligar avisos". Pedir o mesmo para a equipe.
-- [ ] Ligar a confirmação em duas etapas em Conta e guardar os códigos de emergência. Depois, se quiser, exigir da equipe em Equipe.
 - [ ] Definir em Preços, "Extras e indicação": quais extras vender e por quanto, e os valores do crédito e do desconto por indicação.
 - [ ] Ler as 4 respostas prontas em Chamados e mudar o que não for o jeito da agência.
 - [ ] (depois) Criar a aplicação **Mídia Kest** no Mercado Pago, colar o token e a assinatura secreta em `_segredos/midiakest-vps.env` e pagar o teste de R$ 1 (passo a passo em [ecossistema.md](ecossistema.md)).
