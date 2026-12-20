@@ -8,11 +8,13 @@ import { codigoDo, lerIndicacao, saldoDo } from "~/lib/indicacoes.server";
 import { situacao } from "~/lib/pedidos";
 import { reais } from "~/lib/precos";
 import { absoluteUrl, TIPO_LABEL, type TipoId } from "~/lib/site";
+import { sitesDoCliente } from "~/lib/sites.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const c = await exigirCliente(request);
-  const [pedidos, { ativo, credito, desconto }, saldo] = await Promise.all([pedidosDoCliente(c.id), lerIndicacao(), saldoDo(c.id)]);
-  return { nome: c.nome.split(" ")[0], pedidos, saldo, indique: ativo ? { credito, desconto, link: absoluteUrl(`/?i=${await codigoDo(c.id)}`) } : null };
+  const [pedidos, { ativo, credito, desconto }, saldo, sites] = await Promise.all([pedidosDoCliente(c.id), lerIndicacao(), saldoDo(c.id), sitesDoCliente(c.id)]);
+  const noAr = Object.fromEntries(sites.map((s) => [s.briefingId, s.ligado]));
+  return { nome: c.nome.split(" ")[0], saldo, pedidos: pedidos.map((p) => ({ ...p, noAr: noAr[p.id] as boolean | undefined })), indique: ativo ? { credito, desconto, link: absoluteUrl(`/?i=${await codigoDo(c.id)}`) } : null };
 }
 
 export default function Inicio({ loaderData }: Route.ComponentProps) {
@@ -34,21 +36,24 @@ export default function Inicio({ loaderData }: Route.ComponentProps) {
           {ordem.map((p) => {
             const s = situacao(p.status);
             const vez = s.vez === "cliente";
+            // Projeto concluído com site ligado ao painel: o que importa é se o site está no ar.
+            const site = p.status === "concluido" && p.noAr !== undefined;
             return (
               <li key={p.id}>
                 <Link to={`/cliente/pedido/${p.protocolo}`} className={`group grid gap-x-10 gap-y-4 p-[clamp(1.5rem,3vw,2.5rem)] md:grid-cols-[1fr_1.2fr] md:items-center ${vez ? "bg-verde" : "bg-menta"}`}>
                   <span>
                     <span className="t3 block font-medium break-words group-hover:underline">{p.empresa}</span>
                     <span className="mt-1.5 block">
-                      {TIPO_LABEL[p.tipo as TipoId] ?? "Projeto a definir"}, pedido em {data(p.criadoEm)}
+                      {TIPO_LABEL[p.tipo as TipoId] ?? "Projeto a definir"}{p.existente ? ", no painel desde " : ", pedido em "}
+                      {data(p.criadoEm)}
                     </span>
                   </span>
                   <span>
                     <span className="flex flex-wrap items-center gap-3 text-xl font-semibold">
-                      {s.l}
+                      {site ? (p.noAr ? "Site no ar" : "Site fora do ar") : s.l}
                       {p.novas > 0 && <span className="bg-preto px-2.5 text-[0.95rem] leading-7 text-white">{p.novas === 1 ? "1 recado novo" : `${p.novas} recados novos`}</span>}
                     </span>
-                    <span className="mt-1 block">{s.txt}</span>
+                    <span className="mt-1 block">{site ? (p.noAr ? "Abra para ver o relatório do mês e falar com a gente." : "Abra para ver o motivo.") : s.txt}</span>
                   </span>
                 </Link>
               </li>

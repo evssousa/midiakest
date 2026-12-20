@@ -55,3 +55,5 @@
 | 2026-12-19 | Depoimento só aparece com autorização do cliente e publicação da agência, e sai quando ele mudar de ideia | LGPD, e nenhum depoimento inventado |
 | 2026-12-19 | O relatório conta aberturas de página, sem identificar ninguém | Não exige aviso de cookies no site do cliente |
 | 2026-12-19 | Mudança da chave Pix por um funcionário mostra um alerta que só a conta principal dispensa | É o ponto por onde o dinheiro poderia ser desviado |
+| 2026-12-19 | Site que já existia entra por "Adicionar um site que já existe" (Sites), como pedido Concluído marcado com `existente` na origem | Animeprofile, Respawnou, Vibecoin e CriaSite são nossos e nunca passaram por briefing. Ficam fora de "De onde vêm os pedidos", para não falsear o resultado dos anúncios |
+| 2026-12-19 | Os 4 sites próprios ficam na conta de cliente do dono, sem mensalidade, com os repositórios em `evssousa` | Sem mensalidade, nenhum sai do ar sozinho. O painel reconhece a chave, não o repositório |

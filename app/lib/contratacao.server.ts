@@ -5,7 +5,7 @@ import { CONTRATACAO_VAZIA, montarContrato, pendenciasContrato, type Contratacao
 import { mudarSituacao } from "./conversa.server.ts";
 import { iso, linhas, muda, transacao } from "./db.server.ts";
 import { creditarIndicacao, devolverCredito } from "./indicacoes.server.ts";
-import { hoje, maisDias, mesesACobrar, MULTA, multaDe, nomeMes, parcelas, type Cobranca } from "./financeiro.ts";
+import { hoje, maisDias, mesesACobrar, MULTA, multaDe, nomeMes, parcelas, proximoMes, type Cobranca } from "./financeiro.ts";
 import type { SituacaoId } from "./pedidos.ts";
 
 // ───────────── Ajustes da agência ─────────────
@@ -251,8 +251,7 @@ export async function gravarAssinatura(briefingId: number, a: Omit<Assinatura, "
 export async function iniciarMensalidade(briefingId: number): Promise<Omit<Assinatura, "ativa"> | null> {
   const [contrato, p, atual] = await Promise.all([contratoDe(briefingId), propostaAtual(briefingId), assinaturaDe(briefingId)]);
   if (!contrato || atual || p?.plano !== "gestao" || !p.mensal) return null;
-  const [ano, mes, dia] = hoje().split("-").map(Number);
-  const a = { valor: p.mensal, dia: Math.min(28, dia), inicio: mes === 12 ? `${ano + 1}-01` : `${ano}-${String(mes + 1).padStart(2, "0")}` };
+  const a = { valor: p.mensal, dia: Math.min(28, Number(hoje().slice(8))), inicio: proximoMes() };
   await gravarAssinatura(briefingId, a);
   return a;
 }

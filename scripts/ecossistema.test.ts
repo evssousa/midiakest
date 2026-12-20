@@ -12,8 +12,9 @@ import { db, linhas, muda } from "../app/lib/db.server.ts";
 import { hoje, maisDias } from "../app/lib/financeiro.ts";
 import { assinaturaValida, conferirPagamentos, linkMercadoPago, problemasDePagamento, processarOrder, resolverProblema } from "../app/lib/mercadopago.server.ts";
 import { rotina } from "../app/lib/rotina.server.ts";
-import { apagarSite, criarSite, deveFicarNoAr, estadoPorChave, eventosDosSites, mudarModo, pedidosSemSite, registrarMudancas, siteDoPedido, trocarChave } from "../app/lib/sites.server.ts";
-import { apagarBriefing, criarBriefing } from "../app/lib/store.server.ts";
+import { origens } from "../app/lib/origens.server.ts";
+import { adicionarExistente, apagarSite, criarSite, deveFicarNoAr, estadoPorChave, eventosDosSites, mudarModo, pedidosSemSite, registrarMudancas, siteDoPedido, sitesDoCliente, trocarChave } from "../app/lib/sites.server.ts";
+import { apagarBriefing, criarBriefing, pegarBriefing } from "../app/lib/store.server.ts";
 import { dbConfigFromEnv, migrate } from "../db/migrate.mjs";
 import { painelMidiaKest } from "../modelos/painel-midiakest/painel-midiakest.mjs";
 
@@ -273,6 +274,27 @@ test("projeto concluído liga a mensalidade da proposta uma vez", comBanco, asyn
   const primeira = `${a.inicio}-${String(a.dia).padStart(2, "0")}`;
   assert.ok(primeira >= maisDias(hoje(), 25) && primeira <= maisDias(hoje(), 31), primeira);
   assert.equal(await iniciarMensalidade(b.id), null);
+});
+
+test("site que já existia entra na conta do cliente, com ou sem mensalidade", comBanco, async () => {
+  const { cli } = await pedido();
+  const total = async () => (await origens(0)).reduce((n, o) => n + o.pedidos, 0);
+  const antes = await total();
+  const s = (await adicionarExistente({ clienteId: cli.id, nome: "Antigo", endereco: "https://antigo.test/", tipo: "portal", mensal: null }))!;
+  assert.deepEqual([(await pegarBriefing(s.briefingId))!.status, (await cobrancasDoPedido(s.briefingId)).length], ["concluido", 0]);
+  assert.deepEqual((await sitesDoCliente(cli.id)).map((x) => [x.nome, x.ligado]), [["Antigo", true]]);
+  assert.equal(await total(), antes); // não é um pedido que veio de anúncio
+  await mudarModo(s.id, "desligado", "");
+  assert.deepEqual(await estadoPorChave(s.chave), { ligado: false });
+  await mudarModo(s.id, "auto", "");
+  assert.deepEqual(await estadoPorChave(s.chave), { ligado: true });
+
+  const pago = (await adicionarExistente({ clienteId: cli.id, nome: "Com mensalidade", endereco: "", tipo: "", mensal: { valor: 9_900, dia: 10 } }))!;
+  const [a] = await linhas("SELECT valor, dia, inicio FROM assinaturas WHERE briefing_id = ?", [pago.briefingId]);
+  assert.deepEqual([a.valor, a.dia], [9_900, 10]);
+  assert.ok(a.inicio > hoje().slice(0, 7));
+  assert.equal(await adicionarExistente({ clienteId: 999_999_999, nome: "X", endereco: "", tipo: "", mensal: null }), null);
+  await Promise.all([s.id, pago.id].map(apagarSite));
 });
 
 test("apagar o pedido não apaga o site, e a migração pode rodar duas vezes", comBanco, async () => {

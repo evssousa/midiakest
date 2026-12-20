@@ -64,7 +64,7 @@ export function Andamento({ status }: { status: string }) {
   );
 }
 
-export function Historico({ eventos, criadoEm, nome = (s) => situacao(s).l }: { eventos: Evento[]; criadoEm: string; nome?: (status: string) => string }) {
+export function Historico({ eventos, criadoEm, briefing = true, nome = (s) => situacao(s).l }: { eventos: Evento[]; criadoEm: string; briefing?: boolean; nome?: (status: string) => string }) {
   return (
     <ol className="grid gap-5 border-l-4 border-verde pl-5">
       {eventos.map((e) => (
@@ -76,12 +76,14 @@ export function Historico({ eventos, criadoEm, nome = (s) => situacao(s).l }: { 
           {e.texto && <p className="mt-1 break-words whitespace-pre-line">{e.texto}</p>}
         </li>
       ))}
-      <li>
-        <p className="font-semibold">Briefing enviado</p>
-        <time dateTime={criadoEm} className="text-[0.95rem] text-cinza">
-          {dataHora(criadoEm)}
-        </time>
-      </li>
+      {briefing && (
+        <li>
+          <p className="font-semibold">Briefing enviado</p>
+          <time dateTime={criadoEm} className="text-[0.95rem] text-cinza">
+            {dataHora(criadoEm)}
+          </time>
+        </li>
+      )}
     </ol>
   );
 }

@@ -1,4 +1,4 @@
-// De onde vieram os pedidos e os que viraram contrato. A origem é gravada no briefing (lib/origem.ts).
+// De onde vieram os pedidos e os que viraram contrato. Site que já existia antes do painel não é pedido e fica de fora. A origem é gravada no briefing (lib/origem.ts).
 import { linhas } from "./db.server.ts";
 
 export interface Origem {
@@ -34,7 +34,7 @@ export function agrupar(l: { origem: Record<string, unknown>; fechou: boolean; r
 export async function origens(dias: number): Promise<Origem[]> {
   const l = await linhas(
     `SELECT b.origem, EXISTS (SELECT 1 FROM contratos k WHERE k.briefing_id = b.id) AS fechou, (SELECT COALESCE(SUM(valor + multa), 0) FROM cobrancas c WHERE c.briefing_id = b.id AND c.status = 'paga') AS recebido
-     FROM briefings b ${dias ? "WHERE b.criado_em > UTC_TIMESTAMP() - INTERVAL ? DAY" : ""}`,
+     FROM briefings b WHERE JSON_VALUE(COALESCE(b.origem, '{}'), '$.existente') IS NULL ${dias ? "AND b.criado_em > UTC_TIMESTAMP() - INTERVAL ? DAY" : ""}`,
     dias ? [dias] : [],
   );
   return agrupar(l.map((b) => ({ origem: b.origem ? JSON.parse(b.origem) : {}, fechou: Boolean(b.fechou), recebido: Number(b.recebido) })));

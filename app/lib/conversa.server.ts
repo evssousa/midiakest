@@ -28,10 +28,10 @@ export async function eventosDe(briefingId: number): Promise<Evento[]> {
 
 export async function pedidosDoCliente(clienteId: number) {
   const l = await linhas(
-    "SELECT b.id, b.protocolo, b.empresa, b.tipo, b.status, b.criado_em, (SELECT COUNT(*) FROM mensagens m WHERE m.briefing_id = b.id AND m.autor = 'agencia' AND m.lida = 0) AS novas FROM briefings b WHERE b.cliente_id = ? ORDER BY b.id DESC",
+    "SELECT b.id, b.protocolo, b.empresa, b.tipo, b.status, b.criado_em, JSON_VALUE(COALESCE(b.origem, '{}'), '$.existente') IS NOT NULL AS existente, (SELECT COUNT(*) FROM mensagens m WHERE m.briefing_id = b.id AND m.autor = 'agencia' AND m.lida = 0) AS novas FROM briefings b WHERE b.cliente_id = ? ORDER BY b.id DESC",
     [clienteId],
   );
-  return l.map((b) => ({ id: b.id as number, protocolo: b.protocolo as string, empresa: b.empresa as string, tipo: b.tipo as string, status: b.status as string, novas: Number(b.novas), criadoEm: iso(b.criado_em) }));
+  return l.map((b) => ({ id: b.id as number, protocolo: b.protocolo as string, empresa: b.empresa as string, tipo: b.tipo as string, status: b.status as string, novas: Number(b.novas), existente: Boolean(b.existente), criadoEm: iso(b.criado_em) }));
 }
 
 /** Id do pedido, só se for deste cliente. Toda tela e ação do cliente passa por aqui. */

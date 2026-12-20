@@ -5,17 +5,19 @@ import type { Route } from "./+types/sites";
 import { Copiar } from "~/components/Contratacao";
 import { Aviso, Campo } from "~/components/Painel";
 import { conferir, exigir, sameOrigin } from "~/lib/auth.server";
+import { listarClientes } from "~/lib/cliente.server";
 import { anotar } from "~/lib/equipe.server";
 import { dataHora } from "~/lib/datas";
 import { urlPrototipo } from "~/lib/pedidos";
-import { absoluteUrl } from "~/lib/site";
-import { apagarSite, criarSite, eventosDosSites, listarSites, mudarEndereco, mudarModo, pedidosSemSite, registrarMudancas, trocarChave, type Site } from "~/lib/sites.server";
+import { lerReais, TIPOS } from "~/lib/precos";
+import { absoluteUrl, TIPO_LABEL } from "~/lib/site";
+import { adicionarExistente, apagarSite, criarSite, eventosDosSites, listarSites, mudarEndereco, mudarModo, pedidosSemSite, registrarMudancas, trocarChave, type Site } from "~/lib/sites.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { acessos } = await exigir(request, "sites");
   await registrarMudancas();
-  const [sites, eventos, livres] = await Promise.all([listarSites(), eventosDosSites(), pedidosSemSite()]);
-  return { sites, eventos, livres, apaga: acessos.includes("apagar") };
+  const [sites, eventos, livres, clientes] = await Promise.all([listarSites(), eventosDosSites(), pedidosSemSite(), acessos.includes("clientes") ? listarClientes() : []]);
+  return { sites, eventos, livres, clientes: clientes.map(({ id, nome, email }) => ({ id, nome, email })), cobra: acessos.includes("financeiro"), apaga: acessos.includes("apagar") };
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -26,7 +28,7 @@ export async function action({ request }: Route.ActionArgs) {
   const acao = s("acao", 20);
   const id = Number(f.get("id")) || 0;
   const bom = (ok: string, variaveis = "") => resposta({ id, ok, erro: "", variaveis });
-  const ruim = (erro: string) => resposta({ id, ok: "", erro, variaveis: "" }, { status: 400 });
+  const ruim = (erro: string, onde = id) => resposta({ id: onde, ok: "", erro, variaveis: "" }, { status: 400 });
   const env = (chave: string) => `MIDIAKEST_URL=${absoluteUrl("/").replace(/\/$/, "")} MIDIAKEST_CHAVE=${chave}`;
   const endereco = s("endereco", 300);
   const url = endereco ? urlPrototipo(endereco) : "";
@@ -41,6 +43,22 @@ export async function action({ request }: Route.ActionArgs) {
     const r = await criarSite({ briefingId, nome: nome.slice(0, 160), endereco: url });
     if (r) await anotar(eu, `Ligou o site ${nome} ao painel`, "/admin/sites");
     return r ? bom(`${nome} está no painel. Falta colocar as variáveis abaixo no servidor do site.`, env(r.chave)) : ruim("Este pedido já tem um site ligado.");
+  }
+  if (acao === "existente") {
+    conferir(eu, "clientes");
+    const nome = s("nome", 160);
+    const tipo = s("tipo", 30);
+    const dia = Number(s("dia", 2));
+    const valor = eu.acessos.includes("financeiro") && s("mensal", 30) ? lerReais(s("mensal", 30)) : null;
+    if (!Number(f.get("cliente"))) return ruim("Escolha o cliente.", -1);
+    if (!nome || !url) return ruim("Escreva o nome e o endereço do site.", -1);
+    if ((await listarSites()).some((x) => x.endereco === url)) return ruim("Este endereço já está no painel.", -1);
+    if (valor === undefined) return ruim("Confira o valor da mensalidade. Exemplo: 120,00", -1);
+    if (valor && (!Number.isInteger(dia) || dia < 1 || dia > 28)) return ruim("O dia do vencimento vai de 1 a 28.", -1);
+    const r = await adicionarExistente({ clienteId: Number(f.get("cliente")), nome, endereco: url, tipo: (TIPOS as string[]).includes(tipo) ? tipo : "", mensal: valor ? { valor, dia } : null });
+    if (!r) return ruim("Esta conta de cliente não existe mais.", -1);
+    await anotar(eu, `Adicionou o site ${nome}, que já existia`, "/admin/sites");
+    return resposta({ id: -1, ok: `${nome} já aparece na conta do cliente. Falta colocar as variáveis abaixo no servidor do site.`, erro: "", variaveis: env(r.chave) });
   }
   const site = (await listarSites()).find((x) => x.id === id);
   if (!site) throw resposta(null, { status: 404 });
@@ -80,7 +98,7 @@ function explicacao(s: Site) {
 }
 
 export default function Sites({ loaderData, actionData }: Route.ComponentProps) {
-  const { sites, eventos, livres, apaga } = loaderData;
+  const { sites, eventos, livres, clientes, cobra, apaga } = loaderData;
   const ocupado = useNavigation().state !== "idle";
   const pedido = useSearchParams()[0].get("pedido") ?? "";
   const { revalidate } = useRevalidator();
@@ -220,6 +238,46 @@ export default function Sites({ loaderData, actionData }: Route.ComponentProps) 
         </Form>
         <div className="mt-6">{retorno(0)}</div>
       </section>
+
+      {clientes.length > 0 && (
+        <section className="mt-14 max-w-[46rem]">
+          <h2 className="t3">Adicionar um site que já existe</h2>
+          <p className="mt-2 text-cinza">Para um site feito antes do painel. Ele aparece na conta do cliente como concluído, sem briefing, proposta nem termo.</p>
+          <Form key={sites.length} method="post" className="mt-6 grid gap-6 sm:grid-cols-2" noValidate>
+            <label>
+              <span className="mb-2 block font-semibold">Cliente</span>
+              <select name="cliente" defaultValue="" className="entrada">
+                <option value="">Escolha a conta</option>
+                {clientes.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.nome} ({c.email})
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span className="mb-2 block font-semibold">Tipo</span>
+              <select name="tipo" defaultValue="institucional" className="entrada">
+                {TIPOS.filter((t) => t !== "suporte").map((t) => (
+                  <option key={t} value={t}>
+                    {TIPO_LABEL[t]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Campo rotulo="Nome do site" name="nome" maxLength={160} />
+            <Campo rotulo="Endereço" name="endereco" type="url" placeholder="https://" maxLength={300} />
+            {cobra && <Campo rotulo="Mensalidade (opcional)" name="mensal" inputMode="decimal" autoComplete="off" placeholder="120,00" ajuda="Vazio: sem cobrança, e o site nunca sai do ar sozinho." />}
+            {cobra && <Campo rotulo="Dia do vencimento" name="dia" type="number" min={1} max={28} defaultValue={10} ajuda="A primeira vence no mês que vem." />}
+            <div className="pl-1 sm:col-span-2">
+              <button name="acao" value="existente" className="btn btn-preto" disabled={ocupado}>
+                Adicionar site
+              </button>
+            </div>
+          </Form>
+          <div className="mt-6">{retorno(-1)}</div>
+        </section>
+      )}
     </>
   );
 }

@@ -46,7 +46,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     depoimento: b.status === "concluido" ? { nome: depoimento?.nome ?? b.nome, negocio: depoimento?.negocio ?? b.empresa, feito: depoimento } : null,
     contratoLiberado: ajustes.liberado,
     cobrancas: cobrancas.filter((c) => c.status !== "cancelada"),
-    protocolo: b.protocolo, empresa: b.empresa, status: b.status, tipo: b.tipo, plano: b.plano, prototipo: b.prototipo, estimativa: b.estimativa, criadoEm: b.criadoEm, grupos: resumo(b.respostas), eventos, mensagens,
+    protocolo: b.protocolo, empresa: b.empresa, status: b.status, tipo: b.tipo, plano: b.plano, prototipo: b.prototipo, estimativa: b.estimativa, existente: Boolean(b.origem.existente), criadoEm: b.criadoEm, grupos: resumo(b.respostas), eventos, mensagens,
   };
 }
 
@@ -324,9 +324,9 @@ export default function Pedido({ loaderData, actionData }: Route.ComponentProps)
           <p className="mt-8 text-nevoa">
             {p.empresa}, protocolo {p.protocolo}
           </p>
-          <h1 className="t2 mt-2 max-w-[18ch] break-words">{s.l}</h1>
-          <p className="lide mt-4 mb-10 text-nevoa">{s.txt}</p>
-          <Andamento status={p.status} />
+          <h1 className="t2 mt-2 max-w-[18ch] break-words">{p.existente && p.site && p.status === "concluido" ? (p.site.ligado ? "Site no ar" : "Site fora do ar") : s.l}</h1>
+          <p className="lide mt-4 mb-10 text-nevoa">{p.existente && p.status === "concluido" ? "Este site já está com a gente. Se precisar de algo, escreva nos recados ou abra um chamado em Ajuda." : s.txt}</p>
+          {!p.existente && <Andamento status={p.status} />}
         </div>
       </section>
       <div className="caixa grid gap-14 py-14 lg:grid-cols-[1.6fr_1fr]">
@@ -342,7 +342,7 @@ export default function Pedido({ loaderData, actionData }: Route.ComponentProps)
               )}
             </section>
           )}
-          {p.depoimento && <Depoer d={p.depoimento} erro={erro("depoimento")} />}
+          {p.depoimento && !p.existente && <Depoer d={p.depoimento} erro={erro("depoimento")} />}
           {decidir && <TelaProposta key={p.proposta!.id} p={p.proposta!} vencida={p.vencida} erro={erro("aceitar", "mudar")} />}
           {p.status === "assinatura" && !p.assinado && (
             <section className={`p-[clamp(1.5rem,3vw,2.5rem)] ${p.contratoLiberado ? "bg-verde" : "bg-menta"}`}>
@@ -373,8 +373,9 @@ export default function Pedido({ loaderData, actionData }: Route.ComponentProps)
           {(p.extras.length > 0 || p.pedidos.length > 0) && <Extras extras={p.extras} pedidos={p.pedidos} codigo={p.codigo} erro={erro("extra")} />}
           <section>
             <h2 className="t3 mb-5">Recados</h2>
-            <Conversa anexos mensagens={p.mensagens} eu="cliente" outro="Mídia Kest" vazio="Nenhum recado ainda. Use este espaço para tirar dúvidas sobre o pedido." />
+            <Conversa anexos mensagens={p.mensagens} eu="cliente" outro="Mídia Kest" vazio={`Nenhum recado ainda. Use este espaço para tirar dúvidas sobre o ${p.existente ? "site" : "pedido"}.`} />
           </section>
+          {p.depoimento && p.existente && <Depoer d={p.depoimento} erro={erro("depoimento")} />}
         </div>
         <aside className="grid min-w-0 content-start gap-12">
           {p.site?.ligado && (
@@ -392,7 +393,7 @@ export default function Pedido({ loaderData, actionData }: Route.ComponentProps)
           )}
           <section>
             <h2 className="t3 mb-5">Histórico</h2>
-            <Historico eventos={p.eventos} criadoEm={p.criadoEm} />
+            <Historico eventos={p.eventos} criadoEm={p.criadoEm} briefing={!p.existente} />
           </section>
           {p.proposta?.status === "aceita" && (
             <section className="grid justify-items-start gap-3 border-t-2 border-preto pt-5">
@@ -415,7 +416,7 @@ export default function Pedido({ loaderData, actionData }: Route.ComponentProps)
               <PainelEstimativa e={p.estimativa} tipo={p.tipo} plano={p.plano} detalhes nota="Valor da simulação no dia do envio. O valor final é o da proposta." />
             </div>
           )}
-          <details className="border-t-2 border-preto pt-4">
+          {!p.existente && <details className="border-t-2 border-preto pt-4">
             <summary className="font-semibold">Ver as respostas do briefing</summary>
             {p.grupos.map((g) => (
               <dl key={g.id} className="mt-5 grid gap-3">
@@ -427,7 +428,7 @@ export default function Pedido({ loaderData, actionData }: Route.ComponentProps)
                 ))}
               </dl>
             ))}
-          </details>
+          </details>}
         </aside>
       </div>
     </>

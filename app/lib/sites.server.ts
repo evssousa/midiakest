@@ -1,8 +1,11 @@
 // Sites de clientes ligados ao painel. Cada site pergunta ao painel se pode ficar no ar (docs/ecossistema.md).
 import { createHash, randomBytes } from "node:crypto";
-import { iso, linhas, muda } from "./db.server.ts";
+import { gravarAssinatura } from "./contratacao.server.ts";
+import { mudarSituacao } from "./conversa.server.ts";
+import { iso, linhas, muda, transacao } from "./db.server.ts";
 import { avisarAgencia, avisarCliente } from "./email.server.ts";
-import { DIAS_TOLERANCIA, HORAS_VOLTA, hoje, maisDias } from "./financeiro.ts";
+import { DIAS_TOLERANCIA, HORAS_VOLTA, hoje, maisDias, proximoMes } from "./financeiro.ts";
+import { criarBriefing } from "./store.server.ts";
 
 export type Modo = "auto" | "ligado" | "desligado";
 export interface Site {
@@ -45,6 +48,7 @@ async function buscar(filtro: string, v: (string | number)[]): Promise<Linha[]> 
 }
 const publico = ({ registrado: _r, email: _e, clienteId: _c, falhas: _f, ...s }: Linha): Site => s;
 export const listarSites = async () => (await buscar("1 = 1", [])).map(publico);
+export const sitesDoCliente = async (clienteId: number) => (await buscar("b.cliente_id = ?", [clienteId])).map(publico);
 export const siteDoPedido = async (briefingId: number): Promise<Site | undefined> => (await buscar("s.briefing_id = ?", [briefingId])).map(publico)[0];
 
 /** Pedidos de site cuidado que ainda não têm site ligado ao painel. */
@@ -73,6 +77,20 @@ export async function criarSite(s: { briefingId: number | null; nome: string; en
   await registrar(r.insertId, "agencia", "Site ligado ao painel.");
   return { id: r.insertId, chave };
 }
+/**
+ * Site que já existia antes do painel: entra na conta do cliente como Concluído, sem briefing, proposta nem termo.
+ * Sem `mensal`, não há cobrança e ele só sai do ar se a agência tirar. null: o cliente não existe.
+ */
+export const adicionarExistente = (s: { clienteId: number; nome: string; endereco: string; tipo: string; mensal: { valor: number; dia: number } | null }) =>
+  transacao(async () => {
+    const [c] = await linhas("SELECT nome, email, whatsapp FROM clientes WHERE id = ?", [s.clienteId]);
+    if (!c) return null;
+    const b = await criarBriefing({ nome: c.nome, empresa: s.nome, whatsapp: c.whatsapp, email: c.email, tipo: s.tipo, plano: "gestao" }, { existente: "sim" }, null, s.clienteId);
+    await mudarSituacao(b.id, "concluido", "agencia", "Site que já existia, adicionado ao painel.");
+    if (s.mensal) await gravarAssinatura(b.id, { ...s.mensal, inicio: proximoMes() });
+    const site = (await criarSite({ briefingId: b.id, nome: s.nome, endereco: s.endereco }))!;
+    return { ...site, briefingId: b.id, protocolo: b.protocolo };
+  });
 /** A chave anterior para de valer na hora. */
 export async function trocarChave(id: number): Promise<string | null> {
   const chave = novaChave();

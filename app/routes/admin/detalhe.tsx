@@ -47,8 +47,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const oculto = [...(contato ? [] : CONTATO), ...(dinheiro ? [] : DINHEIRO)];
   const [eventos, mensagens, proposta, contrato, registro, site, equipe, extras, marcacoes, depoimento, respostasProntas] = await Promise.all([eventosDe(b.id), lerMensagens({ briefing: b.id }, "agencia", pode("recados")), propostaAtual(b.id), contratoDe(b.id), temRegistroFinanceiro(b.id), siteDoPedido(b.id), colegas(), extrasDoPedido(b.id), marcacoesDo(b.id), depoimentoDo(b.id), pode("recados") ? respostasPara(b) : []]);
   // Sem simulação gravada (estava desligada no envio), mostra a conta com a tabela de hoje.
-  const hoje = b.estimativa ? null : calcular(limpar(b.respostas), await pegarPrecos());
-  const contratacao = contrato ? "Termo assinado." : proposta ? { enviada: "Proposta enviada, esperando a resposta.", aceita: "Proposta aceita. Falta assinar o termo.", recusada: "O cliente pediu mudanças na proposta.", substituida: "" }[proposta.status] : "Nenhuma proposta enviada.";
+  const hoje = b.estimativa || b.origem.existente ? null : calcular(limpar(b.respostas), await pegarPrecos());
+  const contratacao = b.origem.existente ? "Este site já existia antes do painel. Não tem proposta nem termo." : contrato ? "Termo assinado." : proposta ? { enviada: "Proposta enviada, esperando a resposta.", aceita: "Proposta aceita. Falta assinar o termo.", recusada: "O cliente pediu mudanças na proposta.", substituida: "" }[proposta.status] : "Nenhuma proposta enviada.";
   // Só vai para o navegador o que a pessoa pode ver.
   const { id, protocolo, status, nome, empresa, tipo, plano, origem, prototipo, notas, criadoEm, responsavel, prazo } = b;
   const cuidado = ehCuidado(proposta?.plano ?? b.plano);
@@ -63,7 +63,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     b: { id, protocolo, status, nome, empresa, tipo, plano, origem, prototipo, notas, criadoEm, responsavel, prazo, email: contato ? b.email : "", temConta: Boolean(b.clienteId) },
     respostas: resumo(b.respostas).map((g) => ({ ...g, itens: g.itens.filter((i) => !oculto.includes(i.id)) })).filter((g) => g.itens.length),
     eventos, mensagens, contratacao, registro, temProposta: Boolean(proposta), estimativa: dinheiro ? (b.estimativa ?? hoje) : null, deHoje: !b.estimativa,
-    prompt: pode("desenvolver") ? montarPrompt(b.respostas) : "", email: emailLigado(),
+    prompt: pode("desenvolver") && !b.origem.existente ? montarPrompt(b.respostas) : "", email: emailLigado(),
   };
 }
 
@@ -172,7 +172,7 @@ export default function Detalhe({ loaderData, actionData }: Route.ComponentProps
   const { b, site, cuidado, equipe, hoje, extras, comentarios, depoimento, indicado, conferencia, respostasProntas, eventos, mensagens, contratacao, registro, temProposta, estimativa, deHoje, prompt, email, respostas, acessos, meuNome } = loaderData;
   const pode = (a: Acesso) => acessos.includes(a);
   const ocupado = useNavigation().state !== "idle";
-  const origem = Object.entries(b.origem).filter(([, v]) => v);
+  const origem = Object.entries(b.origem).filter(([k, v]) => v && k !== "existente");
   const de = (acao: string) => (!ocupado && actionData?.acao === acao ? { erro: actionData.erro, ok: actionData.ok } : {});
   const s = situacao(b.status);
   const atrasado = s.vez === "agencia" && b.prazo !== "" && b.prazo < hoje;
@@ -414,7 +414,7 @@ export default function Detalhe({ loaderData, actionData }: Route.ComponentProps
 
           <section className="border-t-2 border-preto pt-5">
             <h2 className="t3 mb-5">Histórico</h2>
-            <Historico nome={nomeNoPainel} eventos={eventos} criadoEm={b.criadoEm} />
+            <Historico nome={nomeNoPainel} eventos={eventos} criadoEm={b.criadoEm} briefing={!b.origem.existente} />
           </section>
 
           <Form method="post" className="grid gap-5 border-t-2 border-preto pt-5">

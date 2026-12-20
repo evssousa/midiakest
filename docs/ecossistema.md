@@ -35,6 +35,9 @@ site do cliente ── a cada 1 minuto: "posso ficar no ar?" + chave ──▶ p
 - O painel calcula a resposta na hora (`deveFicarNoAr` em `app/lib/sites.server.ts`): a escolha da agência vale mais; no automático, decide a
   mensalidade. Quem avisou "Já paguei" (Pix manual) não sai do ar enquanto a agência confere; se não entrou, use **Não recebi** no Financeiro.
 - Tela: `/admin/sites`. Cada site tem **uma chave**. O banco guarda só o código dela (SHA-256); ela aparece uma vez, ao criar ou trocar.
+- **Site que já existia antes do painel:** em Sites, "Adicionar um site que já existe". Escolha a conta do cliente, o nome, o endereço e, se houver, a
+  mensalidade. Entra como Concluído, sem briefing nem termo. Sem mensalidade, nunca sai do ar sozinho. Precisa do acesso Contas dos clientes.
+- O painel reconhece a chave, não o repositório: o código pode ficar em qualquer conta do GitHub e em qualquer servidor.
 - O visitante vê "Site indisponível no momento", sem falar em pagamento: cobrança não pode expor o cliente. O motivo aparece só para ele, em `/cliente`.
 - Código 503: o Google entende como temporário.
 
@@ -48,6 +51,17 @@ site do cliente ── a cada 1 minuto: "posso ficar no ar?" + chave ──▶ p
 
 Limite: quem tem acesso ao código do site pode retirar o arquivo. Por isso vale para **site cuidado**, que fica no nosso servidor. No **site
 entregue**, os arquivos são do cliente e já foram pagos: o painel não controla.
+
+### Sites ligados
+
+| Site | Repositório | Liberado com o site fora do ar | Mensalidade |
+|---|---|---|---|
+| CriaSite | evssousa/criasite | nada | não |
+| Vibecoin | evssousa/vibecoin | nada | não |
+| Respawnou | evssousa/respawnou | `/api/patrocinado/mp` | não |
+| Animeprofile | evssousa/animeprofile | `/api/public/payments/` | não |
+
+Ficam na conta de cliente do dono. As chaves estão só nas variáveis de cada app no Coolify.
 
 ## Mercado Pago
 
