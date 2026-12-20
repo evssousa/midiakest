@@ -89,6 +89,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 | Publicação definitiva (domínio próprio) | ⏳ depende do domínio |
 | Tudo dentro do site (área do cliente, pagamento, assistente) | Etapa 1 ✅ 2026-12-18 (simulação desligada até ter preços). Etapa 2 ✅ 2026-12-18 (conta, acompanhamento, protótipo, recados, chamados). Etapa 3 ✅ 2026-12-18 (proposta, contrato, parcelas, mensalidades; assinatura desligada até o contrato ficar pronto). Etapa 4 ✅ 2026-12-18 (assistente, atendimento sem conta, WhatsApp da agência retirado). IA ligada e testada com perguntas reais em 2026-12-19. |
 | Ecossistema: sites ligados ao painel, cobrança automática e prompt no padrão dos docs ([ecossistema.md](ecossistema.md)) | ✅ 2026-12-19, com o Mercado Pago testado só em simulação |
+| Os 4 sites próprios ligados ao painel, na conta de cliente do dono, sem mensalidade ([ecossistema.md](ecossistema.md), "Sites ligados") | ✅ 2026-12-19 |
 | Equipe: funções, acessos específicos, convite e registro do que foi feito ([equipe.md](equipe.md)) | ✅ 2026-12-19 |
 | As 16 ideias de [ideias.md](ideias.md) (avisos, arquivos, protótipo com comentários, extras, relatório, duas etapas e outras) | ✅ 2026-12-19. Falta ligar os avisos em um celular de verdade |
 | Mercado Pago de verdade | 💤 o dono deixou para depois (2026-12-19); depende da aplicação criada por ele |

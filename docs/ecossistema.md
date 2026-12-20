@@ -105,7 +105,7 @@ Pedido do dono, para decidir depois. **Recomendação: não criar telas prontas 
 | Item | Status |
 |---|---|
 | Prompt no padrão dos nossos sites e pasta `modelos/` | ✅ 2026-12-19 |
-| Ligar e desligar sites pelo painel e pela mensalidade | ✅ 2026-12-19 (testado com um site de teste; nenhum cliente ligado ainda) |
+| Ligar e desligar sites pelo painel e pela mensalidade | ✅ 2026-12-19 . Ligados: criasite, vibecoin, respawnou e animeprofile. No criasite, testado em produção: saiu do ar em 2 s e voltou em 1 min |
 | Mercado Pago | 🔄 programado e testado com um servidor simulado; falta a aplicação do dono e o teste real de R$ 1 |
 | Lembretes por e-mail | 🔄 prontos; dependem do e-mail da agência |
 | Designs de base | ❓ rever com 3 projetos entregues |
