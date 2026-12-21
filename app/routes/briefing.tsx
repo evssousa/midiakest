@@ -291,7 +291,7 @@ export default function BriefingPagina({ loaderData }: Route.ComponentProps) {
           <h1 ref={titulo} tabIndex={-1} className="t2 outline-none">
             {!revisao ? etapa.titulo : estimativa ? `O orçamento ${ALVO[String(limpo.tipo)] ?? "do seu site"}` : "Confira antes de enviar"}
           </h1>
-          <p className="lide mt-4 text-cinza">{!revisao ? etapa.intro : estimativa ? "Quer colocar ou tirar alguma coisa? Altere o briefing e o valor é calculado de novo. Nada foi enviado ainda." : "Se algo mudou, volte na etapa e corrija. Nada foi enviado ainda."}</p>
+          <p className="lide mt-4 text-cinza">{!revisao ? etapa.intro : estimativa ? "Quer colocar ou tirar alguma coisa, ou trocar o formato? Altere o briefing e o valor é calculado de novo. Nada foi enviado ainda." : "Se algo mudou, volte na etapa e corrija. Nada foi enviado ainda."}</p>
 
           {!revisao && (
             <div className="mt-10 grid gap-8">
@@ -318,7 +318,7 @@ export default function BriefingPagina({ loaderData }: Route.ComponentProps) {
               <div className="mt-4">{botaoAlterar}</div>
               {comValor && orcamento?.ok && (
                 <div className="escuro mt-6 p-6 sm:p-8">
-                  <PainelEstimativa e={estimativa} tipo={limpo.tipo} detalhes explicar grande titulo="Duas formas de contratar" />
+                  <PainelEstimativa e={estimativa} tipo={limpo.tipo} plano={limpo.plano} detalhes explicar grande titulo={limpo.plano === "entrega" || limpo.plano === "gestao" ? "Valor total" : "Duas formas de contratar"} />
                 </div>
               )}
               {comValor && orcamento && !orcamento.ok && (

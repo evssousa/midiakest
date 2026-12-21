@@ -24,7 +24,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
   (a mesma lista alimenta formulário, validação, painel e e-mail).
 - `/briefing` grava em `briefings` e devolve um protocolo. Precisa do banco: sem ele, só as páginas públicas abrem.
 - Recursos que o cliente pode pedir: `app/lib/recursos.ts`. O código (`v`) é gravado nos pedidos e nos preços: não mudar.
-- O cliente só vê o preço **no fim do briefing**: tela "Calculando o orçamento...", valor total dos dois formatos e "Alterar o briefing", que recalcula.
+- O cliente só vê o preço **no fim do briefing**: tela "Calculando o orçamento...", valor total do formato escolhido (os dois, para quem marcou que não sabe) e "Alterar o briefing", que recalcula.
   A conta roda no servidor (`app/routes/orcamento.ts` + `app/lib/precos.ts`, tabela de `/admin/precos`, `configuracoes`); a tabela nunca vai para o navegador.
   Desligado ou sem preços, o briefing termina na revisão, sem valor. `/simular` é a prévia, só para a agência.
 - **Desativar** em `/admin/precos`: `desativados` (`precos.ts`) e `foraDoSite` (`store.server.ts`) tiram o item do que é oferecido e aceito, com o orçamento ligado ou não. Textos corridos (descrição do site, rodapé) não mudam sozinhos.

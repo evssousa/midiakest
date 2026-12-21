@@ -73,3 +73,4 @@
 | 2026-12-21 | A simulação do briefing mostra sempre os dois formatos, mesmo com um já escolhido | Pedido do dono: o cliente compara antes de decidir |
 | 2026-12-21 | O pedido (cliente e painel) também mostra os dois formatos. A simulação detalha cada parcela, quando ela é paga, a mensalidade e "Como esse valor é calculado" | Pedido do dono: deixar claro como o valor e as parcelas são formados |
 | 2026-12-21 | O cliente não vê preço durante o briefing. No fim, a tela "Calculando o orçamento" mostra a soma exata (acabou a faixa e a "folga" em Preços) e ele pode alterar as respostas e recalcular antes de enviar. O cálculo saiu do navegador | Pedido do dono (muda a decisão do mesmo dia, de simulação ao lado do briefing). No servidor, a tabela não aparece no código da página |
+| 2026-12-21 | O orçamento e o pedido mostram só o formato escolhido no briefing. Quem não escolheu vê os dois | Pedido do dono (muda a decisão do mesmo dia, de mostrar sempre os dois) |
