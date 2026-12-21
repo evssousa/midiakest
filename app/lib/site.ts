@@ -18,7 +18,7 @@ export const absoluteUrl = (path: string) => `${SITE.url}${path.startsWith("/") 
 // ───────────── Serviços ─────────────
 
 export type PreviewKind = "landing" | "institucional" | "loja" | "sistema" | "portal";
-export type TipoId = PreviewKind | "suporte";
+export type TipoId = PreviewKind;
 
 export const TIPO_LABEL: Record<TipoId, string> = {
   landing: "Landing page",
@@ -26,7 +26,6 @@ export const TIPO_LABEL: Record<TipoId, string> = {
   loja: "Loja virtual",
   sistema: "Sistema web",
   portal: "Blog ou portal",
-  suporte: "Suporte e manutenção",
 };
 
 export interface Servico {
@@ -131,19 +130,6 @@ export const SERVICOS: Servico[] = [
       { q: "Vocês já fizeram portais?", a: "Sim. Anime Profile, Respawnou e Vibecoin estão no nosso portfólio e no ar." },
     ],
   },
-  {
-    slug: "suporte-e-manutencao",
-    tipo: "suporte",
-    resumo: "Para quem já tem site e quer alguém cuidando: hospedagem, cópias de segurança, correções e ajustes.",
-    titulo: "Suporte para o seu site não virar problema seu",
-    intro: "Site parado no tempo fica lento, desatualizado e vulnerável. A gente assume os cuidados técnicos e você tem com quem falar quando precisar.",
-    inclui: ["Hospedagem em nosso servidor", "Cópias de segurança e certificado de segurança", "Correções e atualizações técnicas", "Ajustes de texto, imagem e contato"],
-    para: ["Sites feitos por quem não atende mais", "Empresas sem equipe técnica", "Quem precisa mudar de hospedagem"],
-    perguntas: [
-      { q: "Vocês assumem um site feito por outra pessoa?", a: "Depende de como ele foi feito. Primeiro a gente olha e diz com franqueza se vale manter ou refazer." },
-      { q: "O que eu preciso ter em mãos?", a: "O endereço do site e os acessos da hospedagem e do domínio. Não envie senhas no briefing: combinamos um jeito seguro depois." },
-    ],
-  },
 ];
 
 export const servicoPorSlug = (slug: string) => SERVICOS.find((s) => s.slug === slug);
@@ -211,7 +197,7 @@ export const DUVIDAS = [
   { q: "Se eu escolher a mensalidade, o domínio é meu?", a: "Sim. O domínio é registrado no seu nome, nos dois formatos. Ele é o endereço do seu negócio e deve continuar com você." },
   { q: "Posso começar com a mensalidade e depois levar o site?", a: "Conte isso no briefing. As condições para levar o site para outra hospedagem vão escritas na proposta, antes de você fechar." },
   { q: "Como funciona o pagamento?", a: "O valor do desenvolvimento é dividido em duas partes iguais: 50% para começar e 50% quando você aprova o protótipo. No site cuidado, a mensalidade começa depois que o site está no ar. Você acompanha e paga tudo pela sua área no site." },
-  { q: "Já tenho um site. Vocês melhoram ou refazem?", a: "As duas coisas. Informe o endereço no briefing e a gente avalia qual caminho compensa." },
+  { q: "Já tenho um site. Vocês cuidam dele?", a: "A gente cuida só dos sites que desenvolve. Se o seu foi feito por outra pessoa, podemos criar um novo para o lugar dele. Informe o endereço atual no briefing." },
 ];
 
 // ───────────── Portfólio ─────────────

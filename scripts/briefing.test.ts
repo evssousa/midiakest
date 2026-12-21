@@ -13,7 +13,9 @@ test("aponta cada campo obrigatório vazio", () =>
 
 test("pergunta que só existe em um tipo só é exigida nele", () => {
   assert.ok(errosDe(CAMPOS, limpar({ ...completo, tipo: "sistema" })).rotina);
-  assert.ok(errosDe(CAMPOS, limpar({ ...completo, tipo: "suporte" })).problema);
+  assert.equal(errosDe(CAMPOS, limpar(completo)).rotina, undefined);
+  // Não cuidamos de site feito por outra pessoa: o tipo antigo não é aceito.
+  assert.ok(errosDe(CAMPOS, limpar({ ...completo, tipo: "suporte" })).tipo);
 });
 
 test("limpar descarta campo desconhecido, opção inválida e resposta de outro tipo", () => {

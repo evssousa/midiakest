@@ -36,7 +36,7 @@ export interface Pronta {
 /** Como usar o site e a área do cliente. Só descreve o que já funciona. */
 export const USO: Pronta[] = [
   { q: "Como peço uma proposta?", a: "Preencha o briefing. São cinco etapas com perguntas simples sobre o seu negócio, sem custo e sem compromisso. A proposta chega na sua área do cliente, com valor e prazo por escrito.", link: "/briefing", termos: "orcamento contratar comecar proposta criar pedido novo" },
-  { q: "O que vocês fazem?", a: "Landing pages, sites institucionais, lojas virtuais, sistemas web, blogs e portais. Também cuidamos de sites que já existem, com suporte e manutenção.", link: "/servicos", termos: "servicos tipos trabalham oferecem desenvolvem agencia" },
+  { q: "O que vocês fazem?", a: "Landing pages, sites institucionais, lojas virtuais, sistemas web, blogs e portais. Cuidamos só dos sites que nós desenvolvemos.", link: "/servicos", termos: "servicos tipos trabalham oferecem desenvolvem agencia" },
   { q: "Qual é a diferença entre site entregue e site cuidado?", a: "No site entregue, você paga um valor único, em duas parcelas, recebe os arquivos e cuida da hospedagem. No site cuidado, você paga uma entrada, em duas parcelas, e uma mensalidade: o site fica no nosso servidor, com suporte e cópias de segurança incluídos.", link: "/planos", termos: "formatos planos mensalidade hospedagem comparar escolher melhor" },
   { q: "Como acompanho o meu pedido?", a: "Entre na área do cliente. Cada pedido mostra em que etapa está, o que já passou e o que depende de você agora. Eu não consigo ver os pedidos daqui.", link: "/cliente", termos: "andamento situacao status etapa cade ver projeto pronto" },
   { q: "Como crio a minha conta?", a: "A conta é criada no fim do briefing, quando você escolhe uma senha. O link para criar a conta vale por 7 dias. Se ele venceu, fale com uma pessoa da agência para receber outro.", termos: "cadastro cadastrar acesso convite link venceu expirou" },
@@ -62,13 +62,13 @@ export const USO: Pronta[] = [
 ];
 
 const SIMULAR: Pronta = { q: "Dá para saber o preço agora?", a: "Dá para ter uma ideia. A simulação mostra uma faixa de valor na hora, conforme o tipo de site e o que você quer nele. O valor final vem na proposta.", link: "/simular", termos: "valor simular simulacao estimativa faixa" };
-const LINK_DUVIDA: Record<string, string> = { "Quanto custa um site?": "/briefing", "Como funciona o pagamento?": "/planos", "Já tenho um site. Vocês melhoram ou refazem?": "/briefing" };
+const LINK_DUVIDA: Record<string, string> = { "Quanto custa um site?": "/briefing", "Como funciona o pagamento?": "/planos", "Já tenho um site. Vocês cuidam dele?": "/briefing" };
 const TERMOS_DUVIDA: Record<string, string> = {
   "Quanto custa um site?": "valor investimento",
   "Em quanto tempo fica pronto?": "prazo demora dias entrega",
   "Se eu escolher a mensalidade, o domínio é meu?": "endereco registro nome proprio dono",
   "Como funciona o pagamento?": "parcelas entrada dividir metade",
-  "Já tenho um site. Vocês melhoram ou refazem?": "reformar atual antigo redesenho atualizar existente",
+  "Já tenho um site. Vocês cuidam dele?": "manutencao assumir feito outra pessoa reformar refazer melhorar atual antigo redesenho atualizar existente",
 };
 
 /** Regras escritas pelo dono em /admin/assistente: blocos separados por linha em branco, com a pergunta na primeira linha. */

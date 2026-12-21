@@ -4,7 +4,7 @@ import { BotaoAjuda } from "~/components/Assistente";
 import { Link } from "~/components/Elo";
 import { Inclina, Titulo } from "~/components/Movimento";
 import { Preview } from "~/components/Preview";
-import { CardProjeto, Duvidas, Fecho, Lista, Marca } from "~/components/ui";
+import { CardProjeto, Duvidas, Fecho, Lista } from "~/components/ui";
 import { seo } from "~/lib/seo";
 import { absoluteUrl, PROJETOS, servicoPorSlug, SITE, TIPO_LABEL } from "~/lib/site";
 
@@ -54,7 +54,7 @@ export default function ServicoPagina({ loaderData }: Route.ComponentProps) {
               <BotaoAjuda />
             </div>
           </div>
-          {s.tipo === "suporte" ? <Marca className="w-full max-w-[26rem] justify-self-center bg-preto p-12" entra /> : <Inclina><Preview kind={s.tipo} /></Inclina>}
+          <Inclina><Preview kind={s.tipo} /></Inclina>
         </div>
       </section>
 

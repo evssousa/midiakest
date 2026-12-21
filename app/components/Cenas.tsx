@@ -159,7 +159,7 @@ export function Servicos() {
         ))}
       </ul>
       <div ref={cartao} className="segue" data-on={ativo !== null || undefined} aria-hidden="true">
-        <div>{tipo === "suporte" ? <Marca className="w-full bg-preto p-14" /> : <Preview kind={tipo} />}</div>
+        <div><Preview kind={tipo} /></div>
       </div>
     </section>
   );

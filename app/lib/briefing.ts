@@ -38,7 +38,6 @@ export interface Etapa {
 }
 
 const eh = (...t: string[]) => (r: Respostas) => t.includes(String(r.tipo));
-const naoSuporte = (r: Respostas) => r.tipo !== "suporte";
 const op = (...l: string[]) => l.map((x) => ({ v: x, l: x }));
 
 export const ETAPAS: Etapa[] = [
@@ -56,7 +55,6 @@ export const ETAPAS: Etapa[] = [
           { v: "loja", l: TIPO_LABEL.loja, d: "Venda de produtos com pagamento" },
           { v: "sistema", l: TIPO_LABEL.sistema, d: "Ferramenta para a sua rotina" },
           { v: "portal", l: TIPO_LABEL.portal, d: "Publicação de notícias e artigos" },
-          { v: "suporte", l: TIPO_LABEL.suporte, d: "Cuidar de um site que já existe" },
           { v: "outro", l: "Ainda não sei", d: "Quero ajuda para decidir" },
         ],
       },
@@ -89,11 +87,10 @@ export const ETAPAS: Etapa[] = [
       { id: "produtos", tipo: "escolha", label: "Quantos produtos terá a loja?", quando: eh("loja"), opcoes: op(...FAIXAS_PRODUTOS) },
       { id: "rotina", tipo: "area", label: "Como você faz esse trabalho hoje?", quando: eh("sistema"), obrigatorio: true, max: 3000, placeholder: "Ex.: anoto os agendamentos no caderno e confirmo um por um no WhatsApp" },
       { id: "usuarios", tipo: "texto", label: "Quem vai usar o sistema?", quando: eh("sistema"), max: 300, placeholder: "Ex.: eu, 3 atendentes e os clientes" },
-      { id: "problema", tipo: "area", label: "O que precisa de cuidado no site atual?", quando: eh("suporte"), obrigatorio: true, max: 2000, placeholder: "Ex.: está lento e quem fez não atende mais" },
-      { id: "recursos", tipo: "multi", label: "Recursos", quando: naoSuporte, opcoes: RECURSOS },
-      { id: "marca", tipo: "escolha", label: "Como está a sua marca?", quando: naoSuporte, opcoes: op("Tenho logo e cores definidas", "Tenho só o logo", "Ainda não tenho") },
-      { id: "material", tipo: "escolha", label: "E os textos e as fotos?", quando: naoSuporte, opcoes: op("Estão prontos", "Tenho uma parte", "Preciso de ajuda") },
-      { id: "referencias", tipo: "area", label: "Sites de que você gosta", quando: naoSuporte, max: 1500, placeholder: "Cole até 3 endereços e diga o que gostou em cada um" },
+      { id: "recursos", tipo: "multi", label: "Recursos", opcoes: RECURSOS },
+      { id: "marca", tipo: "escolha", label: "Como está a sua marca?", opcoes: op("Tenho logo e cores definidas", "Tenho só o logo", "Ainda não tenho") },
+      { id: "material", tipo: "escolha", label: "E os textos e as fotos?", opcoes: op("Estão prontos", "Tenho uma parte", "Preciso de ajuda") },
+      { id: "referencias", tipo: "area", label: "Sites de que você gosta", max: 1500, placeholder: "Cole até 3 endereços e diga o que gostou em cada um" },
       { id: "arquivos", tipo: "texto", label: "Link com logo, fotos ou documentos", max: 500, placeholder: "Google Drive, Dropbox ou WeTransfer", ajuda: "Confira se o link está liberado para quem o receber. Não envie senhas." },
     ],
   },

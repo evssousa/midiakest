@@ -258,7 +258,7 @@ export default function Sites({ loaderData, actionData }: Route.ComponentProps) 
             <label>
               <span className="mb-2 block font-semibold">Tipo</span>
               <select name="tipo" defaultValue="institucional" className="entrada">
-                {TIPOS.filter((t) => t !== "suporte").map((t) => (
+                {TIPOS.map((t) => (
                   <option key={t} value={t}>
                     {TIPO_LABEL[t]}
                   </option>

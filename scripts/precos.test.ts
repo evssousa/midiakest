@@ -40,7 +40,6 @@ test("recurso sem preço ou complexo vira 'a partir de' e nunca some calado", ()
 
 test("recurso que não existe no tipo não entra na conta", () => {
   assert.deepEqual(limpar({ tipo: "landing", recursos: ["frete", "whatsapp"] }).recursos, ["whatsapp"]);
-  assert.equal(limpar({ tipo: "suporte", recursos: ["whatsapp"] }).recursos, undefined);
 });
 
 test("tabela estragada volta ao padrão seguro", () => {
@@ -81,7 +80,7 @@ test("prompt leva o projeto e deixa os dados de contato de fora", () => {
   assert.deepEqual([pastaDoProjeto("Açaí & Cia. / ../x"), pastaDoProjeto("***")], ["acai-cia-x", "site-do-cliente"]);
 });
 test("prompt funciona em todos os tipos", () => {
-  for (const tipo of ["landing", "institucional", "loja", "sistema", "portal", "suporte", "outro"]) {
+  for (const tipo of ["landing", "institucional", "loja", "sistema", "portal", "outro"]) {
     const p = montarPrompt({ tipo });
     assert.ok(!/undefined|\n{3}/.test(p), tipo);
   }
