@@ -108,10 +108,11 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 7. Depois de 04/01, quando a Yone Jalecos voltar do recesso, conferir se a captura ainda é igual ao site no ar.
 8. Search Console e Pixel da Meta (exige aviso de cookies: copiar `app/analytics` do animeprofile e rever `/privacidade`).
 9. Instagram: perfil, artes e textos dos posts patrocinados.
+10. Colocar o site no GitHub como portfólio (pedido do dono em 21/12): conferir antes que nenhum segredo ou dado de cliente vai junto. Não depende do domínio.
 
 ## Pendências suas
 
-- [ ] (depois) Criar a aplicação **Mídia Kest** no Mercado Pago, colar o token e a assinatura secreta em `_segredos/midiakest-vps.env` e pagar o teste de R$ 1 (passo a passo em [ecossistema.md](ecossistema.md)).
+- [ ] (no plano de 21/12) Criar a aplicação **Mídia Kest** no Mercado Pago, colar o token e a assinatura secreta em `_segredos/midiakest-vps.env` e pagar o teste de R$ 1 (passo a passo em [ecossistema.md](ecossistema.md)).
 - [ ] Preencher `/admin/ajustes`: nome, CPF ou CNPJ, endereço e chave Pix. Ler o termo de trabalho e marcar "Liberar a assinatura".
 - [ ] Confirmar com um contador se a agência pode mesmo não emitir nota fiscal, e com um advogado o termo de trabalho (regra dos 5 dias, multa e desistência).
 - [ ] Ler em `/admin/assistente` o que o assistente responde e corrigir o que não estiver certo.
