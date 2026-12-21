@@ -1,7 +1,6 @@
 // Os dois formatos de contratação, com o desenho de como o pagamento acontece ao longo do tempo.
 import { Link } from "~/components/Elo";
 import { PLANOS } from "~/lib/site";
-import { useSimulador } from "./Casca";
 import { Lista } from "./ui";
 
 function Pagamento({ mensal }: { mensal: boolean }) {
@@ -29,9 +28,7 @@ function Pagamento({ mensal }: { mensal: boolean }) {
 }
 
 export function Formatos() {
-  const simulador = useSimulador();
   return (
-    <>
     <div className="mt-12 grid gap-6 lg:grid-cols-2">
       {PLANOS.map((p, k) => (
         <article key={p.id} className={`grid content-start gap-7 p-[clamp(1.5rem,4vw,3rem)] ${k ? "escuro" : "claro border-2 border-preto"}`}>
@@ -51,14 +48,5 @@ export function Formatos() {
         </article>
       ))}
     </div>
-    {simulador && (
-      <p className="lide mt-8">
-        Quer uma ideia do valor agora?{" "}
-        <Link to="/simular" className="ligacao">
-          Simule o preço do seu site
-        </Link>
-      </p>
-    )}
-    </>
   );
 }

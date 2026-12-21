@@ -182,7 +182,7 @@ async function responder(conversa: string, pergunta: string): Promise<Fala> {
     const [n] = await linhas("SELECT COUNT(*) AS n FROM assistente_mensagens WHERE fonte = 'ia' AND criado_em > UTC_TIMESTAMP() - INTERVAL 1 DAY");
     if (Number(n.n) < IA_POR_DIA) {
       const base = textoAjuda(regras, simulador, fora);
-      const paginas = Object.keys(PAGINAS).filter((p) => (simulador || p !== "/simular") && !SERVICOS.some((s) => fora.includes(s.tipo) && p === `/servicos/${s.slug}`));
+      const paginas = Object.keys(PAGINAS).filter((p) => !SERVICOS.some((s) => fora.includes(s.tipo) && p === `/servicos/${s.slug}`));
       const r = await perguntarIA(base, paginas, await falas(conversa, 8), pergunta);
       if (r && !r.sabe) return { autor: "robo", texto: NAO_SEI, fonte: "nenhuma" };
       if (r?.resposta && r.resposta.length <= 1200) {

@@ -68,8 +68,8 @@ test("as regras do dono valem mais, e a simulação só aparece ligada", () => {
   assert.match(buscar("quanto custa um site", prontas(regras))!.a, /R\$ 900/);
   assert.equal(prontas(regras).filter((p) => p.q === "Vocês emitem nota fiscal?").length, 1);
   assert.ok(!textoAjuda(regras).includes("Não emitimos") && textoAjuda().includes("Não emitimos"));
-  assert.ok(!textoAjuda().includes("simulação mostra"));
-  assert.equal(buscar("dá para simular o preço?", prontas("", true))!.link, "/simular");
+  assert.ok(!textoAjuda().includes("aparece uma faixa de valor"));
+  assert.equal(buscar("dá para simular o preço?", prontas("", true))!.link, "/briefing");
   for (const p of prontas("", true)) if (p.link) assert.ok(PAGINAS[p.link], p.link);
 });
 
@@ -170,7 +170,7 @@ test("com IA: usa a resposta boa, descarta a inventada e respeita o botão de de
   globalThis.fetch = falsa([{ sabe: true, resposta: "Sim, a gente faz.", link: "/simular" }, { sabe: true, resposta: "Custa R$ 10.", link: "nenhum" }, { sabe: false, resposta: "", link: "nenhum" }], p);
   const a = await perguntar(req(), "vocês fazem cardápio? meu zap é 85988887777");
   assert.ok("fala" in a);
-  // A simulação está desligada: o link para ela é recusado.
+  // A simulação só existe dentro do briefing: o link para a prévia é recusado.
   assert.deepEqual(a.fala, { autor: "robo", texto: "Sim, a gente faz.", fonte: "ia", link: undefined });
   assert.ok(!JSON.stringify(p[0].corpo).includes("85988887777"));
   const b = await perguntar(req(a.cookie), "quanto custa um site?");

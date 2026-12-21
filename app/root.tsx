@@ -7,10 +7,10 @@ import { AjudaFlutuante } from "./components/Assistente";
 import { Cabecalho, Rodape } from "./components/Casca";
 import { ligarIma, ligarRolagemSuave } from "./lib/movimento";
 import { guardarOrigem } from "./lib/origem";
-import { foraDoSite, precosPublicos } from "./lib/store.server";
+import { foraDoSite } from "./lib/store.server";
 
-/** O menu só oferece a simulação quando ela está ligada no painel, e só os serviços que não foram desativados. */
-export const loader = async () => ({ simulador: Boolean(await precosPublicos()), tiposFora: (await foraDoSite()).tipos });
+/** As listas de serviços só mostram os que não foram desativados em Preços. */
+export const loader = async () => ({ tiposFora: (await foraDoSite()).tipos });
 
 export const links: Route.LinksFunction = () => [
   { rel: "preload", as: "font", type: "font/woff2", href: fonte, crossOrigin: "anonymous" },

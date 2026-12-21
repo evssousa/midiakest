@@ -1,4 +1,4 @@
-// Simulação de preço. Só existe para o público quando está ligada no painel; a agência pode ver antes de ligar.
+// Prévia da simulação, só para a agência. O cliente vê o valor enquanto preenche o briefing; quem abre este endereço vai para lá.
 import { useEffect, useMemo, useState } from "react";
 import { redirect, useSearchParams } from "react-router";
 import type { Route } from "./+types/simular";
@@ -10,16 +10,14 @@ import { CAMPOS, limpar, visivel, type Respostas } from "~/lib/briefing";
 import { acrescimo, calcular, desativados, estimativaCurta, faixa, reais, temPreco } from "~/lib/precos";
 import { comRascunho, guardarRascunho } from "~/lib/rascunho";
 import { seo } from "~/lib/seo";
-import { pegarPrecos, precosPublicos } from "~/lib/store.server";
+import { pegarPrecos } from "~/lib/store.server";
 
 export const meta = () => seo({ title: "Simular preço", path: "/simular", description: "Escolha o tipo de site e o que ele precisa ter e veja na hora uma faixa de preço, com valor único ou mensalidade." });
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const publicos = await precosPublicos();
-  if (publicos) return { precos: publicos, previa: false };
   if ((await quemE(request))?.acessos.includes("precos")) {
     const precos = await pegarPrecos();
-    if (temPreco(precos)) return { precos, previa: true };
+    if (temPreco(precos)) return { precos };
     throw redirect("/admin/precos");
   }
   throw redirect("/briefing");
@@ -29,7 +27,7 @@ const PERGUNTAS = ["tipo", "paginas", "produtos", "recursos"].map((id) => CAMPOS
 const TITULO: Record<string, string> = { tipo: "O que você quer fazer?", paginas: "Quais páginas?", produtos: "Quantos produtos?", recursos: "O que ele precisa ter?" };
 
 export default function Simular({ loaderData }: Route.ComponentProps) {
-  const { precos, previa } = loaderData;
+  const { precos } = loaderData;
   const fora = useMemo(() => desativados(precos), [precos]);
   const [params] = useSearchParams();
   const [r, setR] = useState<Respostas>(() => limpar({ tipo: params.get("tipo") }, fora));
@@ -49,15 +47,12 @@ export default function Simular({ loaderData }: Route.ComponentProps) {
     <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(24rem,32rem)]">
       <div className="min-w-0">
         <div className="px-5 py-12 lg:py-16 lg:pr-16 lg:pl-[max(var(--lado),calc((100vw-84rem)/2))]">
-          {previa && (
-            <p className="mb-8 border-l-8 border-verde bg-menta p-4">
-              Prévia: só você está vendo. Para abrir ao público, ligue a simulação em{" "}
-              <Link to="/admin/precos" className="ligacao">
-                Preços
-              </Link>
-              .
-            </p>
-          )}
+          <p className="mb-8 border-l-8 border-verde bg-menta p-4">
+            Prévia: só a agência abre esta página. O cliente vê {precos.ativo ? "estes valores" : "estes valores, quando a simulação for ligada,"} enquanto preenche o briefing.{" "}
+            <Link to="/admin/precos" className="ligacao">
+              Voltar para Preços
+            </Link>
+          </p>
           <h1 className="t2 max-w-[14ch]">Quanto custa o seu site?</h1>
           <p className="lide mt-5 text-cinza">Marque o que você quer e o valor aparece na hora. Depois é só levar as escolhas para o briefing.</p>
           <div className="mt-12 grid gap-12">

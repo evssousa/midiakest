@@ -133,11 +133,11 @@ export default function TelaPrecos({ loaderData, actionData }: Route.ComponentPr
           Extras e indicação
         </Link>
       </div>
-      <p className="lide mt-4 text-cinza">Estes valores alimentam a simulação do site. {p.ativo ? "Ela está ligada e qualquer pessoa pode ver." : "Ela está desligada: só você vê."}</p>
+      <p className="lide mt-4 text-cinza">Estes valores alimentam a simulação do briefing. {p.ativo ? "Ela está ligada: quem preenche o briefing vê o valor." : "Ela está desligada: só você vê."}</p>
       {loaderData.pronta && (
         <p className="mt-3">
           <Link to="/simular" className="ligacao">
-            {p.ativo ? "Abrir a simulação" : "Ver a prévia da simulação"}
+            Ver a prévia da simulação
           </Link>
         </p>
       )}
@@ -205,7 +205,7 @@ export default function TelaPrecos({ loaderData, actionData }: Route.ComponentPr
         <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-x-8 gap-y-3 border-t-2 border-preto bg-white py-4 pl-1">
           <label className="flex items-center gap-3 font-semibold">
             <input type="checkbox" name="ativo" defaultChecked={p.ativo} className="h-5 w-5 accent-verde-escuro" />
-            Mostrar a simulação no site
+            Mostrar a simulação no briefing
           </label>
           <button className="btn btn-preto" disabled={ocupado}>
             Salvar preços

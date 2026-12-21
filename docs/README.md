@@ -24,7 +24,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
   (a mesma lista alimenta formulário, validação, painel e e-mail).
 - `/briefing` grava em `briefings` e devolve um protocolo. Precisa do banco: sem ele, só as páginas públicas abrem.
 - Recursos que o cliente pode pedir: `app/lib/recursos.ts`. O código (`v`) é gravado nos pedidos e nos preços: não mudar.
-- `/simular` e o briefing mostram o valor calculado em `app/lib/precos.ts` com a tabela de `/admin/precos` (tabela
+- O briefing mostra (e a prévia `/simular`, só para a agência, também) o valor calculado em `app/lib/precos.ts` com a tabela de `/admin/precos` (tabela
   `configuracoes`, migration 002). Desligada ou sem preços, o site não mostra nada; quem está logado no painel vê a prévia.
 - **Desativar** em `/admin/precos`: `desativados` (`precos.ts`) e `foraDoSite` (`store.server.ts`) tiram o item do que é oferecido e aceito, com a simulação ligada ou não. Textos corridos (descrição do site, rodapé) não mudam sozinhos.
 - O valor é refeito no servidor no envio e fica gravado no pedido (`briefings.estimativa`).
@@ -121,5 +121,5 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 - [ ] Ver a nova versão e dizer o que mudar no visual e nos textos.
 - [ ] Comprar o domínio (`midiakest.com.br` é provisório; disponibilidade não conferida).
 - [ ] Marcar "Desativar" em `/admin/precos` no que não será feito agora.
-- [ ] Rever em `/admin/precos` os valores iniciais (tipos, recursos e faixas da loja, preenchidos em 21/12), ver a prévia e ligar a simulação (até lá o site diz que o valor vai na proposta).
+- [ ] Rever em `/admin/precos` os valores iniciais (tipos, recursos e faixas da loja, preenchidos em 21/12), conferir na prévia (a simulação está ligada no briefing desde 21/12).
 - [ ] Criar o e-mail da agência (o do site é **de exemplo** e não funciona).

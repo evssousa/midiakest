@@ -14,18 +14,14 @@ const MENU = [
   { to: "/contato", l: "Contato" },
 ];
 
-/** Verdadeiro quando a simulação de preço está ligada no painel. */
-export const useSimulador = () => useRouteLoaderData<typeof raiz>("root")?.simulador ?? false;
 /** Os serviços oferecidos agora, sem os desativados em Preços. */
 export const useServicos = () => {
   const fora = useRouteLoaderData<typeof raiz>("root")?.tiposFora ?? [];
   return SERVICOS.filter((s) => !fora.includes(s.tipo));
 };
 const AREA = { to: "/cliente", l: "Área do cliente" };
-const SIMULAR = { to: "/simular", l: "Simular preço" };
 
 export function Cabecalho() {
-  const simulador = useSimulador();
   const { pathname } = useLocation();
   const [aberto, setAberto] = useState(false);
   useEffect(() => setAberto(false), [pathname]);
@@ -56,7 +52,7 @@ export function Cabecalho() {
     return () => removeEventListener("scroll", rola);
   }, [pathname]);
 
-  const links = [...MENU.slice(0, 3), ...(simulador ? [SIMULAR] : []), MENU[3], AREA].map((m) => (
+  const links = [...MENU.slice(0, 3), MENU[3], AREA].map((m) => (
     <NavLink
       key={m.to}
       to={m.to}
@@ -102,7 +98,6 @@ export function Cabecalho() {
 export function Rodape() {
   const { ref } = useCena<HTMLDivElement>("chega");
   const servicos = useServicos();
-  const simulador = useSimulador();
   return (
     <footer className="escuro border-t border-grafite">
       <div className="caixa grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.2fr]">
@@ -125,7 +120,7 @@ export function Rodape() {
         <nav aria-label="Agência">
           <h2 className="text-lg">Agência</h2>
           <ul className="mt-4 grid gap-1 text-nevoa">
-            {[...MENU.slice(1), ...(simulador ? [SIMULAR] : []), { to: "/briefing", l: "Briefing" }, AREA, { to: "/termos", l: "Termos de serviço" }, { to: "/privacidade", l: "Privacidade" }].map((m) => (
+            {[...MENU.slice(1), { to: "/briefing", l: "Briefing" }, AREA, { to: "/termos", l: "Termos de serviço" }, { to: "/privacidade", l: "Privacidade" }].map((m) => (
               <li key={m.to}>
                 <Link to={m.to} className="inline-block py-1 hover:text-white hover:underline">
                   {m.l}
