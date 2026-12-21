@@ -1,4 +1,4 @@
-// Tabela de preços da simulação. Campo vazio significa "sem preço": a simulação avisa que o valor vai na proposta.
+// Tabela de preços do orçamento. Campo vazio significa "sem preço": o briefing avisa que o valor vai na proposta.
 import { data, Form, Link, useNavigation } from "react-router";
 import type { Route } from "./+types/precos";
 import { exigir, sameOrigin } from "~/lib/auth.server";
@@ -35,7 +35,6 @@ export async function action({ request }: Route.ActionArgs) {
   const linha = (p: string): Preco => ({ valor: dinheiro(`${p}.valor`), mensal: dinheiro(`${p}.mensal`), analise: f.get(`${p}.analise`) === "on", desativado: f.get(`${p}.desativado`) === "on" });
   const novo = {
     ativo: f.get("ativo") === "on",
-    margem: numero("margem", 200, false),
     entradaPct: numero("entradaPct", 100, false),
     paginasInclusas: numero("paginasInclusas", 50, true),
     paginaExtra: dinheiro("paginaExtra"),
@@ -47,9 +46,9 @@ export async function action({ request }: Route.ActionArgs) {
   if (Object.keys(erros).length) return falha("Nada foi salvo. Corrija os campos marcados em vermelho.");
   const precos = normalizar(novo);
   if (TIPOS.every((t) => precos.tipos[t].desativado)) return falha("Nada foi salvo. Deixe pelo menos um tipo de projeto ativado.");
-  if (precos.ativo && !temPreco(precos)) return falha("Nada foi salvo. Para mostrar a simulação, preencha o valor de pelo menos um tipo de projeto ativado.");
+  if (precos.ativo && !temPreco(precos)) return falha("Nada foi salvo. Para mostrar o orçamento, preencha o valor de pelo menos um tipo de projeto ativado.");
   await gravarPrecos(precos);
-  await anotar(eu, precos.ativo ? "Salvou os preços, com a simulação ligada" : "Salvou os preços, com a simulação desligada", "/admin/precos");
+  await anotar(eu, precos.ativo ? "Salvou os preços, com o orçamento ligado" : "Salvou os preços, com o orçamento desligado", "/admin/precos");
   return data({ salvo: true, erro: "", erros });
 }
 
@@ -113,11 +112,11 @@ const Cabeca = () => (
 );
 
 const REGRAS = [
-  ["Vazio", "sem preço. A simulação diz que o valor vai na proposta."],
+  ["Vazio", "sem preço. O briefing diz que o valor vai na proposta."],
   ["0", "aparece como incluído."],
   ["Análise", "nos recursos, o item fica fora da conta. No tipo de projeto, o valor vira “a partir de”."],
   ["Por mês", "só conta no site cuidado."],
-  ["Desativar", "some do briefing e da simulação, e o preço fica guardado. Tipo de projeto desativado também sai das listas de serviços do site."],
+  ["Desativar", "some do briefing, e o preço fica guardado. Tipo de projeto desativado também sai das listas de serviços do site."],
 ];
 
 export default function TelaPrecos({ loaderData, actionData }: Route.ComponentProps) {
@@ -133,11 +132,11 @@ export default function TelaPrecos({ loaderData, actionData }: Route.ComponentPr
           Extras e indicação
         </Link>
       </div>
-      <p className="lide mt-4 text-cinza">Estes valores alimentam a simulação do briefing. {p.ativo ? "Ela está ligada: quem preenche o briefing vê o valor." : "Ela está desligada: só você vê."}</p>
+      <p className="lide mt-4 text-cinza">Estes valores formam o orçamento do briefing. {p.ativo ? "Ele está ligado: o cliente vê o valor total no fim, antes de enviar." : "Ele está desligado: só você vê."}</p>
       {loaderData.pronta && (
         <p className="mt-3">
           <Link to="/simular" className="ligacao">
-            Ver a prévia da simulação
+            Ver a prévia do orçamento
           </Link>
         </p>
       )}
@@ -189,23 +188,17 @@ export default function TelaPrecos({ loaderData, actionData }: Route.ComponentPr
         ))}
 
         <section>
-          <h2 className="t3">Como a conta aparece</h2>
-          <div className="mt-5 grid gap-6 sm:grid-cols-2">
-            <div>
-              <Entrada visivel prefixo="%" nome="margem" rotulo="Folga da faixa" valor={String(p.margem)} erros={erros} />
-              <p className="mt-2 text-[0.95rem] text-cinza">Com 20, um total de R$ 1.000 aparece como “De R$ 1.000 a R$ 1.200”.</p>
-            </div>
-            <div>
-              <Entrada visivel prefixo="%" nome="entradaPct" rotulo="Entrada do site cuidado" valor={String(p.entradaPct)} erros={erros} />
-              <p className="mt-2 text-[0.95rem] text-cinza">Parte do valor do projeto cobrada na entrada. Com 100, a entrada é igual ao valor do site entregue.</p>
-            </div>
+          <h2 className="t3">Site cuidado</h2>
+          <div className="mt-5 sm:max-w-[24rem]">
+            <Entrada visivel prefixo="%" nome="entradaPct" rotulo="Entrada" valor={String(p.entradaPct)} erros={erros} />
+            <p className="mt-2 text-[0.95rem] text-cinza">Parte do valor do projeto cobrada na entrada. Com 100, a entrada é igual ao valor do site entregue.</p>
           </div>
         </section>
 
         <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-x-8 gap-y-3 border-t-2 border-preto bg-white py-4 pl-1">
           <label className="flex items-center gap-3 font-semibold">
             <input type="checkbox" name="ativo" defaultChecked={p.ativo} className="h-5 w-5 accent-verde-escuro" />
-            Mostrar a simulação no briefing
+            Mostrar o orçamento no fim do briefing
           </label>
           <button className="btn btn-preto" disabled={ocupado}>
             Salvar preços

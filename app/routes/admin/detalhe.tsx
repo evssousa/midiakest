@@ -46,7 +46,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const dinheiro = pode("propostas") || pode("financeiro");
   const oculto = [...(contato ? [] : CONTATO), ...(dinheiro ? [] : DINHEIRO)];
   const [eventos, mensagens, proposta, contrato, registro, site, equipe, extras, marcacoes, depoimento, respostasProntas] = await Promise.all([eventosDe(b.id), lerMensagens({ briefing: b.id }, "agencia", pode("recados")), propostaAtual(b.id), contratoDe(b.id), temRegistroFinanceiro(b.id), siteDoPedido(b.id), colegas(), extrasDoPedido(b.id), marcacoesDo(b.id), depoimentoDo(b.id), pode("recados") ? respostasPara(b) : []]);
-  // Sem simulação gravada (estava desligada no envio), mostra a conta com a tabela de hoje.
+  // Sem orçamento gravado (estava desligado no envio), mostra a conta com a tabela de hoje.
   const hoje = b.estimativa || b.origem.existente ? null : calcular(limpar(b.respostas), await pegarPrecos());
   const contratacao = b.origem.existente ? "Este site já existia antes do painel. Não tem proposta nem termo." : contrato ? "Termo assinado." : proposta ? { enviada: "Proposta enviada, esperando a resposta.", aceita: "Proposta aceita. Falta assinar o termo.", recusada: "O cliente pediu mudanças na proposta.", substituida: "" }[proposta.status] : "Nenhuma proposta enviada.";
   // Só vai para o navegador o que a pessoa pode ver.
@@ -406,7 +406,7 @@ export default function Detalhe({ loaderData, actionData }: Route.ComponentProps
                 tipo={b.tipo}
                 detalhes
                 titulo={deHoje ? "Valor pela tabela de hoje" : "O que o cliente viu"}
-                nota={deHoje ? "O cliente não viu este valor: a simulação não mostrou preço quando ele enviou." : "Valor calculado no envio. Mudar a tabela não altera este."}
+                nota={deHoje ? "O cliente não viu este valor: o briefing não mostrou preço quando ele enviou." : "Valor calculado no envio. Mudar a tabela não altera este."}
               />
             </div>
           )}

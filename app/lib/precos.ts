@@ -1,4 +1,4 @@
-// A conta da simulação. Regra fixa: as mesmas escolhas dão sempre o mesmo valor. Tudo em centavos.
+// A conta do orçamento. Regra fixa: as mesmas escolhas dão sempre o mesmo valor. Tudo em centavos.
 // Os valores vêm da tela /admin/precos; aqui não existe preço escrito.
 import type { Fora, Respostas } from "./briefing.ts";
 import { FAIXAS_PRODUTOS, RECURSOS } from "./recursos.ts";
@@ -15,8 +15,6 @@ export interface Preco {
 }
 export interface Precos {
   ativo: boolean;
-  /** Quanto o fim da faixa passa do começo, em %. */
-  margem: number;
   /** Entrada do site cuidado, em % do valor do projeto. */
   entradaPct: number;
   paginasInclusas: number | null;
@@ -40,7 +38,6 @@ export function normalizar(bruto: unknown): Precos {
   const b = (bruto && typeof bruto === "object" ? bruto : {}) as Partial<Precos>;
   return {
     ativo: b.ativo === true,
-    margem: inteiro(b.margem, 200) ?? 20,
     entradaPct: inteiro(b.entradaPct, 100) ?? 100,
     paginasInclusas: inteiro(b.paginasInclusas, 50),
     paginaExtra: inteiro(b.paginaExtra),
@@ -66,6 +63,7 @@ export interface Estimativa {
   analise: string[];
   /** true: só dá para dizer "a partir de". */
   aberta: boolean;
+  /** O valor é um só: `de` e `ate` iguais. Pedidos de antes de 21/12/2026 guardam uma faixa. */
   entrega: { de: number; ate: number };
   gestao: { de: number; ate: number; mensal: number | null };
 }
@@ -99,15 +97,13 @@ export function calcular(r: Respostas, p: Precos): Estimativa | null {
 
   const total = itens.reduce((s, i) => s + i.valor, 0);
   const entrada = Math.round((total * p.entradaPct) / 10_000) * 100;
-  // O fim da faixa é arredondado para cima, de R$ 10 em R$ 10.
-  const ate = (de: number) => Math.ceil((de * (100 + p.margem)) / 100_000) * 1000;
   return {
     tipo,
     itens,
     analise,
     aberta: base.analise || analise.length > 0,
-    entrega: { de: total, ate: Math.max(total, ate(total)) },
-    gestao: { de: entrada, ate: Math.max(entrada, ate(entrada)), mensal: base.mensal === null ? null : itens.reduce((s, i) => s + i.mensal, 0) },
+    entrega: { de: total, ate: total },
+    gestao: { de: entrada, ate: entrada, mensal: base.mensal === null ? null : itens.reduce((s, i) => s + i.mensal, 0) },
   };
 }
 

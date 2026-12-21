@@ -296,6 +296,7 @@
   @media (prefers-reduced-motion: no-preference) {
     .etapa { animation: etapa 0.4s var(--ease-k) both; }
     .numero { animation: numero 0.45s var(--ease-k) both; }
+    .conta { animation: conta 2.6s cubic-bezier(0.3, 0.1, 0.2, 1) both; }
   }
 
   .texto h2 { font-size: 1.4rem; margin: 2.5rem 0 0.75rem; }
@@ -315,6 +316,7 @@
 @keyframes rola { to { transform: translateY(min(0px, 100cqh - 100%)); } }
 @keyframes sobe { from { transform: skewX(var(--corte-leve)) scaleY(0.05); } }
 @keyframes numero { from { opacity: 0; transform: translateY(0.35em) skewX(var(--corte-leve)); } }
+@keyframes conta { from { transform: scaleX(0); } }
 @keyframes etapa { from { opacity: 0; transform: translateX(1.5rem); } }
 
 /* ── Troca de página com o corte da logo ── */

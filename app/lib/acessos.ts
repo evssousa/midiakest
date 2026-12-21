@@ -12,7 +12,7 @@ export const ACESSOS = {
   financeiro: { l: "Financeiro", d: "Cobranças, recebimentos e mensalidades" },
   sites: { l: "Sites", d: "Ligar sites ao painel, tirar do ar e colocar de volta" },
   assistente: { l: "Assistente", d: "Ligar a inteligência artificial e escrever as respostas" },
-  precos: { l: "Preços", d: "Tabela da simulação" },
+  precos: { l: "Preços", d: "Tabela do orçamento" },
   ajustes: { l: "Ajustes", d: "Dados da agência, termo de trabalho e a chave Pix que recebe os pagamentos" },
   apagar: { l: "Apagar registros", d: "Apagar pedidos, contas de clientes e conversas, nas telas que a pessoa já vê" },
 } as const;

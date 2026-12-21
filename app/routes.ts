@@ -8,6 +8,7 @@ export default [
   route("planos", "routes/planos.tsx"),
   route("simular", "routes/simular.tsx"),
   route("briefing", "routes/briefing.tsx"),
+  route("briefing/orcamento", "routes/orcamento.ts"),
   route("contato", "routes/contato.tsx"),
   route("ajuda", "routes/ajuda.tsx"),
   route("conversa/:token", "routes/conversa.tsx"),

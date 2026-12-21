@@ -1,4 +1,4 @@
-// O resultado da simulação: os dois formatos, como cada um é pago e o que entrou na conta.
+// O orçamento: os dois formatos, como cada um é pago e o que entrou na conta.
 import { faixa, mensalidade, reais, type Estimativa } from "~/lib/precos";
 
 interface Props {
@@ -6,8 +6,6 @@ interface Props {
   tipo?: unknown;
   detalhes?: boolean;
   grande?: boolean;
-  /** Versão curta, para a lateral do briefing. */
-  compacto?: boolean;
   /** Já abre a explicação da conta. */
   explicar?: boolean;
   titulo?: string;
@@ -17,36 +15,27 @@ interface Props {
 type Faixa = { de: number; ate: number };
 /** Cada uma das duas parcelas iguais, com a mesma faixa do total. */
 const metade = (v: Faixa): Faixa => ({ de: Math.ceil(v.de / 2), ate: Math.ceil(v.ate / 2) });
-const noMeio = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 
-function Formato({ nome, v, aberta, mensal, num, compacto }: { nome: string; v: Faixa; aberta: boolean; mensal: number | null; num: string; compacto?: boolean }) {
+function Formato({ nome, v, aberta, mensal, num }: { nome: string; v: Faixa; aberta: boolean; mensal: number | null; num: string }) {
   const parcela = faixa(metade(v), aberta);
   const linhas = [
     ...(v.ate ? [["1ª parcela, para começar", parcela], ["2ª parcela, quando você aprova o protótipo", parcela]] : []),
     ["Depois que o site está no ar", mensalidade(mensal)],
   ];
   return (
-    <div className={compacto ? "mt-3" : "mt-6"}>
+    <div className="mt-6">
       <p className="text-nevoa">{nome}</p>
       <p key={`${v.de}${v.ate}${aberta}`} className={num}>
         {v.ate ? faixa(v, aberta) : "Sem entrada"}
       </p>
-      {compacto ? (
-        <p className="mt-1 text-[0.95rem] text-verde">
-          {v.ate > 0 && `2 parcelas, ${noMeio(parcela)} cada. `}
-          {mensal !== 0 && `Depois, ${noMeio(mensalidade(mensal)).replace("r$", "R$")}.`}
-          {mensal === 0 && "Sem mensalidade."}
-        </p>
-      ) : (
-        <dl className="mt-3 grid gap-1.5 text-[1rem]">
-          {linhas.map(([t, d]) => (
-            <div key={t} className="flex flex-wrap justify-between gap-x-5">
-              <dt className="text-nevoa">{t}</dt>
-              <dd className="font-medium">{d}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
+      <dl className="mt-3 grid gap-1.5 text-[1rem]">
+        {linhas.map(([t, d]) => (
+          <div key={t} className="flex flex-wrap justify-between gap-x-5">
+            <dt className="text-nevoa">{t}</dt>
+            <dd className="font-medium">{d}</dd>
+          </div>
+        ))}
+      </dl>
     </div>
   );
 }
@@ -73,17 +62,17 @@ function Explicacao({ e, aberto }: { e: Estimativa; aberto?: boolean }) {
   );
 }
 
-export function PainelEstimativa({ e, tipo, detalhes, grande, compacto, explicar, titulo = "Simulação de valor", nota = "É uma simulação. O valor final vai na proposta, depois que a gente ler o seu pedido." }: Props) {
-  const num = `numero font-medium tracking-[-0.035em] leading-[1.1] ${grande ? "text-[clamp(1.75rem,2.6vw,2.5rem)]" : compacto ? "text-xl" : "text-2xl"}`;
+export function PainelEstimativa({ e, tipo, detalhes, grande, explicar, titulo = "Orçamento", nota = "Esta é a soma do que você marcou. A proposta confirma o valor depois que a gente ler o seu pedido, e nada é cobrado antes de você aceitar." }: Props) {
+  const num = `numero font-medium tracking-[-0.035em] leading-[1.1] ${grande ? "text-[clamp(1.75rem,2.6vw,2.5rem)]" : "text-2xl"}`;
   return (
     <div>
       <h2 className={grande ? "t3" : "text-lg"}>{titulo}</h2>
       {!e ? (
-        <p className="mt-3 text-nevoa">{tipo && tipo !== "outro" ? "O valor deste tipo de projeto vai na proposta." : "Escolha o tipo de projeto para ver o valor."}</p>
+        <p className="mt-3 text-nevoa">{tipo ? "O valor deste projeto vai na proposta, depois que a gente ler o seu pedido." : "Escolha o tipo de projeto para ver o valor."}</p>
       ) : (
         <>
-          <Formato nome="Site entregue, valor do projeto" v={e.entrega} aberta={e.aberta} mensal={0} num={num} compacto={compacto} />
-          <Formato nome="Site cuidado, entrada" v={e.gestao} aberta={e.aberta} mensal={e.gestao.mensal} num={num} compacto={compacto} />
+          <Formato nome="Site entregue, valor total" v={e.entrega} aberta={e.aberta} mensal={0} num={num} />
+          <Formato nome="Site cuidado, entrada" v={e.gestao} aberta={e.aberta} mensal={e.gestao.mensal} num={num} />
           {detalhes && (
             <div className="mt-7 border-t border-[#3a453e] pt-5 text-[1rem]">
               <h3 className="font-semibold tracking-normal">O que entrou na conta</h3>
@@ -101,14 +90,14 @@ export function PainelEstimativa({ e, tipo, detalhes, grande, compacto, explicar
               {e.itens.some((i) => i.mensal > 0) && <p className="mt-3 text-[0.95rem] text-nevoa">O valor por mês só vale no site cuidado.</p>}
             </div>
           )}
-          {!compacto && e.analise.length > 0 && (
+          {e.analise.length > 0 && (
             <p className="mt-5 text-[1rem]">
               <span className="text-nevoa">Fora da conta, com valor na proposta: </span>
               {e.analise.join(", ")}.
             </p>
           )}
           <Explicacao e={e} aberto={explicar} />
-          {!compacto && <p className="mt-5 text-[0.975rem] text-nevoa">{nota}</p>}
+          <p className="mt-5 text-[0.975rem] text-nevoa">{nota}</p>
         </>
       )}
     </div>

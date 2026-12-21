@@ -1,4 +1,4 @@
-// O que o cliente pode pedir no projeto. Alimenta o briefing, a simulação, a tabela de preços e o prompt.
+// O que o cliente pode pedir no projeto. Alimenta o briefing, o orçamento, a tabela de preços e o prompt.
 // O `v` é gravado nos pedidos e nos preços: não mudar depois de publicado (o texto pode mudar).
 import type { TipoId } from "./site.ts";
 

@@ -27,7 +27,7 @@ async function enviar(m: { para: string | undefined; assunto: string; texto: str
 export function avisarBriefing(id: number, r: Respostas, protocolo: string, estimativa: Estimativa | null) {
   void empurrar({ acesso: "propostas" }, { titulo: `Pedido novo: ${r.empresa}`, texto: TIPO_LABEL[r.tipo as TipoId] ?? "Tipo a definir", caminho: `/admin/briefing/${id}` });
   const corpo = resumo(r).map((g) => `${g.titulo}\n${g.itens.map((i) => `- ${i.label}: ${i.valor}`).join("\n")}`);
-  if (estimativa) corpo.unshift(`Simulação mostrada ao cliente: ${estimativaCurta(estimativa, r.plano)}`);
+  if (estimativa) corpo.unshift(`Orçamento mostrado ao cliente: ${estimativaCurta(estimativa, r.plano)}`);
   return enviar({
     para: process.env.BRIEFING_PARA,
     responder: { name: umaLinha(r.nome), address: umaLinha(r.email) },

@@ -19,7 +19,7 @@ export interface Briefing {
   plano: string;
   respostas: Respostas;
   origem: Record<string, string>;
-  /** O valor simulado que valia no envio. Vazio quando a simulação estava desligada. */
+  /** O orçamento que valia no envio. Vazio quando ele estava desligado. */
   estimativa: Estimativa | null;
   prototipo: string;
   notas: string;
@@ -86,7 +86,7 @@ export const gravarResponsavel = (id: number, responsavel: number | null, prazo:
   muda("UPDATE briefings SET responsavel = ?, prazo_avisado = IF(prazo <=> ?, prazo_avisado, NULL), prazo = ? WHERE id = ?", [responsavel, prazo, prazo, id]);
 export const apagarBriefing = (id: number) => muda("DELETE FROM briefings WHERE id = ?", [id]);
 
-// ───────────── Preços da simulação ─────────────
+// ───────────── Preços do orçamento ─────────────
 
 let guardado: { precos: Precos; ate: number } | undefined;
 
@@ -99,7 +99,7 @@ export async function pegarPrecos(): Promise<Precos> {
   return precos;
 }
 
-/** Só devolve a tabela quando a simulação está ligada. Nunca derruba a página: sem banco, o site segue sem simulação. */
+/** Só devolve a tabela quando o orçamento está ligado. Nunca derruba a página: sem banco, o site segue sem ele. Não mandar a tabela para o navegador. */
 export async function precosPublicos(): Promise<Precos | null> {
   if (!temBanco()) return null;
   try {
@@ -111,7 +111,7 @@ export async function precosPublicos(): Promise<Precos | null> {
   }
 }
 
-/** O que sai do briefing e das listas de serviços, com a simulação ligada ou não. Sem banco, nada sai. */
+/** O que sai do briefing e das listas de serviços, com o orçamento ligado ou não. Sem banco, nada sai. */
 export async function foraDoSite(): Promise<Fora> {
   if (!temBanco()) return { tipos: [], recursos: [] };
   try {

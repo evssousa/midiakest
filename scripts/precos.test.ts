@@ -7,13 +7,13 @@ import { RECURSOS } from "../app/lib/recursos.ts";
 
 const sp = (s: string) => s.replace(/\u00a0/g, " ");
 const tabela = normalizar({
-  ativo: true, margem: 20, entradaPct: 50, paginasInclusas: 2, paginaExtra: 10_000,
+  ativo: true, entradaPct: 50, paginasInclusas: 2, paginaExtra: 10_000,
   tipos: { institucional: { valor: 100_000, mensal: 8_000, analise: false }, loja: { valor: 300_000, mensal: null, analise: false }, sistema: { valor: 500_000, mensal: 0 } },
   recursos: { whatsapp: { valor: 0, mensal: 0 }, agendamento: { valor: 40_000, mensal: 2_000 }, login: { valor: null, mensal: null } },
   produtos: { "Até 30": 0 },
 });
 
-test("sem preço cadastrado não há simulação", () => {
+test("sem preço cadastrado não há orçamento", () => {
   const vazia = normalizar(null);
   assert.equal(vazia.ativo, false);
   assert.equal(temPreco(vazia), false);
@@ -23,10 +23,12 @@ test("sem preço cadastrado não há simulação", () => {
 
 test("soma tipo, páginas a mais e recursos", () => {
   const e = calcular(limpar({ tipo: "institucional", paginas: ["Início", "Sobre", "Serviços"], recursos: ["whatsapp", "agendamento"] }), tabela)!;
-  assert.deepEqual(e.entrega, { de: 150_000, ate: 180_000 });
-  assert.deepEqual(e.gestao, { de: 75_000, ate: 90_000, mensal: 10_000 });
+  assert.deepEqual(e.entrega, { de: 150_000, ate: 150_000 });
+  assert.deepEqual(e.gestao, { de: 75_000, ate: 75_000, mensal: 10_000 });
   assert.equal(e.aberta, false);
-  assert.equal(sp(faixa(e.entrega, e.aberta)), "De R$ 1.500 a R$ 1.800");
+  assert.equal(sp(faixa(e.entrega, e.aberta)), "R$ 1.500");
+  // Pedido antigo, gravado com faixa.
+  assert.equal(sp(faixa({ de: 150_000, ate: 180_000 }, false)), "De R$ 1.500 a R$ 1.800");
 });
 
 test("recurso sem preço ou complexo vira 'a partir de' e nunca some calado", () => {
@@ -58,8 +60,8 @@ test("desativado não é oferecido nem aceito, e o preço fica guardado", () => 
 });
 
 test("tabela estragada volta ao padrão seguro", () => {
-  const p = normalizar({ margem: -5, tipos: { loja: { valor: -1, mensal: "9" } }, recursos: { ia: { valor: 1.5 } } });
-  assert.equal(p.margem, 20);
+  const p = normalizar({ tipos: { loja: { valor: -1, mensal: "9" } }, recursos: { ia: { valor: 1.5 } } });
+  assert.equal(p.entradaPct, 100);
   assert.equal(p.tipos.loja.valor, null);
   assert.deepEqual(p.recursos.ia, { valor: null, mensal: null, analise: true, desativado: false });
 });

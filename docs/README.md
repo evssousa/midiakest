@@ -24,9 +24,10 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
   (a mesma lista alimenta formulário, validação, painel e e-mail).
 - `/briefing` grava em `briefings` e devolve um protocolo. Precisa do banco: sem ele, só as páginas públicas abrem.
 - Recursos que o cliente pode pedir: `app/lib/recursos.ts`. O código (`v`) é gravado nos pedidos e nos preços: não mudar.
-- O briefing mostra (e a prévia `/simular`, só para a agência, também) o valor calculado em `app/lib/precos.ts` com a tabela de `/admin/precos` (tabela
-  `configuracoes`, migration 002). Desligada ou sem preços, o site não mostra nada; quem está logado no painel vê a prévia.
-- **Desativar** em `/admin/precos`: `desativados` (`precos.ts`) e `foraDoSite` (`store.server.ts`) tiram o item do que é oferecido e aceito, com a simulação ligada ou não. Textos corridos (descrição do site, rodapé) não mudam sozinhos.
+- O cliente só vê o preço **no fim do briefing**: tela "Calculando o orçamento...", valor total dos dois formatos e "Alterar o briefing", que recalcula.
+  A conta roda no servidor (`app/routes/orcamento.ts` + `app/lib/precos.ts`, tabela de `/admin/precos`, `configuracoes`); a tabela nunca vai para o navegador.
+  Desligado ou sem preços, o briefing termina na revisão, sem valor. `/simular` é a prévia, só para a agência.
+- **Desativar** em `/admin/precos`: `desativados` (`precos.ts`) e `foraDoSite` (`store.server.ts`) tiram o item do que é oferecido e aceito, com o orçamento ligado ou não. Textos corridos (descrição do site, rodapé) não mudam sozinhos.
 - O valor é refeito no servidor no envio e fica gravado no pedido (`briefings.estimativa`).
 - **Copiar prompt** no pedido: `app/lib/prompt.ts`. Segue o padrão dos nossos sites: pasta `docs/` primeiro, fases com o OK do dono, e os modelos de `modelos/`.
   Sem nome, contato, orçamento nem link de arquivos.
@@ -121,5 +122,5 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 - [ ] Ver a nova versão e dizer o que mudar no visual e nos textos.
 - [ ] Comprar o domínio (`midiakest.com.br` é provisório; disponibilidade não conferida).
 - [ ] Marcar "Desativar" em `/admin/precos` no que não será feito agora.
-- [ ] Rever em `/admin/precos` os valores iniciais (tipos, recursos e faixas da loja, preenchidos em 21/12), conferir na prévia e marcar "Mostrar a simulação no briefing" (desligada em 21/12).
+- [ ] Rever em `/admin/precos` os valores iniciais (preenchidos em 21/12): o orçamento está ligado e o cliente vê a soma exata, sem faixa.
 - [ ] Criar o e-mail da agência (o do site é **de exemplo** e não funciona).

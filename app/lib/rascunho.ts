@@ -1,4 +1,4 @@
-// Respostas guardadas no navegador. A simulação e o briefing usam o mesmo rascunho: o que foi marcado em um aparece no outro.
+// Respostas guardadas no navegador. A prévia do orçamento e o briefing usam o mesmo rascunho: o que foi marcado em um aparece no outro.
 import { limpar, type Respostas } from "./briefing";
 
 const CHAVE = "mk_briefing";

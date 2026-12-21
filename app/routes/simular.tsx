@@ -1,4 +1,4 @@
-// Prévia da simulação, só para a agência. O cliente vê o valor enquanto preenche o briefing; quem abre este endereço vai para lá.
+// Prévia do orçamento, só para a agência. O cliente vê o valor no fim do briefing; quem abre este endereço vai para lá.
 import { useEffect, useMemo, useState } from "react";
 import { redirect, useSearchParams } from "react-router";
 import type { Route } from "./+types/simular";
@@ -12,7 +12,7 @@ import { comRascunho, guardarRascunho } from "~/lib/rascunho";
 import { seo } from "~/lib/seo";
 import { pegarPrecos } from "~/lib/store.server";
 
-export const meta = () => seo({ title: "Simular preço", path: "/simular", description: "Escolha o tipo de site e o que ele precisa ter e veja na hora uma faixa de preço, com valor único ou mensalidade." });
+export const meta = () => seo({ title: "Simular preço", path: "/simular", description: "Escolha o tipo de site e o que ele precisa ter e veja na hora o preço, com valor único ou mensalidade." });
 
 export async function loader({ request }: Route.LoaderArgs) {
   if ((await quemE(request))?.acessos.includes("precos")) {
@@ -48,7 +48,7 @@ export default function Simular({ loaderData }: Route.ComponentProps) {
       <div className="min-w-0">
         <div className="px-5 py-12 lg:py-16 lg:pr-16 lg:pl-[max(var(--lado),calc((100vw-84rem)/2))]">
           <p className="mb-8 border-l-8 border-verde bg-menta p-4">
-            Prévia: só a agência abre esta página. O cliente vê {precos.ativo ? "estes valores" : "estes valores, quando a simulação for ligada,"} enquanto preenche o briefing.{" "}
+            Prévia: só a agência abre esta página. O cliente só vê o valor no fim do briefing{precos.ativo ? "" : ", quando o orçamento estiver ligado"}.{" "}
             <Link to="/admin/precos" className="ligacao">
               Voltar para Preços
             </Link>
@@ -93,7 +93,7 @@ export default function Simular({ loaderData }: Route.ComponentProps) {
         )}
       </div>
 
-      <aside id="resultado" aria-label="Resultado da simulação" className="escuro">
+      <aside id="resultado" aria-label="Resultado do orçamento" className="escuro">
         <div className="grid content-start gap-8 px-5 py-12 lg:sticky lg:top-0 lg:max-h-svh lg:overflow-y-auto lg:px-10 lg:pt-28 lg:pb-12">
           <PainelEstimativa e={e} tipo={r.tipo} detalhes grande titulo="O seu site" />
           {e && (

@@ -1,4 +1,4 @@
-// Um campo do briefing. Usado no briefing e na simulação.
+// Um campo do briefing. Usado no briefing e na prévia do orçamento.
 import { opcoesDe, type Campo, type Fora, type Respostas } from "~/lib/briefing";
 
 interface Props {

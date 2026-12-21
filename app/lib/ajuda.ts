@@ -61,7 +61,7 @@ export const USO: Pronta[] = [
   { q: "O que vocês fazem com os meus dados?", a: "Usamos para entender o seu pedido, preparar a proposta e falar com você sobre o projeto. Não vendemos nem repassamos para anunciantes. A política de privacidade explica os detalhes e como pedir a exclusão.", link: "/privacidade", termos: "lgpd privacidade excluir apagar informacoes" },
 ];
 
-const SIMULAR: Pronta = { q: "Dá para saber o preço agora?", a: "Dá para ter uma ideia. Enquanto você preenche o briefing, aparece uma faixa de valor conforme o tipo de site e o que você quer nele. O valor final vem na proposta.", link: "/briefing", termos: "valor simular simulacao estimativa faixa" };
+const SIMULAR: Pronta = { q: "Dá para saber o preço agora?", a: "Sim. Preencha o briefing e, no fim, o site calcula o orçamento com tudo o que você marcou. Antes de enviar, você pode alterar as respostas e calcular de novo. A proposta confirma o valor.", link: "/briefing", termos: "valor simular simulacao estimativa orcamento" };
 const LINK_DUVIDA: Record<string, string> = { "Quanto custa um site?": "/briefing", "Como funciona o pagamento?": "/planos", "Já tenho um site. Vocês cuidam dele?": "/briefing" };
 const TERMOS_DUVIDA: Record<string, string> = {
   "Quanto custa um site?": "valor investimento",

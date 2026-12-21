@@ -60,7 +60,7 @@ test("a resposta pronta diz a qual pergunta responde", () => {
   assert.equal(comPergunta("nota", { q: "Emitimos nota.", a: "Emitimos nota." }), "Emitimos nota.");
 });
 
-test("as regras do dono valem mais, e a simulação só aparece ligada", () => {
+test("as regras do dono valem mais, e o orçamento só aparece ligado", () => {
   const regras = "Vocês emitem nota fiscal?\r\nSim, em todos os projetos.\n\n\nQuanto custa um site?\nA partir de R$ 900.";
   assert.equal(lerRegras(regras).length, 2);
   assert.equal(buscar("emite nota fiscal?", prontas(regras))!.a, "Sim, em todos os projetos.");
@@ -68,7 +68,7 @@ test("as regras do dono valem mais, e a simulação só aparece ligada", () => {
   assert.match(buscar("quanto custa um site", prontas(regras))!.a, /R\$ 900/);
   assert.equal(prontas(regras).filter((p) => p.q === "Vocês emitem nota fiscal?").length, 1);
   assert.ok(!textoAjuda(regras).includes("Não emitimos") && textoAjuda().includes("Não emitimos"));
-  assert.ok(!textoAjuda().includes("aparece uma faixa de valor"));
+  assert.ok(!textoAjuda().includes("o site calcula o orçamento"));
   assert.equal(buscar("dá para simular o preço?", prontas("", true))!.link, "/briefing");
   for (const p of prontas("", true)) if (p.link) assert.ok(PAGINAS[p.link], p.link);
 });
