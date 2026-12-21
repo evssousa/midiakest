@@ -21,21 +21,21 @@ export const gravarContratacao = (c: Contratacao) =>
 
 // ───────────── Proposta ─────────────
 
-const proposta = (r: RowDataPacket): Proposta => ({ id: r.id, plano: r.plano, escopo: r.escopo, prazo: r.prazo, valor: r.valor, desconto: r.desconto ?? 0, mensal: r.mensal, validade: r.validade, status: r.status, criadoEm: iso(r.criado_em) });
+const proposta = (r: RowDataPacket): Proposta => ({ id: r.id, plano: r.plano, escopo: r.escopo, prazo: r.prazo, valor: r.valor, desconto: r.desconto ?? 0, mensal: r.mensal, entregue: r.valor_entregue ?? 0, validade: r.validade, status: r.status, criadoEm: iso(r.criado_em) });
 
 export async function propostaAtual(briefingId: number): Promise<Proposta | null> {
   const [r] = await linhas("SELECT * FROM propostas WHERE briefing_id = ? ORDER BY id DESC LIMIT 1", [briefingId]);
   return r ? proposta(r) : null;
 }
 
-/** Envia uma proposta no lugar da anterior. Depois do contrato assinado, não muda mais. `valor` é o cheio: o desconto de indicação sai aqui. */
-export const enviarProposta = (briefingId: number, p: Pick<Proposta, "plano" | "escopo" | "prazo" | "valor" | "mensal" | "validade">) =>
+/** Envia uma proposta no lugar da anterior. Depois do contrato assinado, não muda mais. `valor` e `entregue` são os cheios: o desconto de indicação sai aqui, igual nos dois. */
+export const enviarProposta = (briefingId: number, p: Pick<Proposta, "plano" | "escopo" | "prazo" | "valor" | "mensal" | "validade"> & { entregue?: number }) =>
   transacao(async () => {
     await linhas("SELECT id FROM briefings WHERE id = ? FOR UPDATE", [briefingId]);
     if (await contratoDe(briefingId)) return false;
     await muda("UPDATE propostas SET status = 'substituida' WHERE briefing_id = ? AND status IN ('enviada', 'aceita')", [briefingId]);
     const desconto = Math.min(await descontoDe(briefingId, p.valor), p.valor - 1);
-    await muda("INSERT INTO propostas (briefing_id, plano, escopo, prazo, valor, desconto, mensal, validade, criado_em) VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP())", [briefingId, p.plano, p.escopo, p.prazo, p.valor - desconto, desconto, p.plano === "gestao" ? p.mensal : 0, p.validade]);
+    await muda("INSERT INTO propostas (briefing_id, plano, escopo, prazo, valor, desconto, valor_entregue, mensal, validade, criado_em) VALUES (?,?,?,?,?,?,?,?,?,UTC_TIMESTAMP())", [briefingId, p.plano, p.escopo, p.prazo, p.valor - desconto, desconto, p.plano === "gestao" && p.entregue ? p.entregue - desconto : 0, p.plano === "gestao" ? p.mensal : 0, p.validade]);
     return mudarSituacao(briefingId, "proposta", "agencia");
   });
 
@@ -84,7 +84,7 @@ const hashTexto = (t: string) => createHash("sha256").update(t, "utf8").digest("
 export async function contratoParaAssinar(b: { id: number; protocolo: string }, cliente: { id: number; email: string }) {
   const [c, p, d] = await Promise.all([lerContratacao(), propostaAtual(b.id), dadosLegais(cliente.id)]);
   if (!c.liberado || p?.status !== "aceita" || !d) return null;
-  const texto = montarContrato(c, { protocolo: b.protocolo, plano: p.plano, escopo: p.escopo, prazo: p.prazo, valor: p.valor, mensal: p.mensal, cliente: { ...d, email: cliente.email } });
+  const texto = montarContrato(c, { protocolo: b.protocolo, plano: p.plano, escopo: p.escopo, prazo: p.prazo, valor: p.valor, mensal: p.mensal, entregue: p.entregue, cliente: { ...d, email: cliente.email } });
   return { texto, hash: hashTexto(texto), proposta: p, dados: d, dias: c.diasParcela };
 }
 

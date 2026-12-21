@@ -194,7 +194,7 @@ export const DUVIDAS = [
   { q: "Quanto custa um site?", a: "Depende do tipo, da quantidade de páginas e do que ele precisa fazer. Por isso começamos pelo briefing: com as suas respostas, a proposta chega com o valor do seu projeto. Preencher não custa nada e não obriga a contratar." },
   { q: "Em quanto tempo fica pronto?", a: "O prazo vai escrito na proposta. Uma landing page é bem mais rápida do que uma loja ou um sistema. O que mais acelera é ter logo, fotos e informações em mãos." },
   { q: "Se eu escolher a mensalidade, o domínio é meu?", a: "Sim. O domínio é registrado no seu nome, nos dois formatos. Ele é o endereço do seu negócio e deve continuar com você." },
-  { q: "Posso começar com a mensalidade e depois levar o site?", a: "Conte isso no briefing. As condições para levar o site para outra hospedagem vão escritas na proposta, antes de você fechar." },
+  { q: "Posso começar com a mensalidade e depois levar o site?", a: "Pode. Somamos a entrada e as mensalidades que você já pagou. Se a soma for menor que o valor do projeto como site entregue, você paga só a diferença e recebe os arquivos. Se já chegou nesse valor, leva sem pagar nada a mais. O valor do site entregue vai escrito na proposta e no termo, antes de você fechar." },
   { q: "Como funciona o pagamento?", a: "O valor do desenvolvimento é dividido em duas partes iguais: 50% para começar e 50% quando você aprova o protótipo. No site cuidado, a mensalidade começa depois que o site está no ar. Você acompanha e paga tudo pela sua área no site." },
   { q: "Já tenho um site. Vocês cuidam dele?", a: "A gente cuida só dos sites que desenvolve. Se o seu foi feito por outra pessoa, podemos criar um novo para o lugar dele. Informe o endereço atual no briefing." },
 ];

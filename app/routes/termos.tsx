@@ -29,7 +29,7 @@ export default function Termos() {
             <strong>Site entregue:</strong> valor único pelo projeto, em duas parcelas. Você recebe os arquivos do site e cuida da hospedagem. Suporte depois da entrega é contratado à parte.
           </li>
           <li>
-            <strong>Site cuidado:</strong> entrada pelo desenvolvimento, em duas parcelas, e mensalidade. O site fica no nosso servidor, com suporte. O que a mensalidade cobre, e as condições para cancelar ou levar o site para outra hospedagem, vão escritas na proposta ou no termo.
+            <strong>Site cuidado:</strong> entrada pelo desenvolvimento, em duas parcelas, e mensalidade. O site fica no nosso servidor, com suporte. Para levar o site para outra hospedagem, você paga só a diferença entre o valor dele como site entregue e o que já pagou de entrada e mensalidades. Esse valor, o que a mensalidade cobre e as condições para cancelar vão escritos na proposta ou no termo.
           </li>
         </ul>
 

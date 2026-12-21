@@ -63,7 +63,7 @@ export const Valor = ({ t, v, alerta }: { t: string; v: string; alerta?: boolean
 );
 
 /** O que está sendo contratado e quando cada valor é pago. */
-export function ResumoProposta({ p }: { p: Pick<Proposta, "plano" | "escopo" | "prazo" | "valor" | "desconto" | "mensal"> }) {
+export function ResumoProposta({ p }: { p: Pick<Proposta, "plano" | "escopo" | "prazo" | "valor" | "desconto" | "mensal" | "entregue"> }) {
   const [p1, p2] = parcelas(p.valor);
   return (
     <div className="grid gap-7">
@@ -74,6 +74,7 @@ export function ResumoProposta({ p }: { p: Pick<Proposta, "plano" | "escopo" | "
         {p.mensal > 0 && <Valor t="Depois de publicado" v={`${reais(p.mensal)} por mês`} />}
       </dl>
       {p.desconto > 0 && <p className="border-l-4 border-verde pl-4">Já com {reais(p.desconto)} de desconto por indicação. Sem ele, o desenvolvimento seria {reais(p.valor + p.desconto)}.</p>}
+      {p.entregue > 0 && <p className="max-w-[46rem]">Se um dia quiser levar o site para outra hospedagem, você paga só o que faltar para {reais(p.entregue)}, o valor dele como site entregue. A entrada e as mensalidades já pagas contam.</p>}
       <div>
         <h3 className="font-semibold tracking-normal">O que será feito</h3>
         <p className="mt-2 max-w-[46rem] break-words whitespace-pre-line">{p.escopo}</p>

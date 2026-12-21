@@ -42,6 +42,11 @@ Se uma parcela atrasar, o prazo do projeto fica pausado e volta a contar de onde
 Depois da publicação, você paga {{MENSAL}} por mês. A mensalidade inclui hospedagem no nosso servidor, suporte, cópias de segurança e atualizações.
 Se atrasar, há uma multa única de ${MULTA}% sobre a mensalidade, e você tem até ${DIAS_TOLERANCIA} dias corridos, contados do vencimento, para pagar. Sem o pagamento nesse prazo, o site sai do ar. Depois do pagamento, ele volta em até ${HORAS_VOLTA} horas.
 {{/MENSALIDADE}}
+{{#LEVAR}}
+## Se quiser levar o site
+Como site entregue, este projeto custaria {{ENTREGUE}}. Depois da segunda parcela, você pode levar o site para outra hospedagem quando quiser. Somamos as duas parcelas e as mensalidades que você já pagou: se a soma for menor que {{ENTREGUE}}, você paga só a diferença. Se for igual ou maior, não paga nada a mais. Multas por atraso, extras e serviços de terceiros não entram na soma.
+Você então recebe os arquivos completos do site, e a mensalidade termina. Se preferir encerrar sem levar o site, não paga a diferença: ele sai do ar e os arquivos não são entregues.
+{{/LEVAR}}
 {{#ENTREGA}}
 ## Entrega
 Depois da segunda parcela, você recebe os arquivos completos do site. A hospedagem fica por sua conta, e o suporte depois da entrega é contratado à parte.
@@ -64,7 +69,8 @@ Usamos os seus dados só para cumprir este termo e as obrigações legais, confo
 
 export const CONTRATACAO_VAZIA: Contratacao = { liberado: false, nome: "", documento: "", endereco: "", foro: "", pixTipo: "documento", pixChave: "", pixNome: "", pixCidade: "", diasParcela: 5, contrato: MODELO };
 
-const MARCAS = ["AGENCIA", "AGENCIA_DOCUMENTO", "AGENCIA_ENDERECO", "CLIENTE", "CLIENTE_DOCUMENTO", "CLIENTE_ENDERECO", "CLIENTE_EMAIL", "PROTOCOLO", "FORMATO", "ESCOPO", "PRAZO", "VALOR", "PARCELA1", "PARCELA2", "MENSAL", "FORO"];
+const MARCAS = ["AGENCIA", "AGENCIA_DOCUMENTO", "AGENCIA_ENDERECO", "CLIENTE", "CLIENTE_DOCUMENTO", "CLIENTE_ENDERECO", "CLIENTE_EMAIL", "PROTOCOLO", "FORMATO", "ESCOPO", "PRAZO", "VALOR", "PARCELA1", "PARCELA2", "MENSAL", "ENTREGUE", "FORO"];
+const BLOCOS = ["MENSALIDADE", "LEVAR", "ENTREGA"];
 /** Sem estes, o contrato não diz quem contrata, o quê e por quanto. */
 const ESSENCIAIS = ["AGENCIA", "AGENCIA_DOCUMENTO", "CLIENTE", "CLIENTE_DOCUMENTO", "ESCOPO", "PRAZO", "VALOR", "PARCELA1", "PARCELA2", "MENSAL"];
 
@@ -78,9 +84,9 @@ export function pendenciasContrato(c: Contratacao): string[] {
   const definir = c.contrato.match(/\[DEFINIR/g)?.length ?? 0;
   if (definir) l.push(definir === 1 ? "1 trecho marcado com [DEFINIR] no termo" : `${definir} trechos marcados com [DEFINIR] no termo`);
   const usadas = [...c.contrato.matchAll(/\{\{[#/]?(\w+)\}\}/g)].map((m) => m[1]);
-  for (const m of new Set(usadas)) if (!MARCAS.includes(m) && m !== "MENSALIDADE" && m !== "ENTREGA") l.push(`Marcação desconhecida no termo: {{${m}}}`);
+  for (const m of new Set(usadas)) if (!MARCAS.includes(m) && !BLOCOS.includes(m)) l.push(`Marcação desconhecida no termo: {{${m}}}`);
   for (const m of ESSENCIAIS) if (!usadas.includes(m)) l.push(`Falta {{${m}}} no termo`);
-  for (const b of ["MENSALIDADE", "ENTREGA"]) if (c.contrato.split(`{{#${b}}}`).length !== c.contrato.split(`{{/${b}}}`).length) l.push(`O bloco {{#${b}}} precisa terminar com {{/${b}}}`);
+  for (const b of BLOCOS) if (c.contrato.split(`{{#${b}}}`).length !== c.contrato.split(`{{/${b}}}`).length) l.push(`O bloco {{#${b}}} precisa terminar com {{/${b}}}`);
   return l;
 }
 
@@ -91,6 +97,8 @@ export interface DadosContrato {
   prazo: string;
   valor: number;
   mensal: number;
+  /** Site cuidado: quanto custaria como site entregue. 0: a regra de levar o site não entra no termo. */
+  entregue: number;
   cliente: { nome: string; documento: string; endereco: string; email: string };
 }
 
@@ -102,11 +110,12 @@ export function montarContrato(c: Contratacao, d: DadosContrato): string {
     AGENCIA: c.nome, AGENCIA_DOCUMENTO: c.documento && documentoLegivel(c.documento), AGENCIA_ENDERECO: c.endereco, FORO: c.foro,
     CLIENTE: d.cliente.nome, CLIENTE_DOCUMENTO: d.cliente.documento ? documentoLegivel(d.cliente.documento) : "[CPF ou CNPJ do cliente]", CLIENTE_ENDERECO: d.cliente.endereco, CLIENTE_EMAIL: d.cliente.email,
     PROTOCOLO: d.protocolo, FORMATO: d.plano === "gestao" ? "site cuidado" : "site entregue", ESCOPO: d.escopo, PRAZO: d.prazo,
-    VALOR: din(d.valor), PARCELA1: din(p1), PARCELA2: din(p2), MENSAL: din(d.mensal),
+    VALOR: din(d.valor), PARCELA1: din(p1), PARCELA2: din(p2), MENSAL: din(d.mensal), ENTREGUE: din(d.entregue),
   };
   const bloco = (t: string, nome: string, fica: boolean) => t.replace(new RegExp(`\\{\\{#${nome}\\}\\}([\\s\\S]*?)\\{\\{/${nome}\\}\\}`, "g"), fica ? "$1" : "");
   let t = c.contrato.replace(/\r\n/g, "\n");
   t = bloco(t, "MENSALIDADE", d.plano === "gestao" && d.mensal > 0);
+  t = bloco(t, "LEVAR", d.plano === "gestao" && d.entregue > 0);
   t = bloco(t, "ENTREGA", d.plano === "entrega");
   // Uma passada só: o que o cliente ou a proposta escreveram não é lido como marcação.
   return t.replace(/\{\{(\w+)\}\}/g, (m, k) => (Object.hasOwn(v, k) ? v[k] : m)).replace(/\n{3,}/g, "\n\n").trim();
@@ -121,6 +130,8 @@ export interface Proposta {
   /** Desconto de indicação já tirado do valor. */
   desconto: number;
   mensal: number;
+  /** Site cuidado: quanto custaria como site entregue, já sem o desconto. 0: não se aplica. */
+  entregue: number;
   validade: string;
   status: "enviada" | "aceita" | "recusada" | "substituida";
   criadoEm: string;

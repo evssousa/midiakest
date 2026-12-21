@@ -91,6 +91,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       prazo: proposta?.prazo ?? "",
       valor: proposta ? proposta.valor + proposta.desconto : (e ? (plano === "gestao" ? e.gestao.de : e.entrega.de) : null),
       mensal: proposta?.mensal || (e?.gestao.mensal ?? null),
+      entregue: proposta?.entregue ? proposta.entregue + proposta.desconto : (e?.entrega.de ?? null),
       validade: maisDias(hoje(), 15),
     },
     proximoMes: maisDias(`${hoje().slice(0, 7)}-28`, 5).slice(0, 7),
@@ -122,13 +123,15 @@ export async function action({ request, params }: Route.ActionArgs) {
       const prazo = s("prazo");
       const valor = lerReais(s("valor", 30));
       const mensal = plano === "gestao" ? lerReais(s("mensal", 30)) : 0;
+      const entregue = plano === "gestao" ? lerReais(s("entregue", 30)) : 0;
       const validade = s("validade", 10);
       if (!escopo) return ruim("Descreva o que será feito.");
       if (!valor) return ruim("Confira o valor do desenvolvimento. Exemplo: 1.500,00");
       if (mensal === undefined || mensal === null || (plano === "gestao" && !mensal)) return ruim("No site cuidado, informe a mensalidade. Exemplo: 120,00");
+      if (entregue === undefined || entregue === null || (plano === "gestao" && entregue < valor)) return ruim("Informe quanto o projeto custaria como site entregue. Não pode ser menor que a entrada.");
       if (!prazo) return ruim("Escreva o prazo.");
       if (!ehData(validade) || validade < hoje()) return ruim("A validade precisa ser hoje ou uma data futura.");
-      if (!(await enviarProposta(b.id, { plano, escopo, prazo, valor, mensal, validade }))) return ruim("O termo deste pedido já foi assinado. A proposta não muda mais.");
+      if (!(await enviarProposta(b.id, { plano, escopo, prazo, valor, mensal, entregue, validade }))) return ruim("O termo deste pedido já foi assinado. A proposta não muda mais.");
       void avisarCliente(b, `A proposta do pedido ${b.protocolo} chegou`, `A proposta está pronta para você ler e responder. Ela vale até ${dataCurta(validade)}.`, caminho);
       return bom("Proposta enviada");
     }
@@ -223,6 +226,7 @@ function NovaProposta({ inicial, outra, erro, ocupado }: { inicial: Route.Compon
         </label>
         <Campo rotulo={gestao ? "Entrada pelo desenvolvimento" : "Valor do desenvolvimento"} name="valor" inputMode="decimal" autoComplete="off" defaultValue={campo(inicial.valor)} placeholder="1.500,00" ajuda="Dividido em 50% para começar e 50% na aprovação do protótipo." />
         {gestao && <Campo rotulo="Mensalidade" name="mensal" inputMode="decimal" autoComplete="off" defaultValue={campo(inicial.mensal)} placeholder="120,00" ajuda="Começa depois da publicação." />}
+        {gestao && <Campo className="sm:col-span-2" rotulo="Valor como site entregue" name="entregue" inputMode="decimal" autoComplete="off" defaultValue={campo(inicial.entregue)} placeholder="3.000,00" ajuda="Entra no termo. Quem quiser levar o site paga a diferença entre este valor e o que já pagou de entrada e mensalidades." />}
         <Campo className="sm:col-span-2" rotulo="Prazo" name="prazo" defaultValue={inicial.prazo} maxLength={200} placeholder="Quando sai o protótipo e quando o site é publicado" />
         <Campo rotulo="A proposta vale até" name="validade" type="date" defaultValue={inicial.validade} />
         <div className="flex flex-wrap items-center gap-5 pl-1 sm:col-span-2">

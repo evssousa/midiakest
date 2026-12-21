@@ -81,14 +81,18 @@ test("a assinatura só libera com os dados da agência e sem trecho a definir", 
   assert.ok(pendenciasContrato({ ...pronta, contrato: pronta.contrato.replace("{{/ENTREGA}}", "") }).length);
 });
 test("contrato preenchido em cada formato", () => {
-  const d = { protocolo: "MKABC234", escopo: "Loja", prazo: "30 dias", valor: 300_000, mensal: 12_000, cliente };
+  const d = { protocolo: "MKABC234", escopo: "Loja", prazo: "30 dias", valor: 300_000, mensal: 12_000, entregue: 600_000, cliente };
   const g = montarContrato(pronta, { ...d, plano: "gestao" });
   assert.match(g, /R\$ 3\.000, dividido em duas parcelas: R\$ 1\.500/);
   assert.match(g, /R\$ 120 por mês/);
   assert.match(g, /multa única de 2%.*5 dias corridos.*em até 24 horas/);
   assert.ok(!g.includes("## Entrega") && g.includes("Ana {{VALOR}}"));
-  const e = montarContrato(pronta, { ...d, plano: "entrega", mensal: 0 });
+  const e = montarContrato(pronta, { ...d, plano: "entrega", mensal: 0, entregue: 0 });
   assert.ok(e.includes("## Entrega") && !e.includes("## Mensalidade"));
+  assert.match(g, /## Se quiser levar o site\nComo site entregue, este projeto custaria R\$ 6\.000\..*menor que R\$ 6\.000, você paga só a diferença/);
+  assert.ok(!e.includes("levar o site"));
+  // Proposta sem o valor do site entregue: a regra não entra com número zerado.
+  assert.ok(!montarContrato(pronta, { ...d, plano: "gestao", entregue: 0 }).includes("levar o site"));
   assert.ok(!/\{\{[#/]/.test(g + e));
 });
 
@@ -107,7 +111,7 @@ async function pedido() {
   await ligarPedido(p.id, c.id);
   return { b: p, cli: { id: c.id, email } };
 }
-const prop = { plano: "gestao" as const, escopo: "Loja completa", prazo: "30 dias", valor: 300_001, mensal: 12_000, validade: maisDias(hoje(), 15) };
+const prop = { plano: "gestao" as const, escopo: "Loja completa", prazo: "30 dias", valor: 300_001, mensal: 12_000, entregue: 600_000, validade: maisDias(hoje(), 15) };
 const prova = { ip: "1.2.3.4", navegador: "teste" };
 
 test("transação desfaz tudo quando algo falha", comBanco, async () => {
