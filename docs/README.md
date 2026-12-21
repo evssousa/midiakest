@@ -121,5 +121,5 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 - [ ] Ver a nova versão e dizer o que mudar no visual e nos textos.
 - [ ] Comprar o domínio (`midiakest.com.br` é provisório; disponibilidade não conferida).
 - [ ] Marcar "Desativar" em `/admin/precos` no que não será feito agora.
-- [ ] Rever em `/admin/precos` os valores iniciais (tipos, recursos e faixas da loja, preenchidos em 21/12), conferir na prévia (a simulação está ligada no briefing desde 21/12).
+- [ ] Rever em `/admin/precos` os valores iniciais (tipos, recursos e faixas da loja, preenchidos em 21/12), conferir na prévia e marcar "Mostrar a simulação no briefing" (desligada em 21/12).
 - [ ] Criar o e-mail da agência (o do site é **de exemplo** e não funciona).
