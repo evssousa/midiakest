@@ -212,7 +212,7 @@ export default function BriefingPagina({ loaderData }: Route.ComponentProps) {
         </ol>
         {precos && !revisao && (
           <div className="mt-6 border-t border-[#3a453e] pt-5 max-lg:hidden">
-            <PainelEstimativa e={estimativa} tipo={r.tipo} plano={r.plano} compacto />
+            <PainelEstimativa e={estimativa} tipo={r.tipo} compacto />
           </div>
         )}
         </div>
@@ -256,7 +256,7 @@ export default function BriefingPagina({ loaderData }: Route.ComponentProps) {
                 ))}
               {precos && n > 1 && (
                 <div className="escuro p-6 lg:hidden">
-                  <PainelEstimativa e={estimativa} tipo={r.tipo} plano={r.plano} />
+                  <PainelEstimativa e={estimativa} tipo={r.tipo} />
                 </div>
               )}
             </div>
@@ -266,7 +266,7 @@ export default function BriefingPagina({ loaderData }: Route.ComponentProps) {
             <>
               {estimativa && (
                 <div className="escuro mt-10 p-6 sm:p-8">
-                  <PainelEstimativa e={estimativa} tipo={r.tipo} plano={r.plano} detalhes />
+                  <PainelEstimativa e={estimativa} tipo={r.tipo} detalhes />
                 </div>
               )}
               <div className="mt-10 grid gap-8">
