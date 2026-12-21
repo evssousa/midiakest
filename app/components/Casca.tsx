@@ -102,7 +102,7 @@ export function Rodape() {
       <div className="caixa grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.2fr]">
         <div>
           <Logo />
-          <p className="mt-5 max-w-[24rem] text-nevoa">Sites, lojas e sistemas web desenvolvidos em {SITE.cidade}, para todo o Brasil.</p>
+          <p className="mt-5 max-w-[24rem] text-nevoa">Criamos sites, lojas virtuais e sistemas sob medida para o seu negócio. Você conta o que precisa no briefing e acompanha cada etapa por aqui, do protótipo ao site no ar.</p>
         </div>
         <nav aria-label="Serviços">
           <h2 className="text-lg">Serviços</h2>
