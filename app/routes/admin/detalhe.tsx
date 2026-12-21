@@ -404,7 +404,6 @@ export default function Detalhe({ loaderData, actionData }: Route.ComponentProps
               <PainelEstimativa
                 e={estimativa}
                 tipo={b.tipo}
-                plano={b.plano}
                 detalhes
                 titulo={deHoje ? "Valor pela tabela de hoje" : "O que o cliente viu"}
                 nota={deHoje ? "O cliente não viu este valor: a simulação não mostrou preço quando ele enviou." : "Valor calculado no envio. Mudar a tabela não altera este."}

@@ -413,7 +413,7 @@ export default function Pedido({ loaderData, actionData }: Route.ComponentProps)
           )}
           {p.estimativa && !p.proposta && (
             <div className="escuro p-6">
-              <PainelEstimativa e={p.estimativa} tipo={p.tipo} plano={p.plano} detalhes nota="Valor da simulação no dia do envio. O valor final é o da proposta." />
+              <PainelEstimativa e={p.estimativa} tipo={p.tipo} detalhes explicar nota="Valor da simulação no dia do envio. O valor final é o da proposta." />
             </div>
           )}
           {!p.existente && <details className="border-t-2 border-preto pt-4">

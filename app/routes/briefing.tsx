@@ -189,11 +189,11 @@ export default function BriefingPagina({ loaderData }: Route.ComponentProps) {
   return (
     <div className="grid lg:grid-cols-[22rem_1fr]">
       <aside className="escuro px-5 py-6 lg:px-10 lg:py-14">
-        <div className={precos ? "lg:sticky lg:top-10" : "lg:sticky lg:top-32"}>
+        <div className={precos ? "lg:sticky lg:top-6 lg:-mx-3 lg:max-h-[calc(100svh-3rem)] lg:overflow-y-auto lg:px-3 [color-scheme:dark] [scrollbar-width:thin]" : "lg:sticky lg:top-32"}>
         <p className="text-xl font-semibold max-lg:sr-only">Briefing</p>
-        <p className="mt-3 text-nevoa max-lg:hidden [@media(max-height:46rem)]:hidden">As respostas ficam salvas neste navegador até você enviar.</p>
+        <p className={`mt-3 text-nevoa max-lg:hidden ${precos ? "[@media(max-height:60rem)]:hidden" : "[@media(max-height:46rem)]:hidden"}`}>As respostas ficam salvas neste navegador até você enviar.</p>
         {indicado && desconto && <p className="mt-4 border-l-4 border-verde pl-4 max-lg:mt-0 max-lg:mb-4">Você veio por indicação. Se ela for confirmada, a proposta sai com {desconto}.</p>}
-        <ol className="flex gap-1.5 lg:mt-8 lg:grid lg:gap-1" aria-label="Etapas">
+        <ol className={`flex gap-1.5 lg:grid ${precos ? "lg:mt-4 lg:gap-0" : "lg:mt-8 lg:gap-1"}`} aria-label="Etapas">
           {passos.map((p, i) => (
             <li key={p} className="max-lg:flex-1">
               <button
@@ -202,7 +202,7 @@ export default function BriefingPagina({ loaderData }: Route.ComponentProps) {
                 aria-current={i === n ? "step" : undefined}
                 aria-label={`Etapa ${i + 1}: ${p}`}
                 onClick={() => irPara(i)}
-                className="group flex w-full items-center gap-4 py-2 text-left lg:py-1.5 font-semibold text-nevoa disabled:cursor-default aria-[current]:text-white max-lg:justify-center"
+                className={`group flex w-full items-center gap-4 py-2 text-left ${precos ? "lg:py-0.5" : "lg:py-1.5"} font-semibold text-nevoa disabled:cursor-default aria-[current]:text-white max-lg:justify-center`}
               >
                 <span className={`block h-3 -skew-x-[14deg] transition-all max-lg:w-full lg:h-5 ${i < n ? "bg-verde lg:w-5" : i === n ? "bg-white lg:w-10" : "bg-[#3a453e] lg:w-5"}`} />
                 <span className="group-enabled:underline max-lg:hidden">{p}</span>
@@ -211,7 +211,7 @@ export default function BriefingPagina({ loaderData }: Route.ComponentProps) {
           ))}
         </ol>
         {precos && !revisao && (
-          <div className="mt-6 border-t border-[#3a453e] pt-5 max-lg:hidden">
+          <div className="mt-4 border-t border-[#3a453e] pt-4 max-lg:hidden">
             <PainelEstimativa e={estimativa} tipo={r.tipo} compacto />
           </div>
         )}
@@ -266,7 +266,7 @@ export default function BriefingPagina({ loaderData }: Route.ComponentProps) {
             <>
               {estimativa && (
                 <div className="escuro mt-10 p-6 sm:p-8">
-                  <PainelEstimativa e={estimativa} tipo={r.tipo} detalhes />
+                  <PainelEstimativa e={estimativa} tipo={r.tipo} detalhes explicar />
                 </div>
               )}
               <div className="mt-10 grid gap-8">
