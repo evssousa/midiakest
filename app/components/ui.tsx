@@ -83,7 +83,6 @@ export function CardProjeto({ p, sizes = "(min-width: 56rem) 36rem, 92vw" }: { p
       <h3 className="t3 mt-5">{p.nome}</h3>
       <p className="projeto-tipo mt-1.5 font-medium text-verde-escuro">
         {TIPO_LABEL[p.tipo]}
-        {p.origem === "cliente" && ", para cliente"}
       </p>
       <p className="projeto-texto mt-1.5 max-w-[32rem] text-cinza">{p.texto}</p>
     </article>

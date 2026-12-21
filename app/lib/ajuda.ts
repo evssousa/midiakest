@@ -57,7 +57,7 @@ export const USO: Pronta[] = [
   { q: "Como cancelo?", a: "O termo de trabalho que você assina explica como funciona. Fale com uma pessoa da agência: ela explica o seu caso e combina os próximos passos.", termos: "cancelar desistir encerrar reembolso devolucao dinheiro volta" },
   { q: "Onde vocês ficam?", a: `A Mídia Kest fica em ${SITE.cidade}, e atende todo o Brasil pela internet.`, termos: "endereco cidade local escritorio atendem regiao estado fortaleza onde localizacao" },
   { q: "Vocês atendem por WhatsApp ou telefone?", a: "O atendimento é aqui pelo site, para tudo ficar registrado em um lugar só. Se eu não resolver, uma pessoa da agência responde.", termos: "whats numero contato atendimento" },
-  { q: "Posso ver trabalhos que vocês já fizeram?", a: "Sim. O portfólio mostra os projetos próprios e os feitos para clientes.", link: "/portfolio", termos: "exemplos portfolio referencias projetos feitos clientes" },
+  { q: "Posso ver trabalhos que vocês já fizeram?", a: "Sim. O portfólio mostra os projetos que já desenvolvemos.", link: "/portfolio", termos: "exemplos portfolio referencias projetos feitos clientes" },
   { q: "O que vocês fazem com os meus dados?", a: "Usamos para entender o seu pedido, preparar a proposta e falar com você sobre o projeto. Não vendemos nem repassamos para anunciantes. A política de privacidade explica os detalhes e como pedir a exclusão.", link: "/privacidade", termos: "lgpd privacidade excluir apagar informacoes" },
 ];
 

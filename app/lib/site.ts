@@ -206,8 +206,6 @@ export interface Projeto {
   id: string;
   nome: string;
   tipo: PreviewKind;
-  /** Projeto da casa ou feito para cliente. */
-  origem: "proprio" | "cliente";
   texto: string;
   url?: string;
   /** Altura da imagem; todas têm 1000 px de largura (scripts/make-portfolio.mjs). */
@@ -215,13 +213,13 @@ export interface Projeto {
 }
 
 export const PROJETOS: Projeto[] = [
-  { id: "animeprofile", nome: "Anime Profile", tipo: "portal", origem: "proprio", texto: "Portal e comunidade de anime, com notícias, catálogo, perfis e álbum de figurinhas.", url: "https://animeprofile.com.br", h: 1736 },
-  { id: "levelcards", nome: "Level Cards", tipo: "loja", origem: "cliente", texto: "Loja de cards colecionáveis, com catálogo por jogo e edição, promoções e cashback.", h: 1716 },
-  { id: "yone-jalecos", nome: "Yone Jalecos", tipo: "loja", origem: "cliente", texto: "Loja de scrubs e jalecos, com busca, categorias, mais vendidos e parcelamento em até 12 vezes.", url: "https://www.yonejalecos.com.br", h: 1736 },
-  { id: "respawnou", nome: "Respawnou", tipo: "portal", origem: "proprio", texto: "Portal de games com notícias, guias, calendário de lançamentos e jogos no navegador.", url: "https://respawnou.com.br", h: 1736 },
-  { id: "vibecoin", nome: "Vibecoin", tipo: "portal", origem: "proprio", texto: "Notícias e ferramentas de cripto: cotações em reais, conversor, simulador de aporte e guias.", url: "https://vibecoin.com.br", h: 1736 },
-  { id: "criasite", nome: "CriaSite", tipo: "sistema", origem: "proprio", texto: "Ferramentas gratuitas para quem tem site, direto no navegador: imagens, QR code, textos e mais.", url: "https://criasite.app", h: 1736 },
-  { id: "larissa-jalecos", nome: "Larissa Jalecos", tipo: "loja", origem: "cliente", texto: "Loja de jalecos e scrubs com categorias, lançamentos e link direto para o Instagram.", h: 2893 },
-  { id: "alves-jalecos", nome: "Alve's Jalecos", tipo: "loja", origem: "cliente", texto: "Loja de moda hospitalar que atende todo o Paraguai, com vendas no varejo e no atacado.", h: 2238 },
-  { id: "karate-paramoti", nome: "Karatê Paramoti", tipo: "institucional", origem: "cliente", texto: "Site da associação de karatê, com história, eventos e blog.", h: 1058 },
+  { id: "animeprofile", nome: "Anime Profile", tipo: "portal", texto: "Portal e comunidade de anime, com notícias, catálogo, perfis e álbum de figurinhas.", url: "https://animeprofile.com.br", h: 1736 },
+  { id: "levelcards", nome: "Level Cards", tipo: "loja", texto: "Loja de cards colecionáveis, com catálogo por jogo e edição, promoções e cashback.", h: 1716 },
+  { id: "yone-jalecos", nome: "Yone Jalecos", tipo: "loja", texto: "Loja de scrubs e jalecos, com busca, categorias, mais vendidos e parcelamento em até 12 vezes.", url: "https://www.yonejalecos.com.br", h: 1736 },
+  { id: "respawnou", nome: "Respawnou", tipo: "portal", texto: "Portal de games com notícias, guias, calendário de lançamentos e jogos no navegador.", url: "https://respawnou.com.br", h: 1736 },
+  { id: "vibecoin", nome: "Vibecoin", tipo: "portal", texto: "Notícias e ferramentas de cripto: cotações em reais, conversor, simulador de aporte e guias.", url: "https://vibecoin.com.br", h: 1736 },
+  { id: "criasite", nome: "CriaSite", tipo: "sistema", texto: "Ferramentas gratuitas para quem tem site, direto no navegador: imagens, QR code, textos e mais.", url: "https://criasite.app", h: 1736 },
+  { id: "larissa-jalecos", nome: "Larissa Jalecos", tipo: "loja", texto: "Loja de jalecos e scrubs com categorias, lançamentos e link direto para o Instagram.", h: 2893 },
+  { id: "alves-jalecos", nome: "Alve's Jalecos", tipo: "loja", texto: "Loja de moda hospitalar que atende todo o Paraguai, com vendas no varejo e no atacado.", h: 2238 },
+  { id: "karate-paramoti", nome: "Karatê Paramoti", tipo: "institucional", texto: "Site da associação de karatê, com história, eventos e blog.", h: 1058 },
 ];
