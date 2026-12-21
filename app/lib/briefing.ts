@@ -70,7 +70,7 @@ export const ETAPAS: Etapa[] = [
     campos: [
       { id: "empresa", tipo: "texto", label: "Nome da empresa ou do projeto", obrigatorio: true, max: 160, auto: "organization" },
       { id: "ramo", tipo: "texto", label: "O que você vende ou faz?", obrigatorio: true, max: 300, placeholder: "Ex.: clínica odontológica, roupas infantis, consultoria" },
-      { id: "cidade", tipo: "texto", label: "Cidade ou região que atende", max: 160, placeholder: "Ex.: Fortaleza e região metropolitana" },
+      { id: "cidade", tipo: "texto", label: "Cidade ou região que atende", max: 160, placeholder: "Ex.: a minha cidade e as vizinhas, ou todo o Brasil" },
       { id: "publico", tipo: "area", label: "Quem são os seus clientes?", max: 1000, placeholder: "Ex.: famílias do bairro, empresas pequenas, noivas" },
       { id: "diferencial", tipo: "area", label: "Por que escolhem você?", max: 1500, placeholder: "Ex.: atendimento no mesmo dia, fabricação própria" },
       { id: "redes", tipo: "texto", label: "Instagram ou outras redes", max: 300, placeholder: "@suaempresa" },

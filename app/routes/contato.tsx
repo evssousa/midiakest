@@ -45,8 +45,8 @@ export default function Contato() {
               </div>
             )}
             <div>
-              <dt className="font-semibold">Onde estamos</dt>
-              <dd className="text-nevoa">{SITE.cidade}. Atendemos todo o Brasil pela internet.</dd>
+              <dt className="font-semibold">Onde atendemos</dt>
+              <dd className="text-nevoa">Todo o Brasil, pela internet.</dd>
             </div>
           </dl>
         </section>

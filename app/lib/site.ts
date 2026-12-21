@@ -8,7 +8,6 @@ export const SITE = {
   url: (import.meta.env?.VITE_SITE_URL as string | undefined)?.replace(/\/$/, "") || "https://midiakest.com.br",
   // CONTATO DE EXEMPLO: trocar pelo real antes de publicar (o domínio ainda não foi comprado).
   email: "contato@midiakest.com.br",
-  cidade: "Fortaleza, CE",
   /** Preencher quando a conta existir (ex.: "midiakest"): o link aparece sozinho no rodapé e no contato. */
   instagram: "" as string,
 } as const;

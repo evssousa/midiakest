@@ -62,3 +62,5 @@
 | 2026-12-20 | 10 respostas prontas aprovadas pelo dono (as 4 iniciais revisadas e 6 novas: proposta, protótipo, ajustes, site publicado, lembrete de pagamento, pedido fora do combinado) | Cobrem os momentos que mais se repetem. Sem prometer prazo nem valor |
 | 2026-12-21 | Portfólio sem os rótulos "projeto próprio" e "para cliente": só o tipo do projeto (substitui a separação de 2026-12-18) | Pedido do dono |
 | 2026-12-21 | Sem o serviço "Suporte e manutenção" para quem já tem site; saiu do site, do briefing, dos preços, do assistente e do prompt | Decisão do dono: não cuidamos de site que não fizemos. O suporte dos sites feitos pela agência continua (site cuidado, ou à parte no site entregue). Quem já tem site pode pedir um novo |
+| 2026-12-21 | Site sem citar a cidade da agência: atendimento pela internet, para todo o Brasil | Pedido do dono |
+| 2026-12-21 | Em `/admin/precos` entraram os valores já aprovados nos extras: página a mais R$ 250, logo R$ 600 e textos R$ 150 (marcado como análise, porque é por página). Simulação desligada | Pedido do dono. O valor de cada tipo de projeto nunca foi combinado e segue vazio |

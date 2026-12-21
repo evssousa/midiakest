@@ -1,7 +1,7 @@
 // O que o assistente sabe e as regras que valem para qualquer resposta dele. Sem rede e sem banco: tudo aqui é testável.
 import { DIAS_TOLERANCIA, HORAS_VOLTA, MULTA } from "./financeiro.ts";
 import { SITUACOES } from "./pedidos.ts";
-import { COMPARACAO, DUVIDAS, PLANOS, PROCESSO, SERVICOS, SITE, TIPO_LABEL } from "./site.ts";
+import { COMPARACAO, DUVIDAS, PLANOS, PROCESSO, SERVICOS, TIPO_LABEL } from "./site.ts";
 
 export const PERGUNTA_MAX = 500;
 export const REGRAS_MAX = 6000;
@@ -55,7 +55,7 @@ export const USO: Pronta[] = [
   { q: "Vou assinar um contrato?", a: "Você assina um termo de trabalho, que explica como trabalhamos. Depois que você aceita a proposta, ele aparece no seu pedido. Leia com calma e assine ali mesmo, confirmando a sua senha. Uma cópia fica guardada na sua área.", link: "/cliente", termos: "assinar assinatura documento copia termo trabalho funciona" },
   { q: "Meu site está com problema. O que eu faço?", a: "Abra um chamado na área do cliente. Conte em qual página aconteceu, o que você fez e o que apareceu. A resposta chega no mesmo lugar.", link: "/cliente/ajuda", termos: "erro fora ar abre funciona conserto suporte chamado lento texto foto trocar" },
   { q: "Como cancelo?", a: "O termo de trabalho que você assina explica como funciona. Fale com uma pessoa da agência: ela explica o seu caso e combina os próximos passos.", termos: "cancelar desistir encerrar reembolso devolucao dinheiro volta" },
-  { q: "Onde vocês ficam?", a: `A Mídia Kest fica em ${SITE.cidade}, e atende todo o Brasil pela internet.`, termos: "endereco cidade local escritorio atendem regiao estado fortaleza onde localizacao" },
+  { q: "Onde vocês ficam?", a: "Nosso atendimento é todo pela internet, para o Brasil inteiro. Você faz o pedido, conversa com a gente e acompanha o projeto por aqui.", termos: "endereco cidade local escritorio atendem regiao estado onde localizacao" },
   { q: "Vocês atendem por WhatsApp ou telefone?", a: "O atendimento é aqui pelo site, para tudo ficar registrado em um lugar só. Se eu não resolver, uma pessoa da agência responde.", termos: "whats numero contato atendimento" },
   { q: "Posso ver trabalhos que vocês já fizeram?", a: "Sim. O portfólio mostra os projetos que já desenvolvemos.", link: "/portfolio", termos: "exemplos portfolio referencias projetos feitos clientes" },
   { q: "O que vocês fazem com os meus dados?", a: "Usamos para entender o seu pedido, preparar a proposta e falar com você sobre o projeto. Não vendemos nem repassamos para anunciantes. A política de privacidade explica os detalhes e como pedir a exclusão.", link: "/privacidade", termos: "lgpd privacidade excluir apagar informacoes" },
