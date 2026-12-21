@@ -1,10 +1,10 @@
 // Pedidos (briefings) e tabela de preços, no MariaDB.
 import { randomInt } from "node:crypto";
 import type { RowDataPacket } from "mysql2/promise";
-import type { Respostas } from "./briefing.ts";
+import type { Fora, Respostas } from "./briefing.ts";
 import type { Conferencia } from "./conferencia.ts";
 import { iso, linhas, muda, temBanco } from "./db.server.ts";
-import { normalizar, type Estimativa, type Precos } from "./precos.ts";
+import { desativados, normalizar, type Estimativa, type Precos } from "./precos.ts";
 
 export interface Briefing {
   id: number;
@@ -108,6 +108,17 @@ export async function precosPublicos(): Promise<Precos | null> {
   } catch (err) {
     console.error("[precos] não leu a tabela:", (err as Error).message);
     return null;
+  }
+}
+
+/** O que sai do briefing e das listas de serviços, com a simulação ligada ou não. Sem banco, nada sai. */
+export async function foraDoSite(): Promise<Fora> {
+  if (!temBanco()) return { tipos: [], recursos: [] };
+  try {
+    return desativados(await pegarPrecos());
+  } catch (err) {
+    console.error("[precos] não leu os desativados:", (err as Error).message);
+    return { tipos: [], recursos: [] };
   }
 }
 

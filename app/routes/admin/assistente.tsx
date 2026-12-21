@@ -8,12 +8,12 @@ import { gravarAjustes, lerAjustes, resumoAssistente, temChave } from "~/lib/ass
 import { exigir } from "~/lib/auth.server";
 import { anotar } from "~/lib/equipe.server";
 import { data as dia } from "~/lib/datas";
-import { precosPublicos } from "~/lib/store.server";
+import { foraDoSite, precosPublicos } from "~/lib/store.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
   await exigir(request, "assistente");
-  const [ajustes, resumo, precos] = await Promise.all([lerAjustes(), resumoAssistente(), precosPublicos()]);
-  return { ajustes, resumo, chave: temChave(), sabe: prontas(ajustes.regras, Boolean(precos)).map(({ q, a }) => ({ q, a })) };
+  const [ajustes, resumo, precos, fora] = await Promise.all([lerAjustes(), resumoAssistente(), precosPublicos(), foraDoSite()]);
+  return { ajustes, resumo, chave: temChave(), sabe: prontas(ajustes.regras, Boolean(precos), fora.tipos).map(({ q, a }) => ({ q, a })) };
 }
 
 export async function action({ request }: Route.ActionArgs) {

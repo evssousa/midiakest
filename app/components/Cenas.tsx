@@ -2,20 +2,23 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Form } from "react-router";
 import { menosMovimento, useCena } from "~/lib/movimento";
-import { PROCESSO, PROJETOS, SERVICOS, TIPO_LABEL, type PreviewKind } from "~/lib/site";
+import { PROCESSO, PROJETOS, TIPO_LABEL, type PreviewKind } from "~/lib/site";
+import { useServicos } from "./Casca";
 import { Link } from "./Elo";
 import { Inclina, Titulo } from "./Movimento";
 import { Preview } from "./Preview";
 import { CardProjeto, Marca } from "./ui";
 
-const TIPOS: PreviewKind[] = ["loja", "landing", "institucional", "sistema", "portal"];
+const ORDEM: PreviewKind[] = ["loja", "landing", "institucional", "sistema", "portal"];
 
 /** Quanto falta rolar para a abertura sair da frente do "monte seu site". */
 const coberta = () => (document.querySelector(".abre")?.getBoundingClientRect().bottom ?? 0) - innerHeight;
 
 export function Monte() {
   const secao = useRef<HTMLElement>(null);
-  const [tipo, setTipo] = useState<PreviewKind>("loja");
+  const servicos = useServicos();
+  const TIPOS = ORDEM.filter((t) => servicos.some((s) => s.tipo === t));
+  const [tipo, setTipo] = useState<PreviewKind>(TIPOS[0]);
   const [nome, setNome] = useState("");
   const mexeu = useRef(false);
 
@@ -78,8 +81,9 @@ export function Monte() {
 /** Letreiro movido só pela rolagem (decorativo). */
 export function Letreiro() {
   const { ref } = useCena<HTMLDivElement>("passa");
+  const servicos = useServicos();
   const linha = (ini: number) =>
-    [...SERVICOS.slice(ini), ...SERVICOS.slice(0, ini), ...SERVICOS.slice(ini, ini + 2)].map((s, k) => (
+    [...servicos.slice(ini), ...servicos.slice(0, ini), ...servicos.slice(ini, ini + 2)].map((s, k) => (
       <span key={k}>
         {TIPO_LABEL[s.tipo]}
         <Marca className="claro" />
@@ -94,6 +98,7 @@ export function Letreiro() {
 }
 
 export function Servicos() {
+  const servicos = useServicos();
   const [ativo, setAtivo] = useState<number | null>(null);
   const [ultimo, setUltimo] = useState(0);
   const cartao = useRef<HTMLDivElement>(null);
@@ -115,7 +120,7 @@ export function Servicos() {
     return () => cancelAnimationFrame(q);
   }, [ativo]);
 
-  const tipo = SERVICOS[ultimo].tipo;
+  const tipo = (servicos[ultimo] ?? servicos[0]).tipo;
   return (
     <section className="faixa relative">
       <div className="caixa">
@@ -141,7 +146,7 @@ export function Servicos() {
           }
         }}
       >
-        {SERVICOS.map((s, k) => (
+        {servicos.map((s, k) => (
           <li key={s.slug}>
             <Link
               to={`/servicos/${s.slug}`}

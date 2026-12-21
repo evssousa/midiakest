@@ -14,13 +14,13 @@ import { CAMPOS_ORIGEM, lerOrigem } from "~/lib/origem";
 import { acrescimo, calcular, reais } from "~/lib/precos";
 import { apagarRascunho, comRascunho, guardarRascunho } from "~/lib/rascunho";
 import { seo } from "~/lib/seo";
-import { criarBriefing, precosPublicos } from "~/lib/store.server";
+import { criarBriefing, foraDoSite, precosPublicos } from "~/lib/store.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
   // Quem já tem conta não digita o contato de novo.
   const c = await clienteAtual(request).catch(() => null);
   const i = await lerIndicacao().catch(() => null);
-  return { desconto: i?.ativo && i.descontoPct ? porcento(i.descontoPct, i.teto, " de desconto no desenvolvimento") : "", precos: await precosPublicos(), cliente: c && { nome: c.nome, email: c.email, whatsapp: c.whatsapp } };
+  return { desconto: i?.ativo && i.descontoPct ? porcento(i.descontoPct, i.teto, " de desconto no desenvolvimento") : "", precos: await precosPublicos(), fora: await foraDoSite(), cliente: c && { nome: c.nome, email: c.email, whatsapp: c.whatsapp } };
 }
 
 export const meta = () => seo({ title: "Briefing", path: "/briefing", description: "Conte o que você precisa em cinco etapas e receba uma proposta da Mídia Kest com valor e prazo. Não custa nada e não obriga a contratar." });
@@ -47,7 +47,7 @@ export async function action({ request }: Route.ActionArgs) {
   // Campo invisível para pessoas: se veio preenchido, é robô. Responde como sucesso e não grava.
   if (corpo.apelido) return data<Resultado>({ ok: true, protocolo: "MK000000" });
 
-  const r = limpar(corpo.respostas);
+  const r = limpar(corpo.respostas, await foraDoSite());
   const erros = errosDe(CAMPOS, r);
   if (Object.keys(erros).length) return falha(400, "Faltou preencher alguma resposta.", erros);
   if (corpo.aceite !== true) return falha(400, "Marque que leu a política de privacidade para enviar.");
@@ -76,10 +76,10 @@ export async function action({ request }: Route.ActionArgs) {
 // ───────────── Página ─────────────
 
 export default function BriefingPagina({ loaderData }: Route.ComponentProps) {
-  const { precos, cliente, desconto } = loaderData;
+  const { precos, fora, cliente, desconto } = loaderData;
   const [indicado, setIndicado] = useState(false);
   const [params] = useSearchParams();
-  const [r, setR] = useState<Respostas>(() => limpar({ tipo: params.get("tipo"), plano: params.get("plano"), empresa: params.get("empresa") }));
+  const [r, setR] = useState<Respostas>(() => limpar({ tipo: params.get("tipo"), plano: params.get("plano"), empresa: params.get("empresa") }, fora));
   const [n, setN] = useState(0);
   const [erros, setErros] = useState<Record<string, string>>({});
   const [aceite, setAceite] = useState(false);
@@ -95,7 +95,7 @@ export default function BriefingPagina({ loaderData }: Route.ComponentProps) {
 
   useEffect(() => {
     setR((a) => {
-      const s = comRascunho(a);
+      const s = limpar(comRascunho(a), fora);
       return { ...s, nome: s.nome || cliente?.nome || "", email: s.email || cliente?.email || "", whatsapp: s.whatsapp || cliente?.whatsapp || "" };
     });
     setPronto(true);
@@ -105,7 +105,7 @@ export default function BriefingPagina({ loaderData }: Route.ComponentProps) {
     if (pronto && !enviado) guardarRascunho(r);
   }, [r, pronto, enviado]);
   // Sem as respostas que deixaram de valer depois de trocar o tipo.
-  const limpo = useMemo(() => limpar(r), [r]);
+  const limpo = useMemo(() => limpar(r, fora), [r, fora]);
   const estimativa = useMemo(() => precos && calcular(limpo, precos), [limpo, precos]);
 
   const irPara = (i: number) => {
@@ -245,6 +245,7 @@ export default function BriefingPagina({ loaderData }: Route.ComponentProps) {
                     key={c.id}
                     c={c}
                     r={r}
+                    fora={fora}
                     extra={precos && c.id === "recursos" ? (v) => acrescimo(precos, v) : undefined}
                     erro={erros[c.id]}
                     mudar={(v) => {

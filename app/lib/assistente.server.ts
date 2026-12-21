@@ -4,7 +4,8 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypt
 import { buscar, comPergunta, inventou, mascarar, PAGINAS, PERGUNTA_MAX, prontas, respostaSimples, textoAjuda } from "./ajuda.ts";
 import { adminConfig } from "./auth.server.ts";
 import { iso, linhas, muda, temBanco } from "./db.server.ts";
-import { precosPublicos } from "./store.server.ts";
+import { foraDoSite, precosPublicos } from "./store.server.ts";
+import { SERVICOS } from "./site.ts";
 
 export type Fonte = "ia" | "pronta" | "nenhuma" | "pessoa";
 export interface Fala {
@@ -175,13 +176,13 @@ async function responder(conversa: string, pergunta: string): Promise<Fala> {
   const simples = respostaSimples(pergunta);
   if (simples) return { autor: "robo", texto: simples.texto, fonte: simples.pessoa ? "pessoa" : "pronta" };
 
-  const [{ ia, regras }, precos] = await Promise.all([lerAjustes(), precosPublicos()]);
+  const [{ ia, regras }, precos, { tipos: fora }] = await Promise.all([lerAjustes(), precosPublicos(), foraDoSite()]);
   const simulador = Boolean(precos);
   if (ia && temChave()) {
     const [n] = await linhas("SELECT COUNT(*) AS n FROM assistente_mensagens WHERE fonte = 'ia' AND criado_em > UTC_TIMESTAMP() - INTERVAL 1 DAY");
     if (Number(n.n) < IA_POR_DIA) {
-      const base = textoAjuda(regras, simulador);
-      const paginas = Object.keys(PAGINAS).filter((p) => simulador || p !== "/simular");
+      const base = textoAjuda(regras, simulador, fora);
+      const paginas = Object.keys(PAGINAS).filter((p) => (simulador || p !== "/simular") && !SERVICOS.some((s) => fora.includes(s.tipo) && p === `/servicos/${s.slug}`));
       const r = await perguntarIA(base, paginas, await falas(conversa, 8), pergunta);
       if (r && !r.sabe) return { autor: "robo", texto: NAO_SEI, fonte: "nenhuma" };
       if (r?.resposta && r.resposta.length <= 1200) {
@@ -190,7 +191,7 @@ async function responder(conversa: string, pergunta: string): Promise<Fala> {
       }
     }
   }
-  const p = buscar(pergunta, prontas(regras, simulador));
+  const p = buscar(pergunta, prontas(regras, simulador, fora));
   return p ? { autor: "robo", texto: comPergunta(pergunta, p), fonte: "pronta", link: p.link } : { autor: "robo", texto: NAO_SEI, fonte: "nenhuma" };
 }
 

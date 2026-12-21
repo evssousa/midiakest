@@ -130,7 +130,15 @@ export const ETAPAS: Etapa[] = [
 
 export const CAMPOS = ETAPAS.flatMap((e) => e.campos);
 export const visivel = (c: Campo, r: Respostas) => !c.quando || c.quando(r);
-export const opcoesDe = (c: Campo & { opcoes: Opcao[] }, r: Respostas) => c.opcoes.filter((o) => !o.em || o.em.includes(String(r.tipo)));
+/** O que a agência desativou em /admin/precos: não é oferecido nem aceito em pedidos novos. */
+export interface Fora {
+  tipos: string[];
+  recursos: string[];
+}
+export const opcoesDe = (c: Campo & { opcoes: Opcao[] }, r: Respostas, fora?: Fora) => {
+  const sai = c.id === "tipo" ? fora?.tipos : c.id === "recursos" ? fora?.recursos : undefined;
+  return c.opcoes.filter((o) => (!o.em || o.em.includes(String(r.tipo))) && !sai?.includes(o.v));
+};
 
 export function erroDoCampo(c: Campo, r: Respostas): string | null {
   if (!visivel(c, r)) return null;
@@ -158,18 +166,18 @@ export function errosDe(campos: Campo[], r: Respostas): Record<string, string> {
 }
 
 /** Aceita só campos conhecidos, visíveis e com opções válidas; corta o que passar do tamanho. */
-export function limpar(bruto: unknown): Respostas {
+export function limpar(bruto: unknown, fora?: Fora): Respostas {
   const b = (bruto && typeof bruto === "object" ? bruto : {}) as Record<string, unknown>;
   const r: Respostas = {};
   for (const c of CAMPOS) {
     const v = b[c.id];
     if (c.tipo === "multi") {
       // O tipo é o primeiro campo: aqui ele já foi lido.
-      const ok = new Set(opcoesDe(c, r).map((o) => o.v));
+      const ok = new Set(opcoesDe(c, r, fora).map((o) => o.v));
       if (Array.isArray(v)) r[c.id] = [...new Set(v.filter((x): x is string => typeof x === "string" && ok.has(x)))];
     } else if (typeof v === "string") {
       if (c.tipo === "escolha") {
-        if (c.opcoes.some((o) => o.v === v)) r[c.id] = v;
+        if (opcoesDe(c, r, fora).some((o) => o.v === v)) r[c.id] = v;
       } else r[c.id] = v.trim().slice(0, c.max);
     }
   }

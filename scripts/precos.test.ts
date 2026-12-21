@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CAMPOS, errosDe, limpar, resumo } from "../app/lib/briefing.ts";
-import { acrescimo, calcular, estimativaCurta, faixa, lerReais, normalizar, temPreco } from "../app/lib/precos.ts";
+import { acrescimo, calcular, desativados, estimativaCurta, faixa, lerReais, normalizar, temPreco } from "../app/lib/precos.ts";
 import { montarPrompt, pastaDoProjeto } from "../app/lib/prompt.ts";
 import { RECURSOS } from "../app/lib/recursos.ts";
 
@@ -42,11 +42,26 @@ test("recurso que não existe no tipo não entra na conta", () => {
   assert.deepEqual(limpar({ tipo: "landing", recursos: ["frete", "whatsapp"] }).recursos, ["whatsapp"]);
 });
 
+test("desativado não é oferecido nem aceito, e o preço fica guardado", () => {
+  const p = normalizar({ tipos: { sistema: { valor: 400_000, desativado: true } }, recursos: { blog: { valor: 50_000, desativado: true } } });
+  const fora = desativados(p);
+  assert.deepEqual(fora, { tipos: ["sistema"], recursos: ["blog"] });
+  assert.equal(p.recursos.blog.valor, 50_000);
+  assert.equal(temPreco(p), false);
+  assert.equal(limpar({ tipo: "sistema" }, fora).tipo, undefined);
+  assert.ok(errosDe(CAMPOS, limpar({ tipo: "sistema" }, fora)).tipo);
+  assert.deepEqual(limpar({ tipo: "loja", recursos: ["blog", "whatsapp"] }, fora).recursos, ["whatsapp"]);
+  // Pedido antigo continua legível.
+  assert.deepEqual(limpar({ tipo: "loja", recursos: ["blog"] }).recursos, ["blog"]);
+  const todos = Object.fromEntries(Object.keys(p.tipos).map((t) => [t, { desativado: true }]));
+  assert.deepEqual(desativados(normalizar({ tipos: todos })).tipos, []);
+});
+
 test("tabela estragada volta ao padrão seguro", () => {
   const p = normalizar({ margem: -5, tipos: { loja: { valor: -1, mensal: "9" } }, recursos: { ia: { valor: 1.5 } } });
   assert.equal(p.margem, 20);
   assert.equal(p.tipos.loja.valor, null);
-  assert.deepEqual(p.recursos.ia, { valor: null, mensal: null, analise: true });
+  assert.deepEqual(p.recursos.ia, { valor: null, mensal: null, analise: true, desativado: false });
 });
 
 test("lê valores como se escreve no Brasil", () => {

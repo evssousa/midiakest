@@ -7,7 +7,7 @@ import { Link } from "~/components/Elo";
 import { PainelEstimativa } from "~/components/Estimativa";
 import { quemE } from "~/lib/auth.server";
 import { CAMPOS, limpar, visivel, type Respostas } from "~/lib/briefing";
-import { acrescimo, calcular, estimativaCurta, faixa, reais, temPreco } from "~/lib/precos";
+import { acrescimo, calcular, desativados, estimativaCurta, faixa, reais, temPreco } from "~/lib/precos";
 import { comRascunho, guardarRascunho } from "~/lib/rascunho";
 import { seo } from "~/lib/seo";
 import { pegarPrecos, precosPublicos } from "~/lib/store.server";
@@ -30,18 +30,19 @@ const TITULO: Record<string, string> = { tipo: "O que você quer fazer?", pagina
 
 export default function Simular({ loaderData }: Route.ComponentProps) {
   const { precos, previa } = loaderData;
+  const fora = useMemo(() => desativados(precos), [precos]);
   const [params] = useSearchParams();
-  const [r, setR] = useState<Respostas>(() => limpar({ tipo: params.get("tipo") }));
+  const [r, setR] = useState<Respostas>(() => limpar({ tipo: params.get("tipo") }, fora));
   const [pronto, setPronto] = useState(false);
   useEffect(() => {
-    setR(comRascunho);
+    setR((a) => limpar(comRascunho(a), fora));
     setPronto(true);
   }, []);
   useEffect(() => {
     if (pronto) guardarRascunho(r);
   }, [r, pronto]);
 
-  const limpo = useMemo(() => limpar(r), [r]);
+  const limpo = useMemo(() => limpar(r, fora), [r, fora]);
   const e = useMemo(() => calcular(limpo, precos), [limpo, precos]);
 
   return (
@@ -71,6 +72,7 @@ export default function Simular({ loaderData }: Route.ComponentProps) {
                   key={c.id}
                   c={{ ...c, label: TITULO[c.id], obrigatorio: true, ajuda }}
                   r={r}
+                  fora={fora}
                   extra={c.id === "recursos" ? (v) => acrescimo(precos, v) : undefined}
                   mudar={(v) => setR((a) => ({ ...a, [c.id]: v }))}
                 />

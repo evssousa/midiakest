@@ -1,7 +1,7 @@
 // O que o assistente sabe e as regras que valem para qualquer resposta dele. Sem rede e sem banco: tudo aqui é testável.
 import { DIAS_TOLERANCIA, HORAS_VOLTA, MULTA } from "./financeiro.ts";
 import { SITUACOES } from "./pedidos.ts";
-import { COMPARACAO, DUVIDAS, PLANOS, PROCESSO, SERVICOS, TIPO_LABEL } from "./site.ts";
+import { COMPARACAO, DUVIDAS, PLANOS, PROCESSO, SERVICOS, TIPO_LABEL, type TipoId } from "./site.ts";
 
 export const PERGUNTA_MAX = 500;
 export const REGRAS_MAX = 6000;
@@ -34,9 +34,10 @@ export interface Pronta {
 }
 
 /** Como usar o site e a área do cliente. Só descreve o que já funciona. */
+const FAZEMOS = "O que vocês fazem?"; // a resposta sai de oQueFazemos
 export const USO: Pronta[] = [
   { q: "Como peço uma proposta?", a: "Preencha o briefing. São cinco etapas com perguntas simples sobre o seu negócio, sem custo e sem compromisso. A proposta chega na sua área do cliente, com valor e prazo por escrito.", link: "/briefing", termos: "orcamento contratar comecar proposta criar pedido novo" },
-  { q: "O que vocês fazem?", a: "Landing pages, sites institucionais, lojas virtuais, sistemas web, blogs e portais. Cuidamos só dos sites que nós desenvolvemos.", link: "/servicos", termos: "servicos tipos trabalham oferecem desenvolvem agencia" },
+  { q: FAZEMOS, a: "", link: "/servicos", termos: "servicos tipos trabalham oferecem desenvolvem agencia" },
   { q: "Qual é a diferença entre site entregue e site cuidado?", a: "No site entregue, você paga um valor único, em duas parcelas, recebe os arquivos e cuida da hospedagem. No site cuidado, você paga uma entrada, em duas parcelas, e uma mensalidade: o site fica no nosso servidor, com suporte e cópias de segurança incluídos.", link: "/planos", termos: "formatos planos mensalidade hospedagem comparar escolher melhor" },
   { q: "Como acompanho o meu pedido?", a: "Entre na área do cliente. Cada pedido mostra em que etapa está, o que já passou e o que depende de você agora. Eu não consigo ver os pedidos daqui.", link: "/cliente", termos: "andamento situacao status etapa cade ver projeto pronto" },
   { q: "Como crio a minha conta?", a: "A conta é criada no fim do briefing, quando você escolhe uma senha. O link para criar a conta vale por 7 dias. Se ele venceu, fale com uma pessoa da agência para receber outro.", termos: "cadastro cadastrar acesso convite link venceu expirou" },
@@ -84,27 +85,32 @@ export function lerRegras(regras: string): Pronta[] {
 /** Só letras e números, para saber se duas perguntas são a mesma. */
 const so = (s: string) => limpa(s).replace(/[^a-z0-9]/g, "");
 
+const PLURAL: Record<TipoId, string> = { landing: "landing pages", institucional: "sites institucionais", loja: "lojas virtuais", sistema: "sistemas web", portal: "blogs e portais" };
+const oferecidos = (fora: string[]) => SERVICOS.filter((s) => !fora.includes(s.tipo));
+/** Sem os serviços desativados em Preços. */
+const oQueFazemos = (fora: string[]) => `Desenvolvemos ${oferecidos(fora).map((s) => PLURAL[s.tipo]).join(", ")}. Cuidamos só dos sites que nós desenvolvemos.`;
+
 /** Tudo o que tem resposta pronta. As do dono vêm primeiro e tomam o lugar da mesma pergunta do código. */
-export function prontas(regras = "", simulador = false): Pronta[] {
+export function prontas(regras = "", simulador = false, fora: string[] = []): Pronta[] {
   const vistas = new Set<string>();
   return [
     ...lerRegras(regras),
     ...(simulador ? [SIMULAR] : []),
     ...DUVIDAS.map((d) => ({ ...d, link: LINK_DUVIDA[d.q], termos: TERMOS_DUVIDA[d.q] })),
-    ...USO,
-    ...SERVICOS.flatMap((s) => s.perguntas.map((p) => ({ ...p, link: `/servicos/${s.slug}`, termos: TIPO_LABEL[s.tipo] }))),
+    ...USO.map((u) => (u.q === FAZEMOS ? { ...u, a: oQueFazemos(fora) } : u)),
+    ...oferecidos(fora).flatMap((s) => s.perguntas.map((p) => ({ ...p, link: `/servicos/${s.slug}`, termos: TIPO_LABEL[s.tipo] }))),
   ].filter((p) => !vistas.has(so(p.q)) && vistas.add(so(p.q)));
 }
 
 /** O texto que a IA recebe como única fonte. */
-export function textoAjuda(regras = "", simulador = false): string {
+export function textoAjuda(regras = "", simulador = false, fora: string[] = []): string {
   return [
     ...(regras.trim() ? ["# Regras da agência (valem mais do que o resto)", regras.trim(), ""] : []),
     "# Perguntas e respostas",
-    ...prontas(regras, simulador).filter((d) => !d.dono).map((d) => `- ${d.q} ${d.a}`),
+    ...prontas(regras, simulador, fora).filter((d) => !d.dono).map((d) => `- ${d.q} ${d.a}`),
     "",
     "# Serviços",
-    ...SERVICOS.map((s) => `- ${TIPO_LABEL[s.tipo]} (/servicos/${s.slug}): ${s.resumo} Inclui: ${s.inclui.join("; ")}. Para: ${s.para.join("; ")}.`),
+    ...oferecidos(fora).map((s) => `- ${TIPO_LABEL[s.tipo]} (/servicos/${s.slug}): ${s.resumo} Inclui: ${s.inclui.join("; ")}. Para: ${s.para.join("; ")}.`),
     "",
     "# Formatos de contratação",
     ...PLANOS.map((p) => `- ${p.nome} (${p.pagamento}): ${p.resumo} ${p.itens.join("; ")}. ${p.ideal}`),

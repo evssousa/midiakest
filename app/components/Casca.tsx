@@ -16,6 +16,11 @@ const MENU = [
 
 /** Verdadeiro quando a simulação de preço está ligada no painel. */
 export const useSimulador = () => useRouteLoaderData<typeof raiz>("root")?.simulador ?? false;
+/** Os serviços oferecidos agora, sem os desativados em Preços. */
+export const useServicos = () => {
+  const fora = useRouteLoaderData<typeof raiz>("root")?.tiposFora ?? [];
+  return SERVICOS.filter((s) => !fora.includes(s.tipo));
+};
 const AREA = { to: "/cliente", l: "Área do cliente" };
 const SIMULAR = { to: "/simular", l: "Simular preço" };
 
@@ -96,6 +101,7 @@ export function Cabecalho() {
 
 export function Rodape() {
   const { ref } = useCena<HTMLDivElement>("chega");
+  const servicos = useServicos();
   const simulador = useSimulador();
   return (
     <footer className="escuro border-t border-grafite">
@@ -107,7 +113,7 @@ export function Rodape() {
         <nav aria-label="Serviços">
           <h2 className="text-lg">Serviços</h2>
           <ul className="mt-4 grid gap-1 text-nevoa">
-            {SERVICOS.map((s) => (
+            {servicos.map((s) => (
               <li key={s.slug}>
                 <Link to={`/servicos/${s.slug}`} className="inline-block py-1 hover:text-white hover:underline">
                   {TIPO_LABEL[s.tipo]}

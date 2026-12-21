@@ -32,7 +32,7 @@ export async function action({ request }: Route.ActionArgs) {
     if (!/^\d+$/.test(s) || Number(s) > max) erros[nome] = `Use um número inteiro de 0 a ${max}.`;
     return Number(s);
   };
-  const linha = (p: string): Preco => ({ valor: dinheiro(`${p}.valor`), mensal: dinheiro(`${p}.mensal`), analise: f.get(`${p}.analise`) === "on" });
+  const linha = (p: string): Preco => ({ valor: dinheiro(`${p}.valor`), mensal: dinheiro(`${p}.mensal`), analise: f.get(`${p}.analise`) === "on", desativado: f.get(`${p}.desativado`) === "on" });
   const novo = {
     ativo: f.get("ativo") === "on",
     margem: numero("margem", 200, false),
@@ -46,7 +46,8 @@ export async function action({ request }: Route.ActionArgs) {
   const falha = (erro: string) => data({ salvo: false, erro, erros }, { status: 400 });
   if (Object.keys(erros).length) return falha("Nada foi salvo. Corrija os campos marcados em vermelho.");
   const precos = normalizar(novo);
-  if (precos.ativo && !temPreco(precos)) return falha("Nada foi salvo. Para mostrar a simulação, preencha o valor de pelo menos um tipo de projeto.");
+  if (TIPOS.every((t) => precos.tipos[t].desativado)) return falha("Nada foi salvo. Deixe pelo menos um tipo de projeto ativado.");
+  if (precos.ativo && !temPreco(precos)) return falha("Nada foi salvo. Para mostrar a simulação, preencha o valor de pelo menos um tipo de projeto ativado.");
   await gravarPrecos(precos);
   await anotar(eu, precos.ativo ? "Salvou os preços, com a simulação ligada" : "Salvou os preços, com a simulação desligada", "/admin/precos");
   return data({ salvo: true, erro: "", erros });
@@ -80,19 +81,23 @@ function Entrada({ nome, rotulo, valor, erros, visivel, prefixo = "R$" }: Entrad
   );
 }
 
-const COLUNAS = "md:grid md:grid-cols-[minmax(0,1fr)_10rem_10rem_5rem] md:items-center md:gap-5";
+const COLUNAS = "md:grid md:grid-cols-[minmax(0,1fr)_9rem_9rem_4.5rem_5.5rem] md:items-center md:gap-5";
 function Linha({ id, nome, d, p, erros }: { id: string; nome: string; d?: string; p: Preco; erros: Erros }) {
   return (
-    <div role="group" aria-label={nome} className={`border-b border-linha py-4 max-md:grid max-md:grid-cols-2 max-md:gap-3 ${COLUNAS}`}>
-      <div className="max-md:col-span-2">
+    <div role="group" aria-label={nome} className={`group border-b border-linha py-4 max-md:grid max-md:grid-cols-2 max-md:gap-3 ${COLUNAS}`}>
+      <div className="max-md:col-span-2 group-has-[.desativar:checked]:text-cinza group-has-[.desativar:checked]:line-through">
         <p className="font-semibold">{nome}</p>
         {d && <p className="text-[0.95rem] text-cinza">{d}</p>}
       </div>
       <Entrada nome={`${id}.valor`} rotulo="Valor" valor={campo(p.valor)} erros={erros} />
       <Entrada nome={`${id}.mensal`} rotulo="Por mês" valor={campo(p.mensal)} erros={erros} />
-      <label className="flex min-h-11 items-center gap-3 max-md:col-span-2">
+      <label className="flex min-h-11 items-center gap-3">
         <input type="checkbox" name={`${id}.analise`} defaultChecked={p.analise} className="h-5 w-5 accent-verde-escuro" />
         <span className="md:sr-only">Precisa de análise</span>
+      </label>
+      <label className="flex min-h-11 items-center gap-3">
+        <input type="checkbox" name={`${id}.desativado`} defaultChecked={p.desativado} className="desativar h-5 w-5 accent-erro" />
+        <span className="md:sr-only">Desativar</span>
       </label>
     </div>
   );
@@ -103,6 +108,7 @@ const Cabeca = () => (
     <span>Valor</span>
     <span>Por mês</span>
     <span>Análise</span>
+    <span>Desativar</span>
   </div>
 );
 
@@ -111,6 +117,7 @@ const REGRAS = [
   ["0", "aparece como incluído."],
   ["Análise", "nos recursos, o item fica fora da conta. No tipo de projeto, o valor vira “a partir de”."],
   ["Por mês", "só conta no site cuidado."],
+  ["Desativar", "some do briefing e da simulação, e o preço fica guardado. Tipo de projeto desativado também sai das listas de serviços do site."],
 ];
 
 export default function TelaPrecos({ loaderData, actionData }: Route.ComponentProps) {

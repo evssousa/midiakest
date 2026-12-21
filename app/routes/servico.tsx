@@ -1,4 +1,4 @@
-import { data } from "react-router";
+import { data, redirect } from "react-router";
 import type { Route } from "./+types/servico";
 import { BotaoAjuda } from "~/components/Assistente";
 import { Link } from "~/components/Elo";
@@ -7,10 +7,12 @@ import { Preview } from "~/components/Preview";
 import { CardProjeto, Duvidas, Fecho, Lista } from "~/components/ui";
 import { seo } from "~/lib/seo";
 import { absoluteUrl, PROJETOS, servicoPorSlug, SITE, TIPO_LABEL } from "~/lib/site";
+import { foraDoSite } from "~/lib/store.server";
 
-export function loader({ params }: Route.LoaderArgs) {
+export async function loader({ params }: Route.LoaderArgs) {
   const servico = servicoPorSlug(params.slug);
   if (!servico) throw data(null, { status: 404 });
+  if ((await foraDoSite()).tipos.includes(servico.tipo)) throw redirect("/servicos");
   return { servico };
 }
 

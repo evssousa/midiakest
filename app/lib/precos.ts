@@ -1,6 +1,6 @@
 // A conta da simulação. Regra fixa: as mesmas escolhas dão sempre o mesmo valor. Tudo em centavos.
 // Os valores vêm da tela /admin/precos; aqui não existe preço escrito.
-import type { Respostas } from "./briefing.ts";
+import type { Fora, Respostas } from "./briefing.ts";
 import { FAIXAS_PRODUTOS, RECURSOS } from "./recursos.ts";
 import { TIPO_LABEL, type TipoId } from "./site.ts";
 
@@ -10,6 +10,8 @@ export interface Preco {
   mensal: number | null;
   /** Não entra na conta: vai para análise na proposta. */
   analise: boolean;
+  /** Fora do site por enquanto. O preço continua guardado. */
+  desativado: boolean;
 }
 export interface Precos {
   ativo: boolean;
@@ -30,7 +32,7 @@ const MAX = 100_000_000;
 const inteiro = (v: unknown, max = MAX) => (typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= max ? v : null);
 function preco(v: unknown, analise = false): Preco {
   const p = (v && typeof v === "object" ? v : {}) as Partial<Preco>;
-  return { valor: inteiro(p.valor), mensal: inteiro(p.mensal), analise: typeof p.analise === "boolean" ? p.analise : analise };
+  return { valor: inteiro(p.valor), mensal: inteiro(p.mensal), analise: typeof p.analise === "boolean" ? p.analise : analise, desativado: p.desativado === true };
 }
 
 /** Completa e confere o que veio do banco: um recurso novo no código entra sem preço, nunca quebra a conta. */
@@ -48,7 +50,14 @@ export function normalizar(bruto: unknown): Precos {
   };
 }
 
-export const temPreco = (p: Precos) => TIPOS.some((t) => p.tipos[t].valor !== null);
+export const temPreco = (p: Precos) => TIPOS.some((t) => p.tipos[t].valor !== null && !p.tipos[t].desativado);
+
+/** O que está desativado. Com todos os tipos desativados o site ficaria sem serviço nenhum: aí nenhum sai. */
+export function desativados(p: Precos): Fora {
+  const de = (x: Record<string, Preco>) => Object.keys(x).filter((k) => x[k].desativado);
+  const tipos = de(p.tipos);
+  return { tipos: tipos.length < TIPOS.length ? tipos : [], recursos: de(p.recursos) };
+}
 
 export interface Estimativa {
   tipo: string;

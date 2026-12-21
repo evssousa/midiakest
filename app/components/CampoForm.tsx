@@ -1,16 +1,18 @@
 // Um campo do briefing. Usado no briefing e na simulação.
-import { opcoesDe, type Campo, type Respostas } from "~/lib/briefing";
+import { opcoesDe, type Campo, type Fora, type Respostas } from "~/lib/briefing";
 
 interface Props {
   c: Campo;
   r: Respostas;
+  /** O que está desativado em Preços. */
+  fora?: Fora;
   erro?: string;
   mudar: (v: string | string[]) => void;
   /** Texto ao lado de cada opção (ex.: quanto ela soma no valor). */
   extra?: (v: string) => string;
 }
 
-export function CampoForm({ c, r, erro, mudar, extra }: Props) {
+export function CampoForm({ c, r, fora, erro, mudar, extra }: Props) {
   const valor = r[c.id];
   const ids = [c.ajuda && `${c.id}-ajuda`, erro && `${c.id}-erro`].filter(Boolean).join(" ") || undefined;
   const rotulo = (
@@ -37,7 +39,7 @@ export function CampoForm({ c, r, erro, mudar, extra }: Props) {
   if (c.tipo === "escolha" || c.tipo === "multi") {
     const multi = c.tipo === "multi";
     const marcados = Array.isArray(valor) ? valor : [];
-    const opcoes = opcoesDe(c, r);
+    const opcoes = opcoesDe(c, r, fora);
     const comTexto = opcoes.some((o) => o.d);
     const grupos = [...new Set(opcoes.map((o) => o.g))];
     return (
