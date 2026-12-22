@@ -332,7 +332,7 @@ export default function TelaContratacao({ loaderData, actionData }: Route.Compon
           {cobrancas.length ? (
             <ul className="mt-4 border-t-2 border-preto">
               {cobrancas.map((c) => (
-                <LinhaCobranca key={`${c.id}${c.status}`} c={c}>
+                <LinhaCobranca key={`${c.id}${c.status}`} c={c} recibo="/admin">
                   <AcoesCobranca c={c} credito={loaderData.credito} />
                 </LinhaCobranca>
               ))}

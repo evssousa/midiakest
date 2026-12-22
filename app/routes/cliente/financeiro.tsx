@@ -35,7 +35,7 @@ export default function Financeiro({ loaderData }: Route.ComponentProps) {
           <h2 className="t3 mb-4">Pagas</h2>
           <ul className="border-t-2 border-preto">
             {pagas.map((c) => (
-              <LinhaCobranca key={c.id} c={c} empresa />
+              <LinhaCobranca key={c.id} c={c} empresa recibo="/cliente" />
             ))}
           </ul>
         </section>

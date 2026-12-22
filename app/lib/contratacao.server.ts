@@ -7,6 +7,7 @@ import { iso, linhas, muda, transacao } from "./db.server.ts";
 import { creditarIndicacao, descontoDe, devolverCredito } from "./indicacoes.server.ts";
 import { hoje, maisDias, mesesACobrar, MULTA, multaDe, nomeMes, parcelas, proximoMes, type Cobranca } from "./financeiro.ts";
 import type { SituacaoId } from "./pedidos.ts";
+import type { DadosRecibo } from "./recibo.ts";
 
 // ───────────── Ajustes da agência ─────────────
 
@@ -258,3 +259,28 @@ export async function iniciarMensalidade(briefingId: number): Promise<Omit<Assin
 }
 /** Para de criar novas. As que já existem continuam abertas até alguém cancelar. */
 export const pararAssinatura = (briefingId: number) => muda("UPDATE assinaturas SET ativa = 0 WHERE briefing_id = ?", [briefingId]);
+
+// ───────────── Recibo ─────────────
+
+/** Só de cobrança paga e com os dados da agência preenchidos em /admin/ajustes. `clienteId` limita ao dono do pedido. null: não existe ou não é dele. */
+export async function dadosRecibo(id: number, clienteId?: number): Promise<DadosRecibo | "sem-agencia" | null> {
+  const [c] = await linhas(
+    `SELECT c.id, c.valor, c.multa, c.descricao, c.pago_em, c.forma, b.protocolo, b.nome AS pedido_nome, cl.nome AS cliente_nome, cl.nome_legal, cl.documento
+     FROM cobrancas c JOIN briefings b ON b.id = c.briefing_id LEFT JOIN clientes cl ON cl.id = b.cliente_id
+     WHERE c.id = ? AND c.status = 'paga' ${clienteId ? "AND b.cliente_id = ?" : ""}`,
+    clienteId ? [id, clienteId] : [id],
+  );
+  if (!c) return null;
+  const a = await lerContratacao();
+  if (!a.nome || !a.documento) return "sem-agencia";
+  return {
+    numero: `${c.protocolo}-${c.id}`,
+    valor: c.valor + c.multa,
+    descricao: c.descricao,
+    protocolo: c.protocolo,
+    pagoEm: iso(c.pago_em),
+    forma: c.forma ?? "",
+    cliente: { nome: c.nome_legal || c.cliente_nome || c.pedido_nome, documento: c.documento ?? "" },
+    agencia: { nome: a.nome, documento: a.documento, endereco: a.endereco },
+  };
+}

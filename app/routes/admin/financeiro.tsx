@@ -32,7 +32,7 @@ function Grupo({ titulo, itens }: { titulo: string; itens: Cobranca[] }) {
       <h2 className="t3 mb-4">{titulo}</h2>
       <ul className="border-t-2 border-preto">
         {itens.map((c) => (
-          <LinhaCobranca key={`${c.id}${c.status}`} c={c} empresa>
+          <LinhaCobranca key={`${c.id}${c.status}`} c={c} empresa recibo="/admin">
             <div className="grid gap-1 md:justify-items-end">
               <AcoesCobranca c={c} />
               <Link to={`/admin/briefing/${c.briefingId}/contratacao`} className="justify-self-start py-1 text-[0.95rem] underline underline-offset-4 md:justify-self-end">

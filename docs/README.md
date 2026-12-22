@@ -28,6 +28,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
   A conta roda no servidor (`app/routes/orcamento.ts` + `app/lib/precos.ts`, tabela de `/admin/precos`, `configuracoes`); a tabela nunca vai para o navegador.
   Desligado ou sem preços, o briefing termina na revisão, sem valor. `/simular` é a prévia, só para a agência.
 - **Desativar** em `/admin/precos`: `desativados` (`precos.ts`) e `foraDoSite` (`store.server.ts`) tiram o item do que é oferecido e aceito, com o orçamento ligado ou não. Textos corridos (descrição do site, rodapé) não mudam sozinhos.
+- **Recibo** de cada cobrança paga (`app/lib/recibo.ts`, `app/components/Recibo.tsx`): cliente em `/cliente/financeiro/:id/recibo`, agência em `/admin/financeiro/:id/recibo`. Usa o nome e o CPF de `/admin/ajustes`; imprimir ou salvar em PDF pelo navegador. A agência não emite nota fiscal.
 - O valor é refeito no servidor no envio e fica gravado no pedido (`briefings.estimativa`).
 - **Copiar prompt** no pedido: `app/lib/prompt.ts`. Segue o padrão dos nossos sites: pasta `docs/` primeiro, fases com o OK do dono, e os modelos de `modelos/`.
   Sem nome, contato, orçamento nem link de arquivos.
@@ -115,7 +116,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 ## Pendências suas
 
 - [ ] Mercado Pago, quando decidir cobrar pelo site (adiado em 22/12): criar a aplicação **Mídia Kest**, colar o token e a assinatura secreta em `_segredos/midiakest-vps.env` e pagar o teste de R$ 1 (passo a passo em [ecossistema.md](ecossistema.md)).
-- [ ] Preencher `/admin/ajustes` com nome, CPF (a agência não tem CNPJ), endereço e chave Pix. Ler o termo de trabalho e marcar "Liberar a assinatura".
+- [ ] Preencher `/admin/ajustes` com nome, CPF (a agência não tem CNPJ), endereço e chave Pix. Ler o termo de trabalho e marcar "Liberar a assinatura". Sem nome e CPF, o recibo dos pagamentos também não sai.
 - [ ] Pedir a um advogado que revise o termo de trabalho (regra dos 5 dias, multa, desistência e a diferença para levar o site).
 - [ ] Ler em `/admin/assistente` o que o assistente responde e corrigir o que não estiver certo.
 - [ ] Comprar o domínio (`midiakest.com.br` é provisório; disponibilidade não conferida) e, junto com ele, criar o e-mail da agência. Até lá, os avisos por e-mail e a recuperação de senha não saem (o painel gera os links), e o e-mail do site é de exemplo.

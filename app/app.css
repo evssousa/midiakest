@@ -327,6 +327,10 @@
 ::view-transition-old(root) { animation: corte-sai 0.7s cubic-bezier(0.7, 0, 0.2, 1) both; mix-blend-mode: normal; }
 ::view-transition-new(root) { animation: corte-pagina 0.7s cubic-bezier(0.7, 0, 0.2, 1) 0.1s both; mix-blend-mode: normal; }
 
+@media print {
+  header, footer, nav, aside { display: none !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
   *, ::before, ::after { transition-duration: 0.01ms !important; }

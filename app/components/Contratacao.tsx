@@ -1,5 +1,6 @@
 // Peças da contratação usadas nos dois painéis: texto do contrato, prova da assinatura, valores e cobranças.
 import { useRef, useState, type ReactNode } from "react";
+import { Link } from "react-router";
 import type { Proposta } from "~/lib/contrato";
 import { dataHora } from "~/lib/datas";
 import { avisoAtraso, dataCurta, documentoLegivel, parcelas, situacaoCobranca, type Cobranca } from "~/lib/financeiro";
@@ -88,7 +89,8 @@ export function ResumoProposta({ p }: { p: Pick<Proposta, "plano" | "escopo" | "
 }
 
 /** Uma cobrança em linha. Os botões de cada painel entram como `children`. */
-export function LinhaCobranca({ c, empresa, children }: { c: Cobranca; empresa?: boolean; children?: ReactNode }) {
+/** `recibo`: onde fica o recibo das pagas ("/cliente" ou "/admin"). */
+export function LinhaCobranca({ c, empresa, recibo, children }: { c: Cobranca; empresa?: boolean; recibo?: "/cliente" | "/admin"; children?: ReactNode }) {
   const s = situacaoCobranca(c);
   const aviso = avisoAtraso(c);
   const cor = s.alerta ? "bg-erro text-white" : c.status === "paga" ? "bg-menta" : c.informadoEm ? "bg-verde" : "border border-preto";
@@ -104,6 +106,11 @@ export function LinhaCobranca({ c, empresa, children }: { c: Cobranca; empresa?:
           <span className={`px-2.5 text-[0.95rem] font-semibold ${cor}`}>{s.l}</span>
         </p>
         {aviso && <p className="mt-1 font-semibold text-erro">{aviso}</p>}
+        {recibo && c.status === "paga" && (
+          <Link to={`${recibo}/financeiro/${c.id}/recibo`} className="mt-1 inline-block py-1 underline underline-offset-4">
+            Ver o recibo
+          </Link>
+        )}
       </div>
       {children}
     </li>
