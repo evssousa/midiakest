@@ -117,6 +117,6 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 
 - [ ] Mercado Pago, quando decidir cobrar pelo site (adiado em 22/12): criar a aplicação **Mídia Kest**, colar o token e a assinatura secreta em `_segredos/midiakest-vps.env` e pagar o teste de R$ 1 (passo a passo em [ecossistema.md](ecossistema.md)).
 - [ ] Preencher `/admin/ajustes` com nome, CPF (a agência não tem CNPJ), endereço e chave Pix. Ler o termo de trabalho e marcar "Liberar a assinatura". Sem nome e CPF, o recibo dos pagamentos também não sai.
-- [ ] Pedir a um advogado que revise o termo de trabalho (regra dos 5 dias, multa, desistência e a diferença para levar o site).
+- [ ] Ler o termo de trabalho em `/admin/ajustes` antes de liberar a assinatura (sem advogado por enquanto; desistência, garantia e cancelamento foram escritos seguindo o Código de Defesa do Consumidor em 22/12).
 - [ ] Ler em `/admin/assistente` o que o assistente responde e corrigir o que não estiver certo.
 - [ ] Comprar o domínio (`midiakest.com.br` é provisório; disponibilidade não conferida) e, junto com ele, criar o e-mail da agência. Até lá, os avisos por e-mail e a recuperação de senha não saem (o painel gera os links), e o e-mail do site é de exemplo.
