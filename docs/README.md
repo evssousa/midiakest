@@ -118,7 +118,6 @@ Repositório público de portfólio: https://github.com/evssousa/midiakest (todo
 
 - [ ] Usar `/admin/redes`: gerar os primeiros posts e vídeos (ouvir as duas trilhas), publicar no Instagram e dizer o que mudar na arte ou nos textos.
 - [ ] Teste de R$ 1 do Mercado Pago (ligado em 22/12): num pedido seu, criar uma cobrança avulsa de R$ 1 em Contratação, pagar por Pix pela área do cliente e me avisar; depois devolver pelo app do Mercado Pago.
-- [ ] Preencher `/admin/ajustes` com nome, CPF (a agência não tem CNPJ), endereço e chave Pix. Ler o termo de trabalho e marcar "Liberar a assinatura". Sem nome e CPF, o recibo dos pagamentos também não sai.
-- [ ] Ler o termo de trabalho em `/admin/ajustes` antes de liberar a assinatura (sem advogado por enquanto; desistência, garantia e cancelamento foram escritos seguindo o Código de Defesa do Consumidor em 22/12).
 - [ ] Ler em `/admin/assistente` o que o assistente responde e corrigir o que não estiver certo.
+- [ ] Criar o perfil no Instagram e passar o @, para o link entrar no site (`SITE.instagram`).
 - [ ] Criar o e-mail da agência no domínio `midiakest.com.br` (já comprado e no ar desde 22/12). Me avise qual endereço, para eu trocar o do site. Até lá, os avisos por e-mail e a recuperação de senha não saem (o painel gera os links), e o e-mail do site é de exemplo.
