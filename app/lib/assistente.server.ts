@@ -6,6 +6,7 @@ import { adminConfig } from "./auth.server.ts";
 import { iso, linhas, muda, temBanco } from "./db.server.ts";
 import { foraDoSite, precosPublicos } from "./store.server.ts";
 import { SERVICOS } from "./site.ts";
+import { gemini, limparDescanso } from "./gemini.server.ts";
 
 export type Fonte = "ia" | "pronta" | "nenhuma" | "pessoa";
 export interface Fala {
@@ -83,14 +84,6 @@ export async function conversaEmTexto(request: Request): Promise<string | null> 
 
 // ───────────── Gemini ─────────────
 
-// A cota grátis é por modelo: quando um esgota, o próximo assume. Ordem medida em 2026-12-19: os três primeiros respondem em
-// 1 a 2 s; o 3.6 e o 3.8 viviam congestionados na cota grátis, então só o 3.6 fica, por último.
-const MODELOS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3-flash-preview", "gemini-3.6-flash"];
-const TEMPO_TOTAL = 14_000;
-const TEMPO_MODELO = 6_000;
-/** Até quando cada modelo fica fora da fila. */
-const descanso = new Map<string, number>();
-
 const INSTRUCOES = `Você é o assistente de ajuda do site da Mídia Kest, uma agência que desenvolve sites, lojas e sistemas web.
 Responda em português do Brasil, com palavras simples e frases curtas, em no máximo 4 frases. Texto corrido, sem markdown, sem emoji e sem endereços de páginas.
 
@@ -115,58 +108,19 @@ interface RespostaIA {
   link: string;
 }
 
-/** Pergunta aos modelos, na ordem. null: nenhum respondeu. Erros vão para o log sem a chave e sem a pergunta. */
+/** Pergunta aos modelos (gemini.server.ts). null: nenhum respondeu. Erros vão para o log sem a chave e sem a pergunta. */
 export async function perguntarIA(base: string, paginas: string[], historico: Fala[], pergunta: string): Promise<RespostaIA | null> {
-  const chave = process.env.GEMINI_API_KEY?.trim();
-  if (!chave) return null;
-  const fim = Date.now() + TEMPO_TOTAL;
-  const corpo = JSON.stringify({
-    systemInstruction: { parts: [{ text: `${INSTRUCOES}\n\nTEXTO DE AJUDA\n${base}` }] },
-    contents: [...historico, { autor: "pessoa", texto: pergunta }].map((f) => ({ role: f.autor === "pessoa" ? "user" : "model", parts: [{ text: f.texto }] })),
-    generationConfig: { responseMimeType: "application/json", responseJsonSchema: esquema(paginas), maxOutputTokens: 2000, thinkingConfig: { thinkingLevel: "low" } },
-  });
-  for (const modelo of MODELOS) {
-    if ((descanso.get(modelo) ?? 0) > Date.now()) continue;
-    const resta = fim - Date.now();
-    if (resta < 2000) break;
-    try {
-      // GEMINI_URL só existe para os testes apontarem para um servidor simulado.
-      const r = await fetch(`${process.env.GEMINI_URL || "https://generativelanguage.googleapis.com"}/v1beta/models/${modelo}:generateContent`, {
-        method: "POST",
-        headers: { "x-goog-api-key": chave, "Content-Type": "application/json" },
-        body: corpo,
-        signal: AbortSignal.timeout(Math.min(TEMPO_MODELO, resta)),
-      });
-      if (!r.ok) {
-        const erro = await r.text().catch(() => "");
-        // Cota do dia, modelo que saiu do ar ou chave recusada: não adianta insistir logo.
-        const longo = r.status < 429 || /PerDay/i.test(erro);
-        descanso.set(modelo, Date.now() + (longo ? 3600_000 : 60_000));
-        console.error(`[assistente] ${modelo}: erro ${r.status}${longo ? ", volta em 1 h" : ""}`);
-        continue;
-      }
-      const j = (await r.json()) as { candidates?: { finishReason?: string; content?: { parts?: { text?: string; thought?: boolean }[] } }[] };
-      const c = j.candidates?.[0];
-      if (c?.finishReason !== "STOP") throw new Error(`parou por ${c?.finishReason ?? "motivo desconhecido"}`);
-      const texto = (c.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? "").join("");
-      let o: Partial<RespostaIA> | null = null;
-      try {
-        o = JSON.parse(texto);
-      } catch {
-        // tratado abaixo, sem levar o texto para o log
-      }
-      if (typeof o?.sabe !== "boolean" || typeof o.resposta !== "string") throw new Error("resposta fora do formato");
-      return { sabe: o.sabe, resposta: o.resposta.trim(), link: String(o.link ?? "nenhum") };
-    } catch (e) {
-      const demorou = (e as Error).name === "TimeoutError";
-      if (demorou) descanso.set(modelo, Date.now() + 60_000);
-      console.error(`[assistente] ${modelo}: ${demorou ? "sem resposta a tempo" : (e as Error).message.slice(0, 120)}`);
-    }
-  }
-  return null;
+  return gemini(
+    "assistente",
+    {
+      systemInstruction: { parts: [{ text: `${INSTRUCOES}\n\nTEXTO DE AJUDA\n${base}` }] },
+      contents: [...historico, { autor: "pessoa", texto: pergunta }].map((f) => ({ role: f.autor === "pessoa" ? "user" : "model", parts: [{ text: f.texto }] })),
+      generationConfig: { responseMimeType: "application/json", responseJsonSchema: esquema(paginas), maxOutputTokens: 2000, thinkingConfig: { thinkingLevel: "low" } },
+    },
+    (o) => (typeof o?.sabe === "boolean" && typeof o.resposta === "string" ? { sabe: o.sabe, resposta: o.resposta.trim(), link: String(o.link ?? "nenhum") } : null),
+  );
 }
-/** Para os testes. */
-export const limparDescanso = () => descanso.clear();
+export { limparDescanso };
 
 // ───────────── Pergunta e resposta ─────────────
 

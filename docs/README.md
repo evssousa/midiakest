@@ -34,6 +34,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 - **Copiar prompt** no pedido: `app/lib/prompt.ts`. Segue o padrão dos nossos sites: pasta `docs/` primeiro, fases com o OK do dono, e os modelos de `modelos/`.
   Sem nome, contato, orçamento nem link de arquivos.
 - `/admin`: pedidos (o que espera por você primeiro), recados, protótipo, chamados, clientes, preços, anotações e campanha (`utm_*`).
+- **Redes** (`/admin/redes`, acesso `redes`, função Marketing): gera os posts do Instagram (imagem para baixar e legenda), com textos sugeridos pelo Gemini. Todo post tem imagem. A publicação é manual.
 - **Equipe** (`/admin/equipe`): cada pessoa com uma ou mais funções. Toda página e ação do painel passa por `exigir(request, "<acesso>")`. Regras em [equipe.md](equipe.md).
 - **Avisos no aparelho** (`app/lib/avisos.server.ts`, `public/sw.js`): notificação do navegador para cliente e equipe, ligada em Conta. As chaves nascem sozinhas em `configuracoes` (`push`):
   apagá-las desliga todos os aparelhos. O aviso da agência vai para quem tem o acesso ou, se o pedido tem responsável com aparelho ligado, só para ele.
@@ -102,7 +103,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 
 Repositório público de portfólio: https://github.com/evssousa/midiakest (todos os direitos reservados). Antes de cada push, conferir que não vai senha nem dado de cliente; o histórico anterior a 22/12 (com o WhatsApp real) fica só no ramo local `historico-local`, que não sobe.
 
-1. Gerador de posts do Instagram em `/admin/redes` ([plano-instagram.md](plano-instagram.md)): esperando o dono escolher o visual; depois, etapa 1 (imagens) na ordem do plano.
+1. Gerador de posts (`/admin/redes`), etapa 2: vídeo curto sem voz, com música livre ou silêncio ([plano-instagram.md](plano-instagram.md)). Começar depois que o dono usar a etapa 1.
 2. Mercado Pago ligado (22/12): acompanhar o teste de R$ 1 do dono ([ecossistema.md](ecossistema.md)).
 3. No primeiro projeto: colocar a linha do `revisar.js` no protótipo. Se for site cuidado, ligar ao painel, testar tirar e colocar no ar e ver se as visitas contam.
 4. Ajustes de visual e texto que o dono pedir (conferir no local; o push publica).
@@ -115,7 +116,7 @@ Repositório público de portfólio: https://github.com/evssousa/midiakest (todo
 
 ## Pendências suas
 
-- [ ] Escolher o visual dos posts do Instagram (A, B ou C) em [plano-instagram.md](plano-instagram.md) e dizer quais trabalhos de cliente podem aparecer (Level Cards e as lojas de jaleco sem link).
+- [ ] Usar `/admin/redes`: gerar os primeiros posts, publicar no Instagram e dizer o que mudar na arte ou nos textos.
 - [ ] Teste de R$ 1 do Mercado Pago (ligado em 22/12): num pedido seu, criar uma cobrança avulsa de R$ 1 em Contratação, pagar por Pix pela área do cliente e me avisar; depois devolver pelo app do Mercado Pago.
 - [ ] Preencher `/admin/ajustes` com nome, CPF (a agência não tem CNPJ), endereço e chave Pix. Ler o termo de trabalho e marcar "Liberar a assinatura". Sem nome e CPF, o recibo dos pagamentos também não sai.
 - [ ] Ler o termo de trabalho em `/admin/ajustes` antes de liberar a assinatura (sem advogado por enquanto; desistência, garantia e cancelamento foram escritos seguindo o Código de Defesa do Consumidor em 22/12).

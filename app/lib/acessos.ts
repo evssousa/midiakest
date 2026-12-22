@@ -14,6 +14,7 @@ export const ACESSOS = {
   assistente: { l: "Assistente", d: "Ligar a inteligência artificial e escrever as respostas" },
   precos: { l: "Preços", d: "Tabela do orçamento" },
   ajustes: { l: "Ajustes", d: "Dados da agência, termo de trabalho e a chave Pix que recebe os pagamentos" },
+  redes: { l: "Redes", d: "Gerar os posts do Instagram da agência" },
   apagar: { l: "Apagar registros", d: "Apagar pedidos, contas de clientes e conversas, nas telas que a pessoa já vê" },
 } as const;
 export type Acesso = keyof typeof ACESSOS;
@@ -23,6 +24,7 @@ export const FUNCOES = {
   dev: { l: "Desenvolvimento", d: "Pedidos, prompt, protótipo e sites. Não vê valores nem o contato do cliente", tem: ["pedidos", "situacao", "desenvolver", "sites"] },
   financeiro: { l: "Financeiro", d: "Propostas, cobranças e mensalidades", tem: ["pedidos", "propostas", "financeiro"] },
   atendimento: { l: "Atendimento", d: "Recados, chamados e contas dos clientes", tem: ["pedidos", "recados", "chamados", "clientes"] },
+  marketing: { l: "Marketing", d: "Só os posts do Instagram. Não vê pedidos, clientes nem valores", tem: ["redes"] },
   admin: { l: "Administração", d: "Acesso a tudo, inclusive à equipe", tem: TODOS },
 } as const satisfies Record<string, { l: string; d: string; tem: readonly Acesso[] }>;
 export type Funcao = keyof typeof FUNCOES;
@@ -42,6 +44,7 @@ export const MENU: { to: string; l: string; acesso: Acesso }[] = [
   { to: "/admin/sites", l: "Sites", acesso: "sites" },
   { to: "/admin/clientes", l: "Clientes", acesso: "clientes" },
   { to: "/admin/assistente", l: "Assistente", acesso: "assistente" },
+  { to: "/admin/redes", l: "Redes", acesso: "redes" },
   { to: "/admin/precos", l: "Preços", acesso: "precos" },
   { to: "/admin/ajustes", l: "Ajustes", acesso: "ajustes" },
 ];

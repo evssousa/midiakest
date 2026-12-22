@@ -7,7 +7,12 @@ baixar a imagem ou o vídeo e publicar à mão. Sem ligação automática com o 
 "Marketing". Primeiro imagens (feed, carrossel, story); vídeo na etapa 2, **sem voz** (música livre ou silêncio).
 Os textos vêm sugeridos pela IA (Gemini, a mesma chave do Assistente) e o dono ajusta antes de gerar.
 
-## Visual (escolher um)
+> **Situação (2026-12-22):** etapa 1 (imagens) pronta em `/admin/redes`. Visual escolhido: **A · Corte**. Falta a etapa 2 (vídeo).
+> Mudou em relação ao plano: **todo post tem imagem** (pedido do dono), escolhida no campo Imagem: site do portfólio, arte da marca ou foto enviada;
+> o carrossel baixa um JPEG por slide, sem ZIP; trabalhos fora do ar podem aparecer (liberado pelo dono).
+> Código: `app/redes/` (`tipos.ts`, `arte.server.ts`, `posts.server.ts`), tela `app/routes/admin/redes.tsx`, tabela `redes_posts`, teste `scripts/redes.test.ts`.
+
+## Visual (escolhido: A)
 
 | | Opção | Ideia |
 |---|---|---|
@@ -68,5 +73,6 @@ imagem enviada pelo próprio dono, que confirma ter direito de uso.
 ## Cuidados
 
 - Nenhum dado de cliente nos posts além do que já está no portfólio público e de depoimentos aprovados.
-- Sites de cliente que não estão no ar (Level Cards, jalecos sem link) só aparecem se o dono confirmar que o cliente deixa.
+- Sites de cliente fora do ar (Level Cards, jalecos sem link) podem aparecer: liberado pelo dono em 2026-12-22.
+- Depoimento sai com a arte da marca por padrão: a tela de outro projeto pareceria ser a do cliente que falou.
 - O repositório é público: nada de chave no código; a do Gemini já está no Coolify.

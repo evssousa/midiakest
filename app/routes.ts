@@ -33,6 +33,7 @@ export default [
     route("admin/chamados", "routes/admin/chamados.tsx"),
     route("admin/chamados/:id", "routes/admin/chamado.tsx"),
     route("admin/assistente", "routes/admin/assistente.tsx"),
+    route("admin/redes", "routes/admin/redes.tsx"),
     route("admin/sites", "routes/admin/sites.tsx"),
     route("admin/clientes", "routes/admin/clientes.tsx"),
     route("admin/sites/:id/relatorio", "routes/admin/relatorio.tsx"),

@@ -10,6 +10,7 @@ pessoa, ou acessos específicos. O cliente fala com a agência só pelo site, se
 | Desenvolvimento | Pedidos, situação, prompt, protótipo e sites | Valores, orçamento, e-mail e telefone do cliente; lê os recados, mas não responde |
 | Financeiro | Pedidos, propostas, cobranças e mensalidades | Prompt, recados (só leitura), chamados |
 | Atendimento | Pedidos, recados, chamados, links de acesso e senha dos clientes | Valores, cobranças |
+| Marketing | Só Redes: gerar os posts do Instagram | Pedidos, clientes e valores |
 | Administração | Tudo, inclusive a equipe | |
 | Cliente | Só a área dele, em `/cliente`, com outra conta e outra sessão | O painel |
 
