@@ -75,6 +75,7 @@ export function ResumoProposta({ p }: { p: Pick<Proposta, "plano" | "escopo" | "
         {p.mensal > 0 && <Valor t="Depois de publicado" v={`${reais(p.mensal)} por mês`} />}
       </dl>
       {p.desconto > 0 && <p className="border-l-4 border-verde pl-4">Já com {reais(p.desconto)} de desconto por indicação. Sem ele, o desenvolvimento seria {reais(p.valor + p.desconto)}.</p>}
+      <p className="max-w-[46rem]">Você pode desistir em até 7 dias da assinatura e recebe tudo de volta. Depois da entrega, há 90 dias de garantia para corrigir falhas. As regras completas estão no termo de trabalho.</p>
       {p.entregue > 0 && <p className="max-w-[46rem]">Se um dia quiser levar o site para outra hospedagem, você paga só o que faltar para {reais(p.entregue)}, o valor dele como site entregue. A entrada e as mensalidades já pagas contam.</p>}
       <div>
         <h3 className="font-semibold tracking-normal">O que será feito</h3>

@@ -41,6 +41,7 @@ Se uma parcela atrasar, o prazo do projeto fica pausado e volta a contar de onde
 ## Mensalidade
 Depois da publicação, você paga {{MENSAL}} por mês. A mensalidade inclui hospedagem no nosso servidor, suporte, cópias de segurança e atualizações.
 Se atrasar, há uma multa única de ${MULTA}% sobre a mensalidade, e você tem até ${DIAS_TOLERANCIA} dias corridos, contados do vencimento, para pagar. Sem o pagamento nesse prazo, o site sai do ar. Depois do pagamento, ele volta em até ${HORAS_VOLTA} horas.
+Você pode cancelar a mensalidade quando quiser, sem multa, avisando pelos recados do pedido. O mês já pago não é devolvido, e o site fica no ar até o fim dele.
 {{/MENSALIDADE}}
 {{#LEVAR}}
 ## Se quiser levar o site
@@ -61,8 +62,16 @@ Você garante que pode usar os textos, as imagens e as marcas que enviar. O dom�
 ## Portfólio
 Podemos mostrar o projeto publicado em nosso portfólio. Se preferir que não, avise pelos recados do pedido.
 
-## Desistência e cancelamento
-Quem contrata como consumidor pode desistir em até 7 dias da contratação pela internet, como prevê o artigo 49 do Código de Defesa do Consumidor. Depois desse prazo, avise pelos recados do pedido, e combinamos por escrito como encerrar.
+## Garantia
+Por 90 dias depois da publicação ou da entrega dos arquivos, corrigimos sem custo qualquer falha no que foi combinado: algo que não funciona ou não aparece como deveria. A garantia não cobre funções novas, mudanças de texto ou de visual depois da aprovação, nem problemas causados por alterações feitas por outras pessoas, pela hospedagem escolhida por você ou por serviços de terceiros.
+
+## Desistência
+Você avisa pelos recados do pedido, e o que for devolvido volta em até 10 dias, pelo mesmo meio do pagamento.
+- Em até 7 dias da assinatura, você pode desistir sem dar motivo e recebe de volta tudo o que pagou, como prevê o artigo 49 do Código de Defesa do Consumidor.
+- Depois dos 7 dias e antes de o protótipo ficar pronto, devolvemos metade da primeira parcela.
+- Depois que o protótipo fica pronto, a primeira parcela não é devolvida, porque paga o trabalho já feito. A segunda parcela não é cobrada se você desistir antes de aprovar o protótipo.
+- Depois da segunda parcela, o projeto está entregue e vale a garantia.
+Se nós desistirmos do projeto, ou se a entrega atrasar mais de 30 dias além do prazo por nossa causa, você pode encerrar e recebe de volta tudo o que pagou pelo desenvolvimento.
 
 ## Dados pessoais e assinatura
 Usamos os seus dados só para cumprir este termo e as obrigações legais, conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018). A assinatura é feita pela área do cliente. Ficam registrados o texto assinado, a data e a hora, a conta, o endereço IP e o navegador usados.`;

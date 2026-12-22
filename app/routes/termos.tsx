@@ -33,6 +33,15 @@ export default function Termos() {
           </li>
         </ul>
 
+        <h2>Desistência e garantia</h2>
+        <ul>
+          <li>Em até 7 dias da assinatura, você pode desistir sem dar motivo e recebe de volta tudo o que pagou.</li>
+          <li>Depois disso, antes de o protótipo ficar pronto, devolvemos metade da primeira parcela. Depois que ele fica pronto, a primeira parcela paga o trabalho já feito, e a segunda não é cobrada se você desistir antes de aprovar.</li>
+          <li>A mensalidade do site cuidado pode ser cancelada quando você quiser, sem multa. O mês já pago não é devolvido.</li>
+          <li>Se nós desistirmos, ou se a entrega atrasar mais de 30 dias além do prazo por nossa causa, devolvemos tudo o que você pagou pelo desenvolvimento.</li>
+          <li>Por 90 dias depois da publicação ou da entrega, corrigimos sem custo qualquer falha no que foi combinado.</li>
+        </ul>
+
         <h2>O que precisamos de você</h2>
         <ul>
           <li>Textos, imagens, logo e informações do negócio no prazo combinado. Atraso no envio do material adia a entrega na mesma medida.</li>

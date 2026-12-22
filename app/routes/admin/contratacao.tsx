@@ -85,6 +85,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     temPix: Boolean(c.pixChave),
     hoje: hoje(),
     codigo: novoCodigo(),
+    // O que o cliente viu no fim do briefing. Proposta acima disso precisa de confirmação.
+    visto: e && !e.aberta ? { entrega: e.entrega.de, gestao: e.gestao.de, mensal: e.gestao.mensal ?? 0 } : null,
     inicial: {
       plano,
       escopo: proposta?.escopo ?? escopoInicial(b),
@@ -131,6 +133,10 @@ export async function action({ request, params }: Route.ActionArgs) {
       if (entregue === undefined || entregue === null || (plano === "gestao" && entregue < valor)) return ruim("Informe quanto o projeto custaria como site entregue. Não pode ser menor que a entrada.");
       if (!prazo) return ruim("Escreva o prazo.");
       if (!ehData(validade) || validade < hoje()) return ruim("A validade precisa ser hoje ou uma data futura.");
+      const e = b.estimativa;
+      const limite = e && !e.aberta ? (plano === "gestao" ? e.gestao.de : e.entrega.de) : 0;
+      const acima = limite > 0 && (valor > limite || (plano === "gestao" && (mensal ?? 0) > (e?.gestao.mensal ?? 0)));
+      if (acima && f.get("acima") !== "on") return ruim(`O valor passa do orçamento que o cliente viu no briefing (${reais(limite)}${plano === "gestao" ? ` e ${reais(e?.gestao.mensal ?? 0)} por mês` : ""}). Se o pedido mudou na conversa, escreva no escopo o que entrou a mais e marque a confirmação.`);
       if (!(await enviarProposta(b.id, { plano, escopo, prazo, valor, mensal, entregue, validade }))) return ruim("O termo deste pedido já foi assinado. A proposta não muda mais.");
       void avisarCliente(b, `A proposta do pedido ${b.protocolo} chegou`, `A proposta está pronta para você ler e responder. Ela vale até ${dataCurta(validade)}.`, caminho);
       return bom("Proposta enviada");
@@ -202,7 +208,7 @@ const campo = (c: number | null) => (c === null ? "" : (c / 100).toLocaleString(
 const STATUS = { enviada: "Esperando a resposta do cliente", aceita: "Aceita pelo cliente", recusada: "O cliente pediu mudanças", substituida: "Trocada por outra" };
 const ABRE = "py-2 font-semibold underline underline-offset-4";
 
-function NovaProposta({ inicial, outra, erro, ocupado }: { inicial: Route.ComponentProps["loaderData"]["inicial"]; outra: boolean; erro?: string; ocupado: boolean }) {
+function NovaProposta({ inicial, visto, outra, erro, ocupado }: { inicial: Route.ComponentProps["loaderData"]["inicial"]; visto: Route.ComponentProps["loaderData"]["visto"]; outra: boolean; erro?: string; ocupado: boolean }) {
   const [gestao, setGestao] = useState(inicial.plano === "gestao");
   return (
     <details open={!outra || Boolean(erro) || undefined} className="mt-6">
@@ -229,6 +235,17 @@ function NovaProposta({ inicial, outra, erro, ocupado }: { inicial: Route.Compon
         {gestao && <Campo className="sm:col-span-2" rotulo="Valor como site entregue" name="entregue" inputMode="decimal" autoComplete="off" defaultValue={campo(inicial.entregue)} placeholder="3.000,00" ajuda="Entra no termo. Quem quiser levar o site paga a diferença entre este valor e o que já pagou de entrada e mensalidades." />}
         <Campo className="sm:col-span-2" rotulo="Prazo" name="prazo" defaultValue={inicial.prazo} maxLength={200} placeholder="Quando sai o protótipo e quando o site é publicado" />
         <Campo rotulo="A proposta vale até" name="validade" type="date" defaultValue={inicial.validade} />
+        {visto && (
+          <div className="grid gap-2 border-l-8 border-verde bg-menta p-4 sm:col-span-2">
+            <p>
+              O cliente viu no briefing: {gestao ? `${reais(visto.gestao)} de entrada e ${reais(visto.mensal)} por mês` : reais(visto.entrega)}. Pelo Código de Defesa do Consumidor, o preço mostrado vale. Só cobre mais se o pedido mudou na conversa.
+            </p>
+            <label className="flex items-start gap-3">
+              <input type="checkbox" name="acima" className="mt-1 h-5 w-5 shrink-0 accent-verde-escuro" />
+              <span>O valor passa do orçamento porque o pedido mudou, e o escopo diz o que entrou a mais.</span>
+            </label>
+          </div>
+        )}
         <div className="flex flex-wrap items-center gap-5 pl-1 sm:col-span-2">
           <button name="acao" value="proposta" className="btn btn-preto" disabled={ocupado}>
             Enviar proposta
@@ -280,7 +297,7 @@ export default function TelaContratacao({ loaderData, actionData }: Route.Compon
               Este cliente veio por indicação.{loaderData.indicado && ` Ele tem ${loaderData.indicado}. Escreva o valor cheio: o desconto sai sozinho e aparece para ele na proposta.`}
             </p>
           )}
-          {!contrato && propoe && <NovaProposta key={proposta?.id ?? 0} inicial={inicial} outra={Boolean(proposta)} erro={de("proposta").erro} ocupado={ocupado} />}
+          {!contrato && propoe && <NovaProposta key={proposta?.id ?? 0} inicial={inicial} visto={loaderData.visto} outra={Boolean(proposta)} erro={de("proposta").erro} ocupado={ocupado} />}
           <Aviso ok={de("proposta").ok} />
         </section>
 

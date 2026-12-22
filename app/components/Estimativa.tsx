@@ -66,7 +66,7 @@ function Explicacao({ e, aberto, so }: { e: Estimativa; aberto?: boolean; so?: s
   );
 }
 
-export function PainelEstimativa({ e, tipo, plano, detalhes, grande, explicar, titulo = "Orçamento", nota = "Esta é a soma do que você marcou. A proposta confirma o valor depois que a gente ler o seu pedido, e nada é cobrado antes de você aceitar." }: Props) {
+export function PainelEstimativa({ e, tipo, plano, detalhes, grande, explicar, titulo = "Orçamento", nota = "Esta é a soma do que você marcou. A proposta só sai com outro valor se o pedido mudar na conversa, por exemplo com um recurso a mais, e explica o que mudou. Nada é cobrado antes de você aceitar." }: Props) {
   const num = `numero font-medium tracking-[-0.035em] leading-[1.1] ${grande ? "text-[clamp(1.75rem,2.6vw,2.5rem)]" : "text-2xl"}`;
   const so = plano === "entrega" || plano === "gestao" ? plano : undefined;
   return (
