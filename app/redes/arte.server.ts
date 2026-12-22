@@ -8,19 +8,19 @@ import { MARCA_A, MARCA_B } from "../lib/marca.ts";
 import { PROJETOS, SITE } from "../lib/site.ts";
 import { FORMATOS, type Campos } from "./tipos.ts";
 
-const VERDE = "#62ce71";
-const PRETO = "#0a0d0b";
-const NEVOA = "#b4c0b8";
+export const VERDE = "#62ce71";
+export const PRETO = "#0a0d0b";
+export const NEVOA = "#b4c0b8";
 const W = 1080;
 /** tan(40,8°): a cada 1 px para a direita, o corte sobe 0,863 px. */
-const K = Math.tan((40.8 * Math.PI) / 180);
-const MARGEM = 80;
+export const K = Math.tan((40.8 * Math.PI) / 180);
+export const MARGEM = 80;
 const DOMINIO = SITE.url.replace(/^https?:\/\//, "");
 
-type No = { type: string; props: Record<string, unknown> } | string;
-const h = (type: string, style: Record<string, unknown>, ...filhos: No[]): No => ({ type, props: { style: { display: "flex", ...style }, children: filhos.length === 1 ? filhos[0] : filhos } });
+export type No = { type: string; props: Record<string, unknown> } | string;
+export const h = (type: string, style: Record<string, unknown>, ...filhos: No[]): No => ({ type, props: { style: { display: "flex", ...style }, children: filhos.length === 1 ? filhos[0] : filhos } });
 const img = (src: string, style: Record<string, unknown>): No => ({ type: "img", props: { src, style } });
-const svg = (s: string) => `data:image/svg+xml;base64,${Buffer.from(s).toString("base64")}`;
+export const svg = (s: string) => `data:image/svg+xml;base64,${Buffer.from(s).toString("base64")}`;
 
 // ───────────── Peças ─────────────
 
@@ -43,13 +43,13 @@ export function ajusta(texto: string, max: number, min: number, largura: number,
   return min;
 }
 
-const logo = (sobre: "preto" | "verde", w: number): No =>
+export const logo = (sobre: "preto" | "verde", w: number): No =>
   img(
     svg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 4 480 350"><polygon fill="${sobre === "verde" ? PRETO : VERDE}" points="${MARCA_A}"/><polygon fill="${sobre === "verde" ? PRETO : "#fff"}" points="${MARCA_B}"/></svg>`),
     { width: w, height: Math.round((w * 350) / 480) },
   );
 
-const rodape = (sobre: "preto" | "verde", baixo: number, extra?: No): No =>
+export const rodape = (sobre: "preto" | "verde", baixo: number, extra?: No): No =>
   h(
     "div",
     { position: "absolute", left: MARGEM, right: MARGEM, bottom: baixo, alignItems: "center", justifyContent: "space-between" },
@@ -60,7 +60,7 @@ const rodape = (sobre: "preto" | "verde", baixo: number, extra?: No): No =>
 /** A fonte não tem a seta: vai desenhada. */
 const seta = (): No => img(svg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 24"><path d="M2 12h40M32 3l10 9-10 9" fill="none" stroke="${PRETO}" stroke-width="4"/></svg>`), { width: 48, height: 24, marginLeft: 16 });
 
-const selo = (t: string, cor = VERDE): No => h("div", { fontSize: 30, fontWeight: 500, color: cor, letterSpacing: 4, textTransform: "uppercase" }, t);
+export const selo = (t: string, cor = VERDE): No => h("div", { fontSize: 30, fontWeight: 500, color: cor, letterSpacing: 4, textTransform: "uppercase" }, t);
 
 const moldura = (src: string, x: number, y: number, w: number, alt: number): No =>
   h(
@@ -99,7 +99,7 @@ const arteMarca = (w: number, alt: number) => {
 };
 
 /** A imagem do post no tamanho da moldura. `parte`: de 0 (topo) a 1 (fim) da tela do site, para variar entre os slides. */
-async function figura(c: Campos, x: Extra, w: number, alt: number, parte = 0) {
+export async function figura(c: Campos, x: Extra, w: number, alt: number, parte = 0) {
   if (c.imagem === "marca") return arteMarca(w - 20, alt - 20);
   if (c.imagem === "envio") {
     if (!x.foto) throw new Error("falta a foto");
@@ -108,7 +108,7 @@ async function figura(c: Campos, x: Extra, w: number, alt: number, parte = 0) {
   }
   return recorte(c.imagem, Math.round(parte * Math.max(0, alturaDo(c.imagem) - (1000 * (alt - 20)) / (w - 20))), w, alt);
 }
-const alturaDo = (id: string) => PROJETOS.find((x) => x.id === id)?.h ?? 1000;
+export const alturaDo = (id: string) => PROJETOS.find((x) => x.id === id)?.h ?? 1000;
 
 // ───────────── Slides ─────────────
 
@@ -292,7 +292,7 @@ async function depoimento(c: Campos, q: Quadro, x: Extra): Promise<No> {
 
 const DIR_FONTES = join(process.cwd(), "app", "redes", "fontes");
 let fontes: Promise<{ name: string; data: Buffer; weight: 400 | 500 | 700; style: "normal" }[]> | undefined;
-function lerFontes() {
+export function lerFontes() {
   fontes ??= Promise.all(([400, 500, 700] as const).map(async (weight) => ({ name: "Host Grotesk", data: await readFile(join(DIR_FONTES, `host-grotesk-${weight}.woff`)), weight, style: "normal" as const }))).catch((e) => {
     fontes = undefined;
     throw e;

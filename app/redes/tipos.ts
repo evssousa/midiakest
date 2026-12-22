@@ -1,5 +1,6 @@
 // Posts do Instagram da agência (/admin/redes): tipos, formatos, campos e os textos de partida, sem IA.
 // Vale no navegador e no servidor. Plano: docs/plano-instagram.md.
+import { MUSICA_IDS, type Musica } from "./musica.ts";
 import { PLANOS, PROJETOS, SERVICOS, SITE } from "../lib/site.ts";
 
 export const TIPOS = {
@@ -16,14 +17,15 @@ export const FORMATOS = {
   feed: { l: "Feed", d: "1080 × 1350", w: 1080, h: 1350 },
   carrossel: { l: "Carrossel", d: "Vários slides 1080 × 1350", w: 1080, h: 1350 },
   story: { l: "Story", d: "1080 × 1920", w: 1080, h: 1920 },
+  video: { l: "Vídeo", d: "Reels ou story", w: 1080, h: 1920 },
 } as const;
 export type Formato = keyof typeof FORMATOS;
 export const FORMATOS_DO: Record<Tipo, Formato[]> = {
-  trabalho: ["feed", "carrossel", "story"],
-  chamada: ["feed", "story"],
-  dica: ["carrossel", "feed", "story"],
-  meme: ["feed", "story"],
-  depoimento: ["feed", "story"],
+  trabalho: ["feed", "carrossel", "story", "video"],
+  chamada: ["feed", "story", "video"],
+  dica: ["carrossel", "feed", "story", "video"],
+  meme: ["feed", "story", "video"],
+  depoimento: ["feed", "story", "video"],
 };
 
 /** Limites dos campos: o que cabe na arte sem cortar. */
@@ -47,6 +49,8 @@ export interface Campos {
   legenda: string;
   /** Todo post tem imagem: projeto do portfólio (id), "marca" (arte com a logo) ou "envio" (foto da pessoa). */
   imagem: string;
+  /** Só no vídeo. Vazio: sem música (dá para pôr uma no Instagram). */
+  musica: Musica;
 }
 
 /** Opções do campo Imagem, na ordem da tela. */
@@ -77,7 +81,7 @@ export function padrao(tipo: Tipo, ref: string, depoimentos: DepoimentoPost[]): 
   // Depoimento fica com a arte da marca: a tela de outro projeto pareceria ser a do cliente que falou.
   const servico = SERVICOS.find((s) => s.slug === r);
   const imagem = tipo === "trabalho" ? r : tipo === "chamada" ? (PROJETOS.find((p) => p.tipo === servico?.tipo)?.id ?? PROJETOS[0].id) : tipo === "depoimento" ? "marca" : tipo === "dica" ? "vibecoin" : "animeprofile";
-  const base = { tipo, formato, ref: r, itens: [] as string[], imagem };
+  const base = { tipo, formato, ref: r, itens: [] as string[], imagem, musica: "" as Musica };
   if (tipo === "trabalho") {
     const p = PROJETOS.find((x) => x.id === r) ?? PROJETOS[0];
     return { ...base, ref: p.id, imagem: p.id, selo: "Trabalho novo", titulo: p.nome, texto: p.texto, legenda: `${p.nome}: ${p.texto}\n\nQuer um site assim? ${FECHO}\n\n${HASHTAGS}` };
@@ -125,7 +129,8 @@ export function limparCampos(o: any, depoimentos: DepoimentoPost[]): Campos | nu
   const itens = (Array.isArray(o.itens) ? o.itens : []).map((i: unknown) => corta(i, LIMITE.item)).filter(Boolean).slice(0, LIMITE.itens);
   const legenda = String(o.legenda ?? "").replace(/\r\n/g, "\n").trim().slice(0, LIMITE.legenda);
   const imagem = IMAGENS.some((i) => i.v === o.imagem) ? String(o.imagem) : "marca";
-  return { tipo, formato, ref, imagem, selo: corta(o.selo, LIMITE.selo), titulo: corta(o.titulo, LIMITE.titulo), texto: corta(o.texto, limiteTexto(tipo)), itens, legenda };
+  const musica = MUSICA_IDS.includes(o.musica) ? (o.musica as Musica) : "";
+  return { tipo, formato, ref, imagem, musica, selo: corta(o.selo, LIMITE.selo), titulo: corta(o.titulo, LIMITE.titulo), texto: corta(o.texto, limiteTexto(tipo)), itens, legenda };
 }
 
 /** O que falta para gerar a arte, em palavras. Vazio: pode gerar. */
@@ -138,11 +143,11 @@ export function falta(c: Campos): string {
 }
 
 /** Nome do arquivo para baixar: midiakest-trabalho-vibecoin-1.jpg */
-export const nomeArquivo = (c: Campos, n: number) =>
+export const nomeArquivo = (c: Campos, n: number, ext = "jpg") =>
   `midiakest-${c.tipo}-${(c.titulo || c.tipo)
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
-    .slice(0, 40)}-${n}.jpg`;
+    .slice(0, 40)}-${n}.${ext}`;

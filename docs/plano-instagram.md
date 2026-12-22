@@ -7,7 +7,8 @@ baixar a imagem ou o vídeo e publicar à mão. Sem ligação automática com o 
 "Marketing". Primeiro imagens (feed, carrossel, story); vídeo na etapa 2, **sem voz** (música livre ou silêncio).
 Os textos vêm sugeridos pela IA (Gemini, a mesma chave do Assistente) e o dono ajusta antes de gerar.
 
-> **Situação (2026-12-22):** etapa 1 (imagens) pronta em `/admin/redes`. Visual escolhido: **A · Corte**. Falta a etapa 2 (vídeo).
+> **Situação (2026-12-22):** etapa 1 (imagens) pronta em `/admin/redes`. Visual escolhido: **A · Corte**. Etapa 2 (vídeo) pronta no mesmo dia: formato Vídeo em todos os tipos.
+> Vídeo: `app/redes/video.server.ts` (camadas em PNG + `ffmpeg-static`, um por vez, prioridade baixa, arquivo some em 1 h), `musica.ts` (trilhas próprias, feitas por código), rota `redes-video.ts`.
 > Mudou em relação ao plano: **todo post tem imagem** (pedido do dono), escolhida no campo Imagem: site do portfólio, arte da marca ou foto enviada;
 > o carrossel baixa um JPEG por slide, sem ZIP; trabalhos fora do ar podem aparecer (liberado pelo dono).
 > Código: `app/redes/` (`tipos.ts`, `arte.server.ts`, `posts.server.ts`), tela `app/routes/admin/redes.tsx`, tabela `redes_posts`, teste `scripts/redes.test.ts`.

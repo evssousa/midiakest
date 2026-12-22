@@ -3,12 +3,13 @@
 FROM node:24-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
+# O ffmpeg-static baixa o binário do ffmpeg aqui (postinstall).
 # --include=dev: o build precisa dos tipos e o Coolify pode passar NODE_ENV=production no build.
 RUN npm ci --include=dev --no-audit --no-fund
 COPY . .
 ARG VITE_SITE_URL=https://midiakest.com.br
 ENV VITE_SITE_URL=$VITE_SITE_URL
-RUN npm run build && npm prune --omit=dev && node -e "require('sharp')"
+RUN npm run build && npm prune --omit=dev && node -e "require('sharp'); require('node:fs').accessSync(require('ffmpeg-static'))"
 
 FROM node:24-bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates \

@@ -9,8 +9,10 @@ import { dataHora } from "~/lib/datas";
 import { anotar } from "~/lib/equipe.server";
 import { temChave } from "~/lib/assistente.server";
 import { gerarImagens } from "~/redes/arte.server";
+import { MUSICA_IDS, MUSICAS, type Musica } from "~/redes/musica";
 import { apagarPost, depoimentosParaPost, lerImagem, lerPost, listarPosts, marcarPublicado, prepararFoto, salvarPost, sugerirTextos } from "~/redes/posts.server";
 import { falta, FORMATOS, FORMATOS_DO, IMAGENS, LIMITE, limiteTexto, limparCampos, nomeArquivo, padrao, referencias, TIPO_IDS, TIPOS, type Campos, type DepoimentoPost } from "~/redes/tipos";
+import { comecarVideo, fazendoVideo } from "~/redes/video.server";
 
 export const meta = () => [{ title: "Redes | Mídia Kest" }];
 
@@ -23,7 +25,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 const FOTO_MAX = 10 * 1024 * 1024;
-type Resposta = { erro: string; id?: number; imagens?: string[]; campos?: Campos };
+type Resposta = { erro: string; id?: number; imagens?: string[]; video?: string; campos?: Campos };
 
 export async function action({ request }: Route.ActionArgs) {
   const eu = await exigir(request, "redes");
@@ -67,6 +69,13 @@ export async function action({ request }: Route.ActionArgs) {
         if (!foto) return data<Resposta>({ erro: "Não consegui ler essa imagem. Use JPG, PNG ou WebP." }, { status: 400 });
       } else foto = await lerImagem(id);
       if (!foto) return data<Resposta>({ erro: "Escolha a imagem que vai no post." }, { status: 400 });
+    }
+    if (c.formato === "video") {
+      const ocupado = () => data<Resposta>({ erro: "Já tem um vídeo sendo feito. Espere ele terminar e tente de novo." }, { status: 409 });
+      if (fazendoVideo()) return ocupado();
+      const salvo = await salvarPost(id, c, numeroDe(eu), foto);
+      const video = comecarVideo(c, { negocio, foto });
+      return video ? data<Resposta>({ erro: "", id: salvo, video }) : ocupado();
     }
     const imagens = await gerarImagens(c, { negocio, foto });
     const novo = await salvarPost(id, c, numeroDe(eu), foto);
@@ -128,10 +137,12 @@ function Editor({ inicial, idInicial, depoimentos, ia }: { inicial: Campos; idIn
   const muda = (p: Partial<Campos>) => setC((x) => ({ ...x, ...p }));
   const refs = referencias(c.tipo, depoimentos);
   const r = ROTULOS[c.tipo];
-  const comItens = c.tipo === "dica" || (c.tipo === "trabalho" && c.formato === "carrossel");
+  const comItens = c.tipo === "dica" || (c.tipo === "trabalho" && (c.formato === "carrossel" || c.formato === "video"));
   const atual = JSON.stringify(c);
   const imagens = arte.data?.imagens ?? [];
-  const desatualizada = imagens.length > 0 && gerado.current !== atual;
+  const video = arte.data?.video;
+  const eVideo = c.formato === "video";
+  const desatualizada = (imagens.length > 0 || Boolean(video)) && gerado.current !== atual;
 
   const gerar = () => {
     gerado.current = atual;
@@ -237,6 +248,20 @@ function Editor({ inicial, idInicial, depoimentos, ia }: { inicial: Campos; idIn
           )}
         </div>
 
+        {eVideo && (
+          <label className="grid gap-2">
+            <span className="font-semibold">Música</span>
+            <select className="entrada" value={c.musica} onChange={(e) => muda({ musica: e.target.value as Musica })}>
+              {MUSICA_IDS.map((m) => (
+                <option key={m} value={m}>
+                  {MUSICAS[m]}
+                </option>
+              ))}
+            </select>
+            <span className="text-[0.95rem] text-cinza">As trilhas são nossas, sem direito de terceiro. Para usar uma música em alta, deixe sem música e escolha no Instagram ao publicar.</span>
+          </label>
+        )}
+
         {ia && (
           <div className="grid gap-3 bg-menta p-5">
             <label className="grid gap-2">
@@ -279,7 +304,7 @@ function Editor({ inicial, idInicial, depoimentos, ia }: { inicial: Campos; idIn
                 + Acrescentar
               </button>
             )}
-            {c.tipo === "trabalho" && c.itens.length === 0 && <p className="text-[0.95rem] text-cinza">Sem destaques, o carrossel mostra duas partes do site sem texto.</p>}
+            {c.tipo === "trabalho" && c.formato === "carrossel" && c.itens.length === 0 && <p className="text-[0.95rem] text-cinza">Sem destaques, o carrossel mostra duas partes do site sem texto.</p>}
           </fieldset>
         )}
 
@@ -290,7 +315,7 @@ function Editor({ inicial, idInicial, depoimentos, ia }: { inicial: Campos; idIn
 
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pl-1">
           <button type="button" className="btn" disabled={arte.state !== "idle"} onClick={gerar}>
-            {arte.state !== "idle" ? "Gerando..." : imagens.length ? "Gerar de novo" : "Gerar a arte"}
+            {arte.state !== "idle" ? "Gerando..." : imagens.length || video ? "Gerar de novo" : eVideo ? "Gerar o vídeo" : "Gerar a arte"}
           </button>
           <Aviso erro={arte.state === "idle" ? arte.data?.erro : ""} />
         </div>
@@ -298,8 +323,13 @@ function Editor({ inicial, idInicial, depoimentos, ia }: { inicial: Campos; idIn
 
       <section className="min-w-0 xl:sticky xl:top-6" aria-live="polite">
         <h2 className="t3">Prévia</h2>
-        {imagens.length === 0 ? (
-          <p className="mt-3 bg-menta p-5">{arte.state !== "idle" ? "Gerando a arte..." : "Ajuste os textos e clique em Gerar a arte. A prévia é a mesma imagem que você vai baixar."}</p>
+        {video ? (
+          <>
+            {desatualizada && <p className="mt-3 font-semibold text-erro">Você mudou o post depois de gerar. Gere de novo antes de baixar.</p>}
+            <PreviaVideo key={video} token={video} nome={nomeArquivo(c, 1, "mp4")} copiou={copiou} copiar={copiar} />
+          </>
+        ) : imagens.length === 0 ? (
+          <p className="mt-3 bg-menta p-5">{arte.state !== "idle" ? "Gerando a arte..." : eVideo ? "Ajuste os textos e clique em Gerar o vídeo. Ele fica pronto em um ou dois minutos." : "Ajuste os textos e clique em Gerar a arte. A prévia é a mesma imagem que você vai baixar."}</p>
         ) : (
           <>
             {desatualizada && <p className="mt-3 font-semibold text-erro">Você mudou os textos depois de gerar. Clique em Gerar de novo antes de baixar.</p>}
@@ -333,6 +363,62 @@ function Editor({ inicial, idInicial, depoimentos, ia }: { inicial: Campos; idIn
         )}
       </section>
     </div>
+  );
+}
+
+/** Acompanha o vídeo até ficar pronto e mostra para assistir e baixar. */
+function PreviaVideo({ token, nome, copiou, copiar }: { token: string; nome: string; copiou: boolean; copiar: () => void }) {
+  const [v, setV] = useState({ estado: "fazendo", andou: 0 });
+  const url = `/admin/redes/video/${token}`;
+  useEffect(() => {
+    let vivo = true;
+    let espera: ReturnType<typeof setTimeout>;
+    const olha = async () => {
+      let segue = true;
+      try {
+        const r = await fetch(`${url}?estado`);
+        if (r.ok) {
+          const novo = await r.json();
+          if (!vivo) return;
+          setV(novo);
+          segue = novo.estado === "fazendo";
+        }
+      } catch {
+        // Rede caiu por um instante: tenta de novo.
+      }
+      if (vivo && segue) espera = setTimeout(olha, 1500);
+    };
+    void olha();
+    return () => {
+      vivo = false;
+      clearTimeout(espera);
+    };
+  }, [url]);
+
+  if (v.estado === "fazendo") {
+    const pct = Math.round(v.andou * 100);
+    return (
+      <div className="mt-3 bg-menta p-5">
+        <p className="font-semibold">Montando o vídeo: {pct}%</p>
+        <progress className="mt-3 w-full accent-verde-escuro" max={100} value={pct} aria-label="Andamento do vídeo" />
+        <p className="mt-2 text-[0.95rem] text-cinza">Leva um ou dois minutos. Deixe esta página aberta.</p>
+      </div>
+    );
+  }
+  if (v.estado !== "pronto") return <p className="mt-3 bg-menta p-5">{v.estado === "erro" ? "Não consegui montar o vídeo. Tente gerar de novo." : "Este vídeo não está mais no servidor. Gere de novo."}</p>;
+  return (
+    <>
+      <video src={url} controls playsInline loop className="mt-4 w-[min(22rem,80vw)] border border-linha" />
+      <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <a href={url} download={nome} className="btn btn-preto btn-p">
+          Baixar o vídeo
+        </a>
+        <button type="button" className="btn btn-linha btn-p" onClick={copiar}>
+          {copiou ? "Legenda copiada" : "Copiar a legenda"}
+        </button>
+      </div>
+      <p className="mt-4 text-[0.95rem] text-cinza">Baixe agora: o arquivo fica 1 hora no servidor. Os textos ficam salvos no histórico, e dá para gerar de novo.</p>
+    </>
   );
 }
 
