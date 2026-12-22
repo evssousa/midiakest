@@ -15,6 +15,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 | [prototipo.md](prototipo.md) | Comentários do cliente em cima do protótipo |
 | [ideias.md](ideias.md) | Ideias do dono, com o lugar de cada uma no site |
 | [../modelos/README.md](../modelos/README.md) | O que todo projeto de cliente copia ao começar |
+| [plano-instagram.md](plano-instagram.md) | Plano: gerador de posts do Instagram no painel (imagens, depois vídeo) |
 | [plano-area-do-cliente.md](plano-area-do-cliente.md) | Plano: simulação, painel do cliente, pagamento, contrato e assistente |
 
 ## Como funciona
@@ -101,8 +102,8 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 
 Repositório público de portfólio: https://github.com/evssousa/midiakest (todos os direitos reservados). Antes de cada push, conferir que não vai senha nem dado de cliente; o histórico anterior a 22/12 (com o WhatsApp real) fica só no ramo local `historico-local`, que não sobe.
 
-1. Ajustar o que o dono estranhar nas telas novas.
-2. Mercado Pago adiado pelo dono (22/12). Quando ele criar a aplicação: colocar as 2 variáveis no servidor e acompanhar o teste de R$ 1 ([ecossistema.md](ecossistema.md)).
+1. Gerador de posts do Instagram em `/admin/redes` ([plano-instagram.md](plano-instagram.md)): esperando o dono escolher o visual; depois, etapa 1 (imagens) na ordem do plano.
+2. Mercado Pago ligado (22/12): acompanhar o teste de R$ 1 do dono ([ecossistema.md](ecossistema.md)).
 3. No primeiro projeto: colocar a linha do `revisar.js` no protótipo. Se for site cuidado, ligar ao painel, testar tirar e colocar no ar e ver se as visitas contam.
 4. Ajustes de visual e texto que o dono pedir (conferir no local; o push publica).
 5. Olhar de vez em quando as perguntas sem resposta em `/admin/assistente` e completar o texto de ajuda.
@@ -114,6 +115,7 @@ Repositório público de portfólio: https://github.com/evssousa/midiakest (todo
 
 ## Pendências suas
 
+- [ ] Escolher o visual dos posts do Instagram (A, B ou C) em [plano-instagram.md](plano-instagram.md) e dizer quais trabalhos de cliente podem aparecer (Level Cards e as lojas de jaleco sem link).
 - [ ] Teste de R$ 1 do Mercado Pago (ligado em 22/12): num pedido seu, criar uma cobrança avulsa de R$ 1 em Contratação, pagar por Pix pela área do cliente e me avisar; depois devolver pelo app do Mercado Pago.
 - [ ] Preencher `/admin/ajustes` com nome, CPF (a agência não tem CNPJ), endereço e chave Pix. Ler o termo de trabalho e marcar "Liberar a assinatura". Sem nome e CPF, o recibo dos pagamentos também não sai.
 - [ ] Ler o termo de trabalho em `/admin/ajustes` antes de liberar a assinatura (sem advogado por enquanto; desistência, garantia e cancelamento foram escritos seguindo o Código de Defesa do Consumidor em 22/12).
