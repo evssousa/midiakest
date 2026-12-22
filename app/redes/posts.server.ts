@@ -153,7 +153,8 @@ export async function sugerirTextos(c: Campos, ideia: string, depoimentos: Depoi
     {
       systemInstruction: { parts: [{ text: INSTRUCOES }] },
       contents: [{ role: "user", parts: [{ text: `PEDIDO\n${pedido}` }] }],
-      generationConfig: { responseMimeType: "application/json", responseJsonSchema: esquema, maxOutputTokens: 3000, temperature: 1, thinkingConfig: { thinkingLevel: "low" } },
+      // Sem `temperature`: com ela em 1, os modelos menores escreviam sem acentos (medido em 2026-12-22).
+      generationConfig: { responseMimeType: "application/json", responseJsonSchema: esquema, maxOutputTokens: 3000, thinkingConfig: { thinkingLevel: "low" } },
     },
     (o) => {
       if (typeof o?.titulo !== "string" || typeof o.legenda !== "string") return null;
@@ -163,6 +164,6 @@ export async function sugerirTextos(c: Campos, ideia: string, depoimentos: Depoi
       // O depoimento é do cliente: a IA não reescreve.
       return c.tipo === "depoimento" ? { ...novo, texto: c.texto, titulo: c.titulo } : novo;
     },
-    { total: 50_000, porModelo: 20_000, melhores: true },
+    { total: 45_000, porModelo: 15_000, primeiro: "gemini-3-flash-preview" },
   );
 }

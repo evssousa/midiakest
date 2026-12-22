@@ -10,15 +10,15 @@ const descanso = new Map<string, number>();
 /**
  * Manda `corpo` (generateContent, com resposta em JSON) aos modelos, na ordem, até um responder algo que `ler` aceite.
  * `ler` recebe o JSON já lido (ou null) e devolve o resultado, ou null para tentar o próximo modelo.
- * `melhores`: começa pelos modelos maiores, que escrevem melhor e demoram mais.
+ * `primeiro`: modelo que passa à frente da fila, quando a escrita importa mais que a pressa.
  * Erros vão para o log com o `rotulo`, sem a chave e sem o texto.
  */
-export async function gemini<T>(rotulo: string, corpo: object, ler: (o: any) => T | null, { total = 14_000, porModelo = 6_000, melhores = false } = {}): Promise<T | null> {
+export async function gemini<T>(rotulo: string, corpo: object, ler: (o: any) => T | null, { total = 14_000, porModelo = 6_000, primeiro = "" } = {}): Promise<T | null> {
   const chave = process.env.GEMINI_API_KEY?.trim();
   if (!chave) return null;
   const fim = Date.now() + total;
   const texto = JSON.stringify(corpo);
-  for (const modelo of melhores ? MODELOS.toReversed() : MODELOS) {
+  for (const modelo of primeiro ? [primeiro, ...MODELOS.filter((m) => m !== primeiro)] : MODELOS) {
     if ((descanso.get(modelo) ?? 0) > Date.now()) continue;
     const resta = fim - Date.now();
     if (resta < 2000) break;
