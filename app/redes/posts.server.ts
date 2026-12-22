@@ -154,7 +154,7 @@ export async function sugerirTextos(c: Campos, ideia: string, depoimentos: Depoi
       systemInstruction: { parts: [{ text: INSTRUCOES }] },
       contents: [{ role: "user", parts: [{ text: `PEDIDO\n${pedido}` }] }],
       // Sem `temperature`: com ela em 1, os modelos menores escreviam sem acentos (medido em 2026-12-22).
-      generationConfig: { responseMimeType: "application/json", responseJsonSchema: esquema, maxOutputTokens: 3000, thinkingConfig: { thinkingLevel: "low" } },
+      generationConfig: { responseMimeType: "application/json", responseJsonSchema: esquema, maxOutputTokens: 8000, thinkingConfig: { thinkingLevel: "low" } },
     },
     (o) => {
       if (typeof o?.titulo !== "string" || typeof o.legenda !== "string") return null;
