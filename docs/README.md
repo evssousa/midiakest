@@ -73,12 +73,10 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 - Links de anúncio: `/servicos/landing-page?utm_source=instagram&utm_campaign=nome-da-campanha`.
 - Rodar: `npm run dev` (banco novo: `npm run db:migrate` antes). Testes: `npm test`. Variáveis: `.env.example`.
 
-## Endereço provisório
+## Publicação
 
-- Publicar o último commit: `bash scripts/publicar-provisorio.sh`. Commit sozinho **não** publica.
-- Contêiner `midiakest-prov` (fora do Coolify), arquivos em `/srv/sites/midiakest`, banco e usuário `midiakest` no `mariadb-sites`.
-- Variáveis: `/srv/sites/midiakest/app.env` (cópia em `projetos/_segredos/midiakest-vps.env`). Acesso ao painel: `projetos/_segredos/midiakest-painel.txt`.
-- Quando houver domínio: criar o app no Coolify com as mesmas variáveis e o mesmo banco, depois `docker rm -f midiakest-prov`.
+- No ar em **https://midiakest.com.br** (Coolify, desde 22/12). **Cada push na `main` publica sozinho.** Detalhes: [deploy-vps.md](deploy-vps.md).
+- Variáveis no app do Coolify (cópia em `projetos/_segredos/midiakest-vps.env`). Acesso ao painel: `projetos/_segredos/midiakest-painel.txt`.
 
 ## Status
 
@@ -88,8 +86,8 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 | Redesenho: abertura em 3D, cenas de rolagem, fonte nova | ✅ 2026-12-18 |
 | Painel de briefings | ✅ 2026-12-18 (testado com arquivo local e com o MariaDB) |
 | Logo em vetor, ícones, imagem de compartilhamento, foto de perfil para redes | ✅ |
-| Endereço provisório na VPS: https://midiakest.189-24-17-85.sslip.io (fora do Google) | ✅ 2026-12-18, testado com o MariaDB |
-| Publicação definitiva (domínio próprio) | ⏳ depende do domínio |
+| Endereço provisório na VPS (sslip.io, fora do Google) | ✅ 2026-12-18 a 2026-12-22, desligado na virada |
+| Publicação definitiva em https://midiakest.com.br (Coolify, deploy a cada push) | ✅ 2026-12-22 |
 | Tudo dentro do site (área do cliente, pagamento, assistente) | Etapa 1 ✅ 2026-12-18 (simulação desligada até ter preços). Etapa 2 ✅ 2026-12-18 (conta, acompanhamento, protótipo, recados, chamados). Etapa 3 ✅ 2026-12-18 (proposta, contrato, parcelas, mensalidades; assinatura desligada até o contrato ficar pronto). Etapa 4 ✅ 2026-12-18 (assistente, atendimento sem conta, WhatsApp da agência retirado). IA ligada e testada com perguntas reais em 2026-12-19. |
 | Ecossistema: sites ligados ao painel, cobrança automática e prompt no padrão dos docs ([ecossistema.md](ecossistema.md)) | ✅ 2026-12-19, com o Mercado Pago testado só em simulação |
 | Os 4 sites próprios ligados ao painel, na conta de cliente do dono, sem mensalidade ([ecossistema.md](ecossistema.md), "Sites ligados") | ✅ 2026-12-19 |
@@ -106,10 +104,10 @@ Repositório público de portfólio: https://github.com/evssousa/midiakest (todo
 1. Ajustar o que o dono estranhar nas telas novas.
 2. Mercado Pago adiado pelo dono (22/12). Quando ele criar a aplicação: colocar as 2 variáveis no servidor e acompanhar o teste de R$ 1 ([ecossistema.md](ecossistema.md)).
 3. No primeiro projeto: colocar a linha do `revisar.js` no protótipo. Se for site cuidado, ligar ao painel, testar tirar e colocar no ar e ver se as visitas contam.
-4. Ajustes de visual e texto que o dono pedir (conferir no local e publicar no provisório).
+4. Ajustes de visual e texto que o dono pedir (conferir no local; o push publica).
 5. Olhar de vez em quando as perguntas sem resposta em `/admin/assistente` e completar o texto de ajuda.
-6. Quando o dono tiver o domínio: trocar o e-mail de exemplo (`SITE` em `app/lib/site.ts`) e o domínio, criar
-   repositório, banco e app no Coolify e testar o briefing em produção. Trocar também o endereço do aviso no Mercado Pago e o `MIDIAKEST_URL` de cada site ligado.
+6. Quando o dono criar o e-mail da agência: trocar o de exemplo (`SITE` em `app/lib/site.ts`) e ligar o SMTP. Mercado Pago: o aviso de pagamento vai para `https://midiakest.com.br/api/mercadopago`.
+   Search Console: cadastrar `midiakest.com.br` e enviar o `sitemap.xml`.
 7. Depois de 04/01, quando a Yone Jalecos voltar do recesso, conferir se a captura ainda é igual ao site no ar.
 8. Search Console e Pixel da Meta (exige aviso de cookies: copiar `app/analytics` do animeprofile e rever `/privacidade`).
 9. Instagram: perfil, artes e textos dos posts patrocinados.
@@ -120,4 +118,4 @@ Repositório público de portfólio: https://github.com/evssousa/midiakest (todo
 - [ ] Preencher `/admin/ajustes` com nome, CPF (a agência não tem CNPJ), endereço e chave Pix. Ler o termo de trabalho e marcar "Liberar a assinatura". Sem nome e CPF, o recibo dos pagamentos também não sai.
 - [ ] Ler o termo de trabalho em `/admin/ajustes` antes de liberar a assinatura (sem advogado por enquanto; desistência, garantia e cancelamento foram escritos seguindo o Código de Defesa do Consumidor em 22/12).
 - [ ] Ler em `/admin/assistente` o que o assistente responde e corrigir o que não estiver certo.
-- [ ] Comprar o domínio (`midiakest.com.br` é provisório; disponibilidade não conferida) e, junto com ele, criar o e-mail da agência. Até lá, os avisos por e-mail e a recuperação de senha não saem (o painel gera os links), e o e-mail do site é de exemplo.
+- [ ] Criar o e-mail da agência no domínio `midiakest.com.br` (já comprado e no ar desde 22/12). Me avise qual endereço, para eu trocar o do site. Até lá, os avisos por e-mail e a recuperação de senha não saem (o painel gera os links), e o e-mail do site é de exemplo.
