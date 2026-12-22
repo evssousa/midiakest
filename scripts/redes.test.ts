@@ -52,7 +52,8 @@ test("sugestão da IA que seria cortada ou veio sem acento é recusada", () => {
   assert.equal(textoBom("meme", o), true);
   assert.equal(textoBom("meme", { ...o, titulo: "a".repeat(71) }), false);
   assert.equal(textoBom("dica", { ...o, itens: ["a".repeat(91)] }), false);
-  assert.equal(textoBom("meme", { ...o, legenda: "Voce precisa de um site, nao e?" }), false);
+  assert.equal(textoBom("meme", { ...o, legenda: "Ter o próprio site ajuda quem compra de voce." }), false);
+  assert.equal(textoBom("meme", { ...o, legenda: "Até você já pode ter um site. #negocios #paginas" }), true);
 });
 
 test("nome do arquivo sem acento nem espaço", () => {

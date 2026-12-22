@@ -124,13 +124,16 @@ function fatos(c: Campos, depoimentos: DepoimentoPost[]): string {
   return "";
 }
 
+/** Palavras comuns que só existem com acento. */
+const SEM_ACENTO = /(?<!\p{L})(voces?|nao|sao|tambem|ate|ja|servicos?|negocios?|orcamentos?|botao|botoes|paginas?|facil|faceis|rapido|util|uteis|conteudos?|informacao|informacoes|proprio|proximo)(?!\p{L})/iu;
+
 /** Recusa o que seria cortado na arte e o texto que veio sem acentos (acontece com os modelos pequenos). */
 export function textoBom(tipo: Campos["tipo"], o: any): boolean {
   const cabe = (v: unknown, n: number) => String(v ?? "").trim().length <= n;
   // No depoimento, título e texto da IA são descartados: não importa o tamanho.
   const arte = tipo === "depoimento" || (cabe(o.titulo, LIMITE.titulo) && cabe(o.texto, LIMITE.texto));
   const itens = (Array.isArray(o.itens) ? o.itens : []).every((i: unknown) => cabe(i, LIMITE.item));
-  return arte && itens && cabe(o.selo, LIMITE.selo) && /[áéíóúâêôãõç]/i.test(o.legenda);
+  return arte && itens && cabe(o.selo, LIMITE.selo) && !SEM_ACENTO.test([o.selo, o.titulo, o.texto, ...(Array.isArray(o.itens) ? o.itens : []), o.legenda].join(" ").replace(/#\S+/g, ""));
 }
 
 /** Textos sugeridos para os campos atuais. null: sem chave, sem cota ou resposta ruim. */
@@ -160,6 +163,6 @@ export async function sugerirTextos(c: Campos, ideia: string, depoimentos: Depoi
       // O depoimento é do cliente: a IA não reescreve.
       return c.tipo === "depoimento" ? { ...novo, texto: c.texto, titulo: c.titulo } : novo;
     },
-    20_000,
+    { total: 50_000, porModelo: 20_000, melhores: true },
   );
 }

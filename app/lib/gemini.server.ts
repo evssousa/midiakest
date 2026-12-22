@@ -4,21 +4,21 @@
 // A cota grátis é por modelo: quando um esgota, o próximo assume. Ordem medida em 2026-12-19: os três primeiros respondem em
 // 1 a 2 s; o 3.6 e o 3.8 viviam congestionados na cota grátis, então só o 3.6 fica, por último.
 const MODELOS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3-flash-preview", "gemini-3.6-flash"];
-const TEMPO_MODELO = 6_000;
 /** Até quando cada modelo fica fora da fila. */
 const descanso = new Map<string, number>();
 
 /**
  * Manda `corpo` (generateContent, com resposta em JSON) aos modelos, na ordem, até um responder algo que `ler` aceite.
  * `ler` recebe o JSON já lido (ou null) e devolve o resultado, ou null para tentar o próximo modelo.
+ * `melhores`: começa pelos modelos maiores, que escrevem melhor e demoram mais.
  * Erros vão para o log com o `rotulo`, sem a chave e sem o texto.
  */
-export async function gemini<T>(rotulo: string, corpo: object, ler: (o: any) => T | null, tempoTotal = 14_000): Promise<T | null> {
+export async function gemini<T>(rotulo: string, corpo: object, ler: (o: any) => T | null, { total = 14_000, porModelo = 6_000, melhores = false } = {}): Promise<T | null> {
   const chave = process.env.GEMINI_API_KEY?.trim();
   if (!chave) return null;
-  const fim = Date.now() + tempoTotal;
+  const fim = Date.now() + total;
   const texto = JSON.stringify(corpo);
-  for (const modelo of MODELOS) {
+  for (const modelo of melhores ? MODELOS.toReversed() : MODELOS) {
     if ((descanso.get(modelo) ?? 0) > Date.now()) continue;
     const resta = fim - Date.now();
     if (resta < 2000) break;
@@ -28,7 +28,7 @@ export async function gemini<T>(rotulo: string, corpo: object, ler: (o: any) => 
         method: "POST",
         headers: { "x-goog-api-key": chave, "Content-Type": "application/json" },
         body: texto,
-        signal: AbortSignal.timeout(Math.min(TEMPO_MODELO, resta)),
+        signal: AbortSignal.timeout(Math.min(porModelo, resta)),
       });
       if (!r.ok) {
         const erro = await r.text().catch(() => "");
