@@ -108,16 +108,16 @@ Repositório público de portfólio: https://github.com/evssousa/midiakest (todo
 3. No primeiro projeto: colocar a linha do `revisar.js` no protótipo. Se for site cuidado, ligar ao painel, testar tirar e colocar no ar e ver se as visitas contam.
 4. Ajustes de visual e texto que o dono pedir (conferir no local; o push publica).
 5. Olhar de vez em quando as perguntas sem resposta em `/admin/assistente` e completar o texto de ajuda.
-6. Quando o dono criar o e-mail da agência: trocar o de exemplo (`SITE` em `app/lib/site.ts`) e ligar o SMTP. Mercado Pago: o aviso de pagamento vai para `https://midiakest.com.br/api/mercadopago`.
+6. Quando o dono criar o e-mail da agência: preencher `SITE.email` em `app/lib/site.ts` (o endereço volta sozinho ao site) e ligar o SMTP. Mercado Pago: o aviso de pagamento vai para `https://midiakest.com.br/api/mercadopago`.
    Search Console: cadastrar `midiakest.com.br` e enviar o `sitemap.xml`.
 7. Depois de 04/01, quando a Yone Jalecos voltar do recesso, conferir se a captura ainda é igual ao site no ar.
 8. Search Console e Pixel da Meta (exige aviso de cookies: copiar `app/analytics` do animeprofile e rever `/privacidade`).
-9. Instagram: perfil, artes e textos dos posts patrocinados.
+9. Instagram: perfil e 9 primeiros posts escritos ([instagram-primeiros-posts.md](instagram-primeiros-posts.md)); quando o dono passar o @, preencher `SITE.instagram`. Depois, posts patrocinados.
 
 ## Pendências suas
 
-- [ ] Usar `/admin/redes`: gerar os primeiros posts e vídeos (ouvir as duas trilhas), publicar no Instagram e dizer o que mudar na arte ou nos textos.
+- [ ] Em `/admin/redes`, ler os 9 posts salvos, gerar, baixar e publicar na ordem de [instagram-primeiros-posts.md](instagram-primeiros-posts.md); ouvir as duas trilhas e dizer o que mudar.
 - [ ] Teste de R$ 1 do Mercado Pago (ligado em 22/12): num pedido seu, criar uma cobrança avulsa de R$ 1 em Contratação, pagar por Pix pela área do cliente e me avisar; depois devolver pelo app do Mercado Pago.
 - [ ] Ler em `/admin/assistente` o que o assistente responde e corrigir o que não estiver certo.
-- [ ] Criar o perfil no Instagram e passar o @, para o link entrar no site (`SITE.instagram`).
-- [ ] Criar o e-mail da agência no domínio `midiakest.com.br` (já comprado e no ar desde 22/12). Me avise qual endereço, para eu trocar o do site. Até lá, os avisos por e-mail e a recuperação de senha não saem (o painel gera os links), e o e-mail do site é de exemplo.
+- [ ] Criar o perfil no Instagram (bio, foto e destaques em [instagram-primeiros-posts.md](instagram-primeiros-posts.md)) e passar o @, para o link entrar no site (`SITE.instagram`).
+- [ ] Criar o e-mail da agência no domínio `midiakest.com.br` (já comprado e no ar desde 22/12). Me avise qual endereço, para eu trocar o do site. Até lá, os avisos por e-mail e a recuperação de senha não saem (o painel gera os links), e o site não mostra e-mail: quem quer escrever usa a mensagem de `/ajuda`.

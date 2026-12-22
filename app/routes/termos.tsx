@@ -2,7 +2,7 @@ import { Link } from "~/components/Elo";
 import { Topo } from "~/components/ui";
 import { DIAS_TOLERANCIA, HORAS_VOLTA, MULTA } from "~/lib/financeiro";
 import { seo } from "~/lib/seo";
-import { SITE } from "~/lib/site";
+import { FalarCom } from "~/components/FalarCom";
 
 export const meta = () => seo({ title: "Termos de serviço", path: "/termos", description: "Como funciona a prestação de serviço da Mídia Kest: briefing, proposta, prazos, pagamento, entrega e suporte." });
 
@@ -60,7 +60,7 @@ export default function Termos() {
 
         <h2>Contato</h2>
         <p>
-          Dúvidas sobre estes termos: <a className="ligacao" href={`mailto:${SITE.email}`}>{SITE.email}</a>. Veja também a{" "}
+          Dúvidas sobre estes termos? Escreva para <FalarCom />. Veja também a{" "}
           <Link className="ligacao" to="/privacidade">política de privacidade</Link>.
         </p>
       </div>

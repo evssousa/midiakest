@@ -6,8 +6,8 @@ export const SITE = {
   description:
     "Landing pages, sites institucionais, lojas virtuais e sistemas web sob medida. Preencha o briefing, receba a proposta e acompanhe o desenvolvimento.",
   url: (import.meta.env?.VITE_SITE_URL as string | undefined)?.replace(/\/$/, "") || "https://midiakest.com.br",
-  // CONTATO DE EXEMPLO: trocar pelo real antes de publicar (o domínio ainda não foi comprado).
-  email: "contato@midiakest.com.br",
+  /** Preencher quando a caixa existir (ex.: "contato@midiakest.com.br"): volta sozinho ao rodapé, contato, conta, termos e privacidade. */
+  email: "" as string,
   /** Preencher quando a conta existir (ex.: "midiakest"): o link aparece sozinho no rodapé e no contato. */
   instagram: "" as string,
 } as const;

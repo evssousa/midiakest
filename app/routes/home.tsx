@@ -20,7 +20,7 @@ export const meta = () => [
       url: SITE.url,
       logo: absoluteUrl("/logo-512.png"),
       image: absoluteUrl("/og.png"),
-      email: SITE.email,
+      ...(SITE.email ? { email: SITE.email } : {}),
       address: { "@type": "PostalAddress", addressCountry: "BR" },
       areaServed: "BR",
     },

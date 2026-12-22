@@ -137,11 +137,13 @@ export function Rodape() {
                 Ajuda e atendimento
               </Link>
             </li>
-            <li>
-              <a href={`mailto:${SITE.email}`} className="inline-block py-1 hover:text-white hover:underline">
-                {SITE.email}
-              </a>
-            </li>
+            {SITE.email && (
+              <li>
+                <a href={`mailto:${SITE.email}`} className="inline-block py-1 hover:text-white hover:underline">
+                  {SITE.email}
+                </a>
+              </li>
+            )}
             {SITE.instagram && (
               <li>
                 <a href={`https://instagram.com/${SITE.instagram}`} target="_blank" rel="noreferrer" className="inline-block py-1 hover:text-white hover:underline">

@@ -1,6 +1,6 @@
 import { Topo } from "~/components/ui";
 import { seo } from "~/lib/seo";
-import { SITE } from "~/lib/site";
+import { FalarCom } from "~/components/FalarCom";
 
 export const meta = () => seo({ title: "Política de privacidade", path: "/privacidade", description: "Quais dados o site da Mídia Kest recebe, para que servem e como pedir a exclusão." });
 
@@ -70,7 +70,7 @@ export default function Privacidade() {
         <h2>Seus direitos</h2>
         <p>
           A Lei Geral de Proteção de Dados (LGPD) garante que você peça acesso, correção ou exclusão dos seus dados. Escreva para{" "}
-          <a className="ligacao" href={`mailto:${SITE.email}`}>{SITE.email}</a> com o protocolo do briefing, se tiver.
+          <FalarCom /> com o protocolo do briefing, se tiver.
         </p>
       </div>
     </>

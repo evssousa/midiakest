@@ -4,7 +4,7 @@ import { AvisosConta } from "~/components/Avisos";
 import { Aviso, Campo } from "~/components/Painel";
 import { atualizarConta, exigirCliente, trocarSenha } from "~/lib/cliente.server";
 import { erroConta, SENHA_MIN } from "~/lib/pedidos";
-import { SITE } from "~/lib/site";
+import { FalarCom } from "~/components/FalarCom";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { nome, email, whatsapp } = await exigirCliente(request);
@@ -65,9 +65,7 @@ export default function Conta({ loaderData, actionData }: Route.ComponentProps) 
       </div>
       <p className="mt-14 max-w-[44rem] border-t border-linha pt-6 text-cinza">
         Para receber uma cópia dos seus dados ou apagar a conta, escreva para{" "}
-        <a href={`mailto:${SITE.email}`} className="ligacao break-all">
-          {SITE.email}
-        </a>
+        <FalarCom />
         .
       </p>
     </div>

@@ -26,14 +26,16 @@ export default function Contato() {
             Escrever para uma pessoa
           </Link>
           <dl className="grid gap-4">
-            <div>
-              <dt className="font-semibold">E-mail</dt>
-              <dd>
-                <a href={`mailto:${SITE.email}`} className="ligacao break-all">
-                  {SITE.email}
-                </a>
-              </dd>
-            </div>
+            {SITE.email && (
+              <div>
+                <dt className="font-semibold">E-mail</dt>
+                <dd>
+                  <a href={`mailto:${SITE.email}`} className="ligacao break-all">
+                    {SITE.email}
+                  </a>
+                </dd>
+              </div>
+            )}
             {SITE.instagram && (
               <div>
                 <dt className="font-semibold">Instagram</dt>
