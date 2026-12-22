@@ -89,7 +89,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 | Endereço provisório na VPS (sslip.io, fora do Google) | ✅ 2026-12-18 a 2026-12-22, desligado na virada |
 | Publicação definitiva em https://midiakest.com.br (Coolify, deploy a cada push) | ✅ 2026-12-22 |
 | Tudo dentro do site (área do cliente, pagamento, assistente) | Etapa 1 ✅ 2026-12-18 (simulação desligada até ter preços). Etapa 2 ✅ 2026-12-18 (conta, acompanhamento, protótipo, recados, chamados). Etapa 3 ✅ 2026-12-18 (proposta, contrato, parcelas, mensalidades; assinatura desligada até o contrato ficar pronto). Etapa 4 ✅ 2026-12-18 (assistente, atendimento sem conta, WhatsApp da agência retirado). IA ligada e testada com perguntas reais em 2026-12-19. |
-| Ecossistema: sites ligados ao painel, cobrança automática e prompt no padrão dos docs ([ecossistema.md](ecossistema.md)) | ✅ 2026-12-19, com o Mercado Pago testado só em simulação |
+| Ecossistema: sites ligados ao painel, cobrança automática e prompt no padrão dos docs ([ecossistema.md](ecossistema.md)) | ✅ 2026-12-19. Mercado Pago ligado em produção em 2026-12-22 (token conferido na API); falta o teste de R$ 1 |
 | Os 4 sites próprios ligados ao painel, na conta de cliente do dono, sem mensalidade ([ecossistema.md](ecossistema.md), "Sites ligados") | ✅ 2026-12-19 |
 | Equipe: funções, acessos específicos, convite e registro do que foi feito ([equipe.md](equipe.md)) | ✅ 2026-12-19 |
 | As 16 ideias de [ideias.md](ideias.md) (avisos, arquivos, protótipo com comentários, extras, relatório, duas etapas e outras) | ✅ 2026-12-19. Avisos e duas etapas conferidos pelo dono no celular em 2026-12-20 |
@@ -114,7 +114,7 @@ Repositório público de portfólio: https://github.com/evssousa/midiakest (todo
 
 ## Pendências suas
 
-- [ ] Mercado Pago, quando decidir cobrar pelo site (adiado em 22/12): criar a aplicação **Mídia Kest**, colar o token e a assinatura secreta em `_segredos/midiakest-vps.env` e pagar o teste de R$ 1 (passo a passo em [ecossistema.md](ecossistema.md)).
+- [ ] Teste de R$ 1 do Mercado Pago (ligado em 22/12): num pedido seu, criar uma cobrança avulsa de R$ 1 em Contratação, pagar por Pix pela área do cliente e me avisar; depois devolver pelo app do Mercado Pago.
 - [ ] Preencher `/admin/ajustes` com nome, CPF (a agência não tem CNPJ), endereço e chave Pix. Ler o termo de trabalho e marcar "Liberar a assinatura". Sem nome e CPF, o recibo dos pagamentos também não sai.
 - [ ] Ler o termo de trabalho em `/admin/ajustes` antes de liberar a assinatura (sem advogado por enquanto; desistência, garantia e cancelamento foram escritos seguindo o Código de Defesa do Consumidor em 22/12).
 - [ ] Ler em `/admin/assistente` o que o assistente responde e corrigir o que não estiver certo.
