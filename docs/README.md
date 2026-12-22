@@ -101,7 +101,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 ## Próximos passos
 
 1. Ajustar o que o dono estranhar nas telas novas.
-2. Quando o dono criar a aplicação no Mercado Pago: colocar as 2 variáveis no servidor e acompanhar o teste de R$ 1 ([ecossistema.md](ecossistema.md)).
+2. Mercado Pago adiado pelo dono (22/12). Quando ele criar a aplicação: colocar as 2 variáveis no servidor e acompanhar o teste de R$ 1 ([ecossistema.md](ecossistema.md)).
 3. No primeiro projeto: colocar a linha do `revisar.js` no protótipo. Se for site cuidado, ligar ao painel, testar tirar e colocar no ar e ver se as visitas contam.
 4. Ajustes de visual e texto que o dono pedir (conferir no local e publicar no provisório).
 5. Olhar de vez em quando as perguntas sem resposta em `/admin/assistente` e completar o texto de ajuda.
@@ -114,12 +114,8 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 
 ## Pendências suas
 
-- [ ] (no plano de 21/12) Criar a aplicação **Mídia Kest** no Mercado Pago, colar o token e a assinatura secreta em `_segredos/midiakest-vps.env` e pagar o teste de R$ 1 (passo a passo em [ecossistema.md](ecossistema.md)).
-- [ ] Preencher `/admin/ajustes`: nome, CPF ou CNPJ, endereço e chave Pix. Ler o termo de trabalho e marcar "Liberar a assinatura".
-- [ ] Confirmar com um contador se a agência pode mesmo não emitir nota fiscal, e com um advogado o termo de trabalho (regra dos 5 dias, multa, desistência e a diferença para levar o site).
+- [ ] Mercado Pago, quando decidir cobrar pelo site (adiado em 22/12): criar a aplicação **Mídia Kest**, colar o token e a assinatura secreta em `_segredos/midiakest-vps.env` e pagar o teste de R$ 1 (passo a passo em [ecossistema.md](ecossistema.md)).
+- [ ] Preencher `/admin/ajustes` com nome, CPF (a agência não tem CNPJ), endereço e chave Pix. Ler o termo de trabalho e marcar "Liberar a assinatura".
+- [ ] Pedir a um advogado que revise o termo de trabalho (regra dos 5 dias, multa, desistência e a diferença para levar o site).
 - [ ] Ler em `/admin/assistente` o que o assistente responde e corrigir o que não estiver certo.
-- [ ] Escolher o e-mail da agência, para os avisos e a recuperação de senha (sem ele, o painel gera os links e os lembretes de vencimento não saem).
-- [ ] Ver a nova versão e dizer o que mudar no visual e nos textos.
-- [ ] Comprar o domínio (`midiakest.com.br` é provisório; disponibilidade não conferida).
-- [ ] Rever em `/admin/precos` os valores iniciais (preenchidos em 21/12): o orçamento está ligado e o cliente vê a soma exata, sem faixa.
-- [ ] Criar o e-mail da agência (o do site é **de exemplo** e não funciona).
+- [ ] Comprar o domínio (`midiakest.com.br` é provisório; disponibilidade não conferida) e, junto com ele, criar o e-mail da agência. Até lá, os avisos por e-mail e a recuperação de senha não saem (o painel gera os links), e o e-mail do site é de exemplo.
