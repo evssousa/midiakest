@@ -84,11 +84,12 @@ const INSTRUCOES = `Você escreve posts de Instagram da Mídia Kest, agência qu
 Tom: direto, próximo e confiante, em português do Brasil. Frases curtas. Nada de jargão técnico sem explicar.
 
 Regras:
-- Use só os fatos do PEDIDO. Não invente preço, prazo, desconto, número de vendas, prêmio, cliente ou resultado.
+- Use só os fatos do PEDIDO. Não invente nem prometa preço, prazo, desconto, número de vendas, prêmio, cliente ou resultado.
 - Não cite marcas, pessoas famosas, filmes, séries ou memes conhecidos. Humor só com situações do dia a dia de quem quer um site.
 - selo, titulo, texto e itens vão na arte: sem emoji, sem hashtag, sem aspas e sem ponto final no título.
 - legenda vai abaixo do post: até 5 parágrafos curtos, pode ter 1 ou 2 emojis, termina chamando para o briefing (link na bio) e com 4 a 6 hashtags em português.
-- Limites: selo até ${LIMITE.selo} caracteres, titulo até ${LIMITE.titulo}, texto até ${LIMITE.texto}, cada item até ${LIMITE.item}, no máximo ${LIMITE.itens} itens.`;
+- Escreva com todos os acentos e cedilhas do português (não, você, é, serviço).
+- Tamanho, contando os espaços: selo até 20 caracteres, titulo até 50, texto até 110, cada item até 60, no máximo ${LIMITE.itens} itens. Frases completas: o que passar é recusado.`;
 
 const COMO: Record<Campos["tipo"], string> = {
   trabalho: "Post mostrando um site que a agência fez. titulo: o nome do projeto. texto: o que o site faz, em uma frase. itens: 2 a 4 destaques do site (um por slide).",
@@ -123,6 +124,15 @@ function fatos(c: Campos, depoimentos: DepoimentoPost[]): string {
   return "";
 }
 
+/** Recusa o que seria cortado na arte e o texto que veio sem acentos (acontece com os modelos pequenos). */
+export function textoBom(tipo: Campos["tipo"], o: any): boolean {
+  const cabe = (v: unknown, n: number) => String(v ?? "").trim().length <= n;
+  // No depoimento, título e texto da IA são descartados: não importa o tamanho.
+  const arte = tipo === "depoimento" || (cabe(o.titulo, LIMITE.titulo) && cabe(o.texto, LIMITE.texto));
+  const itens = (Array.isArray(o.itens) ? o.itens : []).every((i: unknown) => cabe(i, LIMITE.item));
+  return arte && itens && cabe(o.selo, LIMITE.selo) && /[áéíóúâêôãõç]/i.test(o.legenda);
+}
+
 /** Textos sugeridos para os campos atuais. null: sem chave, sem cota ou resposta ruim. */
 export async function sugerirTextos(c: Campos, ideia: string, depoimentos: DepoimentoPost[]): Promise<Campos | null> {
   const recentes = (await linhas("SELECT titulo FROM redes_posts WHERE tipo = ? ORDER BY atualizado_em DESC LIMIT 8", [c.tipo])).map((r) => r.titulo).filter(Boolean);
@@ -144,6 +154,7 @@ export async function sugerirTextos(c: Campos, ideia: string, depoimentos: Depoi
     },
     (o) => {
       if (typeof o?.titulo !== "string" || typeof o.legenda !== "string") return null;
+      if (!textoBom(c.tipo, o)) return null;
       const novo = limparCampos({ ...c, ...o, tipo: c.tipo, formato: c.formato, ref: c.ref, imagem: c.imagem }, depoimentos);
       if (!novo?.titulo) return null;
       // O depoimento é do cliente: a IA não reescreve.

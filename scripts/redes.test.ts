@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import sharp from "sharp";
 import { ajusta, gerarImagens } from "../app/redes/arte.server.ts";
-import { prepararFoto } from "../app/redes/posts.server.ts";
+import { prepararFoto, textoBom } from "../app/redes/posts.server.ts";
 import { falta, FORMATOS_DO, limparCampos, nomeArquivo, padrao, TIPO_IDS } from "../app/redes/tipos.ts";
 
 const dep = [{ id: 7, nome: "Ana", negocio: "Doces da Ana", texto: "Atendimento ótimo e o site ficou lindo." }];
@@ -45,6 +45,14 @@ test("foto enviada entra na arte; arquivo que não é imagem é recusado", async
   const c = { ...padrao("meme", "", dep), imagem: "envio" };
   assert.equal((await gerarImagens(c, { foto })).length, 1);
   await assert.rejects(gerarImagens(c));
+});
+
+test("sugestão da IA que seria cortada ou veio sem acento é recusada", () => {
+  const o = { selo: "", titulo: "Curto", texto: "Também curto", itens: [], legenda: "Você precisa de um site." };
+  assert.equal(textoBom("meme", o), true);
+  assert.equal(textoBom("meme", { ...o, titulo: "a".repeat(71) }), false);
+  assert.equal(textoBom("dica", { ...o, itens: ["a".repeat(91)] }), false);
+  assert.equal(textoBom("meme", { ...o, legenda: "Voce precisa de um site, nao e?" }), false);
 });
 
 test("nome do arquivo sem acento nem espaço", () => {
