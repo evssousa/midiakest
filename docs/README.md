@@ -121,6 +121,5 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 - [ ] Escolher o e-mail da agência, para os avisos e a recuperação de senha (sem ele, o painel gera os links e os lembretes de vencimento não saem).
 - [ ] Ver a nova versão e dizer o que mudar no visual e nos textos.
 - [ ] Comprar o domínio (`midiakest.com.br` é provisório; disponibilidade não conferida).
-- [ ] Marcar "Desativar" em `/admin/precos` no que não será feito agora.
 - [ ] Rever em `/admin/precos` os valores iniciais (preenchidos em 21/12): o orçamento está ligado e o cliente vê a soma exata, sem faixa.
 - [ ] Criar o e-mail da agência (o do site é **de exemplo** e não funciona).
