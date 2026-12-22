@@ -101,6 +101,8 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 
 ## Próximos passos
 
+Repositório público de portfólio: https://github.com/evssousa/midiakest (todos os direitos reservados). Antes de cada push, conferir que não vai senha nem dado de cliente; o histórico anterior a 22/12 (com o WhatsApp real) fica só no ramo local `historico-local`, que não sobe.
+
 1. Ajustar o que o dono estranhar nas telas novas.
 2. Mercado Pago adiado pelo dono (22/12). Quando ele criar a aplicação: colocar as 2 variáveis no servidor e acompanhar o teste de R$ 1 ([ecossistema.md](ecossistema.md)).
 3. No primeiro projeto: colocar a linha do `revisar.js` no protótipo. Se for site cuidado, ligar ao painel, testar tirar e colocar no ar e ver se as visitas contam.
@@ -111,7 +113,6 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 7. Depois de 04/01, quando a Yone Jalecos voltar do recesso, conferir se a captura ainda é igual ao site no ar.
 8. Search Console e Pixel da Meta (exige aviso de cookies: copiar `app/analytics` do animeprofile e rever `/privacidade`).
 9. Instagram: perfil, artes e textos dos posts patrocinados.
-10. Colocar o site no GitHub como portfólio (pedido do dono em 21/12): conferir antes que nenhum segredo ou dado de cliente vai junto. Não depende do domínio.
 
 ## Pendências suas
 
