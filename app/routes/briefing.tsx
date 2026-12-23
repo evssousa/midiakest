@@ -83,8 +83,8 @@ const ESPERA = 2600;
 async function pedirOrcamento(r: Respostas): Promise<Orcamento> {
   try {
     // Só o que entra na conta: o contato não sai daqui antes de a pessoa enviar.
-    const { tipo, paginas, produtos, recursos } = r;
-    const res = await fetch("/briefing/orcamento", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo, paginas, produtos, recursos }), signal: AbortSignal.timeout(12_000) });
+    const { tipo, visual, paginas, produtos, recursos } = r;
+    const res = await fetch("/briefing/orcamento", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo, visual, paginas, produtos, recursos }), signal: AbortSignal.timeout(12_000) });
     return (await res.json()) as Orcamento;
   } catch {
     return { ok: false };

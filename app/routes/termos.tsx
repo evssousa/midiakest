@@ -1,5 +1,6 @@
 import { Link } from "~/components/Elo";
 import { Topo } from "~/components/ui";
+import { RODADAS } from "~/lib/briefing";
 import { DIAS_TOLERANCIA, HORAS_VOLTA, MULTA } from "~/lib/financeiro";
 import { seo } from "~/lib/seo";
 import { FalarCom } from "~/components/FalarCom";
@@ -51,6 +52,7 @@ export default function Termos() {
 
         <h2>Mudanças no projeto</h2>
         <p>Ajustes dentro do que foi combinado fazem parte do trabalho. Pedidos novos, que não estavam na proposta, recebem um orçamento próprio antes de serem feitos.</p>
+        <p>No visual exclusivo, você aprova um desenho antes da construção, com até {RODADAS} rodadas de ajuste incluídas. Cada rodada é uma lista de pedidos enviada de uma vez. Outras rodadas têm orçamento próprio.</p>
 
         <h2>Serviços de terceiros</h2>
         <p>Domínio, hospedagem própria, meios de pagamento, frete e bancos de imagem têm preço e regras das empresas que os oferecem. Quando o projeto precisar de algum deles, a proposta avisa.</p>

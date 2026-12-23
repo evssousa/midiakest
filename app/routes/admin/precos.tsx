@@ -36,6 +36,7 @@ export async function action({ request }: Route.ActionArgs) {
   const novo = {
     ativo: f.get("ativo") === "on",
     entradaPct: numero("entradaPct", 100, false),
+    exclusivoPct: numero("exclusivoPct", 300, true),
     paginasInclusas: numero("paginasInclusas", 50, true),
     paginaExtra: dinheiro("paginaExtra"),
     tipos: Object.fromEntries(TIPOS.map((t) => [t, linha(`tipo.${t}`)])),
@@ -156,6 +157,14 @@ export default function TelaPrecos({ loaderData, actionData }: Route.ComponentPr
           {TIPOS.map((t) => (
             <Linha key={t} id={`tipo.${t}`} nome={TIPO_LABEL[t]} p={p.tipos[t]} erros={erros} />
           ))}
+        </section>
+
+        <section>
+          <h2 className="t3">Visual exclusivo</h2>
+          <div className="mt-5 sm:max-w-[24rem]">
+            <Entrada visivel prefixo="%" nome="exclusivoPct" rotulo="Quanto soma" valor={p.exclusivoPct === null ? "" : String(p.exclusivoPct)} erros={erros} />
+            <p className="mt-2 text-[0.95rem] text-cinza">Sobre o valor do tipo de projeto, para quem pede o desenho criado do zero. Páginas e recursos não entram nessa porcentagem.</p>
+          </div>
         </section>
 
         <section>

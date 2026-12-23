@@ -23,8 +23,8 @@ export async function loader({ request }: Route.LoaderArgs) {
   throw redirect("/briefing");
 }
 
-const PERGUNTAS = ["tipo", "paginas", "produtos", "recursos"].map((id) => CAMPOS.find((c) => c.id === id)!);
-const TITULO: Record<string, string> = { tipo: "O que você quer fazer?", paginas: "Quais páginas?", produtos: "Quantos produtos?", recursos: "O que ele precisa ter?" };
+const PERGUNTAS = ["tipo", "visual", "paginas", "produtos", "recursos"].map((id) => CAMPOS.find((c) => c.id === id)!);
+const TITULO: Record<string, string> = { tipo: "O que você quer fazer?", visual: "Como você quer o visual?", paginas: "Quais páginas?", produtos: "Quantos produtos?", recursos: "O que ele precisa ter?" };
 
 export default function Simular({ loaderData }: Route.ComponentProps) {
   const { precos } = loaderData;

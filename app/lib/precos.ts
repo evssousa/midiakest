@@ -17,6 +17,8 @@ export interface Precos {
   ativo: boolean;
   /** Entrada do site cuidado, em % do valor do projeto. */
   entradaPct: number;
+  /** Quanto o visual exclusivo soma, em % do valor do tipo de projeto. null: o valor vai na proposta. */
+  exclusivoPct: number | null;
   paginasInclusas: number | null;
   paginaExtra: number | null;
   tipos: Record<string, Preco>;
@@ -26,6 +28,7 @@ export interface Precos {
 
 export const TIPOS = Object.keys(TIPO_LABEL) as TipoId[];
 const MAX = 100_000_000;
+const EXCLUSIVO = "Visual exclusivo, criado do zero";
 
 const inteiro = (v: unknown, max = MAX) => (typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= max ? v : null);
 function preco(v: unknown, analise = false): Preco {
@@ -39,6 +42,8 @@ export function normalizar(bruto: unknown): Precos {
   return {
     ativo: b.ativo === true,
     entradaPct: inteiro(b.entradaPct, 100) ?? 100,
+    // Tabela gravada antes de 23/12/2026 não tem o campo: vale o que o dono decidiu.
+    exclusivoPct: b.exclusivoPct === undefined ? 50 : inteiro(b.exclusivoPct, 300),
     paginasInclusas: inteiro(b.paginasInclusas, 50),
     paginaExtra: inteiro(b.paginaExtra),
     tipos: Object.fromEntries(TIPOS.map((t) => [t, preco(b.tipos?.[t], t === "sistema")])),
@@ -77,6 +82,10 @@ export function calcular(r: Respostas, p: Precos): Estimativa | null {
   const itens = [{ l: TIPO_LABEL[tipo as TipoId], valor: base.valor, mensal: base.mensal ?? 0 }];
   const analise: string[] = [];
 
+  if (r.visual === "exclusivo") {
+    if (p.exclusivoPct === null) analise.push(EXCLUSIVO);
+    else itens.push({ l: EXCLUSIVO, valor: Math.round((base.valor * p.exclusivoPct) / 10_000) * 100, mensal: 0 });
+  }
   const paginas = Array.isArray(r.paginas) ? r.paginas.length : 0;
   if (p.paginasInclusas !== null && p.paginaExtra !== null && paginas > p.paginasInclusas) {
     const n = paginas - p.paginasInclusas;

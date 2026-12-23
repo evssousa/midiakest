@@ -1,6 +1,7 @@
 {
   "base": "0.4.0",
   "layouts": {
+    "em-branco": "1.0.0",
     "institucional-janelas": "1.0.0",
     "landing-prato": "1.0.0"
   },

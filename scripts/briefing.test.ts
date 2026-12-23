@@ -4,12 +4,12 @@ import { test } from "node:test";
 import { CAMPOS, errosDe, limpar, resumo } from "../app/lib/briefing.ts";
 import { PROJETOS, SERVICOS } from "../app/lib/site.ts";
 
-const completo = { tipo: "loja", objetivo: "Vender", empresa: "Loja X", ramo: "Roupas", plano: "gestao", nome: "Ana", whatsapp: "(85) 99999-0000", email: "ana@x.com.br" };
+const completo = { tipo: "loja", objetivo: "Vender", empresa: "Loja X", ramo: "Roupas", visual: "modelo", plano: "gestao", nome: "Ana", whatsapp: "(85) 99999-0000", email: "ana@x.com.br" };
 
 test("briefing completo não tem erros", () => assert.deepEqual(errosDe(CAMPOS, limpar(completo)), {}));
 
 test("aponta cada campo obrigatório vazio", () =>
-  assert.deepEqual(Object.keys(errosDe(CAMPOS, {})).sort(), ["email", "empresa", "nome", "objetivo", "plano", "ramo", "tipo"]));
+  assert.deepEqual(Object.keys(errosDe(CAMPOS, {})).sort(), ["email", "empresa", "nome", "objetivo", "plano", "ramo", "tipo", "visual"]));
 
 test("pergunta que só existe em um tipo só é exigida nele", () => {
   assert.ok(errosDe(CAMPOS, limpar({ ...completo, tipo: "sistema" })).rotina);

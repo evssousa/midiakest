@@ -35,15 +35,19 @@ export function pecasDoPedido(r: Respostas, numero = "") {
   // Briefings antigos guardam o texto no lugar do código.
   const recursos = RECURSOS.filter((x) => pedidos.includes(x.v) || pedidos.includes(x.l));
   const sistemas = recursos.filter((x) => x.g !== "Ajuda com o material");
+  const modelos = modelosDe(tipo);
+  // Visual exclusivo: a mesma base e os mesmos sistemas, sem as páginas de nenhum modelo.
+  const exclusivo = r.visual === "exclusivo";
   const nomes = (l: typeof recursos) => l.map((x) => x.l);
   return {
     // O código do layout começa pelo tipo do site: "landing-prato".
-    layout: modelosDe(tipo).length > 0,
-    modelos: modelosDe(tipo),
+    layout: modelos.length > 0,
+    modelos,
+    exclusivo,
     prontos: nomes(sistemas.filter((x) => Object.hasOwn(SISTEMAS, x.v))),
     faltam: nomes(sistemas.filter((x) => !Object.hasOwn(SISTEMAS, x.v))),
     trabalho: nomes(recursos.filter((x) => x.g === "Ajuda com o material")),
-    pedido: { ...(numero && { pedido: numero }), nome: limpa(String(r.empresa ?? "")).replace(/\s+/g, " ").trim() || "Site do cliente", tipo, recursos: recursos.map((x) => x.v) },
+    pedido: { ...(numero && { pedido: numero }), nome: limpa(String(r.empresa ?? "")).replace(/\s+/g, " ").trim() || "Site do cliente", tipo, recursos: recursos.map((x) => x.v), ...(exclusivo && modelos.length > 0 && { layout: "em-branco" }) },
   };
 }
 export type PecasDoPedido = ReturnType<typeof pecasDoPedido>;

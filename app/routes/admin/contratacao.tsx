@@ -25,6 +25,7 @@ import {
   propostaAtual,
   reabrirCobranca,
 } from "~/lib/contratacao.server";
+import { RODADAS } from "~/lib/briefing";
 import { montarContrato, validadeLegivel } from "~/lib/contrato";
 import { avisarCliente } from "~/lib/email.server";
 import { anotar } from "~/lib/equipe.server";
@@ -47,6 +48,7 @@ async function pedido(id: string) {
 function escopoInicial(b: Briefing) {
   const lista = (k: string) => (Array.isArray(b.respostas[k]) ? (b.respostas[k] as string[]) : []);
   const l: string[] = [TIPO_LABEL[b.tipo as TipoId] ?? ""];
+  if (b.respostas.visual === "exclusivo") l.push(`Visual exclusivo, criado do zero: você aprova um desenho navegável antes da construção, com até ${RODADAS} rodadas de ajuste incluídas. Rodada é uma lista de pedidos enviada de uma vez. Outras rodadas têm orçamento próprio`);
   if (lista("paginas").length) l.push(`Páginas: ${lista("paginas").join(", ")}`);
   for (const r of RECURSOS) if (lista("recursos").includes(r.v)) l.push(r.l);
   return l

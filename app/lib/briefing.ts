@@ -2,6 +2,9 @@
 import { FAIXAS_PRODUTOS, RECURSOS } from "./recursos.ts";
 import { TIPO_LABEL } from "./site.ts";
 
+/** Rodadas de ajuste no desenho incluídas no visual exclusivo (decisão do dono, 23/12/2026). */
+export const RODADAS = 2;
+
 export type Respostas = Record<string, string | string[]>;
 
 interface Base {
@@ -88,6 +91,13 @@ export const ETAPAS: Etapa[] = [
       { id: "rotina", tipo: "area", label: "Como você faz esse trabalho hoje?", quando: eh("sistema"), obrigatorio: true, max: 3000, placeholder: "Ex.: anoto os agendamentos no caderno e confirmo um por um no WhatsApp" },
       { id: "usuarios", tipo: "texto", label: "Quem vai usar o sistema?", quando: eh("sistema"), max: 300, placeholder: "Ex.: eu, 3 atendentes e os clientes" },
       { id: "recursos", tipo: "multi", label: "Recursos", opcoes: RECURSOS },
+      {
+        id: "visual", tipo: "escolha", label: "Como você quer o visual?", obrigatorio: true,
+        opcoes: [
+          { v: "modelo", l: "A partir de um modelo nosso", d: "Mudamos cores, letras, fotos, abertura e a ordem das partes. Já está incluído." },
+          { v: "exclusivo", l: "Exclusivo, criado do zero", d: `Um desenho só seu, com até ${RODADAS} rodadas de ajuste antes de construir. Custa mais e leva mais tempo.` },
+        ],
+      },
       { id: "marca", tipo: "escolha", label: "Como está a sua marca?", opcoes: op("Tenho logo e cores definidas", "Tenho só o logo", "Ainda não tenho") },
       { id: "material", tipo: "escolha", label: "E os textos e as fotos?", opcoes: op("Estão prontos", "Tenho uma parte", "Preciso de ajuda") },
       { id: "referencias", tipo: "area", label: "Sites de que você gosta", max: 1500, placeholder: "Cole até 3 endereços e diga o que gostou em cada um" },

@@ -8,7 +8,7 @@ export function Pecas({ p }: { p: PecasDoPedido }) {
   return (
     <div className="grid gap-4 border-2 border-preto p-6">
       <h2 className="t3">Peças prontas</h2>
-      <p>{p.layout ? `${p.modelos.length === 1 ? "Modelo pronto" : "Modelos prontos"} para este tipo de site: ${lista.format(p.modelos)}.` : "Este tipo de site ainda não tem layout padrão: começa do zero."}</p>
+      <p>{p.exclusivo ? `Visual exclusivo: desenho criado do zero${p.layout ? ", sobre a estrutura em branco da Base Kest" : ""}.` : p.layout ? `${p.modelos.length === 1 ? "Modelo pronto" : "Modelos prontos"} para este tipo de site: ${lista.format(p.modelos)}.` : "Este tipo de site ainda não tem layout padrão: começa do zero."}</p>
       {total > 0 && (
         <p>
           <strong className="font-semibold">
@@ -23,9 +23,9 @@ export function Pecas({ p }: { p: PecasDoPedido }) {
           <a className="btn btn-preto mx-1 justify-self-start" download="pedido.json" href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(p.pedido, null, 2))}`}>
             Baixar pedido.json
           </a>
-          <p className="text-cinza">Sem contato nem orçamento do cliente. Salve na pasta midiakest-base e rode lá:</p>
+          <p className="text-cinza">Sem contato nem orçamento do cliente. Salve na pasta privado/base e rode lá:</p>
           <code className="bg-menta px-3 py-2 font-sans break-words">npm run novo-site -- pedido.json</code>
-          {p.modelos.length > 1 && <p className="text-cinza">Para escolher o modelo: --layout {p.modelos[1]} no fim do comando.</p>}
+          {p.modelos.length > 1 && !p.exclusivo && <p className="text-cinza">Para escolher o modelo: --layout {p.modelos[1]} no fim do comando.</p>}
         </>
       )}
     </div>
