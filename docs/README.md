@@ -104,7 +104,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 
 Repositório público de portfólio: https://github.com/evssousa/midiakest (todos os direitos reservados). Antes de cada push, conferir que não vai senha nem dado de cliente; o histórico anterior a 22/12 (com o WhatsApp real) fica só no ramo local `historico-local`, que não sobe.
 
-0. **Base Kest, fase 1** ([plano-base-de-sites.md](plano-base-de-sites.md)), parte 1 de 5 pronta em `../midiakest-base`; a próxima é o desenho dos layouts para o dono aprovar: precisa estar pronta antes de abrir para clientes. Junto, o ensaio completo de um pedido, do briefing à entrega.
+0. **Base Kest, fase 1** ([plano-base-de-sites.md](plano-base-de-sites.md)), parte 1 de 5 pronta em `../midiakest-base`; desenhos dos dois layouts prontos, esperando o dono aprovar: precisa estar pronta antes de abrir para clientes. Junto, o ensaio completo de um pedido, do briefing à entrega.
 1. Gerador de posts (`/admin/redes`): ajustar artes, vídeos e textos conforme o dono usar ([plano-instagram.md](plano-instagram.md)).
 2. Mercado Pago ligado (22/12): acompanhar o teste de R$ 1 do dono ([ecossistema.md](ecossistema.md)).
 3. No primeiro projeto: colocar a linha do `revisar.js` no protótipo. Se for site cuidado, ligar ao painel, testar tirar e colocar no ar e ver se as visitas contam.
