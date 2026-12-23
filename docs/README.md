@@ -104,7 +104,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 
 Repositório público de portfólio: https://github.com/evssousa/midiakest (todos os direitos reservados). Antes de cada push, conferir que não vai senha nem dado de cliente; o histórico anterior a 22/12 (com o WhatsApp real) fica só no ramo local `historico-local`, que não sobe.
 
-0. **Modelos da Base Kest:** 5 de cada tipo de site e de sistema (pedido do dono, 23/12). Prontos: Janelas (institucional, já no site de teste) e Prato (landing). Seguinte: desenhar os próximos, de dois em dois, para o dono aprovar; lista em `midiakest-base/docs/modelos.md`.
+0. **Modelos da Base Kest:** 5 de cada tipo de site e de sistema (pedido do dono, 23/12). Prontos: Janelas (institucional, já no site de teste) e Prato (landing). Antes e depois (landing) e Mesa posta (institucional) desenhados em 23/12, esperando aprovação do dono antes de construir. Depois, os próximos, de dois em dois; lista em `midiakest-base/docs/modelos.md`.
    **Ensaio de um pedido feito em 23/12**, sem falhas ([decisoes.md](decisoes.md)). Falta: apagar o pedido MKPS3SBQ, a conta e o site de ensaio da VPS, com o OK do dono; publicar um site da Base Kest pelo Coolify; o teste de R$ 1.
 1. Gerador de posts (`/admin/redes`): ajustar artes, vídeos e textos conforme o dono usar ([plano-instagram.md](plano-instagram.md)).
 2. Mercado Pago ligado (22/12): acompanhar o teste de R$ 1 do dono ([ecossistema.md](ecossistema.md)).
