@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CAMPOS, errosDe, limpar, resumo } from "../app/lib/briefing.ts";
 import { acrescimo, calcular, desativados, estimativaCurta, faixa, lerReais, normalizar, temPreco } from "../app/lib/precos.ts";
-import { montarPrompt, pastaDoProjeto } from "../app/lib/prompt.ts";
+import { pastaDoProjeto, pecasDoPedido, pecasValidas, versoesDoSite } from "../app/lib/pecas.ts";
+import { montarPrompt } from "../app/lib/prompt.ts";
 import { RECURSOS } from "../app/lib/recursos.ts";
 
 const sp = (s: string) => s.replace(/\u00a0/g, " ");
@@ -91,9 +92,11 @@ test("prompt leva o projeto e deixa os dados de contato de fora", () => {
   for (const s of ["Padaria Sol", "site institucional", "Recursos: Blog", "Entregue primeiro", "Quem são os seus clientes?"]) assert.ok(p.includes(s), s);
   for (const s of ["Joana", "joana@", "7777", "2.000", "drive.example", "undefined", "Quanto pretende"]) assert.ok(!p.includes(s), s);
   assert.equal(p.split("</dados_do_cliente>").length, 2);
-  for (const x of ["projetos/padaria-sol", "modelos/docs", "## Próximos passos", "## Pendências suas", "decisoes.md", "Só a fase 0"]) assert.ok(p.includes(x), x);
+  for (const x of ["projetos/clientes/padaria-sol", "modelos/docs", "## Próximos passos", "## Pendências suas", "decisoes.md", "Só a fase 0"]) assert.ok(p.includes(x), x);
   // Só o site cuidado responde ao painel.
-  assert.ok(!p.includes("painel-midiakest.mjs") && montarPrompt({ ...pedido, plano: "gestao" }).includes("painel-midiakest.mjs"));
+  assert.ok(!p.includes("MIDIAKEST_CHAVE") && montarPrompt({ ...pedido, plano: "gestao" }).includes("MIDIAKEST_CHAVE"));
+  const loja = montarPrompt({ ...pedido, tipo: "loja", plano: "gestao" });
+  assert.ok(loja.includes("painel-midiakest.mjs") && loja.includes("projetos/padaria-sol") && !loja.includes("novo-site"));
   assert.deepEqual([pastaDoProjeto("Açaí & Cia. / ../x"), pastaDoProjeto("***")], ["acai-cia-x", "site-do-cliente"]);
 });
 test("prompt funciona em todos os tipos", () => {
@@ -101,4 +104,19 @@ test("prompt funciona em todos os tipos", () => {
     const p = montarPrompt({ tipo });
     assert.ok(!/undefined|\n{3}/.test(p), tipo);
   }
+});
+
+test("peças prontas em cada pedido, sem contato no arquivo", () => {
+  const r = { ...pedido, empresa: "Sol\n(85) 98888-7777", recursos: ["whatsapp", "mapa", "agendamento", "textos"] };
+  const p = pecasDoPedido(r, "MK-1");
+  assert.deepEqual([p.layout, p.prontos, p.faltam, p.trabalho], [true, ["Botão do WhatsApp", "Mapa e endereço"], ["Agendamento"], ["Escrita dos textos"]]);
+  assert.deepEqual(p.pedido, { pedido: "MK-1", nome: "Sol [telefone retirado]", tipo: "institucional", recursos: ["whatsapp", "mapa", "agendamento", "textos"] });
+  // Briefing antigo guarda o texto. Sem tipo, não há layout.
+  assert.deepEqual([pecasDoPedido({ recursos: ["Agendamento"] }).pedido.recursos, pecasDoPedido({}).layout, pecasDoPedido({ tipo: "toString" }).layout], [["agendamento"], false, false]);
+});
+test("versões da Base Kest que o site informa", () => {
+  const v = versoesDoSite("base@0.0.9,whatsapp@99.0.0,mapa@0.1.0*,inventado@1.0.0");
+  assert.deepEqual(v.map((x) => [x.nome, Boolean(x.nova), x.proprio]), [["Base", true, false], ["Botão do WhatsApp", false, false], ["Mapa e endereço", false, true], ["inventado", false, false]]);
+  assert.deepEqual(["", "base", "base@1", "<b>@1.0.0", "base@1.0.0,", `base@1.0.0${",mapa@1.0.0".repeat(100)}`].map(pecasValidas), [false, false, false, false, false, false]);
+  assert.deepEqual(versoesDoSite(""), []);
 });

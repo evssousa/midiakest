@@ -5,6 +5,7 @@ import { mudarSituacao } from "./conversa.server.ts";
 import { iso, linhas, muda, transacao } from "./db.server.ts";
 import { avisarAgencia, avisarCliente } from "./email.server.ts";
 import { DIAS_TOLERANCIA, HORAS_VOLTA, hoje, maisDias, proximoMes } from "./financeiro.ts";
+import { pecasValidas } from "./pecas.ts";
 import { criarBriefing } from "./store.server.ts";
 
 export type Modo = "auto" | "ligado" | "desligado";
@@ -33,7 +34,9 @@ export const deveFicarNoAr = (modo: Modo, atrasado: boolean) => modo === "ligado
 const hash = (chave: string) => createHash("sha256").update(chave).digest("hex");
 const novaChave = () => `mk_${randomBytes(32).toString("base64url")}`;
 
-type Linha = Site & { registrado: boolean; email: string; clienteId: number | null; falhas: number };
+/** O que só a agência vê. `pecas`: versões da Base Kest que o site informou (ver pecas.ts). */
+export type SiteDaAgencia = Site & { pecas: string };
+type Linha = SiteDaAgencia & { registrado: boolean; email: string; clienteId: number | null; falhas: number };
 async function buscar(filtro: string, v: (string | number)[]): Promise<Linha[]> {
   const l = await linhas(
     `SELECT s.*, b.protocolo, b.email, b.cliente_id, EXISTS (SELECT 1 FROM cobrancas c WHERE c.briefing_id = s.briefing_id AND c.tipo = 'mensalidade' AND c.status = 'aberta' AND c.informado_em IS NULL AND c.vencimento < ?) AS atrasado,
@@ -43,11 +46,11 @@ async function buscar(filtro: string, v: (string | number)[]): Promise<Linha[]> 
   );
   return l.map((s) => ({
     id: s.id, briefingId: s.briefing_id, protocolo: s.protocolo ?? "", nome: s.nome, endereco: s.endereco, modo: s.modo, atrasado: Boolean(s.atrasado), ligado: deveFicarNoAr(s.modo, Boolean(s.atrasado)),
-    vistoEm: s.visto_em && iso(s.visto_em), conectado: Boolean(s.conectado), caiuEm: s.caiu_em && iso(s.caiu_em), criadoEm: iso(s.criado_em), registrado: Boolean(s.ligado), email: s.email ?? "", clienteId: s.cliente_id, falhas: s.falhas,
+    vistoEm: s.visto_em && iso(s.visto_em), conectado: Boolean(s.conectado), caiuEm: s.caiu_em && iso(s.caiu_em), criadoEm: iso(s.criado_em), registrado: Boolean(s.ligado), email: s.email ?? "", clienteId: s.cliente_id, falhas: s.falhas, pecas: s.pecas,
   }));
 }
-const publico = ({ registrado: _r, email: _e, clienteId: _c, falhas: _f, ...s }: Linha): Site => s;
-export const listarSites = async () => (await buscar("1 = 1", [])).map(publico);
+const publico = ({ registrado: _r, email: _e, clienteId: _c, falhas: _f, pecas: _p, ...s }: Linha): Site => s;
+export const listarSites = async (): Promise<SiteDaAgencia[]> => (await buscar("1 = 1", [])).map((s) => ({ ...publico(s), pecas: s.pecas }));
 export const sitesDoCliente = async (clienteId: number) => (await buscar("b.cliente_id = ?", [clienteId])).map(publico);
 export const siteDoPedido = async (briefingId: number): Promise<Site | undefined> => (await buscar("s.briefing_id = ?", [briefingId])).map(publico)[0];
 
@@ -162,12 +165,12 @@ export async function vigiarSites() {
   );
 }
 
-/** Resposta para o site do cliente. Só diz se ele fica no ar: o motivo não sai do painel. null: chave desconhecida. `visitas`: quantas aberturas o site contou desde a última pergunta. */
-export async function estadoPorChave(chave: string, visitas = 0): Promise<{ ligado: boolean } | null> {
+/** Resposta para o site do cliente. Só diz se ele fica no ar: o motivo não sai do painel. null: chave desconhecida. `visitas`: quantas aberturas o site contou desde a última pergunta. `pecas`: versões da Base Kest; quem não informa fica como estava. */
+export async function estadoPorChave(chave: string, visitas = 0, pecas = ""): Promise<{ ligado: boolean } | null> {
   if (!/^mk_[\w-]{43}$/.test(chave)) return null;
   const [s] = await buscar("s.chave_hash = ?", [hash(chave)]);
   if (!s) return null;
-  await muda("UPDATE sites SET visto_em = UTC_TIMESTAMP() WHERE id = ?", [s.id]);
+  await muda("UPDATE sites SET visto_em = UTC_TIMESTAMP(), pecas = ? WHERE id = ?", [pecasValidas(pecas) ? pecas : s.pecas, s.id]);
   if (Number.isInteger(visitas) && visitas > 0 && visitas <= 100_000) await muda("INSERT INTO site_dias (site_id, dia, visitas) VALUES (?,?,?) ON DUPLICATE KEY UPDATE visitas = visitas + VALUES(visitas)", [s.id, hoje(), visitas]);
   return { ligado: s.ligado };
 }

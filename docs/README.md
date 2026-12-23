@@ -16,7 +16,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 | [ideias.md](ideias.md) | Ideias do dono, com o lugar de cada uma no site |
 | [../modelos/README.md](../modelos/README.md) | O que todo projeto de cliente copia ao começar |
 | [plano-instagram.md](plano-instagram.md) | Plano: gerador de posts do Instagram no painel (imagens, depois vídeo) |
-| [plano-base-de-sites.md](plano-base-de-sites.md) | Plano: layouts e sistemas prontos para começar cada cliente (aprovado, falta a fase 1) |
+| [plano-base-de-sites.md](plano-base-de-sites.md) | Plano: layouts e sistemas prontos para começar cada cliente (fase 1 pronta, falta o ensaio) |
 | [plano-area-do-cliente.md](plano-area-do-cliente.md) | Plano: simulação, painel do cliente, pagamento, contrato e assistente |
 
 ## Como funciona
@@ -72,7 +72,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
   É um chamado sem `cliente_id`. A identidade não é confirmada: nunca mandar link de senha ou de acesso por ali.
 - A conta nasce de um link de uso único (`links_acesso`): no fim do briefing (7 dias) ou gerado no pedido, no `/admin`.
   Link de senha nova: `/admin/clientes`, ou por e-mail quando houver SMTP (`SMTP_*` e `BRIEFING_PARA`).
-- Testes com banco: `scripts/cliente.test.ts`, `contratacao.test.ts`, `assistente.test.ts`, `equipe.test.ts`, `ecossistema.test.ts` e `ideias.test.ts` só rodam em banco com nome terminado em `_teste` (o primeiro apaga as tabelas).
+- Testes com banco: `scripts/cliente.test.ts`, `contratacao.test.ts`, `assistente.test.ts`, `equipe.test.ts`, `ecossistema.test.ts` e `ideias.test.ts` só rodam em banco com nome terminado em `_teste` (o primeiro apaga as tabelas). Sem banco na máquina, serve o MariaDB 11.4 portátil (zip oficial); MySQL não aceita as migrations.
 - Links de anúncio: `/servicos/landing-page?utm_source=instagram&utm_campaign=nome-da-campanha`.
 - Rodar: `npm run dev` (banco novo: `npm run db:migrate` antes). Testes: `npm test`. Variáveis: `.env.example`.
 
@@ -104,10 +104,10 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 
 Repositório público de portfólio: https://github.com/evssousa/midiakest (todos os direitos reservados). Antes de cada push, conferir que não vai senha nem dado de cliente; o histórico anterior a 22/12 (com o WhatsApp real) fica só no ramo local `historico-local`, que não sobe.
 
-0. **Base Kest, fase 1** ([plano-base-de-sites.md](plano-base-de-sites.md)), partes 1 a 4 de 5 prontas em `../midiakest-base` (4 sistemas: WhatsApp, formulário, mapa e lista de e-mails); a próxima é o painel daqui mostrar as peças prontas em cada pedido e baixar o `pedido.json`: precisa estar pronta antes de abrir para clientes. Junto, o ensaio completo de um pedido, do briefing à entrega.
+0. **Ensaio completo de um pedido**, do briefing à publicação na VPS, com a Base Kest. A fase 1 dela está pronta ([plano-base-de-sites.md](plano-base-de-sites.md)); falta provar Docker e a publicação de um site feito por ela. É o último passo antes de abrir para clientes.
 1. Gerador de posts (`/admin/redes`): ajustar artes, vídeos e textos conforme o dono usar ([plano-instagram.md](plano-instagram.md)).
 2. Mercado Pago ligado (22/12): acompanhar o teste de R$ 1 do dono ([ecossistema.md](ecossistema.md)).
-3. No primeiro projeto: colocar a linha do `revisar.js` no protótipo. Se for site cuidado, ligar ao painel, testar tirar e colocar no ar e ver se as visitas contam.
+3. No primeiro projeto: protótipo com `PROTOTIPO=1` (Base Kest) ou com a linha do `revisar.js`. Se for site cuidado, ligar ao painel, testar tirar e colocar no ar e ver se as visitas contam.
 4. Ajustes de visual e texto que o dono pedir (conferir no local; o push publica).
 5. Olhar de vez em quando as perguntas sem resposta em `/admin/assistente` e completar o texto de ajuda.
 6. Quando o dono criar o e-mail da agência: preencher `SITE.email` em `app/lib/site.ts` (o endereço volta sozinho ao site) e ligar o SMTP. Mercado Pago: o aviso de pagamento vai para `https://midiakest.com.br/api/mercadopago`.

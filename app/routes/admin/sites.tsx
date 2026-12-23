@@ -9,9 +9,10 @@ import { listarClientes } from "~/lib/cliente.server";
 import { anotar } from "~/lib/equipe.server";
 import { dataHora } from "~/lib/datas";
 import { urlPrototipo } from "~/lib/pedidos";
+import { versoesDoSite } from "~/lib/pecas";
 import { lerReais, TIPOS } from "~/lib/precos";
 import { absoluteUrl, TIPO_LABEL } from "~/lib/site";
-import { adicionarExistente, apagarSite, criarSite, eventosDosSites, listarSites, mudarEndereco, mudarModo, pedidosSemSite, registrarMudancas, trocarChave, type Site } from "~/lib/sites.server";
+import { adicionarExistente, apagarSite, criarSite, eventosDosSites, listarSites, mudarEndereco, mudarModo, pedidosSemSite, registrarMudancas, trocarChave, type SiteDaAgencia } from "~/lib/sites.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { acessos } = await exigir(request, "sites");
@@ -90,11 +91,41 @@ export async function action({ request }: Route.ActionArgs) {
 
 const LINK = "py-2 font-semibold underline underline-offset-4";
 
-function explicacao(s: Site) {
+function explicacao(s: SiteDaAgencia) {
   if (s.modo === "desligado") return "Você tirou este site do ar. Ele só volta quando você colocar.";
   if (s.modo === "ligado") return s.atrasado ? "Há mensalidade atrasada, mas você escolheu manter no ar." : "Você escolheu manter no ar, mesmo se a mensalidade atrasar.";
   if (s.atrasado) return "Saiu sozinho por falta de pagamento. Volta sozinho quando o pagamento for confirmado.";
   return s.briefingId ? "Automático: sai do ar se a mensalidade passar do prazo e volta quando for paga." : "Sem pedido ligado: este site só sai do ar se você tirar.";
+}
+
+/** Versões da Base Kest que o site usa. Só aparece em site que nasceu dela. */
+function Versoes({ texto }: { texto: string }) {
+  const pecas = versoesDoSite(texto);
+  if (!pecas.length) return null;
+  const antigas = pecas.filter((p) => p.nova);
+  return (
+    <div className="mt-2">
+      {antigas.length ? (
+        <p>
+          <span className="font-semibold">Versão antiga:</span> {antigas.map((p) => `${p.nome} ${p.versao} (atual ${p.nova})`).join(", ")}.
+        </p>
+      ) : (
+        <p className="text-cinza">Base Kest em dia.</p>
+      )}
+      <details className="mt-1">
+        <summary className="py-1 font-semibold underline underline-offset-4">Ver as versões</summary>
+        <ul className="mt-2 grid gap-1">
+          {pecas.map((p) => (
+            <li key={p.nome}>
+              {p.nome} {p.versao}
+              {p.proprio && ", só deste cliente: não atualiza"}
+            </li>
+          ))}
+        </ul>
+        {antigas.length > 0 && <p className="mt-2 text-cinza">Para atualizar, na Base Kest: npm run atualizar -- tudo e a pasta do site. Ele mostra o que muda antes de trocar.</p>}
+      </details>
+    </div>
+  );
 }
 
 export default function Sites({ loaderData, actionData }: Route.ComponentProps) {
@@ -144,6 +175,7 @@ export default function Sites({ loaderData, actionData }: Route.ComponentProps) 
                     <p className={`mt-1 ${s.conectado ? "text-cinza" : "font-semibold text-erro"}`}>
                       {s.conectado ? `Conectado, última pergunta em ${dataHora(s.vistoEm!)}.` : s.vistoEm ? `Sem contato desde ${dataHora(s.vistoEm)}. Ligar ou desligar aqui não chega até ele.` : "Ainda não conectou. Coloque as variáveis no servidor do site."}
                     </p>
+                    <Versoes texto={s.pecas} />
                     <p className="mt-2 flex flex-wrap gap-x-6 gap-y-1">
                       {s.endereco && (
                         <a href={s.endereco} target="_blank" rel="noreferrer" className="ligacao break-all">

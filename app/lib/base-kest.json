@@ -1,0 +1,13 @@
+{
+  "base": "0.3.0",
+  "layouts": {
+    "institucional": "1.0.0",
+    "landing": "1.0.0"
+  },
+  "sistemas": {
+    "formulario": "1.0.0",
+    "mapa": "1.0.0",
+    "novidades": "1.0.0",
+    "whatsapp": "1.0.0"
+  }
+}

@@ -13,7 +13,7 @@ import { hoje, maisDias } from "../app/lib/financeiro.ts";
 import { assinaturaValida, conferirPagamentos, linkMercadoPago, problemasDePagamento, processarOrder, resolverProblema } from "../app/lib/mercadopago.server.ts";
 import { rotina } from "../app/lib/rotina.server.ts";
 import { origens } from "../app/lib/origens.server.ts";
-import { adicionarExistente, apagarSite, criarSite, deveFicarNoAr, estadoPorChave, eventosDosSites, mudarModo, pedidosSemSite, registrarMudancas, siteDoPedido, sitesDoCliente, trocarChave } from "../app/lib/sites.server.ts";
+import { adicionarExistente, apagarSite, criarSite, deveFicarNoAr, estadoPorChave, eventosDosSites, listarSites, mudarModo, pedidosSemSite, registrarMudancas, siteDoPedido, sitesDoCliente, trocarChave } from "../app/lib/sites.server.ts";
 import { apagarBriefing, criarBriefing, pegarBriefing } from "../app/lib/store.server.ts";
 import { dbConfigFromEnv, migrate } from "../db/migrate.mjs";
 import { painelMidiaKest } from "../modelos/painel-midiakest/painel-midiakest.mjs";
@@ -34,14 +34,16 @@ test("quem decide se o site fica no ar", () => {
 test("o site do cliente obedece ao painel e não cai junto com ele", async () => {
   let resposta: { status: number; corpo: string } = { status: 200, corpo: '{"ligado":true}' };
   let autorizacao = "";
+  let pergunta = "";
   const painel = http.createServer((q, r) => {
     autorizacao = q.headers.authorization ?? "";
+    pergunta = q.url ?? "";
     r.writeHead(resposta.status, { "content-type": "application/json" }).end(resposta.corpo);
   });
   const url = await ouvir(painel);
   const app = express();
   // Os tipos vêm dos valores padrão do JavaScript.
-  app.use((painelMidiaKest as (o: object) => unknown)({ url, chave: "mk_teste", livres: ["/api/pagamentos/"], cada: 20 }));
+  app.use((painelMidiaKest as (o: object) => unknown)({ url, chave: "mk_teste", livres: ["/api/pagamentos/"], cada: 20, pecas: "base@0.3.0,mapa@1.0.0*" }));
   app.use((q: { path: string }, r: { send(t: string): void }) => r.send(`site ${q.path}`));
   const site = http.createServer(app);
   const u = await ouvir(site);
@@ -49,6 +51,7 @@ test("o site do cliente obedece ao painel e não cai junto com ele", async () =>
   try {
     assert.equal(await st(), 200);
     assert.equal(autorizacao, "Bearer mk_teste");
+    assert.equal(new URL(pergunta, url).searchParams.get("pecas"), "base@0.3.0,mapa@1.0.0*");
     resposta = { status: 200, corpo: '{"ligado":false}' };
     assert.ok(await ate(async () => (await st()) === 503));
     const fora = await fetch(`${u}/produtos?x=1`);
@@ -158,6 +161,10 @@ test("a mensalidade tira do ar depois de 5 dias e o pagamento coloca de volta", 
 
   assert.deepEqual(await estadoPorChave(s.chave), { ligado: true });
   assert.equal((await siteDoPedido(b.id))!.conectado, true);
+  // As versões ficam só com a agência; texto estranho ou site que não informa não apaga o que já se sabe.
+  for (const p of ["base@0.3.0", "<script>", ""]) await estadoPorChave(s.chave, 0, p);
+  assert.equal((await listarSites()).find((x) => x.id === s.id)!.pecas, "base@0.3.0");
+  assert.ok(!("pecas" in (await siteDoPedido(b.id))!));
   await muda("UPDATE cobrancas SET vencimento = ? WHERE briefing_id = ?", [maisDias(hoje(), -6), b.id]);
   assert.deepEqual(await estadoPorChave(s.chave), { ligado: false });
 

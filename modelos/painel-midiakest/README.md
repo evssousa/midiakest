@@ -3,8 +3,11 @@
 Com este arquivo, o site pergunta ao painel a cada minuto se pode ficar no ar. O painel decide pela mensalidade ou pela escolha da agência.
 Na mesma pergunta, ele manda quantas páginas foram abertas. É o número de visitas do relatório do mês. Só a quantidade: nenhum dado de
 quem visitou, e robôs conhecidos ficam de fora.
+Se o site nasceu da Base Kest, vão também as versões instaladas (`kest.json`), e a tela **Sites** mostra quem usa versão antiga.
 
 ## Passos
+
+Site da Base Kest já vem com os passos 1 a 3 feitos. Nos outros:
 
 1. Copie `painel-midiakest.mjs` para a raiz do site, sem mudar nada.
 2. No `server-app.js`, antes dos arquivos estáticos e das rotas:

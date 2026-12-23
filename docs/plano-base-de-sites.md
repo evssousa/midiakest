@@ -3,7 +3,7 @@
 **Pedido do dono (2026-12-22):** ter pré-criado cada sistema que o cliente pode marcar no briefing e um layout padrão de cada tipo de site.
 Cliente novo: parte do layout padrão e dos sistemas prontos, e o visual dele é criado em cima. Como temas e plugins no WordPress.
 
-> **Situação:** aprovado pelo dono em 2026-12-22, com as 3 decisões do fim. Fase 1 em andamento no repositório privado `midiakest/midiakest-base` (pasta `../midiakest-base`, status no `docs/README.md` dele): partes 1 a 4 de 5 prontas. Precisa estar pronta antes de abrir para clientes. Substitui a recomendação anterior de esperar 3 projetos entregues ([ecossistema.md](ecossistema.md)).
+> **Situação:** aprovado pelo dono em 2026-12-22, com as 3 decisões do fim. Fase 1 pronta em 2026-12-23 no repositório privado `midiakest/midiakest-base` (pasta `../midiakest-base`, status no `docs/README.md` dele). Falta o ensaio completo de um pedido antes de abrir para clientes. Substitui a recomendação anterior de esperar 3 projetos entregues ([ecossistema.md](ecossistema.md)).
 
 ## As peças
 
@@ -138,7 +138,7 @@ A tabela veio de uma busca no código dos sites, não de uma revisão de cada um
 | 4 | Agendamento, cobrança mensal, relatórios, layout sistema | Sistema de agenda, clube, mensalidade |
 | 5 | Idiomas, assistente com IA, encaixe de integrações | Extras |
 
-O painel (peças prontas no pedido, `pedido.json`, versão por site) entra na fase 1, e o prompt de hoje passa a citar as peças. A ordem muda se os briefings pedirem outra coisa.
+O painel (peças prontas no pedido, `pedido.json`, versão por site) entra na fase 1, e o prompt de hoje passa a citar as peças (✅ 2026-12-23: `app/lib/pecas.ts`, lista em `app/lib/base-kest.json`, escrita pelo `publicar-lista` da biblioteca). A ordem muda se os briefings pedirem outra coisa.
 
 ## Referências
 

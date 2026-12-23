@@ -2,6 +2,7 @@
 import { data as resposta, Form, Link, redirect, useNavigation } from "react-router";
 import type { Route } from "./+types/detalhe";
 import { CopiarPrompt } from "~/components/CopiarPrompt";
+import { Pecas } from "~/components/Pecas";
 import { PainelEstimativa } from "~/components/Estimativa";
 import { Aviso, Campo, Conversa, Historico } from "~/components/Painel";
 import type { Acesso } from "~/lib/acessos";
@@ -20,6 +21,7 @@ import { anotar, colegas } from "~/lib/equipe.server";
 import { ehSituacao, nomeNoPainel, situacao, SITUACOES, urlPrototipo } from "~/lib/pedidos";
 import { marcacoesDo } from "~/lib/marcacoes.server";
 import { calcular } from "~/lib/precos";
+import { pecasDoPedido } from "~/lib/pecas";
 import { montarPrompt } from "~/lib/prompt";
 import { dataCurta, ehData, hoje as dataDeHoje } from "~/lib/financeiro";
 import { respostasPara } from "~/lib/respostas.server";
@@ -63,7 +65,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     b: { id, protocolo, status, nome, empresa, tipo, plano, origem, prototipo, notas, criadoEm, responsavel, prazo, email: contato ? b.email : "", temConta: Boolean(b.clienteId) },
     respostas: resumo(b.respostas).map((g) => ({ ...g, itens: g.itens.filter((i) => !oculto.includes(i.id)) })).filter((g) => g.itens.length),
     eventos, mensagens, contratacao, registro, temProposta: Boolean(proposta), estimativa: dinheiro ? (b.estimativa ?? hoje) : null, deHoje: !b.estimativa,
-    prompt: pode("desenvolver") && !b.origem.existente ? montarPrompt(b.respostas) : "", email: emailLigado(),
+    prompt: pode("desenvolver") && !b.origem.existente ? montarPrompt(b.respostas, protocolo) : "", pecas: pode("desenvolver") && !b.origem.existente ? pecasDoPedido(b.respostas, protocolo) : null, email: emailLigado(),
   };
 }
 
@@ -169,7 +171,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 const ORIGEM: Record<string, string> = { utm_source: "Rede", utm_medium: "Formato", utm_campaign: "Campanha", utm_content: "Anúncio", referencia: "Site de origem", entrada: "Primeira página" };
 
 export default function Detalhe({ loaderData, actionData }: Route.ComponentProps) {
-  const { b, site, cuidado, equipe, hoje, extras, comentarios, depoimento, indicado, conferencia, respostasProntas, eventos, mensagens, contratacao, registro, temProposta, estimativa, deHoje, prompt, email, respostas, acessos, meuNome } = loaderData;
+  const { b, site, cuidado, equipe, hoje, extras, comentarios, depoimento, indicado, conferencia, respostasProntas, eventos, mensagens, contratacao, registro, temProposta, estimativa, deHoje, prompt, pecas, email, respostas, acessos, meuNome } = loaderData;
   const pode = (a: Acesso) => acessos.includes(a);
   const ocupado = useNavigation().state !== "idle";
   const origem = Object.entries(b.origem).filter(([k, v]) => v && k !== "existente");
@@ -283,6 +285,7 @@ export default function Detalhe({ loaderData, actionData }: Route.ComponentProps
             )}
           </div>
 
+          {pecas && <Pecas p={pecas} />}
           {prompt && <CopiarPrompt key={b.id} texto={prompt} />}
 
           {pode("sites") && (site || cuidado) && (

@@ -11,6 +11,8 @@ O que todo projeto de cliente copia ao começar. O prompt do painel (`/admin`, "
 
 ## Comentários em cima do protótipo
 
+Site da Base Kest: basta `PROTOTIPO=1` no servidor. Nos outros:
+
 1. Coloque esta linha no `<head>` do protótipo, com o endereço atual da agência:
 
    ```html
@@ -23,9 +25,11 @@ O que todo projeto de cliente copia ao começar. O prompt do painel (`/admin`, "
 
 Fora da tela de revisão o arquivo não faz nada, nem guarda dados de quem visita.
 
-Designs de base por tipo de site ainda não existem. Plano em `../docs/ecossistema.md`.
+Layouts e sistemas prontos ficam na Base Kest, repositório privado ao lado deste. Plano em `../docs/plano-base-de-sites.md`.
 
 ## Como começar um projeto
+
+Com layout pronto (o pedido no painel diz), o `novo-site` da Base Kest cria a pasta em `projetos/clientes/`. Sem layout:
 
 1. Crie `projetos/<cliente>` ao lado dos outros sites e copie `modelos/docs` para `docs/`.
 2. Troque tudo o que está entre colchetes. O que ainda não se sabe vira linha em `## Pendências suas`, não fica em colchetes.

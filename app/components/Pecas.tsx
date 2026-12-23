@@ -1,0 +1,32 @@
+// Painel: o que a Base Kest já tem pronto para este pedido, e o arquivo que monta o site.
+import type { PecasDoPedido } from "~/lib/pecas";
+
+const lista = new Intl.ListFormat("pt-BR");
+
+export function Pecas({ p }: { p: PecasDoPedido }) {
+  const total = p.prontos.length + p.faltam.length;
+  return (
+    <div className="grid gap-4 border-2 border-preto p-6">
+      <h2 className="t3">Peças prontas</h2>
+      <p>{p.layout ? "O layout padrão deste tipo de site está pronto." : "Este tipo de site ainda não tem layout padrão: começa do zero."}</p>
+      {total > 0 && (
+        <p>
+          <strong className="font-semibold">
+            {p.prontos.length} de {total} {total === 1 ? "sistema pronto" : "sistemas prontos"}.
+          </strong>{" "}
+          {p.faltam.length > 0 && `${p.faltam.length === 1 ? "Falta" : "Faltam"}: ${lista.format(p.faltam)}.`}
+        </p>
+      )}
+      {p.trabalho.length > 0 && <p>Também foi pedido: {lista.format(p.trabalho)}.</p>}
+      {p.layout && (
+        <>
+          <a className="btn btn-preto mx-1 justify-self-start" download="pedido.json" href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(p.pedido, null, 2))}`}>
+            Baixar pedido.json
+          </a>
+          <p className="text-cinza">Sem contato nem orçamento do cliente. Salve na pasta midiakest-base e rode lá:</p>
+          <code className="bg-menta px-3 py-2 font-sans break-words">npm run novo-site -- pedido.json</code>
+        </>
+      )}
+    </div>
+  );
+}

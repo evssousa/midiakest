@@ -3,6 +3,7 @@
 //   import { painelMidiaKest } from "./painel-midiakest.mjs";
 //   app.use(painelMidiaKest({ livres: ["/api/pagamentos/"] }));
 // Variáveis: MIDIAKEST_URL e MIDIAKEST_CHAVE. Sem elas, o site funciona normalmente, fora do controle do painel.
+import { readFileSync } from "node:fs";
 
 const PAGINA = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Site indisponível no momento</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:18px/1.6 system-ui,sans-serif;color:#1b1f1c;background:#fff}main{max-width:32rem;padding:2rem}h1{font-size:2rem;line-height:1.15;margin:0 0 1rem}p{margin:0 0 1rem}a{color:inherit}</style></head>
@@ -12,11 +13,21 @@ const PAGINA = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><m
 const ROBO = /bot|crawl|spider|slurp|preview|monitor|curl|wget|headless|lighthouse|facebookexternalhit|whatsapp/i;
 const ehVisita = (h) => h["sec-fetch-mode"] === "navigate" && h["sec-fetch-dest"] === "document" && !/prefetch|prerender/.test(`${h["sec-purpose"] ?? ""}${h.purpose ?? ""}`) && !ROBO.test(h["user-agent"] ?? "");
 
+/** As versões da Base Kest deste site, do kest.json ao lado: "base@0.3.0,mapa@1.0.0". Com "*": sistema só deste cliente. Sem o arquivo, vazio. */
+function versoes() {
+  try {
+    const k = JSON.parse(readFileSync(new URL("./kest.json", import.meta.url), "utf8"));
+    return Object.entries({ base: k.base, ...k.sistemas }).map(([c, v]) => (typeof v === "string" ? `${c}@${v}` : `${c}@${v.versao}${v.proprio ? "*" : ""}`)).join(",");
+  } catch {
+    return "";
+  }
+}
+
 /**
  * livres: caminhos que continuam respondendo com o site fora do ar. Terminado em "/", vale para tudo o que começa assim.
  * Coloque aqui os avisos de pagamento (webhooks), para nenhuma venda já feita se perder.
  */
-export function painelMidiaKest({ url = process.env.MIDIAKEST_URL, chave = process.env.MIDIAKEST_CHAVE, livres = [], cada = 60_000 } = {}) {
+export function painelMidiaKest({ url = process.env.MIDIAKEST_URL, chave = process.env.MIDIAKEST_CHAVE, livres = [], cada = 60_000, pecas = versoes() } = {}) {
   if (!url || !chave) {
     console.warn("[midiakest] sem MIDIAKEST_URL ou MIDIAKEST_CHAVE: este site não responde ao painel");
     return (_req, _res, next) => next();
@@ -34,7 +45,7 @@ export function painelMidiaKest({ url = process.env.MIDIAKEST_URL, chave = proce
     let problema = "";
     const contadas = Math.min(visitas, 100_000);
     try {
-      const r = await fetch(`${base}/api/sites/estado?visitas=${contadas}`, { headers: { Authorization: `Bearer ${chave}` }, redirect: "error", signal: AbortSignal.timeout(8000) });
+      const r = await fetch(`${base}/api/sites/estado?visitas=${contadas}${pecas && `&pecas=${encodeURIComponent(pecas)}`}`, { headers: { Authorization: `Bearer ${chave}` }, redirect: "error", signal: AbortSignal.timeout(8000) });
       const d = r.ok ? await r.json() : null;
       // Painel fora do ar ou resposta estranha: fica como estava. Um problema no painel nunca derruba o site.
       if (typeof d?.ligado === "boolean") {
