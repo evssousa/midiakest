@@ -3,7 +3,7 @@
 **Pedido do dono (2026-12-22):** ter pré-criado cada sistema que o cliente pode marcar no briefing e um layout padrão de cada tipo de site.
 Cliente novo: parte do layout padrão e dos sistemas prontos, e o visual dele é criado em cima. Como temas e plugins no WordPress.
 
-> **Situação:** aprovado pelo dono em 2026-12-22, com as 3 decisões do fim. Fase 1 pronta em 2026-12-23 no repositório privado `midiakest/midiakest-base` (pasta `../midiakest-base`, status no `docs/README.md` dele). Falta o ensaio completo de um pedido antes de abrir para clientes. Substitui a recomendação anterior de esperar 3 projetos entregues ([ecossistema.md](ecossistema.md)).
+> **Situação:** aprovado pelo dono em 2026-12-22, com as 3 decisões do fim. Fase 1 pronta em 2026-12-23 no repositório privado `midiakest/midiakest-base` (pasta `../midiakest-base`, status no `docs/README.md` dele). Ensaio completo feito no mesmo dia. Pedido do dono, também em 2026-12-23: pelo menos 5 modelos de cada tipo de site e de sistema; lista e ordem em `docs/modelos.md` de lá. Substitui a recomendação anterior de esperar 3 projetos entregues ([ecossistema.md](ecossistema.md)).
 
 ## As peças
 
@@ -101,7 +101,7 @@ O layout padrão é copiado **uma vez** e passa a ser do cliente. Diferente dos 
 5. **Criar do zero a abertura e pelo menos mais um bloco**, só daquele cliente. É o que dá identidade.
 6. `conferir` recusa protótipo com a abertura ou o visual padrão.
 
-Bloco bom e genérico pode virar variação na biblioteca, redesenhado. Começar com um layout por tipo; por ramo (clínica, restaurante), só quando a procura mostrar.
+Bloco bom e genérico pode virar variação na biblioteca, redesenhado. Vários modelos por tipo, cada um com a ideia de um ramo (decisão do dono em 2026-12-23).
 
 ### Criar um sistema novo
 

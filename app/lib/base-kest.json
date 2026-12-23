@@ -1,8 +1,8 @@
 {
-  "base": "0.3.0",
+  "base": "0.4.0",
   "layouts": {
-    "institucional": "1.0.0",
-    "landing": "1.0.0"
+    "institucional-janelas": "1.0.0",
+    "landing-prato": "1.0.0"
   },
   "sistemas": {
     "formulario": "1.0.0",

@@ -109,6 +109,7 @@ test("prompt funciona em todos os tipos", () => {
 test("peças prontas em cada pedido, sem contato no arquivo", () => {
   const r = { ...pedido, empresa: "Sol\n(85) 98888-7777", recursos: ["whatsapp", "mapa", "agendamento", "textos"] };
   const p = pecasDoPedido(r, "MK-1");
+  assert.ok(p.modelos.length && p.modelos.every((m) => m.startsWith(`${p.pedido.tipo}-`)));
   assert.deepEqual([p.layout, p.prontos, p.faltam, p.trabalho], [true, ["Botão do WhatsApp", "Mapa e endereço"], ["Agendamento"], ["Escrita dos textos"]]);
   assert.deepEqual(p.pedido, { pedido: "MK-1", nome: "Sol [telefone retirado]", tipo: "institucional", recursos: ["whatsapp", "mapa", "agendamento", "textos"] });
   // Briefing antigo guarda o texto. Sem tipo, não há layout.

@@ -97,14 +97,15 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 | Equipe: funções, acessos específicos, convite e registro do que foi feito ([equipe.md](equipe.md)) | ✅ 2026-12-19 |
 | As 16 ideias de [ideias.md](ideias.md) (avisos, arquivos, protótipo com comentários, extras, relatório, duas etapas e outras) | ✅ 2026-12-19. Avisos e duas etapas conferidos pelo dono no celular em 2026-12-20 |
 | Mercado Pago de verdade | 💤 o dono deixou para depois (2026-12-19); depende da aplicação criada por ele |
-| Designs de base por tipo de site | 💤 rever com 3 projetos entregues |
+| Modelos por tipo de site, na Base Kest | 🔨 2 de 25 |
 | Instagram e posts patrocinados | 💤 |
 
 ## Próximos passos
 
 Repositório público de portfólio: https://github.com/evssousa/midiakest (todos os direitos reservados). Antes de cada push, conferir que não vai senha nem dado de cliente; o histórico anterior a 22/12 (com o WhatsApp real) fica só no ramo local `historico-local`, que não sobe.
 
-0. **Ensaio de um pedido feito em 23/12**, sem falhas ([decisoes.md](decisoes.md)). Falta: apagar o pedido MKPS3SBQ, a conta e o site de ensaio da VPS, com o OK do dono; publicar um site da Base Kest pelo Coolify; o teste de R$ 1.
+0. **Modelos da Base Kest:** 5 de cada tipo de site e de sistema (pedido do dono, 23/12). Prontos: Janelas (institucional) e Prato (landing), já no site de teste. Seguinte: desenhar os próximos, de dois em dois, para o dono aprovar; lista em `midiakest-base/docs/modelos.md`.
+   **Ensaio de um pedido feito em 23/12**, sem falhas ([decisoes.md](decisoes.md)). Falta: apagar o pedido MKPS3SBQ, a conta e o site de ensaio da VPS, com o OK do dono; publicar um site da Base Kest pelo Coolify; o teste de R$ 1.
 1. Gerador de posts (`/admin/redes`): ajustar artes, vídeos e textos conforme o dono usar ([plano-instagram.md](plano-instagram.md)).
 2. Mercado Pago ligado (22/12): acompanhar o teste de R$ 1 do dono ([ecossistema.md](ecossistema.md)).
 3. No primeiro projeto: protótipo com `PROTOTIPO=1` (Base Kest) ou com a linha do `revisar.js`. Se for site cuidado, ligar ao painel, testar tirar e colocar no ar e ver se as visitas contam.
@@ -118,6 +119,7 @@ Repositório público de portfólio: https://github.com/evssousa/midiakest (todo
 
 ## Pendências suas
 
+- [ ] Ler a lista de modelos da Base Kest e dizer o que trocar.
 - [ ] Ver o site de ensaio e dizer se posso apagar tudo.
 - [ ] Dar ao Coolify acesso à organização `midiakest` no GitHub, para os sites de clientes publicarem a cada push.
 - [ ] Religar a confirmação em duas etapas da conta principal, em `/admin/conta`: em 23/12 o painel entrou só com a senha.

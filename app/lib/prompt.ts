@@ -85,7 +85,7 @@ export function montarPrompt(r: Respostas, numero = "") {
 
   // Fica junto dos dados do cliente: o nome da empresa foi ele que escreveu.
   const arquivo = kest ? `\n\n## pedido.json\n${JSON.stringify(pecas.pedido)}` : "";
-  const montar = `Este tipo de site já tem layout pronto na Base Kest, a nossa biblioteca. ${entrega ? "Primeiro pergunte se a hospedagem do cliente aceita Node.js. Se aceitar, monte assim" : "Comece montando o site"}: salve o \`pedido.json\` que está no fim dos dados do cliente em \`projetos/midiakest-base/pedido.json\` e, nessa pasta, rode \`npm run novo-site -- pedido.json\`. Ele cria a pasta do projeto com layout, sistemas prontos, git e \`docs/README.md\`.`;
+  const montar = `Este tipo de site já tem layout pronto na Base Kest, a nossa biblioteca. ${entrega ? "Primeiro pergunte se a hospedagem do cliente aceita Node.js. Se aceitar, monte assim" : "Comece montando o site"}: salve o \`pedido.json\` que está no fim dos dados do cliente em \`projetos/midiakest-base/pedido.json\` e, nessa pasta, rode \`npm run novo-site -- pedido.json\`. Modelos deste tipo: ${pecas.modelos.join(", ")}; escolha com \`--layout\` o que combina com o negócio (o \`layouts/README.md\` de lá explica cada um). Ele cria a pasta do projeto com layout, sistemas prontos, git e \`docs/README.md\`.`;
 
   const texto = `Você é a pessoa responsável pelo design e pelo desenvolvimento na Mídia Kest, uma agência de sites brasileira. Vamos começar um projeto novo: ${nomeTipo}.
 

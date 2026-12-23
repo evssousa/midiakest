@@ -7,6 +7,9 @@ import lista from "./base-kest.json" with { type: "json" };
 const LAYOUTS: Record<string, string> = lista.layouts;
 const SISTEMAS: Record<string, string> = lista.sistemas;
 
+/** Os modelos prontos de um tipo de site. */
+const modelosDe = (tipo: string) => Object.keys(LAYOUTS).filter((l) => l.startsWith(`${tipo}-`));
+
 /** Tira e-mail e telefone digitados no meio do texto e impede que o texto "feche" o bloco do cliente. */
 export const limpa = (s: string) =>
   s
@@ -34,7 +37,9 @@ export function pecasDoPedido(r: Respostas, numero = "") {
   const sistemas = recursos.filter((x) => x.g !== "Ajuda com o material");
   const nomes = (l: typeof recursos) => l.map((x) => x.l);
   return {
-    layout: Object.hasOwn(LAYOUTS, tipo),
+    // O código do layout começa pelo tipo do site: "landing-prato".
+    layout: modelosDe(tipo).length > 0,
+    modelos: modelosDe(tipo),
     prontos: nomes(sistemas.filter((x) => Object.hasOwn(SISTEMAS, x.v))),
     faltam: nomes(sistemas.filter((x) => !Object.hasOwn(SISTEMAS, x.v))),
     trabalho: nomes(recursos.filter((x) => x.g === "Ajuda com o material")),

@@ -8,7 +8,7 @@ export function Pecas({ p }: { p: PecasDoPedido }) {
   return (
     <div className="grid gap-4 border-2 border-preto p-6">
       <h2 className="t3">Peças prontas</h2>
-      <p>{p.layout ? "O layout padrão deste tipo de site está pronto." : "Este tipo de site ainda não tem layout padrão: começa do zero."}</p>
+      <p>{p.layout ? `${p.modelos.length === 1 ? "Modelo pronto" : "Modelos prontos"} para este tipo de site: ${lista.format(p.modelos)}.` : "Este tipo de site ainda não tem layout padrão: começa do zero."}</p>
       {total > 0 && (
         <p>
           <strong className="font-semibold">
@@ -25,6 +25,7 @@ export function Pecas({ p }: { p: PecasDoPedido }) {
           </a>
           <p className="text-cinza">Sem contato nem orçamento do cliente. Salve na pasta midiakest-base e rode lá:</p>
           <code className="bg-menta px-3 py-2 font-sans break-words">npm run novo-site -- pedido.json</code>
+          {p.modelos.length > 1 && <p className="text-cinza">Para escolher o modelo: --layout {p.modelos[1]} no fim do comando.</p>}
         </>
       )}
     </div>
