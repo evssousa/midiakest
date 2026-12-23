@@ -16,7 +16,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 | [ideias.md](ideias.md) | Ideias do dono, com o lugar de cada uma no site |
 | [../modelos/README.md](../modelos/README.md) | O que todo projeto de cliente copia ao começar |
 | [plano-instagram.md](plano-instagram.md) | Plano: gerador de posts do Instagram no painel (imagens, depois vídeo) |
-| [plano-base-de-sites.md](plano-base-de-sites.md) | Plano: layouts e sistemas prontos para começar cada cliente (fase 1 pronta, falta o ensaio) |
+| [plano-base-de-sites.md](plano-base-de-sites.md) | Plano: layouts e sistemas prontos para começar cada cliente (fase 1 pronta e ensaiada) |
 | [plano-area-do-cliente.md](plano-area-do-cliente.md) | Plano: simulação, painel do cliente, pagamento, contrato e assistente |
 
 ## Como funciona
@@ -104,7 +104,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 
 Repositório público de portfólio: https://github.com/evssousa/midiakest (todos os direitos reservados). Antes de cada push, conferir que não vai senha nem dado de cliente; o histórico anterior a 22/12 (com o WhatsApp real) fica só no ramo local `historico-local`, que não sobe.
 
-0. **Ensaio completo de um pedido**, do briefing à publicação na VPS, com a Base Kest. A fase 1 dela está pronta ([plano-base-de-sites.md](plano-base-de-sites.md)); falta provar Docker e a publicação de um site feito por ela. É o último passo antes de abrir para clientes.
+0. **Ensaio de um pedido feito em 23/12**, sem falhas ([decisoes.md](decisoes.md)). Falta: apagar o pedido MKPS3SBQ, a conta e o site de ensaio da VPS, com o OK do dono; publicar um site da Base Kest pelo Coolify; o teste de R$ 1.
 1. Gerador de posts (`/admin/redes`): ajustar artes, vídeos e textos conforme o dono usar ([plano-instagram.md](plano-instagram.md)).
 2. Mercado Pago ligado (22/12): acompanhar o teste de R$ 1 do dono ([ecossistema.md](ecossistema.md)).
 3. No primeiro projeto: protótipo com `PROTOTIPO=1` (Base Kest) ou com a linha do `revisar.js`. Se for site cuidado, ligar ao painel, testar tirar e colocar no ar e ver se as visitas contam.
@@ -118,6 +118,9 @@ Repositório público de portfólio: https://github.com/evssousa/midiakest (todo
 
 ## Pendências suas
 
+- [ ] Ver o site de ensaio e dizer se posso apagar tudo.
+- [ ] Dar ao Coolify acesso à organização `midiakest` no GitHub, para os sites de clientes publicarem a cada push.
+- [ ] Religar a confirmação em duas etapas da conta principal, em `/admin/conta`: em 23/12 o painel entrou só com a senha.
 - [ ] **(Só depois que a agência estiver pronta para receber clientes)** Em `/admin/redes`, ler os 9 posts salvos, gerar, baixar e publicar na ordem de [instagram-primeiros-posts.md](instagram-primeiros-posts.md); ouvir as duas trilhas e dizer o que mudar.
 - [ ] Teste de R$ 1 do Mercado Pago (ligado em 22/12): num pedido seu, criar uma cobrança avulsa de R$ 1 em Contratação, pagar por Pix pela área do cliente e me avisar; depois devolver pelo app do Mercado Pago.
 - [ ] Ler em `/admin/assistente` o que o assistente responde e corrigir o que não estiver certo.
