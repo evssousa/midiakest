@@ -3,7 +3,7 @@
 **Pedido do dono (2026-12-22):** ter pré-criado cada sistema que o cliente pode marcar no briefing e um layout padrão de cada tipo de site.
 Cliente novo: parte do layout padrão e dos sistemas prontos, e o visual dele é criado em cima. Como temas e plugins no WordPress.
 
-> **Situação:** aprovado pelo dono em 2026-12-22, com as 3 decisões do fim. Falta construir a fase 1, que precisa estar pronta antes de abrir para clientes. Substitui a recomendação anterior de esperar 3 projetos entregues ([ecossistema.md](ecossistema.md)).
+> **Situação:** aprovado pelo dono em 2026-12-22, com as 3 decisões do fim. Fase 1 em andamento no repositório privado `midiakest/midiakest-base` (pasta `../midiakest-base`, status no `docs/README.md` dele): parte 1 de 5 pronta. Precisa estar pronta antes de abrir para clientes. Substitui a recomendação anterior de esperar 3 projetos entregues ([ecossistema.md](ecossistema.md)).
 
 ## As peças
 

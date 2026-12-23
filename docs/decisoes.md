@@ -86,3 +86,4 @@
 | 2026-12-22 | Os posts do Instagram só começam depois que tudo da agência estiver pronto para receber clientes | Decisão do dono |
 | 2026-12-22 | Ter layouts e sistemas pré-criados para começar cada cliente (Base Kest), em vez de esperar 3 projetos entregues. Só o plano, sem construir ainda | Pedido do dono: não recomeçar do zero a cada cliente |
 | 2026-12-22 | Base Kest aprovada: abrir para clientes com a fase 1, vitrine pública a partir da fase 2 e trecho "De quem é cada parte" no termo e em `/termos` | Decisão do dono |
+| 2026-12-22 | Organização `midiakest` no GitHub para a base (`midiakest-base`) e os sites de clientes, tudo privado. O site da agência fica na conta pessoal por enquanto | Decisão do dono: projetos no nome da agência |
