@@ -59,6 +59,11 @@ Você avalia o protótipo pela área do cliente e pode aprovar ou pedir ajustes 
 ## Conteúdo e domínio
 Você garante que pode usar os textos, as imagens e as marcas que enviar. O domínio é registrado no seu nome. Serviços de terceiros, como domínio, meios de pagamento e frete, seguem os preços e as regras de quem os oferece.
 
+## De quem é cada parte
+A sua marca, os textos, as imagens, o domínio e os dados do seu negócio e dos seus clientes são seus.
+O site é montado sobre uma base da agência: o código e os sistemas que usamos em vários projetos, como formulário, painel e agendamento. Essa base continua sendo da agência. Quando você recebe os arquivos do site, recebe junto o direito de usar a base nele, sem prazo para acabar e sem pagar a mais por isso, e pode contratar outra pessoa para mexer no site. Só não pode vender nem repassar a base separada do site.
+O visual e as funções que criamos só para você não são copiados para outros clientes. Se outra pessoa pedir algo parecido, fazemos de novo para ela, sem usar nada do seu negócio.
+
 ## Portfólio
 Podemos mostrar o projeto publicado em nosso portfólio. Se preferir que não, avise pelos recados do pedido.
 

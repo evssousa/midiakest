@@ -3,8 +3,7 @@
 **Pedido do dono (2026-12-22):** ter pré-criado cada sistema que o cliente pode marcar no briefing e um layout padrão de cada tipo de site.
 Cliente novo: parte do layout padrão e dos sistemas prontos, e o visual dele é criado em cima. Como temas e plugins no WordPress.
 
-> **Situação:** proposta, para fazer no futuro. Nada foi construído. Substitui a recomendação anterior de esperar 3 projetos entregues ([ecossistema.md](ecossistema.md)).
-> Falta o dono responder as perguntas do fim.
+> **Situação:** aprovado pelo dono em 2026-12-22, com as 3 decisões do fim. Falta construir a fase 1, que precisa estar pronta antes de abrir para clientes. Substitui a recomendação anterior de esperar 3 projetos entregues ([ecossistema.md](ecossistema.md)).
 
 ## As peças
 
@@ -147,12 +146,12 @@ Odoo (módulos com nome, versão e dependências), Shopify (temas e aplicativos)
 
 ## Riscos
 
-- **Direito sobre o código:** o termo de trabalho não diz que a agência pode reaproveitar a parte comum. Pela Lei do Software (9.609/98, art. 4º), sem combinar o contrário, o programa encomendado tende a ser de quem contratou. Antes do primeiro cliente, incluir no termo: a base e os sistemas gerais são da agência, com uso liberado para o cliente no site dele; marca, textos, fotos e dados são do cliente.
+- **Direito sobre o código:** pela Lei do Software (9.609/98, art. 4º), sem combinar o contrário, o programa encomendado tende a ser de quem contratou. Resolvido em 2026-12-22 com o trecho "De quem é cada parte" no termo. Ele também promete não copiar visual nem função exclusiva: cumprir.
 - **Site entregue em hospedagem comum:** muitas só aceitam arquivos prontos ou PHP. Landing e institucional precisam de uma versão em arquivos prontos; loja e sistema exigem hospedagem com Node.js.
 - **Construir demais antes de vender:** por isso as fases, da mais simples e provável para a mais cara.
 
-## Perguntas em aberto
+## Decisões do dono (2026-12-22)
 
-1. Quais fases precisam estar prontas antes de abrir para clientes? Recomendação: só a 1.
-2. A vitrine fica pública, para o cliente ver os sistemas antes de pedir? Recomendação: sim, a partir da fase 2.
-3. O termo pode receber o trecho sobre o direito do código?
+1. Abrir para clientes com a **fase 1** pronta (landing page e site institucional). As outras seguem depois.
+2. A vitrine é **pública**, a partir da fase 2.
+3. O termo diz que a base é da agência, que marca, textos e dados são do cliente, e que o que é exclusivo não vai para outros.

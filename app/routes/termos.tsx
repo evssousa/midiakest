@@ -55,6 +55,10 @@ export default function Termos() {
         <h2>Serviços de terceiros</h2>
         <p>Domínio, hospedagem própria, meios de pagamento, frete e bancos de imagem têm preço e regras das empresas que os oferecem. Quando o projeto precisar de algum deles, a proposta avisa.</p>
 
+        <h2>De quem é cada parte</h2>
+        <p>A sua marca, os textos, as imagens, o domínio e os dados do seu negócio são seus. O código e os sistemas que usamos em vários projetos continuam sendo da agência. Quando você recebe os arquivos do site, pode usar essa base nele sem prazo e sem pagar a mais por isso, e contratar outra pessoa para mexer no site. Só não pode vender nem repassar a base separada do site.</p>
+        <p>O visual e as funções criados só para você não são copiados para outros clientes.</p>
+
         <h2>Portfólio</h2>
         <p>Podemos mostrar o projeto publicado em nosso portfólio e redes sociais. Se preferir que não, avise antes de aprovar a proposta.</p>
 
