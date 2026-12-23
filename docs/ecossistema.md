@@ -93,6 +93,8 @@ Só entra quando fizer falta. Todos usam a mesma chave e a mesma pergunta de 1 e
 
 ## Designs de base por tipo
 
+> Substituído em 2026-12-22 por [plano-base-de-sites.md](plano-base-de-sites.md). O texto abaixo é o histórico.
+
 Pedido do dono, para decidir depois. **Recomendação: não criar telas prontas agora.** Os primeiros projetos de cada tipo mostram o que se repete.
 
 - O que compensa reaproveitar é a **função**: agendamento, carrinho, painel de artigos, formulário, área com login. Cada uma vira pasta em `modelos/`

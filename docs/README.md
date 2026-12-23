@@ -16,6 +16,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 | [ideias.md](ideias.md) | Ideias do dono, com o lugar de cada uma no site |
 | [../modelos/README.md](../modelos/README.md) | O que todo projeto de cliente copia ao começar |
 | [plano-instagram.md](plano-instagram.md) | Plano: gerador de posts do Instagram no painel (imagens, depois vídeo) |
+| [plano-base-de-sites.md](plano-base-de-sites.md) | Plano: layouts e sistemas prontos para começar cada cliente (proposta) |
 | [plano-area-do-cliente.md](plano-area-do-cliente.md) | Plano: simulação, painel do cliente, pagamento, contrato e assistente |
 
 ## Como funciona
@@ -107,6 +108,7 @@ Repositório público de portfólio: https://github.com/evssousa/midiakest (todo
 2. Mercado Pago ligado (22/12): acompanhar o teste de R$ 1 do dono ([ecossistema.md](ecossistema.md)).
 3. No primeiro projeto: colocar a linha do `revisar.js` no protótipo. Se for site cuidado, ligar ao painel, testar tirar e colocar no ar e ver se as visitas contam.
 4. Ajustes de visual e texto que o dono pedir (conferir no local; o push publica).
+   Futuro: Base Kest, layouts e sistemas prontos ([plano-base-de-sites.md](plano-base-de-sites.md)); espera as respostas do dono.
 5. Olhar de vez em quando as perguntas sem resposta em `/admin/assistente` e completar o texto de ajuda.
 6. Quando o dono criar o e-mail da agência: preencher `SITE.email` em `app/lib/site.ts` (o endereço volta sozinho ao site) e ligar o SMTP. Mercado Pago: o aviso de pagamento vai para `https://midiakest.com.br/api/mercadopago`.
    Search Console: cadastrar `midiakest.com.br` e enviar o `sitemap.xml`.
@@ -116,6 +118,7 @@ Repositório público de portfólio: https://github.com/evssousa/midiakest (todo
 
 ## Pendências suas
 
+- [ ] Responder as 3 perguntas do fim de [plano-base-de-sites.md](plano-base-de-sites.md) (o que fica pronto antes de abrir, vitrine pública, trecho sobre o código no termo).
 - [ ] **(Só depois que a agência estiver pronta para receber clientes)** Em `/admin/redes`, ler os 9 posts salvos, gerar, baixar e publicar na ordem de [instagram-primeiros-posts.md](instagram-primeiros-posts.md); ouvir as duas trilhas e dizer o que mudar.
 - [ ] Teste de R$ 1 do Mercado Pago (ligado em 22/12): num pedido seu, criar uma cobrança avulsa de R$ 1 em Contratação, pagar por Pix pela área do cliente e me avisar; depois devolver pelo app do Mercado Pago.
 - [ ] Ler em `/admin/assistente` o que o assistente responde e corrigir o que não estiver certo.

@@ -1,0 +1,108 @@
+# Plano: Base Kest (layouts e sistemas prontos)
+
+**Pedido do dono (2026-12-22):** ter pré-criado cada sistema que o cliente pode marcar no briefing e um layout padrão de cada tipo de site.
+Cliente novo: parte do layout padrão e dos sistemas prontos, e o visual dele é criado em cima. Como temas e plugins no WordPress.
+
+> **Situação:** proposta, para fazer no futuro. Nada foi construído. Substitui a recomendação anterior de esperar 3 projetos entregues ([ecossistema.md](ecossistema.md)).
+> Falta o dono responder as perguntas do fim.
+
+## As peças
+
+| Peça | No WordPress seria | O que é |
+|---|---|---|
+| **Base** | O próprio WordPress | Servidor, banco, painel, login da equipe, SEO, privacidade, avisos, publicação. Igual em todo site |
+| **Layout** | Tema | Um por tipo: landing, institucional, loja, sistema, portal. Páginas montadas com blocos e dados de exemplo |
+| **Sistema** | Plugin | Um por recurso do briefing. Tela do visitante, tela do painel, tabelas e testes |
+| **Visual** | Personalização do tema | Arquivo único com cores, fontes, cantos e espaços do cliente. Layout e sistemas leem dele |
+
+## Regras de construção
+
+1. **Copiar, não depender.** Cada site leva a própria cópia dos sistemas, com a versão anotada em `kest.json`. Um erro novo na biblioteca não derruba site de cliente.
+2. **Mesmo código do briefing.** O nome da pasta é o `v` de `app/lib/recursos.ts` (`agendamento`, `frete`). É o que liga o pedido à peça.
+3. **Sistema não tem cor própria.** Só usa as variáveis do visual. Assim nasce com a cara do cliente.
+4. **Layout padrão não vai ao ar como está.** É ponto de partida: antes do protótipo mudam as cores, a fonte, a abertura e a ordem dos blocos. Dois clientes não ficam com o mesmo site.
+5. **Um sistema não mexe no outro.** Tabelas com prefixo próprio (`agd_`, `cup_`). O que ele precisa de outro fica escrito em `precisa`.
+6. **Repositório privado** (`midiakest-base`). O `midiakest` é público, a biblioteca é o que a agência vende.
+
+## Como fica por dentro
+
+```
+midiakest-base/
+  base/                 servidor, painel, login, SEO, banco
+  layouts/loja/         paginas/ blocos/ visual.css exemplo/ README.md
+  sistemas/agendamento/
+    sistema.json        código, nome, versão, precisa, tipos de site, variáveis de ambiente
+    config.ts           o que muda por cliente (horários, duração, textos)
+    site/ painel/ servidor/ db/ testes/
+    README.md           o que faz, como ligar, o que ajustar, limites
+    MUDANCAS.md         o que mudou em cada versão
+  scripts/              novo-site, adicionar, atualizar, conferir
+  vitrine/              site de demonstração com tudo ligado
+```
+
+## Como o desenvolvedor usa
+
+### Cliente novo
+
+1. No pedido, o painel mostra o que está pronto ("5 de 6 sistemas prontos, falta Agendamento") e baixa o `pedido.json`, sem dados de contato.
+2. `npm run novo-site -- pedido.json`: cria a pasta do cliente com a base, o layout do tipo, os sistemas marcados, `docs/` e `kest.json`.
+3. O site abre no computador já funcionando, com dados de exemplo.
+4. Criar o visual do cliente: `visual.css`, abertura, blocos e textos.
+5. Ajustar o `config.ts` de cada sistema.
+6. `npm run conferir`: aponta texto de exemplo esquecido, variável faltando, teste quebrado e visual ainda igual ao padrão.
+7. Protótipo, como já é hoje.
+
+### Sistema em site que já existe
+
+- `npm run adicionar -- agendamento ../cliente`: copia o sistema e o que ele precisa, e cria as tabelas.
+- `npm run atualizar -- agendamento ../cliente`: mostra o que mudou e o que o cliente tem de diferente. O desenvolvedor aprova.
+
+### Criar um sistema novo
+
+1. Existe em algum site nosso ou de cliente? Partir dele, sem marca, textos nem dados.
+2. `npm run novo-sistema -- <código>` cria a pasta no padrão.
+3. Fazer, ligar na vitrine e testar com o visual de 2 layouts diferentes.
+4. Só fica **pronto** com: README, testes, tela no celular e no computador, painel, estados vazio e de erro, e nenhuma marca de cliente.
+5. Cadastrar em `recursos.ts` e pôr o preço em `/admin/precos`. Aí aparece no briefing.
+
+**Pedido sob medida de um cliente:** faz no projeto dele. Depois de entregue, se servir para outros, volta para a biblioteca limpo.
+**Correção:** sempre na biblioteca primeiro; o painel mostra quais sites usam a versão antiga.
+
+## O que temos hoje
+
+O briefing oferece 22 recursos. Três são trabalho nosso, não sistema: logo, textos e cadastro de produtos. Sobram 19.
+
+| Situação | Sistemas | De onde sai |
+|---|---|---|
+| **Já existe, falta separar** (7) | formulário, blog, busca, pagamento, login, avisos, assistente com IA | midiakest, respawnou, animeprofile, criasite, vibecoin |
+| **Existe em parte** (3) | painel para editar, cobrança mensal, relatórios | respawnou (editor), midiakest (mensalidades), painel de visitas |
+| **Do zero** (8) | WhatsApp, mapa, lista de e-mails, idiomas, agendamento, frete, cupons, avaliações | |
+| **Caso a caso** (1) | integração com outro sistema | Só dá para deixar pronto o encaixe |
+
+Fora da lista do briefing, mas necessário: o **núcleo da loja** (catálogo, carrinho, pedidos, estoque), do zero.
+A base sai quase toda dos nossos sites: os 5 usam a mesma tecnologia.
+A tabela veio de uma busca no código dos sites, não de uma revisão de cada um. Conferir na hora de separar.
+
+## Ordem
+
+| Fase | O que entra | O que passa a dar para vender rápido |
+|---|---|---|
+| 1 | Base, `novo-site`, visual, layouts landing e institucional, WhatsApp, formulário, mapa, lista de e-mails | Landing page e site institucional |
+| 2 | Painel para editar, blog, busca, avisos, login, layout portal | Portal, blog, site que o cliente edita |
+| 3 | Pagamento, núcleo da loja, frete, cupons, avaliações, layout loja | Loja virtual |
+| 4 | Agendamento, cobrança mensal, relatórios, layout sistema | Sistema de agenda, clube, mensalidade |
+| 5 | Idiomas, assistente com IA, encaixe de integrações | Extras |
+
+O painel (peças prontas no pedido, `pedido.json`, versão por site) entra na fase 1, e o prompt de hoje passa a citar as peças. A ordem muda se os briefings pedirem outra coisa.
+
+## Riscos
+
+- **Direito sobre o código:** o termo de trabalho não diz que a agência pode reaproveitar a parte comum. Pela Lei do Software (9.609/98, art. 4º), sem combinar o contrário, o programa encomendado tende a ser de quem contratou. Antes do primeiro cliente, incluir no termo: a base e os sistemas gerais são da agência, com uso liberado para o cliente no site dele; marca, textos, fotos e dados são do cliente.
+- **Site entregue em hospedagem comum:** muitas só aceitam arquivos prontos ou PHP. Landing e institucional precisam de uma versão em arquivos prontos; loja e sistema exigem hospedagem com Node.js.
+- **Construir demais antes de vender:** por isso as fases, da mais simples e provável para a mais cara.
+
+## Perguntas em aberto
+
+1. Quais fases precisam estar prontas antes de abrir para clientes? Recomendação: só a 1.
+2. A vitrine fica pública, para o cliente ver os sistemas antes de pedir? Recomendação: sim, a partir da fase 2.
+3. O termo pode receber o trecho sobre o direito do código?

@@ -84,3 +84,4 @@
 | 2026-12-22 | Vídeos curtos sem voz em `/admin/redes`, montados no próprio servidor com ffmpeg, um por vez. Música opcional: duas trilhas feitas por código, ou sem música para escolher no Instagram | Pedido do dono. Trilha própria evita direito autoral; a VPS tem um processador só para todos os sites |
 | 2026-12-22 | O e-mail da agência saiu do site até a caixa existir (`SITE.email` vazio). Conta, termos e privacidade apontam para a mensagem em `/ajuda`, que segue como canal dos pedidos da LGPD | Pedido do dono: o endereço aparecia sem receber mensagens |
 | 2026-12-22 | Os posts do Instagram só começam depois que tudo da agência estiver pronto para receber clientes | Decisão do dono |
+| 2026-12-22 | Ter layouts e sistemas pré-criados para começar cada cliente (Base Kest), em vez de esperar 3 projetos entregues. Só o plano, sem construir ainda | Pedido do dono: não recomeçar do zero a cada cliente |
