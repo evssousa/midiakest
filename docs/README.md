@@ -112,11 +112,11 @@ Repositório público de portfólio: https://github.com/evssousa/midiakest (todo
    Search Console: cadastrar `midiakest.com.br` e enviar o `sitemap.xml`.
 7. Depois de 04/01, quando a Yone Jalecos voltar do recesso, conferir se a captura ainda é igual ao site no ar.
 8. Search Console e Pixel da Meta (exige aviso de cookies: copiar `app/analytics` do animeprofile e rever `/privacidade`).
-9. Instagram: perfil e 9 primeiros posts escritos ([instagram-primeiros-posts.md](instagram-primeiros-posts.md)); quando o dono passar o @, preencher `SITE.instagram`. Depois, posts patrocinados.
+9. Instagram, **só depois que tudo da agência estiver pronto** (decisão do dono, 22/12): perfil e 9 primeiros posts escritos ([instagram-primeiros-posts.md](instagram-primeiros-posts.md)); quando o dono passar o @, preencher `SITE.instagram`. Depois, posts patrocinados.
 
 ## Pendências suas
 
-- [ ] Em `/admin/redes`, ler os 9 posts salvos, gerar, baixar e publicar na ordem de [instagram-primeiros-posts.md](instagram-primeiros-posts.md); ouvir as duas trilhas e dizer o que mudar.
+- [ ] **(Só depois que a agência estiver pronta para receber clientes)** Em `/admin/redes`, ler os 9 posts salvos, gerar, baixar e publicar na ordem de [instagram-primeiros-posts.md](instagram-primeiros-posts.md); ouvir as duas trilhas e dizer o que mudar.
 - [ ] Teste de R$ 1 do Mercado Pago (ligado em 22/12): num pedido seu, criar uma cobrança avulsa de R$ 1 em Contratação, pagar por Pix pela área do cliente e me avisar; depois devolver pelo app do Mercado Pago.
 - [ ] Ler em `/admin/assistente` o que o assistente responde e corrigir o que não estiver certo.
 - [ ] Criar o perfil no Instagram (bio, foto e destaques em [instagram-primeiros-posts.md](instagram-primeiros-posts.md)) e passar o @, para o link entrar no site (`SITE.instagram`).

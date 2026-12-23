@@ -3,6 +3,8 @@
 Escrito em 2026-12-22. Os 9 posts estão salvos no histórico de `/admin/redes` da produção, prontos para abrir, gerar e baixar.
 A versão que vale é a do painel; aqui fica a de partida.
 
+> **Não publicar ainda:** o dono decidiu (22/12) começar a postar só quando a agência estiver pronta para receber clientes.
+
 ## Perfil
 
 - **Usuário:** `midiakest`. Se estiver ocupado: `midiakest.sites` ou `agenciamidiakest`.
