@@ -3,7 +3,7 @@
 **Pedido do dono (2026-12-22):** ter pré-criado cada sistema que o cliente pode marcar no briefing e um layout padrão de cada tipo de site.
 Cliente novo: parte do layout padrão e dos sistemas prontos, e o visual dele é criado em cima. Como temas e plugins no WordPress.
 
-> **Situação:** aprovado pelo dono em 2026-12-22, com as 3 decisões do fim. Fase 1 em andamento no repositório privado `midiakest/midiakest-base` (pasta `../midiakest-base`, status no `docs/README.md` dele): partes 1 a 3 de 5 prontas. Precisa estar pronta antes de abrir para clientes. Substitui a recomendação anterior de esperar 3 projetos entregues ([ecossistema.md](ecossistema.md)).
+> **Situação:** aprovado pelo dono em 2026-12-22, com as 3 decisões do fim. Fase 1 em andamento no repositório privado `midiakest/midiakest-base` (pasta `../midiakest-base`, status no `docs/README.md` dele): partes 1 a 4 de 5 prontas. Precisa estar pronta antes de abrir para clientes. Substitui a recomendação anterior de esperar 3 projetos entregues ([ecossistema.md](ecossistema.md)).
 
 ## As peças
 
@@ -142,7 +142,7 @@ O painel (peças prontas no pedido, `pedido.json`, versão por site) entra na fa
 
 ## Referências
 
-Odoo (módulos com nome, versão e dependências), Shopify (temas e aplicativos), Drupal (módulos e receitas de site), shadcn/ui (copia o código para o projeto) e Copier (atualiza projetos criados de um modelo, juntando as diferenças). Avaliar o Copier antes de escrever o `atualizar` do zero.
+Odoo (módulos com nome, versão e dependências), Shopify (temas e aplicativos), Drupal (módulos e receitas de site), shadcn/ui (copia o código para o projeto) e Copier (atualiza projetos criados de um modelo, juntando as diferenças). Copier avaliado e descartado em 2026-12-23: uma versão só para o projeto inteiro, e aqui cada sistema tem a dele.
 
 ## Riscos
 
