@@ -33,6 +33,7 @@ midiakest-base/
   sistemas/agendamento/
     sistema.json        código, nome, versão, precisa, tipos de site, variáveis de ambiente
     config.padrao.ts    o que muda por cliente; no site vira kest/config/agendamento.ts, fora da pasta do sistema
+    encaixes.ts         pontos em que o complemento de um cliente pode entrar
     site/ painel/ servidor/ db/ testes/
     README.md           o que faz, como ligar, o que ajustar, limites
     MUDANCAS.md         o que mudou em cada versão
@@ -75,6 +76,34 @@ Falha de segurança: todos os cuidados na hora, e aviso a quem tem site entregue
 
 Ordem: vitrine → testes → um site → conferir → os outros. Cada site é atualizado em uma cópia de teste antes de ir ao ar; se der errado, volta a versão anterior.
 
+### Pedido específico de um cliente
+
+Fica só no projeto dele. Usar o primeiro nível que resolver:
+
+| Nível | Quando | Onde fica | Atualizações |
+|---|---|---|---|
+| 1. **Ajuste** | O sistema já tem a opção | `kest/config/whatsapp.ts` | Normais |
+| 2. **Complemento** | Função a mais, só dele | `kest/cliente/whatsapp/`, ligado nos encaixes do sistema | Normais; o teste do complemento avisa se algo deixou de encaixar |
+| 3. **Sistema próprio** | O pedido muda o funcionamento por dentro | Cópia do sistema em `kest/cliente/`, com `"proprio": true` em `kest.json` | Param; correções entram à mão. Cobrar a manutenção |
+
+- Cada sistema oferece **encaixes**: pontos em que o complemento entra (antes de abrir a conversa, depois do envio, um espaço na tela). Faltou um encaixe? Criar o encaixe, vazio, na biblioteca; o que vai nele fica no cliente.
+- Também dá para trocar só a **tela** de um sistema pelo nível 2, mantendo o funcionamento.
+- Fora do escopo da proposta: vira extra, com preço, antes de fazer.
+- Exclusivo por padrão. A ideia só vira opção da biblioteca (desligada) se outros clientes pedirem, com o OK do dono, escrita de novo e sem nada do cliente original. Nunca, se a exclusividade foi combinada.
+
+### Layout de cada cliente
+
+O layout padrão é copiado **uma vez** e passa a ser do cliente. Diferente dos sistemas, não recebe atualização: senão mudaria a cara do site.
+
+1. `novo-site` coloca o layout do tipo, com os blocos (abertura, serviços, depoimentos, perguntas, contato). Cada bloco tem 2 ou 3 variações.
+2. Duas ou três direções visuais diferentes para o cliente, com o conteúdo dele (fase 1 do prompt de hoje).
+3. Direção escolhida vai para `visual.css`: cores, fontes, cantos, espaços, movimento. Sistemas acompanham.
+4. Escolher blocos, variações e ordem pelo objetivo do cliente.
+5. **Criar do zero a abertura e pelo menos mais um bloco**, só daquele cliente. É o que dá identidade.
+6. `conferir` recusa protótipo com a abertura ou o visual padrão.
+
+Bloco bom e genérico pode virar variação na biblioteca, redesenhado. Começar com um layout por tipo; por ramo (clínica, restaurante), só quando a procura mostrar.
+
 ### Criar um sistema novo
 
 1. Existe em algum site nosso ou de cliente? Partir dele, sem marca, textos nem dados.
@@ -83,7 +112,6 @@ Ordem: vitrine → testes → um site → conferir → os outros. Cada site é a
 4. Só fica **pronto** com: README, testes, tela no celular e no computador, painel, estados vazio e de erro, e nenhuma marca de cliente.
 5. Cadastrar em `recursos.ts` e pôr o preço em `/admin/precos`. Aí aparece no briefing.
 
-**Pedido sob medida de um cliente:** faz no projeto dele. Depois de entregue, se servir para outros, volta para a biblioteca limpo.
 **Correção:** sempre na biblioteca primeiro; o painel mostra quais sites usam a versão antiga.
 
 ## O que temos hoje
