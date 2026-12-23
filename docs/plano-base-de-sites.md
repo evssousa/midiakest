@@ -32,7 +32,7 @@ midiakest-base/
   layouts/loja/         paginas/ blocos/ visual.css exemplo/ README.md
   sistemas/agendamento/
     sistema.json        código, nome, versão, precisa, tipos de site, variáveis de ambiente
-    config.ts           o que muda por cliente (horários, duração, textos)
+    config.padrao.ts    o que muda por cliente; no site vira kest/config/agendamento.ts, fora da pasta do sistema
     site/ painel/ servidor/ db/ testes/
     README.md           o que faz, como ligar, o que ajustar, limites
     MUDANCAS.md         o que mudou em cada versão
@@ -48,7 +48,7 @@ midiakest-base/
 2. `npm run novo-site -- pedido.json`: cria a pasta do cliente com a base, o layout do tipo, os sistemas marcados, `docs/` e `kest.json`.
 3. O site abre no computador já funcionando, com dados de exemplo.
 4. Criar o visual do cliente: `visual.css`, abertura, blocos e textos.
-5. Ajustar o `config.ts` de cada sistema.
+5. Ajustar a configuração de cada sistema em `kest/config/`.
 6. `npm run conferir`: aponta texto de exemplo esquecido, variável faltando, teste quebrado e visual ainda igual ao padrão.
 7. Protótipo, como já é hoje.
 
@@ -56,6 +56,24 @@ midiakest-base/
 
 - `npm run adicionar -- agendamento ../cliente`: copia o sistema e o que ele precisa, e cria as tabelas.
 - `npm run atualizar -- agendamento ../cliente`: mostra o que mudou e o que o cliente tem de diferente. O desenvolvedor aprova.
+
+### Atualizar sem quebrar os sites antigos
+
+O site antigo continua na versão dele até alguém aprovar a troca. O que torna a troca segura:
+
+- **A pasta do sistema não é editada no site do cliente.** O que é do cliente fica fora: `kest/config/` e `visual.css`. Atualizar troca só a pasta do sistema.
+- **Precisou editar mesmo assim?** O `atualizar` compara com a versão original, percebe e mostra as diferenças para juntar à mão. Nunca passa por cima.
+- **Banco:** a atualização só acrescenta tabelas e colunas. Apagar ou renomear, só em versão grande. Cópia de segurança antes.
+
+| Versão | Exemplo | Site cuidado | Site entregue |
+|---|---|---|---|
+| Correção, 1.0.**1** | Botão não abria em um celular | Recebe | Dentro da garantia de 90 dias, se for falha; depois, à parte |
+| Novidade, 1.**1**.0 | Horário de atendimento no botão | Só se fizer sentido para o cliente; pode ser vendida como extra | À parte |
+| Grande, **2**.0.0 | Mudou a configuração ou o banco | Um por um, com instruções em `MUDANCAS.md` | À parte |
+
+Falha de segurança: todos os cuidados na hora, e aviso a quem tem site entregue.
+
+Ordem: vitrine → testes → um site → conferir → os outros. Cada site é atualizado em uma cópia de teste antes de ir ao ar; se der errado, volta a versão anterior.
 
 ### Criar um sistema novo
 
@@ -94,6 +112,10 @@ A tabela veio de uma busca no código dos sites, não de uma revisão de cada um
 | 5 | Idiomas, assistente com IA, encaixe de integrações | Extras |
 
 O painel (peças prontas no pedido, `pedido.json`, versão por site) entra na fase 1, e o prompt de hoje passa a citar as peças. A ordem muda se os briefings pedirem outra coisa.
+
+## Referências
+
+Odoo (módulos com nome, versão e dependências), Shopify (temas e aplicativos), Drupal (módulos e receitas de site), shadcn/ui (copia o código para o projeto) e Copier (atualiza projetos criados de um modelo, juntando as diferenças). Avaliar o Copier antes de escrever o `atualizar` do zero.
 
 ## Riscos
 
