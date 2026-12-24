@@ -11,6 +11,7 @@ export interface Modelo {
 }
 
 export const MODELOS: Modelo[] = [
+  { id: "landing-mergulho", tipo: "landing", nome: "Mergulho", exemplo: "Espaço com piscina", para: "Espaço de lazer, chácara, salão de festa, pousada", texto: "A página mergulha na piscina de dia e sai à noite, com água que reage ao dedo. A pessoa escolhe a data no calendário, vê o preço e manda o pedido pronto pelo WhatsApp." },
   { id: "landing-reforma", tipo: "landing", nome: "Antes e depois", exemplo: "Estética automotiva", para: "Estética automotiva, reforma, jardinagem, limpeza", texto: "O carro começa coberto de poeira e fica limpo com a rolagem ou com o dedo. Depois a pessoa compara de perto e monta o próprio orçamento." },
   { id: "landing-anilhas", tipo: "landing", nome: "Anilhas", exemplo: "Academia", para: "Academia, artes marciais, funcional, dança", texto: "A barra ganha peso conforme a página rola. A pessoa vê os horários de cada dia, escolhe uma aula grátis e compara os planos por meses." },
   { id: "landing-prato", tipo: "landing", nome: "Prato", exemplo: "Nutricionista", para: "Nutrição, comida, doces e produtos redondos", texto: "O prato gira com a página e troca conforme o objetivo da pessoa. A mensagem do WhatsApp já sai escrita com o que ela escolheu." },

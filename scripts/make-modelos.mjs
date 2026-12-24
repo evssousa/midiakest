@@ -21,6 +21,7 @@ const FONTES = {
   "institucional-janelas": ["Onest;font-weight:400 700", ["onest"]],
   "landing-anilhas": ['"Hanken Grotesk";font-weight:400 800', ["hanken-grotesk", "big-shoulders;font-weight:400 900"]],
   "institucional-pizza": ['"Albert Sans";font-weight:400 800', ["albert-sans", "shrikhand"]],
+  "landing-mergulho": ['"Host Grotesk";font-weight:300 800', ["host-grotesk"]],
   "institucional-planta": ["Geologica;font-weight:100 900", ["geologica"]],
 };
 /** Em que tela da rolagem tirar as fotos. Sem isso, no topo da página. */
