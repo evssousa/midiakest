@@ -28,7 +28,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Próximos passos
 
-1. Modelos de landing e institucional que faltam, de dois em dois: desenho, OK do dono, construção. Prontos 3 de cada, já em `/modelos`; faltam 2 de cada. Seguinte: desenhar açaí e tatuagem. Lista em `../base/docs/modelos.md` (G)
+1. Modelos de landing e institucional que faltam, de dois em dois: desenho, OK do dono, construção. Prontos 3 de cada, já em `/modelos`; faltam 2 de cada. Seguinte: construir Copo cheio (açaí) e Pele (tatuagem), depois do OK do dono. Lista em `../base/docs/modelos.md` (G)
 2. Aparências das 4 peças prontas: WhatsApp, formulário, mapa e lista de e-mails (M)
 3. Fases 2, 3 e 4 da Base Kest, nesta ordem: portais, lojas e sistemas ([plano](plano-base-de-sites.md)) (G)
 4. Apagar da VPS o pedido, a conta e o site de ensaio, com o OK do dono (P)
@@ -39,6 +39,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Pendências suas
 
+- **Desenhos novos:** aprovar Copo cheio (açaí) e Pele (tatuagem), ou dizer o que mudar.
 - **Site de ensaio e Coolify:** olhar e dizer se posso apagar tudo; dar ao Coolify acesso à organização `midiakest` no GitHub, para os sites de clientes publicarem a cada push.
 - **Teste de R$ 1:** num pedido seu, criar uma cobrança avulsa de R$ 1 em Contratação, pagar por Pix pela área do cliente, avisar e depois devolver pelo app do Mercado Pago.
 - **E-mail da agência:** criar no domínio `midiakest.com.br` e dizer qual é o endereço.
