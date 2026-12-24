@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Prato, exemplo de nutricionista | Mídia Kest</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>@font-face{font-family:"Bricolage Grotesque";font-weight:400 800;font-stretch:75% 100%;src:url(f/bricolage.woff2) format("woff2");font-display:swap}
+
+:root{--pistache:#d9ea9f;--folha:#103428;--beterraba:#c9124f;--gema:#ffc83d;--papel:#f8fbec;--letra:"Bricolage Grotesque",system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font:400 1.125rem/1.55 var(--letra);color:var(--folha);background:var(--papel);-webkit-font-smoothing:antialiased;overflow-x:clip}
+img{display:block;max-width:100%}button{font:inherit;color:inherit}a{color:inherit}
+:focus-visible{outline:3px solid var(--beterraba);outline-offset:3px}
+.caixa{width:min(100% - 2*clamp(1.15rem,4vw,4rem),88rem);margin-inline:auto}
+h1,h2,.grande{font-weight:800;font-stretch:75%;line-height:.92;letter-spacing:-.008em;text-wrap:balance}
+.t2{font-size:clamp(3.2rem,8.5vw,8rem)}
+.botao{display:inline-flex;align-items:center;gap:.7rem;border-radius:.9rem;background:var(--beterraba);color:#fff;padding:1.05rem 1.6rem;font-weight:700;text-decoration:none;transition:background .2s,transform .2s}
+.botao:hover{background:#a90d40}.botao:active{transform:scale(.97)}
+.abre{position:relative;background:var(--pistache);overflow:clip;min-height:min(56rem,100svh);display:flex;flex-direction:column}
+.topo{display:flex;align-items:center;gap:1.8rem;padding-block:1.2rem;position:relative;z-index:3}
+.topo strong{font-size:1.35rem;font-weight:800;font-stretch:80%;letter-spacing:-.02em;line-height:1.1}.topo span{display:block;font-size:.95rem;font-weight:400;font-stretch:100%;letter-spacing:0}
+.topo a{margin-left:auto;font-weight:600;text-underline-offset:.3em;background:var(--pistache);padding:.3rem .6rem;border-radius:.5rem}
+.abre-g{flex:1;display:grid;grid-template-columns:minmax(0,40rem) 1fr;align-items:center;position:relative;padding-block:.5rem 2.5rem}
+.abre-g>div{position:relative;z-index:2}
+h1{font-size:clamp(4rem,min(9.4vw,16.5vh),10rem);margin-bottom:1.2rem;white-space:nowrap}
+.lide{font-size:1.2rem;max-width:26rem}
+.abre-g>.pratos{position:absolute;z-index:1;width:min(58vw,54rem);aspect-ratio:1;right:max(-9vw,-9rem);top:50%;translate:0 -52%}
+.pratos img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 2.4rem 2.6rem #10342859);rotate:calc(var(--giro,0)*1deg);transition:transform .9s cubic-bezier(.3,.75,.2,1),opacity .35s}
+.pratos img:not(.vez){transform:translateX(75%) rotate(140deg);opacity:0}
+.escolha{border:0;padding:0;margin:1.3rem 0 1.3rem}
+.escolha legend{font-weight:700;margin-bottom:.6rem;padding:0}
+.escolha div{display:flex;flex-wrap:wrap;gap:.5rem;max-width:27rem}
+.escolha label{cursor:pointer}.escolha input{position:absolute;opacity:0}
+.escolha span{display:block;border-radius:.9rem;padding:.55rem 1rem;background:#f8fbece6;font-weight:600;transition:.2s}.escolha label:hover span{background:#fff}
+.escolha input:checked+span{background:var(--folha);color:var(--pistache)}.escolha input:focus-visible+span{outline:3px solid var(--beterraba);outline-offset:3px}
+.msg{max-width:26rem;margin-top:.9rem;font-size:1rem;line-height:1.4}
+.dia{background:var(--folha);color:var(--papel);padding-block:clamp(4.5rem,9vw,8.5rem)}
+.dia .cab{display:grid;grid-template-columns:1fr minmax(0,23rem);gap:2rem;align-items:end;margin-bottom:clamp(2.5rem,5vw,4.5rem)}
+.dia h2{color:var(--pistache)}
+.ref{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(1rem,2vw,2rem);list-style:none;padding:0}
+.ref .hora{font-weight:800;font-stretch:75%;font-size:2.6rem;letter-spacing:0;line-height:1;color:var(--gema)}
+.ref .foto{position:relative;aspect-ratio:1;border-radius:50%;overflow:hidden;margin:1.1rem 0 1.3rem;background:#0b251c}
+.ref .foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.3,.75,.2,1)}
+.ref .foto img:nth-child(2){transform:translateY(135%) rotate(35deg)}.ref .t .foto img:nth-child(1){transform:translateY(-135%) rotate(-35deg)}.ref .t .foto img:nth-child(2){transform:none}
+.ref h3{font-size:1.4rem;font-weight:700;line-height:1.15;min-height:2.3em}
+.ref button{margin-top:.8rem;border:2px solid var(--pistache);border-radius:.8rem;background:none;color:var(--pistache);padding:.5rem 1rem;font-weight:700;cursor:pointer;transition:.2s}.ref button:hover{background:var(--pistache);color:var(--folha)}
+.dia :focus-visible{outline-color:var(--gema)}
+.passos{padding-block:clamp(4.5rem,9vw,8.5rem)}
+.passos .t2{margin-bottom:clamp(2rem,4vw,3.5rem)}
+.pilha{display:grid;gap:1.2rem;list-style:none;padding:0}
+.pilha li{position:sticky;top:calc(1.2rem + var(--i)*1.4rem);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:2rem;align-items:end;min-height:clamp(19rem,46vh,27rem);border-radius:2rem;padding:clamp(1.5rem,4vw,3.5rem)}
+.pilha li:nth-child(1){background:var(--gema)}.pilha li:nth-child(2){background:var(--pistache)}.pilha li:nth-child(3){background:var(--beterraba);color:#fff}
+.pilha h3{font-size:clamp(2.4rem,5.4vw,5rem);font-weight:800;font-stretch:75%;letter-spacing:-.005em;line-height:.96;text-wrap:balance}
+.pilha .q{font-weight:700;align-self:start;grid-column:1/-1}.pilha p{font-size:1.2rem}
+.quem{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:clamp(2rem,6vw,7rem);align-items:center;padding-block:0 clamp(4.5rem,9vw,8.5rem)}
+.quem img{border-radius:2rem;width:100%;aspect-ratio:4/5;object-fit:cover}
+.quem h2{font-size:clamp(2.8rem,5.8vw,5.6rem);margin-bottom:1.6rem;line-height:.95}.quem p{font-size:1.2rem;max-width:32rem}.quem p+p{margin-top:1rem}
+.valores{background:var(--gema);padding-block:clamp(4.5rem,9vw,8.5rem)}
+.valores ul{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.5rem,5vw,5rem);margin-top:clamp(2rem,4vw,3.5rem)}
+.valores li{border-top:4px solid var(--folha);padding-top:1.4rem;display:grid;gap:.7rem;justify-items:start}
+.valores h3{font-size:1.5rem;font-weight:700}.valores .preco{font-size:clamp(4.5rem,12vw,11rem)}.valores .botao{margin-top:.8rem;background:var(--folha)}.valores .botao:hover{background:#1d4a3a}
+.duvidas{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:3rem clamp(2rem,6vw,7rem);padding-block:clamp(4.5rem,9vw,8.5rem)}
+details{border-bottom:2px solid var(--folha)}summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:1rem;padding:1.3rem 0;font-weight:700;font-size:1.35rem;line-height:1.25}summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:1.1rem;height:1.1rem;margin-top:.25rem;background:linear-gradient(currentColor 0 0) center/100% 3px no-repeat,linear-gradient(currentColor 0 0) center/3px 100% no-repeat;transition:rotate .3s}details[open] summary::after{rotate:45deg}
+details p{padding-bottom:1.4rem;max-width:34rem}
+.fim{position:relative;background:var(--beterraba);color:#fff;overflow:clip;padding-top:clamp(4.5rem,9vw,8rem);text-align:center}
+.fim h2{font-size:clamp(3.8rem,11.5vw,11.5rem);max-width:11ch;margin:0 auto 2rem}
+.fim .botao{background:var(--pistache);color:var(--folha)}.fim .botao:hover{background:#fff}
+.meio{height:min(48vw,30rem);margin-top:clamp(2rem,4vw,3.5rem)}
+.meio img{width:min(96vw,60rem);margin-inline:auto;rotate:calc(var(--giro,0)*1deg);filter:drop-shadow(0 -1rem 2.5rem #5a0422a6)}
+footer{position:relative;background:var(--folha);color:var(--papel);padding-block:1.6rem}footer .caixa{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6rem 2rem}
+.fixo{display:none}
+
+
+.pal{display:inline-block;overflow:clip;padding:.1em .07em .2em;margin:-.1em -.07em -.2em}.pal>span,.let{display:inline-block;--l:clamp(0,var(--v,1)*(1 + var(--n)*.22) - var(--i)*.22,1)}
+.pal>span{transform:translateY(calc((1 - var(--l))*125%)) rotate(calc((1 - var(--l))*9deg));transform-origin:0 100%}
+.let{white-space:pre;transform:translateY(calc((1 - var(--l))*105%))}
+.acende .pal{overflow:visible}.acende .pal>span{transform:none;opacity:calc(.22 + var(--l)*.78);--l:clamp(0,var(--v,1)*(var(--n) + 5)/5 - var(--i)/5,1)}
+@keyframes palavra{from{transform:translateY(125%) rotate(9deg)}}
+h1 .pal>span{animation:palavra .9s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i)*70ms)}
+h1 .lin{display:block;translate:calc(var(--s,0)*var(--k)*-7vw) 0}
+@keyframes rola{from{transform:translateX(75%) rotate(200deg)}}
+.pratos{animation:rola 1.3s cubic-bezier(.2,.8,.2,1) backwards;scale:calc(1 + var(--s,0)*.22)}
+.pode{overflow:clip;padding-block:clamp(3rem,7vw,7rem);font-weight:800;font-stretch:75%;font-size:max(4.6rem,11vw);line-height:1.08;white-space:nowrap;color:var(--beterraba)}
+.pode p{width:max-content;transform:translateX(calc(var(--v,.5)*-50%))}.pode p+p{color:var(--folha);transform:translateX(calc(-50% + var(--v,.5)*50%))}
+.pode img{display:inline-block;width:.86em;height:.86em;border-radius:50%;object-fit:cover;vertical-align:-.12em;margin-inline:.08em .22em;rotate:calc(var(--v,0)*360deg)}
+.dia{overflow:clip;background:color-mix(in srgb,#091d16 calc(var(--d,.5)*100%),#1b5542)}
+.ref .foto{transform:translateX(calc((1 - var(--v,1))*75vw)) rotate(calc((1 - var(--v,1))*300deg))}
+.pilha li{transform-origin:50% 0;transform:scale(calc(1 - var(--c,0)*.09)) rotate(calc(var(--c,0)*var(--g)*1deg))}
+.quem img{clip-path:circle(calc(20% + var(--v,1)*52%));scale:calc(.86 + var(--v,1)*.14)}
+.valores li{position:relative;border-top-color:transparent}.valores li::before{content:"";position:absolute;inset:-4px 0 auto;height:4px;background:var(--folha);transform:scaleX(var(--v,1));transform-origin:0 0}
+.preco{overflow:clip;padding-block:.06em}.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+details{border-bottom:0;background:linear-gradient(var(--folha) 0 0) 0 100%/calc(var(--v,1)*100%) 2px no-repeat}
+.meio img{transform:translateY(calc((1 - var(--v,1))*45%)) scale(calc(.6 + var(--v,1)*.4))}
+@media(max-width:860px){.ref .foto{transform:rotate(calc((1 - var(--v,1))*220deg)) scale(calc(.55 + var(--v,1)*.45))}
+ .abre{min-height:0}.abre-g{grid-template-columns:minmax(0,1fr);padding-block:0 2.5rem}h1{font-size:clamp(3.8rem,20vw,7rem)}
+ .abre-g>.pratos{position:relative;order:-1;width:104vw;right:auto;top:auto;translate:20vw 0;margin:-15vw 0 -4vw}
+ .dia .cab,.quem,.duvidas,.valores ul,.pilha li{grid-template-columns:minmax(0,1fr)}
+ .ref{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-1.15rem;padding-inline:1.15rem;scroll-padding:1.15rem;scrollbar-width:none}.ref li{flex:0 0 72vw;min-width:0;scroll-snap-align:start}
+ footer{padding-bottom:6rem}
+ .fixo{display:flex;position:fixed;z-index:9;left:1rem;right:1rem;bottom:1rem;justify-content:center;transition:transform .35s;transform:translateY(160%)}.fixo.vai{transform:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+.mk{all:revert;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1.5rem;margin:0;padding:.55rem max(1rem,3vw);background:#0a0d0b;color:#fff;font:500 .95rem/1.4 Arial,sans-serif;letter-spacing:0;text-align:left;position:relative;z-index:60}
+.mk p{all:unset;flex:1 1 18rem}.mk a{all:unset;cursor:pointer;padding:.35rem 0;font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#62ce71;text-decoration-thickness:2px}
+.mk a.mk-b{padding:.5rem 1rem;background:#62ce71;color:#0a0d0b;text-decoration:none}.mk a:focus-visible,.mk-d button:focus-visible{outline:3px solid #62ce71;outline-offset:3px}
+.mk-fim{padding-block:2rem;font-size:1.1rem}
+.mk-d{all:revert;box-sizing:border-box;width:min(30rem,calc(100vw - 2rem));margin:auto;padding:1.6rem;border:0;background:#fff;color:#0a0d0b;font:400 1.05rem/1.5 Arial,sans-serif;letter-spacing:0}
+.mk-d:not([open]){display:none}.mk-d::backdrop{background:rgb(10 13 11/.7)}.mk-d p{all:revert;margin:0 0 1rem;font:inherit;color:inherit}.mk-d blockquote{all:revert;margin:0 0 1.2rem;padding:.8rem 1rem;background:#e8f7ea}
+.mk-d button{all:unset;cursor:pointer;padding:.7rem 1.3rem;background:#0a0d0b;color:#fff;font-weight:700}
+</style>
+</head>
+<body>
+<aside class="mk" aria-label="Sobre este exemplo"><p>Exemplo da Mídia Kest. O negócio é inventado.</p><a href="/modelos">Ver outros modelos</a><a class="mk-b" href="/briefing?tipo=landing&amp;visual=modelo&amp;modelo=landing-prato">Quero um site assim</a></aside>
+<div class="mk-palco" style="position:relative">
+<section class="abre" id="inicio">
+ <header class="caixa topo"><strong>Helena Prado<span>Nutricionista, CRN 0000</span></strong><a href="#valores">Ver valores</a></header>
+ <div class="caixa abre-g">
+  <div><h1><span class="lin" style="--k:1">Comer bem</span> <span class="lin" style="--k:2.2">sem viver</span> <span class="lin" style="--k:3.6">de dieta</span></h1><p class="lide">Um plano feito com a comida que você já gosta e com a rotina que você já tem. Online ou no consultório.</p>
+   <fieldset class="escolha"><legend>O que você quer resolver?</legend><div></div></fieldset>
+   <a class="botao zap" target="_blank" rel="noopener" href="https://wa.me/">Marcar pelo WhatsApp</a>
+   <p class="msg" aria-live="polite"></p></div>
+  <div class="pratos" aria-hidden="true"><img class="vez" src="f/prato2.webp" alt=""><img src="f/prato1.webp" alt=""><img src="f/prato3.webp" alt=""><img src="f/prato4.webp" alt=""></div>
+ </div>
+</section>
+<main>
+<section class="pode"><p>Pode pão <img src="f/cafe1.webp" alt="">Pode arroz. Pode macarrão <img src="f/jantar2.webp" alt="">Pode banana <img src="f/lanche2.webp" alt="">Pode café.</p><p>Pode feijão. Pode queijo <img src="f/lanche1.webp" alt="">Pode pizza no sábado. Pode repetir <img src="f/almoco2.webp" alt="">Pode doce.</p></section>
+<section class="dia"><div class="caixa"><div class="cab"><h2 class="t2">Um dia com o plano</h2><p>Nada de cardápio engessado. Cada refeição tem trocas, para os dias em que a vontade ou a geladeira mudam.</p></div><ul class="ref"></ul></div></section>
+<section class="caixa passos"><h2 class="t2">Como é a consulta</h2><ol class="pilha">
+ <li style="--i:0"><p class="q">Antes</p><h3>Você conta a sua rotina</h3><p>Um questionário de 10 minutos, pelo celular. Horários, gostos, exames recentes e o que já tentou.</p></li>
+ <li style="--i:1"><p class="q">No dia, 60 minutos</p><h3>A gente monta o plano junto</h3><p>Sem lista de proibidos. Você sai sabendo o que muda na primeira semana.</p></li>
+ <li style="--i:2"><p class="q">Depois de 30 dias</p><h3>O retorno ajusta o que não coube</h3><p>Já está incluído no valor. Entre um e outro, as dúvidas são respondidas por mensagem.</p></li></ol></section>
+<section class="caixa quem"><img src="f/helena.webp" alt="Mulher sorrindo, de blusa vermelha (retrato de exemplo)"><div><h2>Atendo quem cansou de recomeçar toda segunda-feira</h2><p>Sou Helena, nutricionista clínica. Não trabalho com cardápio pronto. Pergunto muito, porque um plano que ignora o seu dia dura uma semana.</p><p>Graduação em Nutrição e pós-graduação em Nutrição Clínica.</p></div></section>
+<section class="valores" id="valores"><div class="caixa"><h2 class="t2">Valores</h2><ul>
+ <li><h3>Consulta online</h3><p class="grande preco">R$ 180</p><p>Por vídeo, de qualquer lugar. Inclui plano, lista de compras e retorno em 30 dias.</p><a class="botao zap" target="_blank" rel="noopener" href="https://wa.me/">Marcar online</a></li>
+ <li><h3>No consultório</h3><p class="grande preco">R$ 220</p><p>Com avaliação de medidas. Inclui plano, lista de compras e retorno em 30 dias.</p><a class="botao zap" target="_blank" rel="noopener" href="https://wa.me/">Marcar no consultório</a></li></ul></div></section>
+<section class="caixa duvidas"><h2 class="t2">Antes de marcar</h2><div>
+ <details open><summary>Preciso levar exames?</summary><p>Se tiver exames dos últimos seis meses, leve. Se não tiver, a consulta acontece do mesmo jeito.</p></details>
+ <details><summary>Atende criança?</summary><p>O atendimento é para maiores de 16 anos. Para crianças, indico uma colega.</p></details>
+ <details><summary>E se eu precisar remarcar?</summary><p>Avise até 24 horas antes, pelo WhatsApp, e escolha outro horário sem custo.</p></details>
+ <details><summary>Preciso comprar suplemento?</summary><p>Só quando há indicação. O plano parte da comida.</p></details></div></section>
+<section class="fim"><h2>Escolha um horário esta semana</h2><a class="botao zap" target="_blank" rel="noopener" href="https://wa.me/">Marcar pelo WhatsApp</a><div class="meio"><img src="f/prato1.webp" alt="Prato com folhas, tomate, abacate, grão-de-bico e batata-doce"></div></section>
+</main>
+<footer><div class="caixa"><p>Helena Prado, CRN 0000</p><p>Página de exemplo, com dados inventados</p></div></footer>
+<a class="botao zap fixo" target="_blank" rel="noopener" href="https://wa.me/">Marcar pelo WhatsApp</a>
+<script>
+const $=(s)=>document.querySelector(s),$$=(s)=>[...document.querySelectorAll(s)];
+const OP=[["Falta de tempo","Quero comer melhor mesmo sem tempo"],["Exames alterados","Meus exames vieram alterados"],["Treino","Quero comer de acordo com o meu treino"],["Relação com a comida","Quero melhorar a minha relação com a comida"]];
+OP.forEach(([n],i)=>{const l=document.createElement("label");l.innerHTML=`<input type="radio" name="o" id="o${i}" ${i?"":"checked"}><span>${n}</span>`;l.firstChild.onchange=()=>escolhe(i);$(".escolha div").append(l)});
+function escolhe(i){const t=`Oi, Helena! ${OP[i][1]}. Quais horários você tem?`;$(".msg").textContent=`A mensagem já vai escrita: "${t}"`;$$(".zap").forEach(a=>a.href="https://wa.me/?text="+encodeURIComponent(t));$$(".pratos img").forEach((m,k)=>m.classList.toggle("vez",k===i))}
+escolhe(0);
+const REF=[["7h","cafe1","Pão com abacate e ovo","cafe2","Iogurte com fruta e granola"],["12h30","almoco1","Salmão, grãos e vagem","almoco2","Salada morna com romã"],["16h","lanche2","Rabanada de forno com banana","lanche1","Salada de pote para levar"],["20h","jantar1","Peixe com legumes picados","jantar2","Macarrão ao pesto com tomate"]];
+REF.forEach(([h,a,n,b,m])=>{const l=document.createElement("li");l.innerHTML=`<p class="hora">${h}</p><div class="foto"><img src="f/${a}.webp" alt=""><img src="f/${b}.webp" alt=""></div><h3 aria-live="polite">${n}</h3><button type="button">Trocar</button>`;l.lastChild.onclick=()=>{l.querySelector("h3").textContent=l.classList.toggle("t")?m:n};$(".ref").append(l)});
+/* Motor de rolagem: cada cena liga uma variável CSS (0 a 1) a um trecho da página. Sem JS ou com "reduzir movimento", tudo já aparece pronto. */
+const calmo=matchMedia("(prefers-reduced-motion:reduce)").matches,cenas=[];
+const topoDe=(e)=>{let t=0;for(;e;e=e.offsetParent)t+=e.offsetTop;return t};
+const cena=(el,faixa,prop="--v",aoMudar)=>{if(el)cenas.push({el,faixa,prop,aoMudar})};
+const entra=(ini,fim)=>(t,h,j)=>[t-j*ini,t-j*fim];
+const palavras=(el)=>{let n=0;const ande=(no)=>[...no.childNodes].forEach(c=>{if(c.nodeType===1&&!/^(INPUT|SELECT|BR)$/.test(c.tagName))return ande(c);if(c.nodeType!==3)return;const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(p=>{if(!p)return;if(!p.trim())return f.append(" ");const s=document.createElement("span"),d=document.createElement("span");s.className="pal";d.style.setProperty("--i",n++);d.textContent=p;s.append(d);f.append(s)});c.replaceWith(f)});ande(el);el.style.setProperty("--n",n-1)};
+const letras=(el)=>{const t=el.textContent;el.textContent="";[...t].forEach((c,i)=>{const s=document.createElement("span");s.className="let";s.style.setProperty("--i",i);s.textContent=c;el.append(s)});el.style.setProperty("--n",t.length-1)};
+let yy=scrollY,antes=0,andando=false;
+const mede=()=>{const j=innerHeight,max=Math.max(1,document.documentElement.scrollHeight-j-2);cenas.forEach(c=>{let [a,b]=c.faixa(topoDe(c.el),c.el.offsetHeight,j);b=Math.min(b,max);if(a>=b)a=b-j*.3;c.a=a;c.b=b});pinta()};
+const pinta=()=>{cenas.forEach(c=>{const v=calmo?(/--[sc]/.test(c.prop)?0:1):Math.min(1,Math.max(0,(yy-c.a)/(c.b-c.a))),x=v.toFixed(4);if(x===c.x)return;c.x=x;c.el.style.setProperty(c.prop,x);c.aoMudar?.(v)});sempre()};
+const quadro=(t)=>{const d=Math.min(60,t-antes||16);antes=t;yy+=(scrollY-yy)*(1-Math.exp(-d/85));if(Math.abs(scrollY-yy)<.4){yy=scrollY;andando=false}pinta();if(andando)requestAnimationFrame(quadro)};
+addEventListener("scroll",()=>{if(!andando){andando=true;antes=0;requestAnimationFrame(quadro)}},{passive:true});
+const liga=()=>{new ResizeObserver(mede).observe(document.body);addEventListener("resize",mede);mede()};
+const giram=[$(".pratos"),$(".meio")],sempre=()=>{if(!calmo)giram.forEach(g=>g.style.setProperty("--giro",(yy*.11).toFixed(1)));$(".fixo").classList.toggle("vai",scrollY>innerHeight*.9&&scrollY+innerHeight<document.body.scrollHeight-innerHeight*.8)};
+palavras($("h1"));cena($(".abre"),(t,h)=>[0,h],"--s");
+cena($(".pode"),(t,h,j)=>[t-j,t+h]);
+$$(".t2,.quem h2,.fim h2").forEach(t=>{palavras(t);cena(t,entra(.98,.6))});
+cena($(".dia"),(t,h,j)=>[t-j*.5,t+h-j*.6],"--d");
+$$(".ref li").forEach((l,i)=>cena(l,entra(1.02-i*.04,.62-i*.04)));
+const pilha=$(".pilha"),cartas=[...pilha.children];
+cartas.slice(0,-1).forEach((l,i)=>{l.style.setProperty("--g",i%2?1.6:-1.6);cena(l,(t,h,j)=>{const g=parseFloat(getComputedStyle(pilha).rowGap)||0,n=topoDe(pilha)+cartas.slice(0,i+1).reduce((x,c)=>x+c.offsetHeight+g,0);return[n-j*.85,n-parseFloat(getComputedStyle(cartas[i+1]).top)]},"--c")});
+cena($(".quem img"),entra(.9,.2));
+$$(".quem p").forEach(p=>{palavras(p);p.classList.add("acende");cena(p,entra(.92,.5))});
+$$(".preco").forEach(p=>{const t=p.textContent,v=document.createElement("span"),r=document.createElement("span");r.className="so-leitor";r.textContent=t;v.setAttribute("aria-hidden","true");v.textContent=t;letras(v);p.replaceChildren(r,v)});
+$$(".valores li").forEach((l,i)=>cena(l,entra(.95,.5)));
+$$("details").forEach(d=>cena(d,entra(1,.68)));
+cena($(".meio"),entra(1.05,.45));
+liga();
+</script>
+</div>
+<aside class="mk mk-fim" aria-label="Sobre este modelo"><p>Este é o modelo Prato. No seu site entram as suas cores, letras, fotos e textos, com outra abertura.</p><a href="/modelos">Ver outros modelos</a><a class="mk-b" href="/briefing?tipo=landing&amp;visual=modelo&amp;modelo=landing-prato">Quero um site assim</a></aside>
+<dialog class="mk-d" aria-label="Botão do WhatsApp"><p>No site pronto, este botão abre o WhatsApp do negócio com a mensagem:</p><blockquote></blockquote><form method="dialog"><button>Voltar ao exemplo</button></form></dialog>
+<script>addEventListener("click",e=>{const a=e.target.closest('a[href*="wa.me"]');if(!a)return;e.preventDefault();const d=document.querySelector(".mk-d");d.querySelector("blockquote").textContent=new URL(a.href).searchParams.get("text")||"Oi! Vim pelo site.";d.showModal()},true)</script>
+</body>
+</html>

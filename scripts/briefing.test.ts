@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { CAMPOS, errosDe, limpar, resumo } from "../app/lib/briefing.ts";
+import base from "../app/lib/base-kest.json" with { type: "json" };
+import { MODELOS } from "../app/lib/modelos.ts";
 import { PROJETOS, SERVICOS } from "../app/lib/site.ts";
 
 const completo = { tipo: "loja", objetivo: "Vender", empresa: "Loja X", ramo: "Roupas", visual: "modelo", plano: "gestao", nome: "Ana", whatsapp: "(85) 99999-0000", email: "ana@x.com.br" };
@@ -35,6 +37,29 @@ test("limpar aguenta entrada estranha e corta texto longo", () => {
 test("e-mail e telefone inválidos", () => {
   assert.ok(errosDe(CAMPOS, { ...completo, email: "ana@x" }).email);
   assert.ok(errosDe(CAMPOS, { ...completo, whatsapp: "9999" }).whatsapp);
+});
+
+test("modelo: só com visual de modelo, só os do tipo, e a escolha do endereço vale", () => {
+  const r = { ...completo, tipo: "landing", modelo: "landing-prato" };
+  assert.equal(limpar(r).modelo, "landing-prato");
+  assert.equal(limpar({ ...r, tipo: "institucional" }).modelo, undefined);
+  assert.equal(limpar({ ...r, visual: "exclusivo" }).modelo, undefined);
+  assert.equal(limpar({ ...r, tipo: "loja", modelo: "nao-sei" }).modelo, undefined, "loja ainda não tem modelo");
+  assert.deepEqual(errosDe(CAMPOS, limpar({ ...r, modelo: "" })), {});
+  assert.deepEqual(limpar({ tipo: "landing", visual: "modelo", modelo: "landing-prato" }), { tipo: "landing", visual: "modelo", modelo: "landing-prato" });
+});
+
+test("todo modelo pronto na Base Kest está em /modelos, com exemplo, vídeo e fotos", () => {
+  assert.deepEqual(MODELOS.map((m) => m.id).sort(), Object.keys(base.layouts).filter((l) => l !== "em-branco").sort());
+  for (const m of MODELOS) {
+    assert.ok(m.id.startsWith(`${m.tipo}-`));
+    for (const f of ["index.html", "video.mp4", "capa.webp", "celular.webp"]) assert.ok(existsSync(`public/modelos/${m.id}/${f}`), `${m.id}/${f}: rode scripts/make-modelos.mjs`);
+    const h = readFileSync(`public/modelos/${m.id}/index.html`, "utf8");
+    assert.match(h, /noindex/);
+    assert.match(h, /O negócio é inventado/);
+    assert.ok(h.includes(`/briefing?tipo=${m.tipo}&amp;visual=modelo&amp;modelo=${m.id}`));
+    assert.doesNotMatch(h, /googleapis|gstatic/);
+  }
 });
 
 test("resumo usa os rótulos", () => {

@@ -26,6 +26,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
   (a mesma lista alimenta formulário, validação, painel e e-mail).
 - `/briefing` grava em `briefings` e devolve um protocolo. Precisa do banco: sem ele, só as páginas públicas abrem.
 - **Visual do site** (pergunta obrigatória do briefing): a partir de um modelo nosso, incluído, ou exclusivo, criado do zero, que soma 50% do valor do tipo de projeto (`exclusivoPct`, em `/admin/precos`) e dá direito a 2 rodadas de ajuste no desenho (`RODADAS`, em `briefing.ts`). As rodadas entram no texto da proposta e no termo assinado.
+- **Modelos** (`/modelos`): os modelos da Base Kest, com vídeo da rolagem, exemplo navegável em `/modelos/<código>/` e "Quero este", que abre o briefing com o modelo marcado. A escolha vai no `pedido.json`. Os exemplos saem dos desenhos por `scripts/make-modelos.mjs`; negócio inventado, sempre avisado, fora dos buscadores, e o botão do WhatsApp só mostra a mensagem. Tipo desativado em Preços some da página.
 - **Pastas no computador:** `projetos/midiakest/` tem `site` (este repositório, público), `base` (Base Kest), `desenhos` e `clientes/<nome>`, cada uma com o seu git. As três últimas são privadas, na organização `midiakest` do GitHub.
 - Recursos que o cliente pode pedir: `app/lib/recursos.ts`. O código (`v`) é gravado nos pedidos e nos preços: não mudar.
 - O cliente só vê o preço **no fim do briefing**: tela "Calculando o orçamento...", valor total do formato escolhido (os dois, para quem marcou que não sabe) e "Alterar o briefing", que recalcula.
@@ -101,7 +102,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 | Mercado Pago de verdade | 💤 o dono deixou para depois (2026-12-19); depende da aplicação criada por ele |
 | Modelos por tipo de site, na Base Kest | 🔨 4 de 25 |
 | Visual exclusivo no briefing, com 50% a mais e 2 rodadas de ajuste | ✅ 2026-12-23 |
-| Página com os modelos à vista dos clientes | 💤 próximo passo |
+| Página com os modelos à vista dos clientes (`/modelos`) | ✅ 2026-12-24 |
 | Instagram e posts patrocinados | 💤 |
 
 ## Próximos passos
@@ -109,7 +110,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 Repositório público de portfólio: https://github.com/evssousa/midiakest (todos os direitos reservados). Antes de cada push, conferir que não vai senha nem dado de cliente; o histórico anterior a 22/12 (com o WhatsApp real) fica só no ramo local `historico-local`, que não sobe.
 
 0. **Modelos da Base Kest:** 5 de cada tipo de site e de sistema (pedido do dono, 23/12). Prontos: Janelas e Mesa posta (institucional), Prato e Antes e depois (landing). Seguinte: desenhar os próximos para o dono aprovar, de dois em dois; lista em `../base/docs/modelos.md`.
-   **Modelos à vista no site** (pedido do dono, 23/12): uma página com os modelos prontos da Base Kest, para o cliente ver e usar de referência, separada do portfólio (trabalhos já feitos). Só entram modelos construídos e aprovados.
+   **Modelo novo no site:** depois de construído na Base Kest, `npm run publicar-lista` lá, uma linha em `app/lib/modelos.ts` e a fonte em `FONTES`, depois `node scripts/make-modelos.mjs <código>` (leva cerca de 1 minuto por modelo). O teste avisa se faltar algo.
    **Ensaio de um pedido feito em 23/12**, sem falhas ([decisoes.md](decisoes.md)). Falta: apagar o pedido MKPS3SBQ, a conta e o site de ensaio da VPS, com o OK do dono; publicar um site da Base Kest pelo Coolify; o teste de R$ 1.
 1. Gerador de posts (`/admin/redes`): ajustar artes, vídeos e textos conforme o dono usar ([plano-instagram.md](plano-instagram.md)).
 2. Mercado Pago ligado (22/12): acompanhar o teste de R$ 1 do dono ([ecossistema.md](ecossistema.md)).

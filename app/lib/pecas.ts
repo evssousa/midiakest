@@ -38,16 +38,19 @@ export function pecasDoPedido(r: Respostas, numero = "") {
   const modelos = modelosDe(tipo);
   // Visual exclusivo: a mesma base e os mesmos sistemas, sem as páginas de nenhum modelo.
   const exclusivo = r.visual === "exclusivo";
+  // O modelo que o cliente escolheu. Sem escolha, o comando usa o principal do tipo.
+  const escolhido = !exclusivo && modelos.includes(String(r.modelo)) ? String(r.modelo) : "";
   const nomes = (l: typeof recursos) => l.map((x) => x.l);
   return {
     // O código do layout começa pelo tipo do site: "landing-prato".
     layout: modelos.length > 0,
     modelos,
     exclusivo,
+    escolhido,
     prontos: nomes(sistemas.filter((x) => Object.hasOwn(SISTEMAS, x.v))),
     faltam: nomes(sistemas.filter((x) => !Object.hasOwn(SISTEMAS, x.v))),
     trabalho: nomes(recursos.filter((x) => x.g === "Ajuda com o material")),
-    pedido: { ...(numero && { pedido: numero }), nome: limpa(String(r.empresa ?? "")).replace(/\s+/g, " ").trim() || "Site do cliente", tipo, recursos: recursos.map((x) => x.v), ...(exclusivo && modelos.length > 0 && { layout: "em-branco" }) },
+    pedido: { ...(numero && { pedido: numero }), nome: limpa(String(r.empresa ?? "")).replace(/\s+/g, " ").trim() || "Site do cliente", tipo, recursos: recursos.map((x) => x.v), ...(exclusivo && modelos.length > 0 && { layout: "em-branco" }), ...(escolhido && { layout: escolhido }) },
   };
 }
 export type PecasDoPedido = ReturnType<typeof pecasDoPedido>;

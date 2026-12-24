@@ -113,6 +113,17 @@
     }
   }
 
+  /* ── Modelos: vídeo da rolagem com o celular na frente ── */
+  .modelo { display: grid; gap: 2.5rem; scroll-margin-top: 7rem; }
+  @media (min-width: 64rem) { .modelo { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: clamp(3rem, 5vw, 5rem); align-items: end; } }
+  .modelo-telas { position: relative; padding: 0 clamp(2.5rem, 8%, 5rem) clamp(1.5rem, 5%, 3.5rem) 0; }
+  .modelo-tela { position: relative; box-shadow: 0 1.5rem 3.5rem -1.5rem rgb(10 13 11 / 0.45); }
+  .modelo-tela video { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; background: var(--color-linha); }
+  .modelo-celular { position: absolute; right: 0; bottom: 0; width: 21%; height: auto; border: clamp(3px, 0.45vw, 6px) solid var(--color-preto); box-shadow: 0 1rem 2.5rem -0.75rem rgb(10 13 11 / 0.55); }
+  .modelo-pausa { position: absolute; left: 0; bottom: 0; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; background: var(--color-preto); }
+  .modelo-pausa svg { width: 1.1rem; fill: var(--color-verde); }
+  .modelo-pausa:focus-visible { outline-color: var(--color-verde); outline-offset: -5px; }
+
   /* ── Título que sobe por palavra ── */
   .pal { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.06em 0.06em 0.2em 0; margin: -0.06em -0.06em -0.2em 0; }
   .pal > span { display: inline-block; transform-origin: 0 100%; }

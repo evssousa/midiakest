@@ -4,6 +4,8 @@ export default [
   index("routes/home.tsx"),
   route("servicos", "routes/servicos.tsx"),
   route("servicos/:slug", "routes/servico.tsx"),
+  route("modelos", "routes/modelos.tsx"),
+  route("modelos/:id", "routes/modelo.ts"),
   route("portfolio", "routes/portfolio.tsx"),
   route("planos", "routes/planos.tsx"),
   route("simular", "routes/simular.tsx"),

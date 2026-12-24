@@ -95,7 +95,7 @@ export default function BriefingPagina({ loaderData }: Route.ComponentProps) {
   const { comValor, fora, cliente, desconto } = loaderData;
   const [indicado, setIndicado] = useState(false);
   const [params] = useSearchParams();
-  const [r, setR] = useState<Respostas>(() => limpar({ tipo: params.get("tipo"), plano: params.get("plano"), empresa: params.get("empresa") }, fora));
+  const [r, setR] = useState<Respostas>(() => limpar({ tipo: params.get("tipo"), plano: params.get("plano"), empresa: params.get("empresa"), visual: params.get("visual"), modelo: params.get("modelo") }, fora));
   const [n, setN] = useState(0);
   const [erros, setErros] = useState<Record<string, string>>({});
   const [aceite, setAceite] = useState(false);

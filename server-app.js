@@ -46,6 +46,11 @@ app.use((req, res, next) => {
   res.setHeader("Cache-Control", "no-store");
   next();
 });
+// Modelos: páginas de exemplo com negócio inventado, fora dos buscadores.
+app.use("/modelos/:id/", (_req, res, next) => {
+  res.setHeader("X-Robots-Tag", "noindex");
+  next();
+});
 app.use("/assets", express.static("build/client/assets", { immutable: true, maxAge: "1y" }));
 app.use(express.static("build/client", { redirect: false, maxAge: "1h" }));
 

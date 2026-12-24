@@ -9,6 +9,7 @@ import { Logo } from "./ui";
 
 const MENU = [
   { to: "/servicos", l: "Serviços" },
+  { to: "/modelos", l: "Modelos" },
   { to: "/portfolio", l: "Portfólio" },
   { to: "/planos", l: "Planos" },
   { to: "/contato", l: "Contato" },
@@ -52,12 +53,12 @@ export function Cabecalho() {
     return () => removeEventListener("scroll", rola);
   }, [pathname]);
 
-  const links = [...MENU.slice(0, 3), MENU[3], AREA].map((m) => (
+  const links = [...MENU, AREA].map((m) => (
     <NavLink
       key={m.to}
       to={m.to}
       className={({ isActive }) =>
-        `py-2 font-medium decoration-verde decoration-[3px] underline-offset-8 hover:underline max-lg:text-4xl max-lg:tracking-[-0.045em] ${isActive ? "underline" : ""}`
+        `py-2 font-medium decoration-verde decoration-[3px] underline-offset-8 hover:underline max-xl:text-4xl max-xl:tracking-[-0.045em] ${isActive ? "underline" : ""}`
       }
     >
       {m.l}
@@ -69,7 +70,7 @@ export function Cabecalho() {
         <Link to="/" aria-label="Mídia Kest, página inicial">
           <Logo entra />
         </Link>
-        <nav aria-label="Principal" className="flex items-center gap-x-7 max-lg:hidden">
+        <nav aria-label="Principal" className="flex items-center gap-x-7 max-xl:hidden">
           {links}
           {pathname !== "/briefing" && (
             <Link to="/briefing" className="btn btn-p">
@@ -77,14 +78,14 @@ export function Cabecalho() {
             </Link>
           )}
         </nav>
-        <button type="button" className="grid h-11 w-11 place-items-center lg:hidden" aria-expanded={aberto} aria-controls="menu-celular" aria-label={aberto ? "Fechar menu" : "Abrir menu"} onClick={() => setAberto(!aberto)}>
+        <button type="button" className="grid h-11 w-11 place-items-center xl:hidden" aria-expanded={aberto} aria-controls="menu-celular" aria-label={aberto ? "Fechar menu" : "Abrir menu"} onClick={() => setAberto(!aberto)}>
           <svg viewBox="0 0 24 24" className="h-7 w-7" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
             {aberto ? <path d="M4 4l16 16M20 4 4 20" /> : <path d="M6 6h17M3 12h17M0 18h17" />}
           </svg>
         </button>
       </div>
       {aberto && (
-        <nav id="menu-celular" aria-label="Menu" className="caixa etapa grid gap-3 pt-2 pb-8 lg:hidden">
+        <nav id="menu-celular" aria-label="Menu" className="caixa etapa grid gap-3 pt-2 pb-8 xl:hidden">
           {links}
           <Link to="/briefing" className="btn mt-3">
             Fazer briefing

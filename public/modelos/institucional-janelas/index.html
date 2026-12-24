@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Janelas, exemplo de clínica | Mídia Kest</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>@font-face{font-family:Onest;font-weight:400 700;src:url(f/onest.woff2) format("woff2");font-display:swap}
+
+:root{--ceu:#d6e7f7;--tinta:#0d2148;--fundo:#fff;--damasco:#ffa066;--azul:#1f4fd1;--nevoa:#eff5fb;--linha:#c3d3e6;--letra:"Onest",system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font:400 1.0625rem/1.6 var(--letra);color:var(--tinta);background:var(--fundo);-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--azul);outline-offset:3px}
+.caixa{width:min(100% - 2*clamp(1.15rem,4vw,4rem),90rem);margin-inline:auto}
+h1,h2,h3{font-weight:500;line-height:1;letter-spacing:-.045em;text-wrap:balance}
+.t2{font-size:clamp(2.5rem,6vw,5.5rem)}
+.botao{display:inline-flex;align-items:center;gap:.7rem;border:0;border-radius:99px;background:var(--damasco);color:var(--tinta);padding:1.05rem 1.7rem;font-weight:600;text-decoration:none;cursor:pointer;transition:background .25s,transform .25s}
+.botao:hover{background:#ffb688}.botao:active{transform:scale(.97)}
+.topo{position:sticky;top:0;z-index:20;background:var(--ceu)}
+.topo .caixa{display:flex;align-items:center;gap:2rem;padding-block:1rem}
+.marca{font-size:1.3rem;font-weight:600;letter-spacing:-.03em;text-decoration:none;margin-right:auto}
+.topo nav{display:flex;gap:1.8rem}.topo nav a{text-decoration:none;font-weight:500}.topo nav a:hover{text-decoration:underline;text-underline-offset:.35em}
+.topo .botao{padding:.7rem 1.25rem}
+.abre{background:linear-gradient(var(--ceu) 78%,var(--fundo) 78%);padding-top:clamp(1.5rem,3vw,3rem)}
+.abre-txt{display:grid;grid-template-columns:1fr minmax(0,23rem);gap:2rem 3rem;align-items:end}
+h1{font-size:clamp(2.9rem,min(7vw,12.5vh),7.4rem);max-width:13ch}
+.dias{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin:clamp(1.4rem,2.4vw,2.4rem) 0 1rem}
+.dias p{margin-right:.8rem;font-weight:500}
+.dias button{border:0;border-radius:99px;background:#ffffff9c;padding:.55rem 1.05rem;font-weight:500;cursor:pointer;transition:background .2s}
+.dias button:hover{background:#fff}.dias button[aria-pressed=true]{background:var(--tinta);color:#fff}
+.janelas{display:flex;gap:.8rem;height:clamp(22rem,52vh,37rem);list-style:none;padding:0}
+.janela{position:relative;flex:1 1 0;min-width:0;border-radius:14rem;overflow:hidden;background:var(--tinta);cursor:pointer;transition:flex-grow .75s cubic-bezier(.2,.8,.2,1),border-radius .75s cubic-bezier(.2,.8,.2,1),opacity .4s}
+.janela img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--o,50%) 35%;transition:transform 1.1s cubic-bezier(.2,.8,.2,1),filter .4s}
+.janela::after{content:"";position:absolute;inset:0;background:linear-gradient(#0d214800 40%,#0d2148e0);pointer-events:none}
+.janela .abrir{position:absolute;inset:0;z-index:2;width:100%;border:0;background:none;cursor:pointer;border-radius:inherit}
+.janela .abrir:focus-visible{outline-offset:-6px;outline-color:#fff}
+.janela .nome{position:absolute;z-index:1;left:50%;bottom:3.4rem;color:#fff;font-weight:500;font-size:1.25rem;white-space:nowrap;writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);transition:opacity .25s}
+.janela .dentro{position:absolute;z-index:3;left:clamp(1.3rem,2.4vw,2.2rem);bottom:clamp(1.3rem,2.4vw,2.2rem);width:27rem;color:#fff;opacity:0;visibility:hidden;transform:translateY(1rem);transition:.3s;pointer-events:none}
+.janela .dentro h2{font-size:clamp(2.1rem,3.7vw,3.5rem);margin-bottom:.8rem}
+.janela .dentro a{pointer-events:auto;display:inline-block;margin-top:.9rem;font-weight:600;text-underline-offset:.35em}
+.janela .quando{font-weight:500;margin-top:.6rem}
+.janela.aberta{flex-grow:4.6;border-radius:2.2rem}
+.janela.aberta .nome{opacity:0}.janela.aberta .dentro{opacity:1;visibility:visible;transform:none;transition-delay:.28s}
+.janela:not(.aberta):hover{flex-grow:1.25}.janela:hover img{transform:scale(1.04)}
+.janela.fecha{opacity:.4}.janela.fecha img{filter:grayscale(1)}
+.util{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:2.5rem;padding-block:clamp(4rem,8vw,7.5rem)}
+.util h2{font-size:clamp(1.7rem,2.6vw,2.4rem);margin-bottom:.8rem;letter-spacing:-.035em;line-height:1.1}
+.ponto{display:inline-block;width:.6em;height:.6em;border-radius:50%;background:#19a35b;margin-right:.4em}.ponto.f{background:#8593a8}
+.visita{height:230vh;--p:0}
+.palco{position:sticky;top:0;height:100vh;min-height:40rem;overflow:hidden;display:grid;align-items:end}
+.palco>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;clip-path:inset(calc((1 - var(--p))*9vh) calc((1 - var(--p))*27vw) calc((1 - var(--p))*9vh) calc((1 - var(--p))*27vw) round calc((1 - var(--p))*24rem))}
+.palco::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#0d2148e0,#0d214859 60%,#0d214826);opacity:clamp(0,(var(--p) - .1)*6,1)}
+.palco .caixa{position:relative;z-index:1;display:grid;grid-template-columns:1fr minmax(0,27rem);gap:3rem;align-items:end;padding-block:clamp(2rem,7vh,5rem)}
+.palco h2{font-size:clamp(3rem,8.4vw,8.4rem);color:color-mix(in srgb,#fff clamp(0%,(var(--p) - .13)*1200%,100%),var(--tinta))}
+.leve{background:#fff;border-radius:2.2rem;padding:clamp(1.4rem,2.4vw,2.2rem);box-shadow:0 1.5rem 4rem #0d21482b}
+.leve ul{list-style:none;padding:0;margin-top:1rem}.leve li{display:flex;gap:.9rem;align-items:center;padding:.8rem 0;border-top:1px solid var(--linha);font-weight:500}
+.leve svg{flex:none;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--ceu);padding:.35rem;transition:background .3s}.leve li.ok svg{background:var(--damasco)}
+.equipe{padding-block:clamp(5rem,10vw,9rem) clamp(4rem,8vw,7rem)}
+.equipe .cab{display:grid;grid-template-columns:1fr minmax(0,24rem);gap:2rem;align-items:end;margin-bottom:clamp(2.5rem,5vw,4.5rem)}
+.gente{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(.8rem,1.6vw,1.6rem);list-style:none;padding:0}
+.gente li:nth-child(even){margin-top:clamp(2rem,6vw,5.5rem)}
+.gente .foto{aspect-ratio:3/4;border-radius:14rem;overflow:hidden;background:var(--ceu);transition:border-radius .6s cubic-bezier(.2,.8,.2,1)}
+.gente li:hover .foto{border-radius:2.2rem}.gente img{width:100%;height:100%;object-fit:cover}
+.gente h3{font-size:1.35rem;letter-spacing:-.03em;margin:1.2rem 0 .3rem;text-align:center;line-height:1.15}.gente p{text-align:center;line-height:1.4}
+.conv{background:var(--nevoa);padding-block:clamp(4rem,9vw,8rem)}
+.conv .caixa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:3rem clamp(2rem,6vw,7rem)}
+.conv label{display:block;margin-top:1.8rem}
+.conv input{width:100%;border:0;border-bottom:2px solid var(--tinta);background:none;padding:.7rem 0;font-size:1.35rem;border-radius:0}
+.conv output{display:block;margin-top:1rem;min-height:3.4em}
+.conv ul{list-style:none;padding:0;font-size:clamp(1.9rem,3.9vw,3.7rem);font-weight:500;letter-spacing:-.04em;line-height:1.24}
+.conv li{transition:opacity .25s}.conv li.nao{opacity:.17}
+.marque{background:var(--tinta);color:#fff;padding-block:clamp(4.5rem,9vw,8.5rem)}
+.marque .caixa{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:3rem clamp(2rem,5vw,6rem);align-items:end}
+.frase{font-size:clamp(1.8rem,4.1vw,4rem);font-weight:500;letter-spacing:-.04em;line-height:1.42;margin-top:2rem}
+.frase input,.frase select{border:0;border-bottom:3px solid var(--damasco);background:var(--tinta);color:var(--damasco);font-weight:500;letter-spacing:inherit;padding:0 .1em;border-radius:0;max-width:100%}
+.frase input{width:6em}.frase input::placeholder{color:#ffa066b8;opacity:1}
+.previa{background:#fff;color:var(--tinta);border-radius:1.6rem 1.6rem 1.6rem .3rem;padding:1.3rem 1.5rem;margin-bottom:1.5rem;overflow-wrap:anywhere}
+.nota{margin-top:1rem;color:#c5d2e8;font-size:.98rem}
+footer{background:var(--tinta);color:#fff;overflow:hidden}
+footer .linha{display:flex;flex-wrap:wrap;gap:1rem 3rem;justify-content:space-between;border-top:1px solid #ffffff38;padding-block:1.6rem}
+footer .nomao{font-size:clamp(4rem,19vw,20rem);font-weight:500;letter-spacing:-.065em;line-height:.8;white-space:nowrap;margin:.2em 0 -.08em;color:var(--ceu)}
+
+
+.pal{display:inline-block;overflow:clip;padding:.1em .07em .2em;margin:-.1em -.07em -.2em}.pal>span,.let{display:inline-block;--l:clamp(0,var(--v,1)*(1 + var(--n)*.22) - var(--i)*.22,1)}
+.pal>span{transform:translateY(calc((1 - var(--l))*125%)) rotate(calc((1 - var(--l))*9deg));transform-origin:0 100%}
+.let{white-space:pre;transform:translateY(calc((1 - var(--l))*105%))}
+.acende .pal{overflow:visible}.acende .pal>span{transform:none;opacity:calc(.22 + var(--l)*.78);--l:clamp(0,var(--v,1)*(var(--n) + 5)/5 - var(--i)/5,1)}
+@keyframes palavra{from{transform:translateY(125%) rotate(9deg)}}
+h1 .pal>span{animation:palavra .9s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i)*70ms)}
+@keyframes janela{from{clip-path:inset(100% 0 0 round 14rem)}to{clip-path:inset(0 0 0 round 0rem)}}
+.janela{animation:janela 1.1s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(.25s + var(--k)*90ms);translate:0 calc(var(--s,0)*var(--k)*.95rem)}
+.janela img{scale:calc(1 + var(--s,0)*.22)}
+.rua{position:relative;grid-column:1/-1;height:5.5rem;margin-bottom:-.5rem}
+.rua svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;clip-path:inset(-1rem calc((1 - var(--v,1))*100%) -1rem -1rem)}
+.rua i{position:absolute;left:calc(var(--v,1)*100%);top:calc(50% - sin(var(--v,1)*540deg)*38%);width:1.5rem;height:1.5rem;margin:-.75rem;border-radius:50%;background:var(--damasco);border:.35rem solid var(--tinta)}
+.util>div:not(.rua){--l:clamp(0,var(--v,1)*4 - var(--i),1);opacity:calc(.2 + var(--l)*.8);translate:calc((1 - var(--l))*-1.5rem) 0}
+.palco>img{scale:calc(1.2 - var(--p)*.2)}
+.palco .leve{translate:0 calc((1 - clamp(0,var(--p)*1.6,1))*9rem)}
+.gente img{transform:translateY(calc((1 - var(--v,1))*101%)) scale(calc(1.25 - var(--v,1)*.25))}
+.gente h3,.gente p{opacity:clamp(0,var(--v,1)*3 - 2,1)}
+#planos li{transform:translateX(calc((1 - var(--v,1))*var(--lado)*38vw))}
+.conv{overflow:clip}
+.marque{background:var(--nevoa);padding:0}
+.fachada{background:var(--tinta);padding-block:clamp(4.5rem,9vw,8.5rem);clip-path:inset(0 calc((1 - var(--v,1))*24vw) 0 round calc((1 - var(--v,1))*22rem) calc((1 - var(--v,1))*22rem) 0 0)}
+@media(max-width:860px){.janela{translate:none}.rua{height:4rem;margin-right:.8rem}
+ .topo nav{display:none}.abre-txt,.util,.equipe .cab,.conv .caixa,.marque .caixa,.palco .caixa{grid-template-columns:minmax(0,1fr)}
+ .dias{flex-wrap:nowrap;overflow-x:auto;margin-inline:-1.15rem;padding-inline:1.15rem;scrollbar-width:none}.dias button{flex:none}.dias p{display:none}
+ .janelas{overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-1.15rem;padding-inline:1.15rem;scroll-padding:1.15rem;scrollbar-width:none;height:29rem}
+ .janela,.janela.aberta,.janela:not(.aberta):hover{flex:0 0 78vw;border-radius:2rem;scroll-snap-align:start}.janela .nome{display:none}.janela .dentro{opacity:1;visibility:visible;transform:none;width:auto;right:1.3rem}
+ .palco{min-height:44rem}.palco>img{clip-path:inset(calc((1 - var(--p))*7vh) calc((1 - var(--p))*9vw) calc((1 - var(--p))*30vh) calc((1 - var(--p))*9vw) round calc((1 - var(--p))*14rem))}.palco::after{background:linear-gradient(#0d214800,#0d2148e0 60%)}.palco .caixa{gap:1.4rem}
+ .gente{grid-template-columns:1fr 1fr;row-gap:2rem}.gente .foto{border-radius:9rem}.gente h3{font-size:1.15rem}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}.visita{height:auto}}
+
+.mk{all:revert;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1.5rem;margin:0;padding:.55rem max(1rem,3vw);background:#0a0d0b;color:#fff;font:500 .95rem/1.4 Arial,sans-serif;letter-spacing:0;text-align:left;position:relative;z-index:60}
+.mk p{all:unset;flex:1 1 18rem}.mk a{all:unset;cursor:pointer;padding:.35rem 0;font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#62ce71;text-decoration-thickness:2px}
+.mk a.mk-b{padding:.5rem 1rem;background:#62ce71;color:#0a0d0b;text-decoration:none}.mk a:focus-visible,.mk-d button:focus-visible{outline:3px solid #62ce71;outline-offset:3px}
+.mk-fim{padding-block:2rem;font-size:1.1rem}
+.mk-d{all:revert;box-sizing:border-box;width:min(30rem,calc(100vw - 2rem));margin:auto;padding:1.6rem;border:0;background:#fff;color:#0a0d0b;font:400 1.05rem/1.5 Arial,sans-serif;letter-spacing:0}
+.mk-d:not([open]){display:none}.mk-d::backdrop{background:rgb(10 13 11/.7)}.mk-d p{all:revert;margin:0 0 1rem;font:inherit;color:inherit}.mk-d blockquote{all:revert;margin:0 0 1.2rem;padding:.8rem 1rem;background:#e8f7ea}
+.mk-d button{all:unset;cursor:pointer;padding:.7rem 1.3rem;background:#0a0d0b;color:#fff;font-weight:700}
+</style>
+</head>
+<body>
+<aside class="mk" aria-label="Sobre este exemplo"><p>Exemplo da Mídia Kest. O negócio é inventado.</p><a href="/modelos">Ver outros modelos</a><a class="mk-b" href="/briefing?tipo=institucional&amp;visual=modelo&amp;modelo=institucional-janelas">Quero um site assim</a></aside>
+<div class="mk-palco" style="position:relative">
+<header class="topo"><div class="caixa"><a class="marca" href="#inicio">Clínica Boa Vista</a><nav aria-label="Principal"><a href="#inicio">Especialidades</a><a href="#visita">Primeira visita</a><a href="#equipe">Equipe</a><a href="#convenios">Convênios</a></nav><a class="botao" href="#marcar">Marcar</a></div></header>
+<main>
+<section class="abre" id="inicio"><div class="caixa">
+ <div class="abre-txt"><h1>A família inteira no mesmo endereço</h1><p>Seis especialidades, exames no mesmo prédio e uma recepção que conhece você pelo nome.</p></div>
+ <div class="dias" role="group" aria-label="Filtrar por dia"><p>Que dia fica bom?</p></div>
+ <ul class="janelas"></ul>
+</div></section>
+<section class="caixa util">
+ <div class="rua" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" stroke="#0d2148" stroke-width="3"><path vector-effect="non-scaling-stroke"/></svg><i></i></div>
+ <div><h2 id="agora">Segunda a sábado</h2><p>Segunda a sexta, das 7h às 19h.<br>Sábado, das 8h às 12h.</p></div>
+ <div><h2>Avenida de Exemplo, 250</h2><p>Entrada com rampa e estacionamento para quem vem de carro.</p></div>
+ <div><h2>(00) 0000-0000</h2><p>Telefone e WhatsApp, com resposta no mesmo dia.</p></div>
+</section>
+<section class="visita" id="visita"><div class="palco"><img src="f/recepcao.webp" alt="Recepção clara da clínica, com balcão curvo"><div class="caixa">
+ <h2>Sua primeira visita</h2>
+ <div class="leve"><p>Chegue 15 minutos antes para o cadastro. Traga:</p><ul></ul></div>
+</div></div></section>
+<section class="caixa equipe" id="equipe"><div class="cab"><h2 class="t2">Quem cuida de você</h2><p>Você escolhe com quem quer se consultar e continua com a mesma pessoa nos retornos.</p></div><ul class="gente"></ul></section>
+<section class="conv" id="convenios"><div class="caixa"><div><h2 class="t2">Atendemos o seu convênio?</h2><label for="busca">Digite o nome do plano</label><input id="busca" autocomplete="off" placeholder="Ex.: Saúde"><output for="busca" id="achou"></output></div><ul id="planos"></ul></div></section>
+<section class="marque" id="marcar"><div class="fachada"><div class="caixa">
+ <div><h2 class="t2">Marque e venha</h2><p class="frase">Oi! Sou <input id="nome" aria-label="Seu nome" placeholder="seu nome" autocomplete="given-name"> e quero marcar <select id="esp" aria-label="Especialidade"></select> para <select id="dia" aria-label="Dia"></select>.</p></div>
+ <div><p class="previa" id="previa"></p><a class="botao" id="zap" href="https://wa.me/" target="_blank" rel="noopener">Mandar pelo WhatsApp</a><p class="nota">O pedido já vai escrito. O site não guarda nada.</p></div>
+</div></div></section>
+</main>
+<footer><div class="caixa"><div class="linha"><p>Responsável técnico: nome e CRM 0000</p><p>Avenida de Exemplo, 250</p><p>Página de exemplo, com dados inventados</p></div><p class="nomao" aria-hidden="true">Boa Vista</p></div></footer>
+<script>
+const DIAS=[["seg","Segunda"],["ter","Terça"],["qua","Quarta"],["qui","Quinta"],["sex","Sexta"],["sab","Sábado"]];
+const ESP=[["Clínico geral","geral","Para começar quando você não sabe quem procurar.","seg ter qua qui sex sab","35%"],["Pediatria","ped1","Do recém-nascido ao adolescente, sem pressa na primeira consulta.","seg qua sex sab","45%"],["Ginecologia","gin","Acompanhamento em todas as fases, com os exames no mesmo lugar.","ter qui","70%"],["Cardiologia","pressao","Prevenção e acompanhamento, com eletrocardiograma na própria clínica.","ter sex","60%"],["Dermatologia","derm","Pele, cabelo e unhas, para adultos e crianças.","qua qui","55%"],["Ortopedia","treino","Da dor recente à volta ao esporte.","seg qui","78%"]];
+const $=(s)=>document.querySelector(s),cria=(t,h,c)=>{const e=document.createElement(t);e.innerHTML=h;if(c)e.className=c;return e};
+const nomes=(d)=>{const l=d.split(" ").map(x=>DIAS.find(y=>y[0]===x)[1].toLowerCase());return l.length===6?"De segunda a sábado":(l.slice(0,-1).join(", ")+" e "+l.at(-1)).replace(/^./,c=>c.toUpperCase())};
+const jan=$(".janelas");
+ESP.forEach(([n,f,t,d,o],i)=>{const li=cria("li",`<img src="f/${f}.webp" alt="" style="--o:${o}"><button class="abrir" type="button" aria-expanded="false" aria-label="Abrir ${n}"></button><span class="nome" aria-hidden="true">${n}</span><div class="dentro"><h2>${n}</h2><p>${t}</p><p class="quando">${nomes(d)}</p><a href="#marcar" data-i="${i}">Marcar ${n.toLowerCase()}</a></div>`,"janela");li.style.setProperty("--k",i);li.dataset.d=d;jan.append(li)});
+const abre=(i)=>[...jan.children].forEach((l,k)=>{l.classList.toggle("aberta",k===i);l.querySelector(".abrir").setAttribute("aria-expanded",k===i)});
+jan.addEventListener("click",e=>{const a=e.target.closest("a[data-i]");if(a){$("#esp").value=ESP[a.dataset.i][0];escreve();return}const l=e.target.closest(".janela");if(l)abre([...jan.children].indexOf(l))});
+abre(0);
+[["","Todos"],...DIAS].forEach(([v,n])=>{const b=cria("button",n);b.type="button";b.setAttribute("aria-pressed",v==="");b.onclick=()=>{document.querySelectorAll(".dias button").forEach(x=>x.setAttribute("aria-pressed",x===b));const ok=[...jan.children].map(l=>{const s=!v||l.dataset.d.split(" ").includes(v);l.classList.toggle("fecha",!s);return s});if(!ok[[...jan.children].findIndex(l=>l.classList.contains("aberta"))])abre(ok.indexOf(true));if(v){$("#dia").value=n.toLowerCase();escreve()}};$(".dias").append(b)});
+["Documento com foto","Carteirinha do convênio, se tiver","Exames do último ano","Lista dos remédios que você toma"].forEach(t=>$(".leve ul").append(cria("li",`<svg viewBox="0 0 16 16" fill="none" stroke="#0d2148" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3L13 5"/></svg>${t}`)));
+[["med3","Clínico geral"],["med1","Ortopedia"],["med4","Cardiologia"],["med2","Pediatria"]].forEach(([f,a])=>$(".gente").append(cria("li",`<div class="foto"><img src="f/${f}.webp" alt="Retrato de exemplo"></div><h3>Nome do médico</h3><p>${a}<br>CRM 0000</p>`)));
+const sem=(t)=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+["Convênio Um","Convênio Dois","Saúde Exemplo","Plano Modelo","Vida Nova","Particular, com recibo"].forEach(p=>$("#planos").append(cria("li",p)));
+$("#busca").oninput=()=>{const q=sem($("#busca").value.trim());let n=0;[...$("#planos").children].forEach(l=>{const s=!q||sem(l.textContent).includes(q);l.classList.toggle("nao",!s);n+=s});$("#achou").textContent=!q?"":n?"Sim, atendemos. Traga a carteirinha e um documento.":"Este ainda não. Dá para vir pelo particular e pedir o reembolso com o recibo."};
+ESP.forEach(e=>$("#esp").append(new Option(e[0].toLowerCase(),e[0])));DIAS.forEach(d=>$("#dia").append(new Option(d[1].toLowerCase(),d[1].toLowerCase())));
+function escreve(){const t=`Oi! Sou ${$("#nome").value.trim()||"..."} e quero marcar ${$("#esp").value.toLowerCase()} para ${$("#dia").value}.`;$("#previa").textContent=t;$("#zap").href="https://wa.me/?text="+encodeURIComponent(t)}
+["#nome","#esp","#dia"].forEach(s=>$(s).addEventListener("input",escreve));escreve();
+(()=>{const a=new Date(),d=a.getDay(),h=a.getHours()+a.getMinutes()/60,[i,f]=d===0?[0,0]:d===6?[8,12]:[7,19],s=h>=i&&h<f;$("#agora").innerHTML=`<span class="ponto${s?"":" f"}"></span>${s?`Aberto agora, até ${f}h`:"Fechado agora"}`})();
+/* Motor de rolagem: cada cena liga uma variável CSS (0 a 1) a um trecho da página. Sem JS ou com "reduzir movimento", tudo já aparece pronto. */
+const calmo=matchMedia("(prefers-reduced-motion:reduce)").matches,cenas=[];
+const topoDe=(e)=>{let t=0;for(;e;e=e.offsetParent)t+=e.offsetTop;return t};
+const cena=(el,faixa,prop="--v",aoMudar)=>{if(el)cenas.push({el,faixa,prop,aoMudar})};
+const entra=(ini,fim)=>(t,h,j)=>[t-j*ini,t-j*fim];
+const palavras=(el)=>{let n=0;const ande=(no)=>[...no.childNodes].forEach(c=>{if(c.nodeType===1&&!/^(INPUT|SELECT|BR)$/.test(c.tagName))return ande(c);if(c.nodeType!==3)return;const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(p=>{if(!p)return;if(!p.trim())return f.append(" ");const s=document.createElement("span"),d=document.createElement("span");s.className="pal";d.style.setProperty("--i",n++);d.textContent=p;s.append(d);f.append(s)});c.replaceWith(f)});ande(el);el.style.setProperty("--n",n-1)};
+const letras=(el)=>{const t=el.textContent;el.textContent="";[...t].forEach((c,i)=>{const s=document.createElement("span");s.className="let";s.style.setProperty("--i",i);s.textContent=c;el.append(s)});el.style.setProperty("--n",t.length-1)};
+let yy=scrollY,antes=0,andando=false;
+const mede=()=>{const j=innerHeight,max=Math.max(1,document.documentElement.scrollHeight-j-2);cenas.forEach(c=>{let [a,b]=c.faixa(topoDe(c.el),c.el.offsetHeight,j);b=Math.min(b,max);if(a>=b)a=b-j*.3;c.a=a;c.b=b});pinta()};
+const pinta=()=>{cenas.forEach(c=>{const v=calmo?(/--[sc]/.test(c.prop)?0:1):Math.min(1,Math.max(0,(yy-c.a)/(c.b-c.a))),x=v.toFixed(4);if(x===c.x)return;c.x=x;c.el.style.setProperty(c.prop,x);c.aoMudar?.(v)});sempre()};
+const quadro=(t)=>{const d=Math.min(60,t-antes||16);antes=t;yy+=(scrollY-yy)*(1-Math.exp(-d/85));if(Math.abs(scrollY-yy)<.4){yy=scrollY;andando=false}pinta();if(andando)requestAnimationFrame(quadro)};
+addEventListener("scroll",()=>{if(!andando){andando=true;antes=0;requestAnimationFrame(quadro)}},{passive:true});
+const liga=()=>{new ResizeObserver(mede).observe(document.body);addEventListener("resize",mede);mede()};
+const $$=(s)=>[...document.querySelectorAll(s)],sempre=()=>{};
+palavras($("h1"));$$(".t2").forEach(t=>{palavras(t);cena(t,entra(.98,.62))});
+cena($(".janelas"),(t,h)=>[0,t+h*.7],"--s");
+$(".rua path").setAttribute("d","M"+Array.from({length:121},(_,x)=>`${(x/1.2).toFixed(2)} ${(50-38*Math.sin(x/120*3*Math.PI)).toFixed(2)}`).join("L"));
+$$(".util>div:not(.rua)").forEach((d,i)=>d.style.setProperty("--i",i));cena($(".util"),entra(.92,.3));
+const itens=$$(".leve li");
+cena($(".visita"),(t,h,j)=>[t-j*.12,t+(h-j)*.55],"--p");
+cena($(".visita"),(t,h,j)=>[t,t+h-j],"--q",v=>itens.forEach((l,i)=>l.classList.toggle("ok",v>.45+i*.13)));
+$$(".gente li").forEach((l,i)=>cena(l,entra(1-i%4*.03,.62-i%4*.03)));
+$$("#planos li").forEach((l,i)=>{l.style.setProperty("--lado",i%2?-1:1);cena(l,entra(1.02,.72))});
+cena($(".marque"),entra(1,.3));
+const fr=$(".frase");palavras(fr);fr.classList.add("acende");cena(fr,entra(.85,.4));
+letras($(".nomao"));cena($(".nomao"),entra(1,.5));
+liga();
+</script>
+</div>
+<aside class="mk mk-fim" aria-label="Sobre este modelo"><p>Este é o modelo Janelas. No seu site entram as suas cores, letras, fotos e textos, com outra abertura.</p><a href="/modelos">Ver outros modelos</a><a class="mk-b" href="/briefing?tipo=institucional&amp;visual=modelo&amp;modelo=institucional-janelas">Quero um site assim</a></aside>
+<dialog class="mk-d" aria-label="Botão do WhatsApp"><p>No site pronto, este botão abre o WhatsApp do negócio com a mensagem:</p><blockquote></blockquote><form method="dialog"><button>Voltar ao exemplo</button></form></dialog>
+<script>addEventListener("click",e=>{const a=e.target.closest('a[href*="wa.me"]');if(!a)return;e.preventDefault();const d=document.querySelector(".mk-d");d.querySelector("blockquote").textContent=new URL(a.href).searchParams.get("text")||"Oi! Vim pelo site.";d.showModal()},true)</script>
+</body>
+</html>

@@ -66,6 +66,16 @@ test("visual exclusivo monta em branco e muda as fases do prompt", () => {
   assert.ok(loja.includes("até 2 rodadas") && !loja.includes("em-branco"));
 });
 
+test("modelo escolhido vai no pedido.json e no prompt", () => {
+  const r = { ...pedido, modelo: "institucional-mesa" };
+  const tem = pecasDoPedido(r);
+  assert.equal(tem.escolhido, tem.pedido.layout ?? "");
+  assert.equal(pecasDoPedido({ ...r, tipo: "institucional" }).pedido.layout, "institucional-mesa");
+  assert.equal(pecasDoPedido({ ...r, tipo: "institucional", visual: "exclusivo" }).pedido.layout, "em-branco");
+  assert.equal(pecasDoPedido({ ...r, tipo: "institucional", modelo: "nao-sei" }).pedido.layout, undefined);
+  assert.ok(montarPrompt({ ...r, tipo: "institucional" }).includes("O cliente escolheu o modelo `institucional-mesa`"));
+});
+
 test("recurso que não existe no tipo não entra na conta", () => {
   assert.deepEqual(limpar({ tipo: "landing", recursos: ["frete", "whatsapp"] }).recursos, ["whatsapp"]);
 });

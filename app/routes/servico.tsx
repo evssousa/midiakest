@@ -5,6 +5,7 @@ import { Link } from "~/components/Elo";
 import { Inclina, Titulo } from "~/components/Movimento";
 import { Preview } from "~/components/Preview";
 import { CardProjeto, Duvidas, Fecho, Lista } from "~/components/ui";
+import { MODELOS } from "~/lib/modelos";
 import { seo } from "~/lib/seo";
 import { absoluteUrl, PROJETOS, servicoPorSlug, SITE, TIPO_LABEL } from "~/lib/site";
 import { foraDoSite } from "~/lib/store.server";
@@ -53,7 +54,13 @@ export default function ServicoPagina({ loaderData }: Route.ComponentProps) {
               <Link to={`/briefing?tipo=${s.tipo}`} className="btn">
                 Pedir proposta
               </Link>
-              <BotaoAjuda />
+              {MODELOS.some((m) => m.tipo === s.tipo) ? (
+                <Link to="/modelos" className="btn btn-linha">
+                  Ver modelos
+                </Link>
+              ) : (
+                <BotaoAjuda />
+              )}
             </div>
           </div>
           <Inclina><Preview kind={s.tipo} /></Inclina>

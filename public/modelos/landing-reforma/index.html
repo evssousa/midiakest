@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Antes e depois, exemplo de estética automotiva | Mídia Kest</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>@font-face{font-family:Archivo;font-weight:400 900;font-stretch:62% 125%;src:url(f/archivo.woff2) format("woff2");font-display:swap}
+
+:root{--azul:#1d43c4;--noite:#0c1c62;--po:#cdb593;--barro:#3f2d1a;--esponja:#ffd21e;--limpo:#eef2ff;--letra:"Archivo",system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font:400 1.125rem/1.55 var(--letra);color:var(--noite);background:var(--limpo);-webkit-font-smoothing:antialiased;overflow-x:clip}
+img,canvas{display:block;max-width:100%}button,input{font:inherit;color:inherit}a{color:inherit}ul,ol{list-style:none;padding:0}
+:focus-visible{outline:3px solid var(--azul);outline-offset:3px}
+.caixa{width:min(100% - 2*clamp(1.15rem,4vw,4rem),90rem);margin-inline:auto}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+h1,h2,.t1{font-weight:850;font-stretch:118%;line-height:.95;letter-spacing:-.035em;text-wrap:balance}
+h2{font-size:clamp(2.3rem,5.6vw,5.4rem)}
+.botao{display:inline-flex;align-items:center;justify-content:center;border-radius:.4rem;background:var(--esponja);color:var(--noite);padding:1.05rem 1.5rem;font-weight:750;text-decoration:none;transition:background .2s,transform .2s}
+.botao:hover{background:#ffe267}.botao:active{transform:scale(.97)}
+
+
+.abre{height:320svh;--w:clamp(0,(var(--v,1) - .06)*1.28,1)}
+.palco{position:sticky;top:0;height:100svh;min-height:34rem;overflow:clip}
+.camada{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--limpo)}
+.suja{background:var(--po);color:var(--barro);clip-path:inset(0 0 0 calc(var(--w)*100%))}
+.topo{position:absolute;z-index:4;inset:0 0 auto;padding-block:1.2rem;display:flex;justify-content:space-between;align-items:baseline;gap:1rem;font-weight:650}
+.topo strong{font-size:1.3rem;font-weight:850;font-stretch:118%;letter-spacing:-.03em}
+.topo a{text-underline-offset:.3em}
+.fala{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,25rem);gap:1rem 3rem;align-items:end;padding:4.6rem 0 1.5rem;flex:none;height:max(17rem,36svh)}
+.t1{font-size:clamp(3rem,min(9.4vw,19svh),10.5rem);white-space:nowrap}
+.suja .t1{font-stretch:62%;font-size:clamp(4rem,min(13vw,23svh),14.5rem);letter-spacing:-.02em;line-height:.9}
+.limpa .t1{line-height:1}
+.fala p{max-width:34ch;margin-bottom:.9rem}
+.foto{position:relative;flex:1;min-height:0;overflow:clip}
+.foto img,.foto canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:calc(var(--w)*100%) 78%}
+.suja .foto{touch-action:pan-y;cursor:grab}
+.lamina{position:absolute;z-index:3;top:0;bottom:0;left:calc(var(--w)*100%);width:1.1rem;margin-left:-.55rem;background:var(--esponja);box-shadow:inset .35rem 0 var(--noite);opacity:clamp(0,min(var(--w)*40,(1 - var(--w))*40),1);pointer-events:none}
+
+
+.rodo{position:relative;width:fit-content;max-width:100%}
+.rodo>span{display:block;padding:.06em .04em .1em 0;clip-path:inset(0 calc((1 - var(--v,1))*100%) 0 0)}
+.rodo::after{content:"";position:absolute;top:0;bottom:0;left:calc(var(--v,1)*100%);width:.13em;background:var(--barra,var(--azul));opacity:clamp(0,(1 - var(--v,1))*14,1)}
+
+.perto{padding-block:clamp(5rem,11vw,10rem)}
+.perto .cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1.2rem 3rem;margin-bottom:clamp(1.8rem,4vw,3.5rem)}.perto .cab p{max-width:36ch}
+.pares{display:grid;grid-template-columns:1.62fr 1fr;gap:clamp(.8rem,1.6vw,1.6rem)}
+.par{position:relative;overflow:clip;min-height:0;--p:calc(96% - var(--v,1)*48%)}
+.par:first-child{grid-row:span 2}
+.par img{width:100%;height:100%;object-fit:cover;aspect-ratio:5/4}
+.par img+img{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--p)) 0 0)}
+.par i{position:absolute;top:0;bottom:0;left:var(--p);width:.45rem;margin-left:-.225rem;background:var(--esponja);pointer-events:none}
+.par i::after{content:"";position:absolute;top:50%;left:50%;width:3rem;height:3rem;margin:-1.5rem;border-radius:50%;background:var(--esponja) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230c1c62' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 7l-5 5 5 5M16 7l5 5-5 5'/%3E%3C/svg%3E") center/1.5rem no-repeat}
+.par input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.par:focus-within{outline:3px solid var(--azul);outline-offset:3px}
+.par figcaption{position:absolute;left:0;bottom:0;background:var(--limpo);padding:.55rem 1rem .1rem 0;font-weight:700;pointer-events:none}
+
+
+.dia{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(2rem,6vw,7rem);align-items:start;padding-bottom:clamp(5rem,11vw,10rem)}
+.espuma{position:sticky;top:8svh;height:84svh}
+.espuma img{width:100%;height:100%;object-fit:cover;object-position:32% 50%;--b:calc(var(--v,1)*34rem);
+mask-image:radial-gradient(circle at 18% 82%,#000 var(--b),#0000 calc(var(--b) + 1px)),radial-gradient(circle at 64% 70%,#000 calc(var(--b)*.8 - 2rem),#0000 calc(var(--b)*.8 - 2rem + 1px)),radial-gradient(circle at 34% 44%,#000 calc(var(--b)*.9 - 4rem),#0000 calc(var(--b)*.9 - 4rem + 1px)),radial-gradient(circle at 82% 30%,#000 calc(var(--b)*.85 - 5rem),#0000 calc(var(--b)*.85 - 5rem + 1px)),radial-gradient(circle at 20% 12%,#000 calc(var(--b) - 8rem),#0000 calc(var(--b) - 8rem + 1px)),radial-gradient(circle at 92% 92%,#000 calc(var(--b)*.9 - 3rem),#0000 calc(var(--b)*.9 - 3rem + 1px)),radial-gradient(circle at 60% 4%,#000 calc(var(--b)*.9 - 7rem),#0000 calc(var(--b)*.9 - 7rem + 1px))}
+.horas{margin-top:clamp(2rem,5vw,4rem)}
+.horas li{padding-block:clamp(1.8rem,5.5svh,3.6rem)}
+.horas b{display:block;font-size:clamp(3.4rem,7vw,6.6rem);line-height:1;font-weight:850;font-stretch:calc(62% + var(--v,1)*56%);letter-spacing:-.04em;background:linear-gradient(100deg,var(--azul) calc(var(--v,1)*112% - 12%),#a58a63 calc(var(--v,1)*112%));background-clip:text;-webkit-background-clip:text;color:transparent;white-space:nowrap}
+.horas h3{font-size:1.4rem;font-weight:750;line-height:1.25;margin-top:.5rem}.horas p{max-width:40ch;margin-top:.3rem}
+
+
+.conta{background:var(--esponja);padding-block:clamp(4.5rem,9vw,8.5rem);--barra:var(--noite)}
+.conta-g{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,26rem);gap:clamp(2.5rem,7vw,8rem);justify-content:space-between;align-items:start}
+fieldset{border:0;padding:0;margin-top:2.4rem;min-width:0}legend{font-weight:750;font-size:1.3rem;padding:0;margin-bottom:.9rem}
+.tam{display:flex;flex-wrap:wrap;gap:.6rem}.tam label{cursor:pointer}
+.tam span{display:block;padding:.8rem 1.3rem;border:2px solid var(--noite);border-radius:.4rem;font-weight:650}
+.tam input,.itens input{position:absolute;opacity:0;pointer-events:none}
+.tam input:checked+span{background:var(--noite);color:#fff}
+.tam input:focus-visible+span,.itens input:focus-visible+span{outline:3px solid var(--azul);outline-offset:3px}
+.itens label{display:block;cursor:pointer;border-bottom:2px solid var(--noite)}
+.itens span{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:.95rem .2rem;font-size:clamp(1.25rem,2vw,1.65rem);font-weight:750;line-height:1.2;transition:padding .35s cubic-bezier(.2,.8,.2,1),color .2s;isolation:isolate}
+.itens span::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--azul);clip-path:inset(0 100% 0 0);transition:clip-path .4s cubic-bezier(.2,.8,.2,1)}
+.itens small{font-size:1rem;font-weight:500;flex:none}
+.itens input:checked+span{color:#fff;padding-inline:1.1rem}.itens input:checked+span::before{clip-path:inset(0)}
+.maquina{position:sticky;top:7svh}
+.maquina::before{content:"";display:block;height:1.3rem;border-radius:.65rem;background:var(--noite);position:relative;z-index:1}
+.sai{overflow:clip;margin:-.65rem 1.1rem 0;padding-bottom:1rem}
+.papel{background:#fff;padding:2.2rem 1.4rem 2.4rem;transform:translateY(calc((1 - var(--v,1))*-92%));clip-path:polygon(0 0,100% 0,100% calc(100% - .8rem),95% 100%,90% calc(100% - .8rem),85% 100%,80% calc(100% - .8rem),75% 100%,70% calc(100% - .8rem),65% 100%,60% calc(100% - .8rem),55% 100%,50% calc(100% - .8rem),45% 100%,40% calc(100% - .8rem),35% 100%,30% calc(100% - .8rem),25% 100%,20% calc(100% - .8rem),15% 100%,10% calc(100% - .8rem),5% 100%,0 calc(100% - .8rem))}
+.papel ul{margin-top:1rem;min-height:9.5rem}.papel li{display:flex;justify-content:space-between;gap:1rem;padding-block:.3rem}
+.papel .total{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid;padding-top:.8rem;font-weight:750}
+.total b{font-size:2.7rem;font-weight:850;font-stretch:100%;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}
+.papel .botao{width:100%;margin-top:1.2rem}.papel small{display:block;margin-top:.9rem;font-size:.95rem;line-height:1.45}
+
+.duvidas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:2rem clamp(2rem,6vw,7rem);padding-block:clamp(5rem,10vw,9rem)}
+details{border-bottom:2px solid var(--noite);transform:translateX(calc((1 - var(--v,1))*22vw))}
+.duvidas>div{overflow:clip;padding:.3rem}
+summary{cursor:pointer;list-style:none;padding:1.3rem 0;font-size:1.3rem;font-weight:750;line-height:1.3;display:flex;justify-content:space-between;gap:1rem}summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:1.1rem;height:1.1rem;margin-top:.3rem;background:linear-gradient(currentColor 0 0) center/100% 3px no-repeat,linear-gradient(currentColor 0 0) center/3px 100% no-repeat;transition:rotate .3s}details[open] summary::after{rotate:45deg}
+details p{padding-bottom:1.4rem;max-width:58ch}
+
+
+.sai-carro{background:var(--noite);color:#fff;overflow:clip;padding-top:clamp(4.5rem,9vw,8rem);--barra:var(--esponja)}
+.sai-carro .linha{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2rem;align-items:end}
+.sai-carro h2{font-size:clamp(2.7rem,7.6vw,7.6rem)}
+.pista{position:relative;margin-top:clamp(2rem,5vw,4rem);padding-bottom:clamp(1.4rem,3vw,2.6rem)}
+.pista::after{content:"";position:absolute;inset:auto 0 0;height:clamp(3.4rem,8.5vw,8.6rem);background:#081347}
+.carro{position:relative;z-index:1;width:min(76vw,74rem);margin-left:11vw;transform:translateX(calc((1 - var(--v,1))*-115%))}
+.carro>img:first-child{width:100%}
+.aro{position:absolute;width:12.222%;transform:rotate(calc(var(--v,1)*870deg))}
+.farol{position:absolute;left:97%;top:36%;width:60vw;height:62%;background:linear-gradient(90deg,#fff6c9b0,#fff6c900 70%);clip-path:polygon(0 12%,100% -40%,100% 130%,0 34%);opacity:clamp(0,var(--v,1)*8 - 7,1)}
+.dados{background:#081347;padding-block:1.6rem 6.5rem}.dados .caixa{display:flex;flex-wrap:wrap;gap:1rem 4rem}.dados p{max-width:34ch}
+.fixo{display:none}
+@media(max-width:860px){
+.fala{grid-template-columns:minmax(0,1fr);align-content:start;align-items:start;height:19.2rem;padding:4.4rem 0 0;gap:.6rem}.t1{font-size:min(14vw,5.4rem)}.suja .t1{font-size:min(20.4vw,7.8rem);line-height:.9}.fala p{margin-bottom:.8rem;font-size:1.05rem}
+.fala .botao{width:100%}
+.pares{grid-template-columns:1fr 1fr}.par:first-child{grid-column:1/-1;grid-row:auto}.par figcaption{font-size:1rem;line-height:1.25}
+.dia{grid-template-columns:1fr}.espuma{position:relative;top:0;height:62svh;margin-inline:calc(-1*clamp(1.15rem,4vw,4rem))}
+.conta-g,.duvidas{grid-template-columns:1fr}.maquina{position:static}
+.sai-carro .linha{grid-template-columns:1fr}.carro{width:118vw;margin-left:-30vw}
+.fixo{display:flex;position:fixed;z-index:9;inset:auto 1rem 1rem;transform:translateY(160%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s .35s;box-shadow:0 0 0 3px var(--noite)}.fixo.vai{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.2,1)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}.abre{height:auto}.palco{position:relative}}
+
+.mk{all:revert;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1.5rem;margin:0;padding:.55rem max(1rem,3vw);background:#0a0d0b;color:#fff;font:500 .95rem/1.4 Arial,sans-serif;letter-spacing:0;text-align:left;position:relative;z-index:60}
+.mk p{all:unset;flex:1 1 18rem}.mk a{all:unset;cursor:pointer;padding:.35rem 0;font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#62ce71;text-decoration-thickness:2px}
+.mk a.mk-b{padding:.5rem 1rem;background:#62ce71;color:#0a0d0b;text-decoration:none}.mk a:focus-visible,.mk-d button:focus-visible{outline:3px solid #62ce71;outline-offset:3px}
+.mk-fim{padding-block:2rem;font-size:1.1rem}
+.mk-d{all:revert;box-sizing:border-box;width:min(30rem,calc(100vw - 2rem));margin:auto;padding:1.6rem;border:0;background:#fff;color:#0a0d0b;font:400 1.05rem/1.5 Arial,sans-serif;letter-spacing:0}
+.mk-d:not([open]){display:none}.mk-d::backdrop{background:rgb(10 13 11/.7)}.mk-d p{all:revert;margin:0 0 1rem;font:inherit;color:inherit}.mk-d blockquote{all:revert;margin:0 0 1.2rem;padding:.8rem 1rem;background:#e8f7ea}
+.mk-d button{all:unset;cursor:pointer;padding:.7rem 1.3rem;background:#0a0d0b;color:#fff;font-weight:700}
+</style>
+</head>
+<body>
+<aside class="mk" aria-label="Sobre este exemplo"><p>Exemplo da Mídia Kest. O negócio é inventado.</p><a href="/modelos">Ver outros modelos</a><a class="mk-b" href="/briefing?tipo=landing&amp;visual=modelo&amp;modelo=landing-reforma">Quero um site assim</a></aside>
+<div class="mk-palco" style="position:relative">
+<header class="topo caixa" style="left:0;right:0"><strong>Garagem Vidal</strong><a href="#conta">Ver quanto fica</a></header>
+<main>
+<section class="abre"><div class="palco">
+<div class="camada limpa"><div class="fala caixa"><h1 class="t1"><span class="so-leitor">Estética automotiva. Parece bege. </span>Mas é azul.</h1><div><p>Lavagem, polimento e higienização. Seu carro volta com a cor que ele tem.</p><a class="botao zap" href="#conta">Agendar pelo WhatsApp</a></div></div>
+<div class="foto"><img src="f/limpo.webp" alt="Carro azul de lado, limpo e brilhando"></div></div>
+<div class="camada suja" aria-hidden="true"><div class="fala caixa"><p class="t1" style="max-width:none;margin:0">Parece bege.</p><div><p>Poeira da rua, barro da chuva e um recado na porta. Passe o dedo no carro ou role a página.</p></div></div>
+<div class="foto"><img src="f/limpo.webp" alt=""><canvas width="1500" height="750"></canvas></div></div>
+<div class="lamina"></div>
+</div></section>
+
+<section class="perto caixa"><div class="cab"><h2 class="rodo"><span>Olhe de perto</span></h2><p>Mesmo carro, mesma luz. Arraste a barra amarela para comparar.</p></div>
+<div class="pares">
+<figure class="par"><img src="f/porta-limpo.webp" alt="Porta e vidro limpos"><img src="f/porta-sujo.webp" alt="Porta e vidro com poeira e barro"><i></i><input type="range" min="0" max="100" value="48" aria-label="Comparar a porta antes e depois"><figcaption>Lataria e vidros</figcaption></figure>
+<figure class="par"><img src="f/roda-limpo.webp" alt="Roda limpa"><img src="f/roda-sujo.webp" alt="Roda com barro"><i></i><input type="range" min="0" max="100" value="48" aria-label="Comparar a roda antes e depois"><figcaption>Rodas e pneus</figcaption></figure>
+<figure class="par"><img src="f/farol-limpo.webp" alt="Farol transparente"><img src="f/farol-sujo.webp" alt="Farol opaco"><i></i><input type="range" min="0" max="100" value="48" aria-label="Comparar o farol antes e depois"><figcaption>Faróis</figcaption></figure>
+</div></section>
+
+<section class="dia caixa"><div class="espuma"><img src="f/espuma.webp" alt="Traseira de um carro escuro coberta de espuma durante a lavagem"></div>
+<div><h2 class="rodo"><span>Entra de manhã, sai à tarde</span></h2><ol class="horas">
+<li><b>8h</b><h3>Você entrega a chave</h3><p>Olhamos o carro juntos e anotamos o que incomoda. O preço fica fechado aqui.</p></li>
+<li><b>8h30</b><h3>Espuma, água e nada de pano seco</h3><p>A sujeira solta primeiro e sai depois. É isso que evita risco novo na pintura.</p></li>
+<li><b>11h</b><h3>Polimento e parte de dentro</h3><p>Uma pessoa na lataria, outra nos bancos. Você recebe foto no meio do caminho.</p></li>
+<li><b>16h</b><h3>Você confere na luz</h3><p>Ligamos o refletor e damos a volta no carro com você. Se faltou algo, refazemos na hora.</p></li>
+</ol></div></section>
+
+<section class="conta" id="conta"><div class="caixa conta-g"><form onsubmit="return false"><h2 class="rodo"><span>O que incomoda no seu carro?</span></h2>
+<fieldset><legend>Tamanho</legend><div class="tam"></div></fieldset>
+<fieldset><legend>Marque tudo o que tiver</legend><div class="itens"></div></fieldset></form>
+<div class="maquina"><div class="sai"><div class="papel"><strong>Garagem Vidal</strong><div aria-live="polite"><ul></ul><p class="total"><span>A partir de</span><b></b></p><p class="tempo"></p></div><a class="botao zap" href="#">Mandar no WhatsApp</a><small>A mensagem já vai escrita. O preço final sai depois de ver o carro.</small></div></div></div></div></section>
+
+<section class="duvidas caixa"><h2 class="rodo"><span>Antes de trazer</span></h2><div>
+<details open><summary>Preciso deixar o carro o dia todo?</summary><p>Para lavagem simples, não: fica pronto em duas horas. Polimento e bancos pedem o dia, porque precisam secar.</p></details>
+<details><summary>Polimento tira qualquer risco?</summary><p>Tira os que não passaram do verniz. Se a unha engancha no risco, ele diminui, mas não some. A gente mostra antes de cobrar.</p></details>
+<details><summary>E se chover no dia seguinte?</summary><p>Traga de volta em até três dias e a lavagem externa é por nossa conta.</p></details>
+</div></section>
+</main>
+<footer class="sai-carro"><div class="caixa linha"><h2 class="rodo"><span>Agora é a vez do seu</span></h2><a class="botao zap" href="#">Agendar pelo WhatsApp</a></div>
+<div class="pista"><div class="carro"><img src="f/carro.webp" alt="Carro azul limpo saindo da garagem"><img class="aro" src="f/aro1.webp" alt="" style="left:14.583%;top:55.147%"><img class="aro" src="f/aro2.webp" alt="" style="left:79.954%;top:54.706%"><span class="farol"></span></div></div>
+<div class="dados"><div class="caixa"><p>Rua de Exemplo, 480</p><p>Segunda a sexta, das 8h às 18h. Sábado, das 8h às 13h.</p><p>Página de exemplo. Nome, preços e endereço são inventados.</p></div></div></footer>
+<a class="botao fixo zap" href="#">Mandar no WhatsApp</a>
+<script>
+const $=(s)=>document.querySelector(s),$$=(s)=>[...document.querySelectorAll(s)];
+/* Motor de rolagem: cada cena liga uma variável CSS (0 a 1) a um trecho da página. Sem JS ou com "reduzir movimento", tudo já aparece pronto. */
+const calmo=matchMedia("(prefers-reduced-motion:reduce)").matches,cenas=[];
+const topoDe=(e)=>{let t=0;for(;e;e=e.offsetParent)t+=e.offsetTop;return t};
+const cena=(el,faixa,prop="--v",aoMudar)=>{if(el)cenas.push({el,faixa,prop,aoMudar})};
+const entra=(ini,fim)=>(t,h,j)=>[t-j*ini,t-j*fim];
+const palavras=(el)=>{let n=0;const ande=(no)=>[...no.childNodes].forEach(c=>{if(c.nodeType===1&&!/^(INPUT|SELECT|BR)$/.test(c.tagName))return ande(c);if(c.nodeType!==3)return;const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(p=>{if(!p)return;if(!p.trim())return f.append(" ");const s=document.createElement("span"),d=document.createElement("span");s.className="pal";d.style.setProperty("--i",n++);d.textContent=p;s.append(d);f.append(s)});c.replaceWith(f)});ande(el);el.style.setProperty("--n",n-1)};
+const letras=(el)=>{const t=el.textContent;el.textContent="";[...t].forEach((c,i)=>{const s=document.createElement("span");s.className="let";s.style.setProperty("--i",i);s.textContent=c;el.append(s)});el.style.setProperty("--n",t.length-1)};
+let yy=scrollY,antes=0,andando=false;
+const mede=()=>{const j=innerHeight,max=Math.max(1,document.documentElement.scrollHeight-j-2);cenas.forEach(c=>{let [a,b]=c.faixa(topoDe(c.el),c.el.offsetHeight,j);b=Math.min(b,max);if(a>=b)a=b-j*.3;c.a=a;c.b=b});pinta()};
+const pinta=()=>{cenas.forEach(c=>{const v=calmo?(c.parado??1):Math.min(1,Math.max(0,(yy-c.a)/(c.b-c.a))),x=v.toFixed(4);if(x===c.x)return;c.x=x;c.el.style.setProperty(c.prop,x);c.aoMudar?.(v)});sempre()};
+const quadro=(t)=>{const d=Math.min(60,t-antes||16);antes=t;yy+=(scrollY-yy)*(1-Math.exp(-d/85));if(Math.abs(scrollY-yy)<.4){yy=scrollY;andando=false}pinta();if(andando)requestAnimationFrame(quadro)};
+addEventListener("scroll",()=>{if(!andando){andando=true;antes=0;requestAnimationFrame(quadro)}},{passive:true});
+const liga=()=>{new ResizeObserver(mede).observe(document.body);addEventListener("resize",mede);mede()};
+/* Orçamento */
+const TAM=[["Hatch",1],["Sedã",1.15],["SUV ou picape",1.35]],IT=[["Poeira e barro","Lavagem completa",90,2],["Riscos e pintura sem brilho","Polimento",420,6],["Banco manchado","Higienização dos bancos",260,4],["Farol amarelado","Restauro dos faróis",150,1.5],["Cheiro que não sai","Limpeza do ar e do teto",180,2]];
+TAM.forEach(([n],i)=>{const l=document.createElement("label");l.innerHTML=`<input type="radio" name="t" ${i?"":"checked"}><span>${n}</span>`;$(".tam").append(l)});
+IT.forEach(([n],i)=>{const l=document.createElement("label");l.innerHTML=`<input type="checkbox" ${i%3?"":"checked"}><span>${n}<small></small></span>`;$(".itens").append(l)});
+let mostra=0;const reais=(n)=>"R$ "+Math.round(n).toLocaleString("pt-BR"),cinco=(n)=>Math.round(n/5)*5;
+const soma=()=>{const t=$$(".tam input").findIndex(x=>x.checked),k=TAM[t][1],m=$$(".itens input").map(x=>x.checked),s=IT.filter((_,i)=>m[i]),tot=s.reduce((a,x)=>a+cinco(x[2]*k),0),h=s.reduce((a,x)=>a+x[3],0);
+$$(".itens small").forEach((e,i)=>e.textContent=reais(cinco(IT[i][2]*k)));
+$(".papel ul").innerHTML=s.length?s.map(x=>`<li><span>${x[1]}</span><span>${reais(cinco(x[2]*k))}</span></li>`).join(""):"<li>Marque ao menos um item da lista.</li>";
+$(".tempo").textContent=!s.length?"":h<=2?"Pronto em 2 horas":h<=8?"Pronto no mesmo dia":"Pronto no dia seguinte";
+const de=mostra,ini=performance.now(),b=$(".total b");mostra=tot;const conta=(q)=>{const f=calmo?1:Math.min(1,(q-ini)/450);if(mostra!==tot)return;b.textContent=reais(de+(tot-de)*(1-(1-f)**3));if(f<1)requestAnimationFrame(conta)};b.textContent=reais(tot);if(!calmo&&de)requestAnimationFrame(conta);
+const msg=s.length?`Oi! Tenho um ${TAM[t][0]} e quero: ${s.map(x=>x[1].toLowerCase()).join(", ")}. Vi no site que fica a partir de ${reais(tot)}. Qual dia vocês têm?`:"Oi! Quero agendar um horário para o meu carro.";
+$$(".zap").forEach(a=>a.href="https://wa.me/?text="+encodeURIComponent(msg))};
+$(".conta form").addEventListener("change",soma);soma();
+/* Comparações: a rolagem abre até o meio; depois que a pessoa arrasta, a mão manda */
+$$(".par input").forEach(e=>e.addEventListener("input",()=>e.parentNode.style.setProperty("--p",e.value+"%")));
+/* Limpar com o dedo */
+const tela=$("canvas"),pin=tela.getContext("2d"),suj=new Image();
+suj.onload=()=>pin.drawImage(suj,0,0,tela.width,tela.height);suj.src="f/sujo.webp";
+let ult=null;const area=$(".suja .foto");
+const ponto=(e)=>{const r=tela.getBoundingClientRect(),k=Math.max(r.width/tela.width,r.height/tela.height),w=parseFloat(getComputedStyle($(".abre")).getPropertyValue("--v")||1),l=Math.min(1,Math.max(0,(w-.06)*1.28));return[(e.clientX-r.left-(r.width-tela.width*k)*l)/k,(e.clientY-r.top-(r.height-tela.height*k)*.78)/k,k]};
+const passa=(e)=>{const [x,y,k]=ponto(e);pin.globalCompositeOperation="destination-out";pin.lineCap="round";pin.lineWidth=Math.max(70,84/k);pin.beginPath();pin.moveTo(...(ult||[x-.1,y]));pin.lineTo(x,y);pin.stroke();ult=[x,y]};
+area.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.buttons)passa(e)});area.addEventListener("pointerdown",e=>{ult=null;passa(e)});["pointerleave","pointerup","pointercancel"].forEach(n=>area.addEventListener(n,()=>ult=null));
+/* Cenas */
+const sempre=()=>{$(".fixo").classList.toggle("vai",scrollY>innerHeight*2.4&&scrollY+innerHeight<document.body.scrollHeight-innerHeight*.9&&!(topoDe($(".conta"))<scrollY+innerHeight*.6&&topoDe($(".duvidas"))>scrollY))};
+cena($(".abre"),(t,h,j)=>[0,h-j]);
+$$(".rodo").forEach(t=>cena(t,entra(.92,.5)));
+$$(".par").forEach((p,i)=>cena(p,entra(.8-i*.08,.25-i*.05)));
+cena($(".espuma"),(t,h,j)=>[t-j*.8,t+j*.12]);
+$$(".horas li").forEach(l=>cena(l,entra(.88,.48)));
+cena($(".maquina"),entra(.85,.2));
+$$("details").forEach((d,i)=>cena(d,entra(1,.66)));
+cena($(".carro"),(t,h,j)=>[t-j*.95,t+h-j*.82]);
+liga();
+</script>
+</div>
+<aside class="mk mk-fim" aria-label="Sobre este modelo"><p>Este é o modelo Antes e depois. No seu site entram as suas cores, letras, fotos e textos, com outra abertura.</p><a href="/modelos">Ver outros modelos</a><a class="mk-b" href="/briefing?tipo=landing&amp;visual=modelo&amp;modelo=landing-reforma">Quero um site assim</a></aside>
+<dialog class="mk-d" aria-label="Botão do WhatsApp"><p>No site pronto, este botão abre o WhatsApp do negócio com a mensagem:</p><blockquote></blockquote><form method="dialog"><button>Voltar ao exemplo</button></form></dialog>
+<script>addEventListener("click",e=>{const a=e.target.closest('a[href*="wa.me"]');if(!a)return;e.preventDefault();const d=document.querySelector(".mk-d");d.querySelector("blockquote").textContent=new URL(a.href).searchParams.get("text")||"Oi! Vim pelo site.";d.showModal()},true)</script>
+</body>
+</html>

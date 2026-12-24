@@ -1,4 +1,5 @@
 // Perguntas do briefing. Esta lista alimenta o formulário, a validação no servidor, o painel e o e-mail.
+import { MODELOS } from "./modelos.ts";
 import { FAIXAS_PRODUTOS, RECURSOS } from "./recursos.ts";
 import { TIPO_LABEL } from "./site.ts";
 
@@ -97,6 +98,11 @@ export const ETAPAS: Etapa[] = [
           { v: "modelo", l: "A partir de um modelo nosso", d: "Mudamos cores, letras, fotos, abertura e a ordem das partes. Já está incluído." },
           { v: "exclusivo", l: "Exclusivo, criado do zero", d: `Um desenho só seu, com até ${RODADAS} rodadas de ajuste antes de construir. Custa mais e leva mais tempo.` },
         ],
+      },
+      {
+        id: "modelo", tipo: "escolha", label: "Qual modelo combina mais com você?", ajuda: "Todos podem ser abertos na página Modelos.",
+        quando: (r) => r.visual === "modelo" && MODELOS.some((m) => m.tipo === r.tipo),
+        opcoes: [...MODELOS.map((m) => ({ v: m.id, l: m.nome, d: m.para, em: [m.tipo] })), { v: "nao-sei", l: "Escolham por mim", d: "Pelo que contei do negócio." }],
       },
       { id: "marca", tipo: "escolha", label: "Como está a sua marca?", opcoes: op("Tenho logo e cores definidas", "Tenho só o logo", "Ainda não tenho") },
       { id: "material", tipo: "escolha", label: "E os textos e as fotos?", opcoes: op("Estão prontos", "Tenho uma parte", "Preciso de ajuda") },
