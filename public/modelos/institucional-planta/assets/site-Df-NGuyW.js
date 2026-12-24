@@ -1,0 +1,1 @@
+var e={nome:`Ateliê Pátio`,chamada:`Arquitetura para morar e trabalhar`,descricao:`Escritório de arquitetura. Veja projetos prontos, risque a planta da sua casa no site e mande pelo WhatsApp.`,url:`https://exemplo.com.br`,email:``,telefone:``,whatsapp:``,endereco:`Rua de Exemplo, 88, sala 3`,responsavel:``};export{e as t};

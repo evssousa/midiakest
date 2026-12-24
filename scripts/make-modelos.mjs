@@ -1,14 +1,16 @@
-// Gera public/modelos/<código>/ (exemplo navegável, vídeo e fotos) a partir dos desenhos, que ficam no repositório privado ao lado.
+// Gera public/modelos/<código>/ (exemplo navegável, vídeo e fotos).
+// Landing page: uma página, a partir do desenho, no repositório privado ao lado. Site institucional: várias páginas, a partir do próprio layout da Base Kest.
 // Uso: node scripts/make-modelos.mjs [código...]     (--sem-video: só as páginas)
 // Precisa de ../desenhos, de ../base (fontes) e do Chrome.
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import ffmpeg from "ffmpeg-static";
 import sharp from "sharp";
 import { MODELOS } from "../app/lib/modelos.ts";
+import { exemploDoLayout } from "./exemplo-do-layout.mjs";
 
 process.chdir(join(import.meta.dirname, ".."));
 const pedidos = process.argv.slice(2).filter((a) => !a.startsWith("--"));
@@ -18,14 +20,13 @@ const lista = MODELOS.filter((m) => !pedidos.length || pedidos.includes(m.id));
 const FONTES = {
   "landing-prato": ['"Bricolage Grotesque";font-weight:400 800;font-stretch:75% 100%', ["bricolage"]],
   "landing-reforma": ["Archivo;font-weight:400 900;font-stretch:62% 125%", ["archivo"]],
-  "institucional-janelas": ["Onest;font-weight:400 700", ["onest"]],
   "landing-anilhas": ['"Hanken Grotesk";font-weight:400 800', ["hanken-grotesk", "big-shoulders;font-weight:400 900"]],
-  "institucional-pizza": ['"Albert Sans";font-weight:400 800', ["albert-sans", "shrikhand"]],
   "landing-mergulho": ['"Host Grotesk";font-weight:300 800', ["host-grotesk"]],
-  "institucional-planta": ["Geologica;font-weight:100 900", ["geologica"]],
 };
 /** Em que tela da rolagem tirar as fotos. Sem isso, no topo da página. */
 const FOTO = { "landing-anilhas": 1.5, "institucional-planta": 1.85 };
+/** As outras páginas que passam no fim do vídeo de um site institucional. */
+const PASSEIO = { "institucional-janelas": ["especialidades", "equipe"], "institucional-pizza": ["a-casa", "festas"], "institucional-planta": ["projetos", "risque-a-sua"] };
 /** Nada que pareça um endereço de verdade. */
 const TROCAS = [
   [/Rua do Chafariz, 112, Centro, Tiradentes/g, "Rua de Exemplo, 112"],
@@ -77,6 +78,13 @@ const pagina = (m) => {
 
 for (const m of lista) {
   const para = `public/modelos/${m.id}`;
+  if (m.tipo === "institucional") {
+    // A pasta é refeita: guarda o vídeo e as fotos para o caso de --sem-video.
+    const guarda = ["video.mp4", "capa.webp", "celular.webp"].filter((a) => existsSync(`${para}/${a}`)).map((a) => [a, readFileSync(`${para}/${a}`)]);
+    await exemploDoLayout(m, para, { estilo: ESTILO });
+    for (const [a, b] of guarda) writeFileSync(`${para}/${a}`, b);
+    continue;
+  }
   rmSync(`${para}/f`, { recursive: true, force: true });
   mkdirSync(para, { recursive: true });
   cpSync(`../desenhos/${m.id}/f`, `${para}/f`, { recursive: true });
@@ -88,10 +96,11 @@ if (process.argv.includes("--sem-video")) process.exit(0);
 
 // ───────────── Vídeo da rolagem e foto no celular ─────────────
 const { chrome, z } = await import("../../desenhos/ferramentas/cdp.mjs");
-const TIPOS = { html: "text/html; charset=utf-8", webp: "image/webp", svg: "image/svg+xml", woff2: "font/woff2" };
+const TIPOS = { html: "text/html; charset=utf-8", webp: "image/webp", svg: "image/svg+xml", woff2: "font/woff2", js: "text/javascript", css: "text/css", data: "text/x-script" };
 const servidor = http.createServer((q, r) => {
   try {
-    const p = decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html");
+    const pedido = decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html");
+    const p = /\.\w+$/.test(pedido) ? pedido : `${pedido}.html`;
     r.writeHead(200, { "content-type": TIPOS[p.split(".").pop()] ?? "" }).end(readFileSync(`public${p}`));
   } catch {
     r.writeHead(404).end();
@@ -103,25 +112,33 @@ for (const m of lista) {
   const quadros = mkdtempSync(join(tmpdir(), "mk-"));
   const para = `public/modelos/${m.id}`;
   const foto = async () => Buffer.from((await c.cmd("Page.captureScreenshot", { format: "jpeg", quality: 92 })).data, "base64");
-  const abre = async () => {
-    await c.ir(`/modelos/${m.id}/`);
+  const abre = async (pagina = "") => {
+    await c.ir(`/modelos/${m.id}/${pagina}`);
     await c.js("document.head.insertAdjacentHTML('beforeend','<style>.mk{display:none!important}html{scrollbar-width:none;scroll-behavior:auto!important}</style>');document.querySelectorAll('img').forEach(i=>i.loading='eager');dispatchEvent(new Event('resize'))");
     await z(1800);
   };
   await c.tela(1280, 800);
   await abre();
-  const fim = Math.min(await c.js("document.documentElement.scrollHeight-innerHeight"), 8200);
   const naFoto = async () => {
     await c.js(`scrollTo({top:innerHeight*${FOTO[m.id] ?? 0},behavior:"instant"})`);
     await z(1200);
     return sharp(await foto());
   };
   await (await naFoto()).resize(960).webp({ quality: 80 }).toFile(`${para}/capa.webp`);
-  const total = QPS * SEGUNDOS, inicio = QPS * PARADO;
-  for (let i = 0; i < total; i++) {
-    const t = Math.max(0, Math.min(1, (i - inicio) / (total - inicio - QPS * 0.8)));
-    await c.js(`scrollTo({top:${Math.round(fim * t)},behavior:"instant"});new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))`);
-    writeFileSync(join(quadros, `${String(i).padStart(4, "0")}.jpg`), await foto());
+  // Quem tem várias páginas mostra o começo do início e passa por mais duas.
+  const passeio = PASSEIO[m.id] ?? [];
+  const trechos = [["", passeio.length ? 7.5 : SEGUNDOS, passeio.length ? 5200 : 8200], ...passeio.map((p) => [p, 3.2, 1700])];
+  let n = 0;
+  for (const [pagina, segundos, ate] of trechos) {
+    if (pagina) await abre(pagina);
+    else await c.js('scrollTo({top:0,behavior:"instant"})');
+    const fim = Math.min(await c.js("document.documentElement.scrollHeight-innerHeight"), ate);
+    const total = Math.round(QPS * segundos), inicio = QPS * (pagina ? 0.8 : PARADO);
+    for (let i = 0; i < total; i++) {
+      const t = Math.max(0, Math.min(1, (i - inicio) / (total - inicio - QPS * 0.6)));
+      await c.js(`scrollTo({top:${Math.round(fim * t)},behavior:"instant"});new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))`);
+      writeFileSync(join(quadros, `${String(n++).padStart(4, "0")}.jpg`), await foto());
+    }
   }
   const r = spawnSync(ffmpeg, ["-y", "-loglevel", "error", "-framerate", String(QPS), "-i", join(quadros, "%04d.jpg"), "-vf", "scale=960:600:flags=lanczos", "-c:v", "libx264", "-preset", "slow", "-crf", "29", "-pix_fmt", "yuv420p", "-movflags", "+faststart", `${para}/video.mp4`], { stdio: "inherit" });
   if (r.status) throw new Error("ffmpeg falhou");

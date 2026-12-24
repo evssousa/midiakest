@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-Kd2jWItL.js";var t=e(),n=({foto:e})=>t.jsx(`div`,{className:`retrato`,children:e?t.jsx(`img`,{src:e,alt:``,width:660,height:880,loading:`lazy`}):t.jsxs(`svg`,{viewBox:`0 0 150 200`,"aria-hidden":`true`,children:[t.jsx(`circle`,{cx:`75`,cy:`86`,r:`34`}),t.jsx(`path`,{d:`M4 200c0-44 30-66 71-66s71 22 71 66Z`})]})});export{n as t};

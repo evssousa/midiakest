@@ -1,10 +1,10 @@
 {
-  "base": "0.5.0",
+  "base": "0.6.0",
   "layouts": {
     "em-branco": "1.0.0",
-    "institucional-janelas": "1.1.0",
-    "institucional-pizza": "1.1.0",
-    "institucional-planta": "1.1.0",
+    "institucional-janelas": "2.0.0",
+    "institucional-pizza": "2.0.0",
+    "institucional-planta": "2.0.0",
     "landing-anilhas": "1.1.0",
     "landing-mergulho": "1.0.0",
     "landing-prato": "1.0.0",

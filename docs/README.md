@@ -40,7 +40,6 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 ## Pendências suas
 
 - **Desenho novo:** aprovar o Olhar (clínica veterinária), ou dizer o que mudar.
-- **Institucionais prontos:** dizer se Janelas, Meia a meia e Planta baixa ganham as páginas que faltam (sobre, serviços, contato), também no exemplo de `/modelos`.
 - **Site de ensaio e Coolify:** olhar e dizer se posso apagar tudo; dar ao Coolify acesso à organização `midiakest` no GitHub, para os sites de clientes publicarem a cada push.
 - **Teste de R$ 1:** num pedido seu, criar uma cobrança avulsa de R$ 1 em Contratação, pagar por Pix pela área do cliente, avisar e depois devolver pelo app do Mercado Pago.
 - **E-mail da agência:** criar no domínio `midiakest.com.br` e dizer qual é o endereço.

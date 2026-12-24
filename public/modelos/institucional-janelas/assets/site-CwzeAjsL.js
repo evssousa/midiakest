@@ -1,0 +1,1 @@
+var e={nome:`Clínica Boa Vista`,chamada:`Seis especialidades no mesmo endereço`,descricao:`Clínico geral, pediatria, ginecologia, cardiologia, dermatologia e ortopedia. Veja os dias de atendimento e peça o seu horário.`,url:`https://exemplo.com.br`,email:``,telefone:`(00) 0000-0000`,whatsapp:``,endereco:`Avenida de Exemplo, 250`,responsavel:``};export{e as t};

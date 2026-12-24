@@ -1,5 +1,6 @@
 // Servidor Express de produção. Carregado por server.js depois de definir NODE_ENV.
 import { randomUUID } from "node:crypto";
+import { existsSync } from "node:fs";
 import compression from "compression";
 import express from "express";
 import { createRequestHandler } from "@react-router/express";
@@ -51,6 +52,14 @@ app.use("/modelos/:id/", (_req, res, next) => {
   res.setHeader("X-Robots-Tag", "noindex");
   next();
 });
+// O exemplo de várias páginas usa endereços sem barra no fim: /modelos/x/equipe é o arquivo equipe.html.
+app.get("/modelos/:id", (req, res, next) => (/^\/modelos\/[\w-]+$/.test(req.path) && existsSync(`build/client${req.path}/index.html`) ? res.redirect(301, `${req.path}/`) : next()));
+// A pasta de mesmo nome (equipe/, especialidades/) esconderia o arquivo, então o .html é escolhido aqui.
+app.use("/modelos", (req, _res, next) => {
+  if (/^(\/[\w-]+){2,}$/.test(req.path) && existsSync(`build/client/modelos${req.path}.html`)) req.url = req.url.replace(req.path, `${req.path}.html`);
+  next();
+});
+app.use("/modelos", express.static("build/client/modelos", { redirect: false, maxAge: "1h" }));
 app.use("/assets", express.static("build/client/assets", { immutable: true, maxAge: "1y" }));
 app.use(express.static("build/client", { redirect: false, maxAge: "1h" }));
 

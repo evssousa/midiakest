@@ -1,0 +1,1 @@
+var e={nome:`Dona Brasa`,chamada:`Pizzaria de forno a lenha`,descricao:`Pizzaria de forno a lenha. Monte a sua meia a meia, veja o preço na hora e peça pelo WhatsApp.`,url:`https://exemplo.com.br`,email:``,telefone:``,whatsapp:``,endereco:`Rua de Exemplo, 40`,responsavel:``};export{e as t};

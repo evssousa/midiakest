@@ -65,6 +65,24 @@ export function CardModelo({ m }: { m: Modelo }) {
             <dt className="font-semibold">No exemplo</dt>
             <dd>{m.exemplo}, com nome e dados inventados</dd>
           </div>
+          <div>
+            <dt className="font-semibold">{m.paginas ? "Páginas" : "Tamanho"}</dt>
+            <dd>
+              {m.paginas ? (
+                <ul className="flex flex-wrap gap-x-4">
+                  {m.paginas.map(([nome, endereco]) => (
+                    <li key={nome}>
+                      <a href={`/modelos/${m.id}/${endereco}`} className="ligacao inline-block py-1">
+                        {nome}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                "Uma página só, do começo ao pedido"
+              )}
+            </dd>
+          </div>
         </dl>
         <div className="mt-8 flex flex-wrap gap-x-5 gap-y-4 pl-1">
           <a href={`/modelos/${m.id}/`} className="btn btn-preto" aria-label={`Abrir o exemplo do modelo ${m.nome}`}>
