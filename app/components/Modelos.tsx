@@ -70,8 +70,8 @@ export function CardModelo({ m }: { m: Modelo }) {
           <a href={`/modelos/${m.id}/`} className="btn btn-preto" aria-label={`Abrir o exemplo do modelo ${m.nome}`}>
             Abrir o exemplo
           </a>
-          <Link to={`/briefing?tipo=${m.tipo}&visual=modelo&modelo=${m.id}`} className="btn btn-linha" aria-label={`Quero um site a partir do modelo ${m.nome}`}>
-            Quero este
+          <Link to={`/briefing?tipo=${m.tipo}&visual=modelo&modelo=${m.id}`} className="btn btn-linha" aria-label={`Quero um assim, a partir do modelo ${m.nome}`}>
+            Quero um assim
           </Link>
         </div>
       </div>

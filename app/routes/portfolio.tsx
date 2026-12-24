@@ -14,7 +14,7 @@ export default function Portfolio() {
   const lista = PROJETOS.filter((p) => !filtro || p.tipo === filtro);
   return (
     <>
-      <Topo titulo="Portfólio">No computador, passe o mouse em uma tela para ver a página inteira. Os trabalhos para clientes mostram o site como foi entregue e podem ter mudado desde então. Quer um ponto de partida para o seu? Veja os <Link to="/modelos" className="ligacao">modelos</Link>.</Topo>
+      <Topo titulo="Portfólio">No computador, passe o mouse em uma tela para ver a página inteira. Os trabalhos para clientes mostram o site como foi entregue e podem ter mudado desde então. Quer abrir e navegar? Veja os <Link to="/modelos" className="ligacao">exemplos</Link>.</Topo>
       <div className="caixa faixa">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por tipo">
           {[null, ...FILTROS].map((f) => (

@@ -100,7 +100,7 @@ export const ETAPAS: Etapa[] = [
         ],
       },
       {
-        id: "modelo", tipo: "escolha", label: "Qual modelo combina mais com você?", ajuda: "Todos podem ser abertos na página Modelos.",
+        id: "modelo", tipo: "escolha", label: "Qual modelo combina mais com você?", ajuda: "Todos podem ser abertos na página Exemplos.",
         quando: (r) => r.visual === "modelo" && MODELOS.some((m) => m.tipo === r.tipo),
         opcoes: [...MODELOS.map((m) => ({ v: m.id, l: m.nome, d: m.para, em: [m.tipo] })), { v: "nao-sei", l: "Escolham por mim", d: "Pelo que contei do negócio." }],
       },

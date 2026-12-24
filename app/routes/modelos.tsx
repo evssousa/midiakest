@@ -8,7 +8,7 @@ import { seo } from "~/lib/seo";
 import { TIPO_LABEL } from "~/lib/site";
 
 export const meta = () =>
-  seo({ title: "Modelos de site", path: "/modelos", description: "Modelos de landing page e site institucional da Mídia Kest para navegar no computador e no celular. Escolha o que combina com o seu negócio e peça o seu." });
+  seo({ title: "Exemplos dos nossos sites", path: "/modelos", description: "Veja como são os sites da Mídia Kest: exemplos de landing page e site institucional para abrir e navegar no computador e no celular." });
 
 const MUDA = [
   ["Entra o que é seu", "Nome, logo, cores, letras, fotos, textos e preços."],
@@ -23,8 +23,8 @@ export default function Modelos() {
     .filter((g) => g.lista.length);
   return (
     <>
-      <Topo titulo="Modelos para começar">
-        <p>Abra os exemplos, role a página e mexa em tudo. Os negócios são inventados. O que já fizemos para clientes está no <Link to="/portfolio" className="ligacao">portfólio</Link>.</p>
+      <Topo titulo="Como são os nossos sites">
+        <p>Aqui estão alguns exemplos de projetos, para você ver o que dá para ter no seu. Abra, role a página e mexa em tudo. São só exemplos, com negócios inventados: os trabalhos feitos para clientes estão no <Link to="/portfolio" className="ligacao">portfólio</Link>.</p>
       </Topo>
       {grupos.map((g, i) => (
         <section key={g.tipo} className={`faixa ${i % 2 ? "bg-menta" : ""}`} aria-labelledby={`tipo-${g.tipo}`}>
@@ -42,7 +42,7 @@ export default function Modelos() {
       ))}
       <section className="faixa bg-verde">
         <div className="caixa grid gap-12 lg:grid-cols-[1fr_1.25fr] lg:gap-20">
-          <h2 className="t2">O seu não sai igual ao exemplo</h2>
+          <h2 className="t2">O exemplo é o ponto de partida</h2>
           <div>
             <dl className="grid gap-7">
               {MUDA.map(([t, d]) => (

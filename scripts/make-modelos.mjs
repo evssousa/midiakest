@@ -52,11 +52,11 @@ const pagina = (m) => {
     .replace(/<title>[^<]*<\/title>/, `<title>${m.nome}, exemplo de ${m.exemplo.toLowerCase()} | Mídia Kest</title>\n<meta name="robots" content="noindex">\n<link rel="icon" href="/favicon.svg">`)
     .replace(/<style>[\s\S]*?<\/style>/, (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace("<style>", `<style>${faces}`).replace("</style>", `${ESTILO}\n</style>`))
     .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<body([^>]*)>/, `<body$1>\n<aside class="mk" aria-label="Sobre este exemplo"><p>Exemplo da Mídia Kest. O negócio é inventado.</p><a href="/modelos">Ver outros modelos</a><a class="mk-b" href="${quero}">Quero um site assim</a></aside>\n<div class="mk-palco" style="position:relative">`)
+    .replace(/<body([^>]*)>/, `<body$1>\n<aside class="mk" aria-label="Sobre este exemplo"><p>Exemplo de site da Mídia Kest. O negócio é inventado.</p><a href="/modelos">Ver outros exemplos</a><a class="mk-b" href="${quero}">Quero um site assim</a></aside>\n<div class="mk-palco" style="position:relative">`)
     .replace(
       /<\/body>/,
       `</div>
-<aside class="mk mk-fim" aria-label="Sobre este modelo"><p>Este é o modelo ${m.nome}. No seu site entram as suas cores, letras, fotos e textos, com outra abertura.</p><a href="/modelos">Ver outros modelos</a><a class="mk-b" href="${quero}">Quero um site assim</a></aside>
+<aside class="mk mk-fim" aria-label="Sobre este modelo"><p>Este é o modelo ${m.nome}. No seu site entram as suas cores, letras, fotos e textos, com outra abertura.</p><a href="/modelos">Ver outros exemplos</a><a class="mk-b" href="${quero}">Quero um site assim</a></aside>
 <dialog class="mk-d" aria-label="Botão do WhatsApp"><p>No site pronto, este botão abre o WhatsApp do negócio com a mensagem:</p><blockquote></blockquote><form method="dialog"><button>Voltar ao exemplo</button></form></dialog>
 <script>addEventListener("click",e=>{const a=e.target.closest('a[href*="wa.me"]');if(!a)return;e.preventDefault();const d=document.querySelector(".mk-d");d.querySelector("blockquote").textContent=new URL(a.href).searchParams.get("text")||"Oi! Vim pelo site.";d.showModal()},true)</script>
 </body>`,

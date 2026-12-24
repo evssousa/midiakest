@@ -9,7 +9,7 @@ import { Logo } from "./ui";
 
 const MENU = [
   { to: "/servicos", l: "Serviços" },
-  { to: "/modelos", l: "Modelos" },
+  { to: "/modelos", l: "Exemplos" },
   { to: "/portfolio", l: "Portfólio" },
   { to: "/planos", l: "Planos" },
   { to: "/contato", l: "Contato" },

@@ -56,7 +56,7 @@ export default function ServicoPagina({ loaderData }: Route.ComponentProps) {
               </Link>
               {MODELOS.some((m) => m.tipo === s.tipo) ? (
                 <Link to="/modelos" className="btn btn-linha">
-                  Ver modelos
+                  Ver exemplos
                 </Link>
               ) : (
                 <BotaoAjuda />
