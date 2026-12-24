@@ -99,7 +99,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 | Equipe: funções, acessos específicos, convite e registro do que foi feito ([equipe.md](equipe.md)) | ✅ 2026-12-19 |
 | As 16 ideias de [ideias.md](ideias.md) (avisos, arquivos, protótipo com comentários, extras, relatório, duas etapas e outras) | ✅ 2026-12-19. Avisos e duas etapas conferidos pelo dono no celular em 2026-12-20 |
 | Mercado Pago de verdade | 💤 o dono deixou para depois (2026-12-19); depende da aplicação criada por ele |
-| Modelos por tipo de site, na Base Kest | 🔨 2 de 25 |
+| Modelos por tipo de site, na Base Kest | 🔨 4 de 25 |
 | Visual exclusivo no briefing, com 50% a mais e 2 rodadas de ajuste | ✅ 2026-12-23 |
 | Página com os modelos à vista dos clientes | 💤 próximo passo |
 | Instagram e posts patrocinados | 💤 |
@@ -108,7 +108,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 
 Repositório público de portfólio: https://github.com/evssousa/midiakest (todos os direitos reservados). Antes de cada push, conferir que não vai senha nem dado de cliente; o histórico anterior a 22/12 (com o WhatsApp real) fica só no ramo local `historico-local`, que não sobe.
 
-0. **Modelos da Base Kest:** 5 de cada tipo de site e de sistema (pedido do dono, 23/12). Prontos: Janelas (institucional, já no site de teste) e Prato (landing). Antes e depois (landing) e Mesa posta (institucional) desenhados em 23/12, esperando aprovação do dono antes de construir. Depois, os próximos, de dois em dois; lista em `../base/docs/modelos.md`.
+0. **Modelos da Base Kest:** 5 de cada tipo de site e de sistema (pedido do dono, 23/12). Prontos: Janelas e Mesa posta (institucional), Prato e Antes e depois (landing). Seguinte: desenhar os próximos para o dono aprovar, de dois em dois; lista em `../base/docs/modelos.md`.
    **Modelos à vista no site** (pedido do dono, 23/12): uma página com os modelos prontos da Base Kest, para o cliente ver e usar de referência, separada do portfólio (trabalhos já feitos). Só entram modelos construídos e aprovados.
    **Ensaio de um pedido feito em 23/12**, sem falhas ([decisoes.md](decisoes.md)). Falta: apagar o pedido MKPS3SBQ, a conta e o site de ensaio da VPS, com o OK do dono; publicar um site da Base Kest pelo Coolify; o teste de R$ 1.
 1. Gerador de posts (`/admin/redes`): ajustar artes, vídeos e textos conforme o dono usar ([plano-instagram.md](plano-instagram.md)).
@@ -124,7 +124,6 @@ Repositório público de portfólio: https://github.com/evssousa/midiakest (todo
 
 ## Pendências suas
 
-- [ ] Aprovar os desenhos Antes e depois e Mesa posta, ou dizer o que mudar.
 - [ ] Ler a lista de modelos da Base Kest e dizer o que trocar.
 - [ ] Ver o site de ensaio e dizer se posso apagar tudo.
 - [ ] Dar ao Coolify acesso à organização `midiakest` no GitHub, para os sites de clientes publicarem a cada push.

@@ -95,3 +95,4 @@
 | 2026-12-23 | O exclusivo começa do layout `em-branco` da Base Kest | O site continua recebendo as atualizações da base e dos sistemas; só o visual é único |
 | 2026-12-23 | Tudo da agência em `projetos/midiakest/`, com `site`, `base`, `desenhos` e `clientes` lado a lado, cada um com o seu repositório. Site de cliente ganha repositório privado na organização já no primeiro commit | Pedido do dono: uma pasta por projeto, nada privado dentro do site e nada só no computador |
 | 2026-12-23 | Os modelos vão aparecer no site como referência, separados dos trabalhos feitos para clientes | Pedido do dono; ser honesto sobre o que é modelo e o que é trabalho entregue |
+| 2026-12-24 | Modelos Antes e depois e Mesa posta aprovados e construídos na Base Kest. O Mesa posta ganhou a página `/cardapio`, que não estava no desenho | Aprovação do dono; restaurante precisa do cardápio inteiro, com preços |
