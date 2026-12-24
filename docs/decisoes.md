@@ -97,3 +97,4 @@
 | 2026-12-23 | Os modelos vão aparecer no site como referência, separados dos trabalhos feitos para clientes | Pedido do dono; ser honesto sobre o que é modelo e o que é trabalho entregue |
 | 2026-12-24 | Modelos Antes e depois e Mesa posta aprovados e construídos na Base Kest. O Mesa posta ganhou a página `/cardapio`, que não estava no desenho | Aprovação do dono; restaurante precisa do cardápio inteiro, com preços |
 | 2026-12-24 | `/modelos` usa os desenhos navegáveis, copiados para `public/modelos/`, e não o código dos layouts | Pedido do dono: o cliente ver os modelos. O desenho é uma página só e já é público ao ser aberto; componentes, painel e sistemas da Base Kest continuam no repositório privado |
+| 2026-12-24 | Metas da versão 1 aprovadas, com os 5 modelos de cada tipo da Base Kest dentro dela | O dono não quer que os modelos esperem |

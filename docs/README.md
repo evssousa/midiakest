@@ -6,7 +6,8 @@ em [historico.md](historico.md) (só consulta) e o porquê das escolhas em [deci
 
 ## Status
 
-**Versão 1 (pronta para receber clientes): 5 de 10 metas prontas.** Previsão: 10/01/2027. Quase tudo que falta começa por uma ação do dono.
+**Versão 1: 5 de 12 metas prontas.** Previsão: 10/01/2027 para receber clientes e ter os 10 primeiros modelos. Os outros 15 modelos
+dependem de peças que ainda não existem (blog, loja, agendamento): a data sai quando a fase 2 da Base Kest começar.
 
 | Meta da versão 1 | Status |
 |---|---|
@@ -15,6 +16,8 @@ em [historico.md](historico.md) (só consulta) e o porquê das escolhas em [deci
 | Painel da agência, com equipe e sites dos clientes | ✅ |
 | Base Kest com 4 modelos e os primeiros sistemas, ensaiada com um pedido completo | ✅ |
 | Página `/modelos`, para o cliente ver os modelos | ✅ |
+| 10 modelos de landing e institucional (4 prontos) | 🔄 |
+| 15 modelos de portal, loja e sistema, com as peças de que precisam | ⏳ |
 | Pagamento testado com dinheiro de verdade | ⏳ dono |
 | Um site da Base Kest publicado pelo Coolify | ⏳ dono libera o acesso |
 | E-mail da agência, com avisos e recuperação de senha | ⏳ dono cria |
@@ -25,18 +28,19 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Próximos passos
 
-1. Apagar da VPS o pedido, a conta e o site de ensaio, com o OK do dono (P)
-2. Publicar um site da Base Kest pelo Coolify, depois que o dono liberar o acesso (M)
-3. Acompanhar o teste de R$ 1 do Mercado Pago ([ecossistema.md](ecossistema.md)) (P)
-4. Pôr o e-mail da agência no site (`SITE.email`) e ligar o envio, depois que o dono criar a caixa (P)
-5. Cadastrar o site no Search Console e enviar o `sitemap.xml` (P)
-6. Completar o texto de ajuda com as perguntas sem resposta de `/admin/assistente` (P)
-7. Pôr o @ do Instagram no site (`SITE.instagram`), quando o perfil existir (P)
+1. Modelos de landing e institucional que faltam, de dois em dois: desenho, OK do dono, construção. Começar por Ingresso e Planta baixa. Lista em `../base/docs/modelos.md` (G)
+2. Aparências das 4 peças prontas: WhatsApp, formulário, mapa e lista de e-mails (M)
+3. Fases 2, 3 e 4 da Base Kest, nesta ordem: portais, lojas e sistemas ([plano](plano-base-de-sites.md)) (G)
+4. Apagar da VPS o pedido, a conta e o site de ensaio, com o OK do dono (P)
+5. Publicar um site da Base Kest pelo Coolify, depois que o dono liberar o acesso (M)
+6. Acompanhar o teste de R$ 1 do Mercado Pago ([ecossistema.md](ecossistema.md)) (P)
+7. Pôr o e-mail da agência no site (`SITE.email`) e ligar o envio, depois que o dono criar a caixa (P)
+8. Cadastrar o site no Search Console, completar o texto de ajuda (`/admin/assistente`) e pôr o @ do Instagram quando existir (P)
 
 ## Pendências suas
 
-- **Site de ensaio:** olhar e dizer se posso apagar tudo.
-- **Coolify:** dar acesso à organização `midiakest` no GitHub, para os sites de clientes publicarem a cada push.
+- **Desenhos dos modelos:** aprovar ou pedir ajuste a cada par que o Claude mostrar.
+- **Site de ensaio e Coolify:** olhar e dizer se posso apagar tudo; dar ao Coolify acesso à organização `midiakest` no GitHub, para os sites de clientes publicarem a cada push.
 - **Teste de R$ 1:** num pedido seu, criar uma cobrança avulsa de R$ 1 em Contratação, pagar por Pix pela área do cliente, avisar e depois devolver pelo app do Mercado Pago.
 - **E-mail da agência:** criar no domínio `midiakest.com.br` e dizer qual é o endereço.
 - **Segurança:** religar a confirmação em duas etapas em `/admin/conta`; em 23/12 o painel entrou só com a senha.
@@ -44,9 +48,8 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Depois da versão 1
 
-Congelado: só entra em Próximos passos quando as 10 metas estiverem prontas, ou se o dono trocar por algo da lista acima.
+Congelado: só entra em Próximos passos quando as 12 metas estiverem prontas, ou se o dono trocar por algo da lista acima.
 
-- Base Kest: chegar a 5 modelos de cada tipo (hoje 4 de 25), de dois em dois. Lista e ordem em `../base/docs/modelos.md`.
 - Posts patrocinados e Pixel da Meta (exige aviso de cookies).
 - Ajustes no gerador de posts, conforme o uso.
 
