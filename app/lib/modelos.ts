@@ -12,8 +12,10 @@ export interface Modelo {
 
 export const MODELOS: Modelo[] = [
   { id: "landing-reforma", tipo: "landing", nome: "Antes e depois", exemplo: "Estética automotiva", para: "Estética automotiva, reforma, jardinagem, limpeza", texto: "O carro começa coberto de poeira e fica limpo com a rolagem ou com o dedo. Depois a pessoa compara de perto e monta o próprio orçamento." },
+  { id: "landing-anilhas", tipo: "landing", nome: "Anilhas", exemplo: "Academia", para: "Academia, artes marciais, funcional, dança", texto: "A barra ganha peso conforme a página rola. A pessoa vê os horários de cada dia, escolhe uma aula grátis e compara os planos por meses." },
   { id: "landing-prato", tipo: "landing", nome: "Prato", exemplo: "Nutricionista", para: "Nutrição, comida, doces e produtos redondos", texto: "O prato gira com a página e troca conforme o objetivo da pessoa. A mensagem do WhatsApp já sai escrita com o que ela escolheu." },
-  { id: "institucional-mesa", tipo: "institucional", nome: "Mesa posta", exemplo: "Restaurante", para: "Restaurante, café, padaria, buffet", texto: "A mesa vista de cima passa do café ao jantar. A pessoa põe a própria mesa, escolhe dia e hora e pede a reserva pelo WhatsApp." },
+  { id: "institucional-pizza", tipo: "institucional", nome: "Meia a meia", exemplo: "Pizzaria", para: "Pizzaria, lanchonete, hamburgueria, restaurante", texto: "A pizza gira com a página e se divide em duas. A pessoa escolhe os sabores, vê o preço na hora e manda o pedido pronto pelo WhatsApp." },
+  { id: "institucional-planta", tipo: "institucional", nome: "Planta baixa", exemplo: "Escritório de arquitetura", para: "Arquitetura, engenharia, construtora, imobiliária", texto: "A planta se risca, as paredes sobem e a casa aparece em 3D, com o sol na hora que a pessoa escolher. No fim, ela risca a própria casa." },
   { id: "institucional-janelas", tipo: "institucional", nome: "Janelas", exemplo: "Clínica", para: "Clínica, salão, escritório, academia", texto: "Cada serviço é uma janela de foto que se abre. A pessoa vê quem atende em cada dia e pede o horário completando uma frase." },
 ];
 

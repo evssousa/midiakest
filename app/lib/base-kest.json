@@ -3,7 +3,9 @@
   "layouts": {
     "em-branco": "1.0.0",
     "institucional-janelas": "1.0.0",
-    "institucional-mesa": "1.0.0",
+    "institucional-pizza": "1.0.0",
+    "institucional-planta": "1.0.0",
+    "landing-anilhas": "1.0.0",
     "landing-prato": "1.0.0",
     "landing-reforma": "1.0.0"
   },

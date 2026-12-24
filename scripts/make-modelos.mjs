@@ -14,12 +14,17 @@ process.chdir(join(import.meta.dirname, ".."));
 const pedidos = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const lista = MODELOS.filter((m) => !pedidos.length || pedidos.includes(m.id));
 
+/** Família da primeira fonte e os arquivos. Das outras, o nome sai do arquivo: big-shoulders vira "Big Shoulders". */
 const FONTES = {
   "landing-prato": ['"Bricolage Grotesque";font-weight:400 800;font-stretch:75% 100%', ["bricolage"]],
   "landing-reforma": ["Archivo;font-weight:400 900;font-stretch:62% 125%", ["archivo"]],
   "institucional-janelas": ["Onest;font-weight:400 700", ["onest"]],
-  "institucional-mesa": ['"Albert Sans";font-weight:400 800', ["albert-sans", "caprasimo"]],
+  "landing-anilhas": ['"Hanken Grotesk";font-weight:400 800', ["hanken-grotesk", "big-shoulders;font-weight:400 900"]],
+  "institucional-pizza": ['"Albert Sans";font-weight:400 800', ["albert-sans", "shrikhand"]],
+  "institucional-planta": ["Geologica;font-weight:100 900", ["geologica"]],
 };
+/** Em que tela da rolagem tirar as fotos. Sem isso, no topo da página. */
+const FOTO = { "landing-anilhas": 2, "institucional-planta": 2.6 };
 /** Nada que pareça um endereço de verdade. */
 const TROCAS = [
   [/Rua do Chafariz, 112, Centro, Tiradentes/g, "Rua de Exemplo, 112"],
@@ -44,7 +49,11 @@ const pagina = (m) => {
   const [familia, arquivos] = FONTES[m.id] ?? [];
   if (!familia) throw new Error(`Diga em FONTES a fonte de ${m.id}`);
   const quero = `/briefing?tipo=${m.tipo}&amp;visual=modelo&amp;modelo=${m.id}`;
-  const faces = arquivos.map((a, i) => `@font-face{font-family:${i ? a[0].toUpperCase() + a.slice(1) : familia};src:url(f/${a}.woff2) format("woff2");font-display:swap}`).join("");
+  const nome = (a) => `"${a.replace(/(^|-)(.)/g, (_, t, l) => (t && " ") + l.toUpperCase())}"`;
+  const faces = arquivos.map((x, i) => {
+    const [a, ...resto] = x.split(";");
+    return `@font-face{font-family:${i ? [nome(a), ...resto].join(";") : familia};src:url(f/${a}.woff2) format("woff2");font-display:swap}`;
+  }).join("");
   for (const [de, para] of TROCAS) h = h.replace(de, para);
   h = h
     .replace(/<meta name="claude:search"[^>]*>\n?/, "")
@@ -70,7 +79,7 @@ for (const m of lista) {
   rmSync(`${para}/f`, { recursive: true, force: true });
   mkdirSync(para, { recursive: true });
   cpSync(`../desenhos/${m.id}/f`, `${para}/f`, { recursive: true });
-  for (const a of FONTES[m.id][1]) cpSync(`../base/layouts/${m.id}/site/kest/fontes/${a}.woff2`, `${para}/f/${a}.woff2`);
+  for (const a of FONTES[m.id][1].map((x) => x.split(";")[0])) cpSync(`../base/layouts/${m.id}/site/kest/fontes/${a}.woff2`, `${para}/f/${a}.woff2`);
   writeFileSync(`${para}/index.html`, pagina(m));
   console.log(m.id, "página pronta");
 }
@@ -101,6 +110,12 @@ for (const m of lista) {
   await c.tela(1280, 800);
   await abre();
   const fim = Math.min(await c.js("document.documentElement.scrollHeight-innerHeight"), 8200);
+  const naFoto = async () => {
+    await c.js(`scrollTo({top:innerHeight*${FOTO[m.id] ?? 0},behavior:"instant"})`);
+    await z(1200);
+    return sharp(await foto());
+  };
+  await (await naFoto()).resize(960).webp({ quality: 80 }).toFile(`${para}/capa.webp`);
   const total = QPS * SEGUNDOS, inicio = QPS * PARADO;
   for (let i = 0; i < total; i++) {
     const t = Math.max(0, Math.min(1, (i - inicio) / (total - inicio - QPS * 0.8)));
@@ -109,11 +124,10 @@ for (const m of lista) {
   }
   const r = spawnSync(ffmpeg, ["-y", "-loglevel", "error", "-framerate", String(QPS), "-i", join(quadros, "%04d.jpg"), "-vf", "scale=960:600:flags=lanczos", "-c:v", "libx264", "-preset", "slow", "-crf", "29", "-pix_fmt", "yuv420p", "-movflags", "+faststart", `${para}/video.mp4`], { stdio: "inherit" });
   if (r.status) throw new Error("ffmpeg falhou");
-  await sharp(join(quadros, "0000.jpg")).resize(960).webp({ quality: 80 }).toFile(`${para}/capa.webp`);
   rmSync(quadros, { recursive: true, force: true });
   await c.tela(390, 800);
   await abre();
-  await sharp(await foto()).webp({ quality: 80 }).toFile(`${para}/celular.webp`);
+  await (await naFoto()).webp({ quality: 80 }).toFile(`${para}/celular.webp`);
   console.log(m.id, "vídeo e fotos prontos");
 }
 if (c.erros.length) console.log("erros de JavaScript:", c.erros);
