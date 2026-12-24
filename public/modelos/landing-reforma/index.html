@@ -22,7 +22,7 @@ h2{font-size:clamp(2.3rem,5.6vw,5.4rem)}
 .botao:hover{background:#ffe267}.botao:active{transform:scale(.97)}
 
 
-.abre{height:320svh;--w:clamp(0,(var(--v,1) - .06)*1.28,1)}
+.abre{height:270svh;--w:clamp(0,var(--v,1)*1.08,1)}
 .palco{position:sticky;top:0;height:100svh;min-height:34rem;overflow:clip}
 .camada{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--limpo)}
 .suja{background:var(--po);color:var(--barro);clip-path:inset(0 0 0 calc(var(--w)*100%))}
@@ -185,6 +185,10 @@ const mede=()=>{const j=innerHeight,max=Math.max(1,document.documentElement.scro
 const pinta=()=>{cenas.forEach(c=>{const v=calmo?(c.parado??1):Math.min(1,Math.max(0,(yy-c.a)/(c.b-c.a))),x=v.toFixed(4);if(x===c.x)return;c.x=x;c.el.style.setProperty(c.prop,x);c.aoMudar?.(v)});sempre()};
 const quadro=(t)=>{const d=Math.min(60,t-antes||16);antes=t;yy+=(scrollY-yy)*(1-Math.exp(-d/85));if(Math.abs(scrollY-yy)<.4){yy=scrollY;andando=false}pinta();if(andando)requestAnimationFrame(quadro)};
 addEventListener("scroll",()=>{if(!andando){andando=true;antes=0;requestAnimationFrame(quadro)}},{passive:true});
+/* Aviso de rolagem: diz o que a rolagem faz ali, enche junto com a cena e pulsa quando alguém toca no que só anima. */
+const role=(palco,texto,fundo,cor,extra="")=>{if(!palco||calmo)return;if(!$("#role-css"))document.head.insertAdjacentHTML("beforeend",`<style id="role-css">.role{all:unset;box-sizing:border-box;position:absolute;z-index:8;inset:auto 0 clamp(.9rem,2.6svh,1.7rem);margin-inline:auto;width:fit-content;display:flex;align-items:center;gap:.55rem;min-height:2.75rem;padding:.3rem 1.2rem .3rem .9rem;border-radius:99px;overflow:clip;isolation:isolate;background:var(--f);color:var(--c);font-size:1rem;font-weight:600;line-height:1.2;white-space:nowrap;cursor:pointer;opacity:clamp(0,(1 - var(--v,0))*14,1);scale:clamp(0,(1 - var(--v,0))*14,1)}.role::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--c);opacity:.2;transform:scaleX(var(--v,0));transform-origin:0 0}.role svg{width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;animation:role-desce 1.5s ease-in-out infinite}.role.avisa{animation:role-avisa .42s 2}@keyframes role-desce{0%,100%{transform:translateY(-14%)}50%{transform:translateY(20%)}}@keyframes role-avisa{40%{transform:scale(1.14)}}</style>`);
+const b=document.createElement("button");b.type="button";b.className="role";b.tabIndex=-1;b.setAttribute("aria-hidden","true");b.style.cssText=`--f:${fundo};--c:${cor};${extra}`;b.innerHTML=`<svg viewBox="0 0 24 24"><path style="stroke:inherit;stroke-width:2.4;stroke-dasharray:none" d="M12 4v16M5 13l7 7 7-7"/></svg>${texto}`;b.onclick=()=>scrollBy({top:innerHeight*.8,behavior:"smooth"});palco.append(b);
+palco.addEventListener("click",e=>{if(e.target.closest("a,button,input,label,[data-toca]"))return;b.classList.remove("avisa");void b.offsetWidth;b.classList.add("avisa")})};
 const liga=()=>{new ResizeObserver(mede).observe(document.body);addEventListener("resize",mede);mede()};
 /* Orçamento */
 const TAM=[["Hatch",1],["Sedã",1.15],["SUV ou picape",1.35]],IT=[["Poeira e barro","Lavagem completa",90,2],["Riscos e pintura sem brilho","Polimento",420,6],["Banco manchado","Higienização dos bancos",260,4],["Farol amarelado","Restauro dos faróis",150,1.5],["Cheiro que não sai","Limpeza do ar e do teto",180,2]];
@@ -205,12 +209,12 @@ $$(".par input").forEach(e=>e.addEventListener("input",()=>e.parentNode.style.se
 const tela=$("canvas"),pin=tela.getContext("2d"),suj=new Image();
 suj.onload=()=>pin.drawImage(suj,0,0,tela.width,tela.height);suj.src="f/sujo.webp";
 let ult=null;const area=$(".suja .foto");
-const ponto=(e)=>{const r=tela.getBoundingClientRect(),k=Math.max(r.width/tela.width,r.height/tela.height),w=parseFloat(getComputedStyle($(".abre")).getPropertyValue("--v")||1),l=Math.min(1,Math.max(0,(w-.06)*1.28));return[(e.clientX-r.left-(r.width-tela.width*k)*l)/k,(e.clientY-r.top-(r.height-tela.height*k)*.78)/k,k]};
+const ponto=(e)=>{const r=tela.getBoundingClientRect(),k=Math.max(r.width/tela.width,r.height/tela.height),w=parseFloat(getComputedStyle($(".abre")).getPropertyValue("--v")||1),l=Math.min(1,Math.max(0,w*1.08));return[(e.clientX-r.left-(r.width-tela.width*k)*l)/k,(e.clientY-r.top-(r.height-tela.height*k)*.78)/k,k]};
 const passa=(e)=>{const [x,y,k]=ponto(e);pin.globalCompositeOperation="destination-out";pin.lineCap="round";pin.lineWidth=Math.max(70,84/k);pin.beginPath();pin.moveTo(...(ult||[x-.1,y]));pin.lineTo(x,y);pin.stroke();ult=[x,y]};
 area.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.buttons)passa(e)});area.addEventListener("pointerdown",e=>{ult=null;passa(e)});["pointerleave","pointerup","pointercancel"].forEach(n=>area.addEventListener(n,()=>ult=null));
 /* Cenas */
 const sempre=()=>{$(".fixo").classList.toggle("vai",scrollY>innerHeight*2.4&&scrollY+innerHeight<document.body.scrollHeight-innerHeight*.9&&!(topoDe($(".conta"))<scrollY+innerHeight*.6&&topoDe($(".duvidas"))>scrollY))};
-cena($(".abre"),(t,h,j)=>[0,h-j]);
+cena($(".abre"),(t,h,j)=>[0,h-j]);$(".suja .foto").dataset.toca="";role($(".abre .palco"),"Role para limpar o carro","#fff","#14161c");
 $$(".rodo").forEach(t=>cena(t,entra(.92,.5)));
 $$(".par").forEach((p,i)=>cena(p,entra(.8-i*.08,.25-i*.05)));
 cena($(".espuma"),(t,h,j)=>[t-j*.8,t+j*.12]);

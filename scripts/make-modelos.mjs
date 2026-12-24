@@ -24,7 +24,7 @@ const FONTES = {
   "institucional-planta": ["Geologica;font-weight:100 900", ["geologica"]],
 };
 /** Em que tela da rolagem tirar as fotos. Sem isso, no topo da página. */
-const FOTO = { "landing-anilhas": 2, "institucional-planta": 2.6 };
+const FOTO = { "landing-anilhas": 1.5, "institucional-planta": 1.85 };
 /** Nada que pareça um endereço de verdade. */
 const TROCAS = [
   [/Rua do Chafariz, 112, Centro, Tiradentes/g, "Rua de Exemplo, 112"],
