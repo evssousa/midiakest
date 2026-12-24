@@ -28,7 +28,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Próximos passos
 
-1. Modelos de landing e institucional que faltam, de dois em dois: desenho, OK do dono, construção. Prontos 4 landing e 3 institucionais, já em `/modelos`; faltam 1 e 2. O Mergulho (2026-12-24) é o patamar pedido pelo dono para os próximos. Seguinte: desenhar um institucional de um negócio comum da cidade. Lista em `../base/docs/modelos.md` (G)
+1. Modelos de landing e institucional que faltam, de dois em dois: desenho, OK do dono, construção. Prontos 4 landing e 3 institucionais, já em `/modelos`; faltam 1 e 2. O Mergulho (2026-12-24) é o patamar pedido pelo dono para os próximos. Seguinte: construir Olhar (clínica veterinária, várias páginas), depois do OK do dono. Lista em `../base/docs/modelos.md` (G)
 2. Aparências das 4 peças prontas: WhatsApp, formulário, mapa e lista de e-mails (M)
 3. Fases 2, 3 e 4 da Base Kest, nesta ordem: portais, lojas e sistemas ([plano](plano-base-de-sites.md)) (G)
 4. Apagar da VPS o pedido, a conta e o site de ensaio, com o OK do dono (P)
@@ -39,6 +39,8 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Pendências suas
 
+- **Desenho novo:** aprovar o Olhar (clínica veterinária), ou dizer o que mudar.
+- **Institucionais prontos:** dizer se Janelas, Meia a meia e Planta baixa ganham as páginas que faltam (sobre, serviços, contato), também no exemplo de `/modelos`.
 - **Site de ensaio e Coolify:** olhar e dizer se posso apagar tudo; dar ao Coolify acesso à organização `midiakest` no GitHub, para os sites de clientes publicarem a cada push.
 - **Teste de R$ 1:** num pedido seu, criar uma cobrança avulsa de R$ 1 em Contratação, pagar por Pix pela área do cliente, avisar e depois devolver pelo app do Mercado Pago.
 - **E-mail da agência:** criar no domínio `midiakest.com.br` e dizer qual é o endereço.
