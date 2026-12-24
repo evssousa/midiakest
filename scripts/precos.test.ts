@@ -117,11 +117,11 @@ test("prompt leva o projeto e deixa os dados de contato de fora", () => {
   for (const s of ["Padaria Sol", "site institucional", "Recursos: Blog", "Entregue primeiro", "Quem são os seus clientes?"]) assert.ok(p.includes(s), s);
   for (const s of ["Joana", "joana@", "7777", "2.000", "drive.example", "undefined", "Quanto pretende"]) assert.ok(!p.includes(s), s);
   assert.equal(p.split("</dados_do_cliente>").length, 2);
-  for (const x of ["projetos/midiakest/privado/clientes/padaria-sol", "modelos/docs", "## Próximos passos", "## Pendências suas", "decisoes.md", "Só a fase 0"]) assert.ok(p.includes(x), x);
+  for (const x of ["projetos/midiakest/clientes/padaria-sol", "modelos/docs", "## Próximos passos", "## Pendências suas", "decisoes.md", "Só a fase 0"]) assert.ok(p.includes(x), x);
   // Só o site cuidado responde ao painel.
   assert.ok(!p.includes("MIDIAKEST_CHAVE") && montarPrompt({ ...pedido, plano: "gestao" }).includes("MIDIAKEST_CHAVE"));
   const loja = montarPrompt({ ...pedido, tipo: "loja", plano: "gestao" });
-  assert.ok(loja.includes("painel-midiakest.mjs") && loja.includes("privado/clientes/padaria-sol") && !loja.includes("novo-site"));
+  assert.ok(loja.includes("painel-midiakest.mjs") && loja.includes("midiakest/clientes/padaria-sol") && !loja.includes("novo-site"));
   assert.deepEqual([pastaDoProjeto("Açaí & Cia. / ../x"), pastaDoProjeto("***")], ["acai-cia-x", "site-do-cliente"]);
 });
 test("prompt funciona em todos os tipos", () => {

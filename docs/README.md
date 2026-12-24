@@ -4,7 +4,7 @@ Memória do projeto. **Regra:** toda tarefa concluída atualiza o status abaixo 
 
 Site da agência Mídia Kest (Agência de Sistemas Web). O trabalho dele é um só: fazer o visitante contar o que precisa
 pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Substitui o antigo eversonsousa.com.br
-(referência em `../../sites-recriar/eversonsousa`).
+(referência em `../../../sites-recriar/eversonsousa`).
 
 | Documento | Conteúdo |
 |---|---|
@@ -26,7 +26,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
   (a mesma lista alimenta formulário, validação, painel e e-mail).
 - `/briefing` grava em `briefings` e devolve um protocolo. Precisa do banco: sem ele, só as páginas públicas abrem.
 - **Visual do site** (pergunta obrigatória do briefing): a partir de um modelo nosso, incluído, ou exclusivo, criado do zero, que soma 50% do valor do tipo de projeto (`exclusivoPct`, em `/admin/precos`) e dá direito a 2 rodadas de ajuste no desenho (`RODADAS`, em `briefing.ts`). As rodadas entram no texto da proposta e no termo assinado.
-- **Pasta `privado/`** (fora deste repositório, que é público): `base` (Base Kest), `desenhos` e `clientes`, cada uma com o seu git. Nunca rodar `git clean -ffdx` aqui: apagaria as três.
+- **Pastas no computador:** `projetos/midiakest/` tem `site` (este repositório, público), `base` (Base Kest), `desenhos` e `clientes/<nome>`, cada uma com o seu git. As três últimas são privadas, na organização `midiakest` do GitHub.
 - Recursos que o cliente pode pedir: `app/lib/recursos.ts`. O código (`v`) é gravado nos pedidos e nos preços: não mudar.
 - O cliente só vê o preço **no fim do briefing**: tela "Calculando o orçamento...", valor total do formato escolhido (os dois, para quem marcou que não sabe) e "Alterar o briefing", que recalcula.
   A conta roda no servidor (`app/routes/orcamento.ts` + `app/lib/precos.ts`, tabela de `/admin/precos`, `configuracoes`); a tabela nunca vai para o navegador.
@@ -108,7 +108,7 @@ pelo briefing. Vai receber o tráfego dos posts patrocinados do Instagram. Subst
 
 Repositório público de portfólio: https://github.com/evssousa/midiakest (todos os direitos reservados). Antes de cada push, conferir que não vai senha nem dado de cliente; o histórico anterior a 22/12 (com o WhatsApp real) fica só no ramo local `historico-local`, que não sobe.
 
-0. **Modelos da Base Kest:** 5 de cada tipo de site e de sistema (pedido do dono, 23/12). Prontos: Janelas (institucional, já no site de teste) e Prato (landing). Antes e depois (landing) e Mesa posta (institucional) desenhados em 23/12, esperando aprovação do dono antes de construir. Depois, os próximos, de dois em dois; lista em `privado/base/docs/modelos.md`.
+0. **Modelos da Base Kest:** 5 de cada tipo de site e de sistema (pedido do dono, 23/12). Prontos: Janelas (institucional, já no site de teste) e Prato (landing). Antes e depois (landing) e Mesa posta (institucional) desenhados em 23/12, esperando aprovação do dono antes de construir. Depois, os próximos, de dois em dois; lista em `../base/docs/modelos.md`.
    **Modelos à vista no site** (pedido do dono, 23/12): uma página com os modelos prontos da Base Kest, para o cliente ver e usar de referência, separada do portfólio (trabalhos já feitos). Só entram modelos construídos e aprovados.
    **Ensaio de um pedido feito em 23/12**, sem falhas ([decisoes.md](decisoes.md)). Falta: apagar o pedido MKPS3SBQ, a conta e o site de ensaio da VPS, com o OK do dono; publicar um site da Base Kest pelo Coolify; o teste de R$ 1.
 1. Gerador de posts (`/admin/redes`): ajustar artes, vídeos e textos conforme o dono usar ([plano-instagram.md](plano-instagram.md)).

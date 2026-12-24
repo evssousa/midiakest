@@ -21,12 +21,12 @@ export function montarPrompt(r: Respostas, numero = "") {
   const nomeTipo = (TIPO_LABEL[tipo as TipoId] ?? "projeto web, tipo a definir").toLowerCase();
   const entrega = r.plano === "entrega";
   const nomePasta = pastaDoProjeto(String(r.empresa ?? ""));
-  // Todo cliente fica em projetos/midiakest/privado/clientes. Com layout pronto, o site nasce da Base Kest. Sem ele, segue o caminho de sempre.
+  // Todo cliente fica em projetos/midiakest/clientes. Com layout pronto, o site nasce da Base Kest. Sem ele, segue o caminho de sempre.
   const pecas = pecasDoPedido(r, numero);
   const kest = pecas.layout;
   const exclusivo = pecas.exclusivo;
-  const pasta = `midiakest/privado/clientes/${nomePasta}`;
-  const raiz = "../../../../";
+  const pasta = `midiakest/clientes/${nomePasta}`;
+  const raiz = "../../../";
   const dados = resumo(r)
     .map((g) => ({ ...g, itens: g.itens.filter((i) => !FORA.has(i.id)) }))
     .filter((g) => g.itens.length)
@@ -66,7 +66,7 @@ export function montarPrompt(r: Respostas, numero = "") {
       ? "**Fase 2, base:** dados e textos em `kest/site.ts` e `kest/conteudo.ts`, visual escolhido em `kest/visual.css`, fotos, e a abertura e pelo menos mais um bloco criados do zero em `app/blocos/`."
       : "**Fase 2, base:** projeto criado, páginas principais com o layout escolhido, textos e imagens.",
     `**Fase 3, recursos:** ${kest ? "os prontos, ajustados em `kest/config/`; depois os que faltam, " : ""}um de cada vez, na ordem do plano, cada um testado antes do próximo.`,
-    `**Fase 4, protótipo:** ${kest ? "`npm run conferir`, na Base Kest, sem nenhum erro; depois, " : ""}endereço provisório, fora do Google, para o cliente avaliar pelo painel da Mídia Kest. ${kest ? "Com `PROTOTIPO=1` no servidor, ele já fica fora do Google e aceita comentários em cima da página; tire a variável antes de publicar." : "Siga \"Comentários em cima do protótipo\" em `../../../modelos/README.md`, para ele comentar direto na página, e tire essa linha antes de publicar."} Os ajustes pedidos entram em \`docs/\`.`,
+    `**Fase 4, protótipo:** ${kest ? "`npm run conferir`, na Base Kest, sem nenhum erro; depois, " : ""}endereço provisório, fora do Google, para o cliente avaliar pelo painel da Mídia Kest. ${kest ? "Com `PROTOTIPO=1` no servidor, ele já fica fora do Google e aceita comentários em cima da página; tire a variável antes de publicar." : "Siga \"Comentários em cima do protótipo\" em `../../site/modelos/README.md`, para ele comentar direto na página, e tire essa linha antes de publicar."} Os ajustes pedidos entram em \`docs/\`.`,
     `**Fase 5, no ar:** ${entrega ? "arquivos, banco e instruções de instalação entregues ao cliente" : "domínio do cliente, cópias de segurança e site ligado ao painel da Mídia Kest"}, e conferência final no celular.`,
   ];
 
@@ -82,21 +82,21 @@ export function montarPrompt(r: Respostas, numero = "") {
     : entrega
     ? ["Se a hospedagem do cliente aceitar Node.js, use a nossa base (abaixo). Se não aceitar, recomende outra tecnologia e espere o meu OK.", "Nossa base: React Router 8 com SSR, Express, Tailwind 4, TypeScript estrito, Node 24 e, se precisar de banco, MariaDB com migrations numeradas em `db/migrations`."]
     : [
-        "Nossa base: React Router 8 com SSR, Express, Tailwind 4, TypeScript estrito, Node 24, `Dockerfile` e, se precisar de banco, MariaDB com migrations numeradas em `db/migrations`, aplicadas pelo servidor ao iniciar. Copie a estrutura de `../../..` (`Dockerfile`, `server.js`, `server-app.js`, `db/migrate.mjs`), nunca o visual nem os textos.",
+        "Nossa base: React Router 8 com SSR, Express, Tailwind 4, TypeScript estrito, Node 24, `Dockerfile` e, se precisar de banco, MariaDB com migrations numeradas em `db/migrations`, aplicadas pelo servidor ao iniciar. Copie a estrutura de `../../site` (`Dockerfile`, `server.js`, `server-app.js`, `db/migrate.mjs`), nunca o visual nem os textos.",
         ...(r.plano === "gestao"
-          ? ["O site fica no nosso servidor (VPS com Docker) e responde ao painel da Mídia Kest: copie `../../../modelos/painel-midiakest/painel-midiakest.mjs` e siga o README ao lado dele. É o que liga e desliga o site pela mensalidade. A chave vai só em variável de ambiente; peça a mim na fase 4."]
+          ? ["O site fica no nosso servidor (VPS com Docker) e responde ao painel da Mídia Kest: copie `../../site/modelos/painel-midiakest/painel-midiakest.mjs` e siga o README ao lado dele. É o que liga e desliga o site pela mensalidade. A chave vai só em variável de ambiente; peça a mim na fase 4."]
           : []),
       ];
 
   // Fica junto dos dados do cliente: o nome da empresa foi ele que escreveu.
   const arquivo = kest ? `\n\n## pedido.json\n${JSON.stringify(pecas.pedido)}` : "";
-  const montar = `Este tipo de site já tem layout pronto na Base Kest, a nossa biblioteca. ${entrega ? "Primeiro pergunte se a hospedagem do cliente aceita Node.js. Se aceitar, monte assim" : "Comece montando o site"}: salve o \`pedido.json\` que está no fim dos dados do cliente em \`projetos/midiakest/privado/base/pedido.json\` e, nessa pasta, rode \`npm run novo-site -- pedido.json\`. ${exclusivo ? "O arquivo já pede o layout `em-branco`: só a estrutura, porque o visual é exclusivo." : `Modelos deste tipo: ${pecas.modelos.join(", ")}; escolha com \`--layout\` o que combina com o negócio (o \`layouts/README.md\` de lá explica cada um).`} Ele cria a pasta do projeto com layout, sistemas prontos, git e \`docs/README.md\`.`;
+  const montar = `Este tipo de site já tem layout pronto na Base Kest, a nossa biblioteca. ${entrega ? "Primeiro pergunte se a hospedagem do cliente aceita Node.js. Se aceitar, monte assim" : "Comece montando o site"}: salve o \`pedido.json\` que está no fim dos dados do cliente em \`projetos/midiakest/base/pedido.json\` e, nessa pasta, rode \`npm run novo-site -- pedido.json\`. ${exclusivo ? "O arquivo já pede o layout `em-branco`: só a estrutura, porque o visual é exclusivo." : `Modelos deste tipo: ${pecas.modelos.join(", ")}; escolha com \`--layout\` o que combina com o negócio (o \`layouts/README.md\` de lá explica cada um).`} Ele cria a pasta do projeto com layout, sistemas prontos, git e \`docs/README.md\`.`;
 
   const texto = `Você é a pessoa responsável pelo design e pelo desenvolvimento na Mídia Kest, uma agência de sites brasileira. Vamos começar um projeto novo: ${nomeTipo}.
 
 # Onde trabalhar
-- Pasta do projeto: \`projetos/${pasta}\`, com repositório git próprio: a pasta \`privado/\` não entra no do midiakest, que é público. Se já existir, pare e me avise.${kest ? `\n- ${montar}` : ""}
-- ${kest ? "Depois" : "Antes de tudo"}, leia \`${raiz}midiakest/modelos/README.md\` e copie os modelos de \`${raiz}midiakest/modelos/docs\` para \`docs/\`${kest ? ", sem trocar o \`README.md\` que o comando criou: complete-o" : ""}.
+- Pasta do projeto: \`projetos/${pasta}\`, com repositório git próprio, privado, na organização \`midiakest\` do GitHub. Crie o repositório logo no primeiro commit (\`gh repo create midiakest/${nomePasta} --private --source . --push\`) e envie a cada commit, para nada ficar só neste computador. Se a pasta já existir, pare e me avise.${kest ? `\n- ${montar}` : ""}
+- ${kest ? "Depois" : "Antes de tudo"}, leia \`../../site/modelos/README.md\` e copie os modelos de \`../../site/modelos/docs\` para \`docs/\`${kest ? ", sem trocar o \`README.md\` que o comando criou: complete-o" : ""}.
 - Para ver o padrão preenchido, leia \`${raiz}criasite/docs/README.md\` e \`${raiz}vibecoin/docs/README.md\`. São referência de organização: não copie marca, textos nem visual.
 - Se você não tiver acesso a essas pastas, siga a estrutura escrita abaixo.
 
@@ -135,7 +135,7 @@ ${lista([
   "Tudo em português do Brasil, com linguagem simples, inclusive `docs/` e commits.",
   "Ao começar qualquer tarefa, leia `docs/README.md`. Ao terminar, atualize o status, as decisões, `## Próximos passos` e `## Pendências suas`. Tarefa sem isso não está pronta.",
   "Tarefa grande ou com dúvida: escreva antes o `docs/plano-<assunto>.md` e espere o meu OK.",
-  "Antes de dizer que terminou: verificação de tipos, testes e build sem erro, e a tela conferida no celular e no computador. Depois, commit. O repositório é privado: publicar fora daqui, só quando eu pedir.",
+  "Antes de dizer que terminou: verificação de tipos, testes e build sem erro, e a tela conferida no celular e no computador. Depois, commit e push. O repositório é privado: pôr o site no ar, só quando eu pedir.",
   "Não invente dados: preço, depoimento, número, prêmio, endereço ou prazo. Use [CONFIRMAR] onde faltar e anote em `## Pendências suas`.",
   "Senhas e chaves só em variáveis de ambiente. Nunca em código, `docs/`, commit ou conversa.",
   "Nome do contato, telefone, e-mail e orçamento do cliente não entram em `docs/`: ficam no painel da Mídia Kest.",

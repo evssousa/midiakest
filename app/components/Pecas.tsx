@@ -23,7 +23,7 @@ export function Pecas({ p }: { p: PecasDoPedido }) {
           <a className="btn btn-preto mx-1 justify-self-start" download="pedido.json" href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(p.pedido, null, 2))}`}>
             Baixar pedido.json
           </a>
-          <p className="text-cinza">Sem contato nem orçamento do cliente. Salve na pasta privado/base e rode lá:</p>
+          <p className="text-cinza">Sem contato nem orçamento do cliente. Salve na pasta midiakest/base e rode lá:</p>
           <code className="bg-menta px-3 py-2 font-sans break-words">npm run novo-site -- pedido.json</code>
           {p.modelos.length > 1 && !p.exclusivo && <p className="text-cinza">Para escolher o modelo: --layout {p.modelos[1]} no fim do comando.</p>}
         </>

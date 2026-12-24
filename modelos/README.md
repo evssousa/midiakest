@@ -25,13 +25,13 @@ Site da Base Kest: basta `PROTOTIPO=1` no servidor. Nos outros:
 
 Fora da tela de revisão o arquivo não faz nada, nem guarda dados de quem visita.
 
-Layouts e sistemas prontos ficam na Base Kest, repositório privado em `../privado/base`. Plano em `../docs/plano-base-de-sites.md`.
+Layouts e sistemas prontos ficam na Base Kest, repositório privado em `../../base`. Plano em `../docs/plano-base-de-sites.md`.
 
 ## Como começar um projeto
 
-Com layout pronto (o pedido no painel diz), o `novo-site` da Base Kest cria a pasta em `privado/clientes/`. Sem layout:
+Com layout pronto (o pedido no painel diz), o `novo-site` da Base Kest cria a pasta em `../../clientes/`. Sem layout:
 
-1. Crie `privado/clientes/<cliente>`, com git próprio, e copie `modelos/docs` para `docs/`.
+1. Crie `../../clientes/<cliente>`, com git próprio e repositório privado na organização `midiakest`, e copie `modelos/docs` para `docs/`.
 2. Troque tudo o que está entre colchetes. O que ainda não se sabe vira linha em `## Pendências suas`, não fica em colchetes.
 3. Apague o documento que não se aplica (projeto sem banco não tem `banco-de-dados.md`) e tire a linha dele do README.
 4. Siga as fases do prompt, uma de cada vez, com o OK do dono entre elas.

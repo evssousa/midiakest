@@ -8,5 +8,3 @@ node_modules
 .DS_Store
 /data/
 
-# Repositórios privados, cada um com o seu git: base, desenhos e sites de clientes. Nunca entram neste, que é público.
-/privado/

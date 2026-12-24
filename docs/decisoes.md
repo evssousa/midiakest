@@ -93,5 +93,5 @@
 | 2026-12-23 | Cliente que quer algo diferente de todos os modelos pede o **visual exclusivo**: 50% a mais e 2 rodadas de ajuste no desenho | Decisão do dono |
 | 2026-12-23 | Os 50% contam só sobre o valor do tipo de projeto, não sobre páginas e recursos. Uma rodada é uma lista de ajustes enviada de uma vez | O que muda é o desenho; um recurso custa o mesmo nos dois casos. A definição evita discussão sobre o que é uma rodada |
 | 2026-12-23 | O exclusivo começa do layout `em-branco` da Base Kest | O site continua recebendo as atualizações da base e dos sistemas; só o visual é único |
-| 2026-12-23 | Tudo da agência numa pasta só: base, desenhos e sites de clientes em `midiakest/privado/`, fora do repositório público | Pedido do dono: em `projetos`, cada pasta é um projeto diferente |
+| 2026-12-23 | Tudo da agência em `projetos/midiakest/`, com `site`, `base`, `desenhos` e `clientes` lado a lado, cada um com o seu repositório. Site de cliente ganha repositório privado na organização já no primeiro commit | Pedido do dono: uma pasta por projeto, nada privado dentro do site e nada só no computador |
 | 2026-12-23 | Os modelos vão aparecer no site como referência, separados dos trabalhos feitos para clientes | Pedido do dono; ser honesto sobre o que é modelo e o que é trabalho entregue |
