@@ -1,8 +1,8 @@
 {
-  "base": "0.6.1",
+  "base": "0.7.0",
   "layouts": {
     "em-branco": "1.0.0",
-    "institucional-janelas": "2.0.0",
+    "institucional-janelas": "2.0.1",
     "institucional-letra": "1.0.0",
     "institucional-olhar": "1.0.0",
     "institucional-pizza": "2.0.0",
@@ -14,9 +14,9 @@
     "landing-reforma": "1.1.0"
   },
   "sistemas": {
-    "formulario": "1.0.0",
-    "mapa": "1.0.0",
-    "novidades": "1.0.0",
-    "whatsapp": "1.0.0"
+    "formulario": "1.1.0",
+    "mapa": "1.1.0",
+    "novidades": "1.1.0",
+    "whatsapp": "1.1.0"
   }
 }
