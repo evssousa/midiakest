@@ -1,27 +1,29 @@
 {
-  "base": "0.9.0",
+  "base": "0.10.0",
   "layouts": {
-    "em-branco": "1.0.0",
+    "em-branco": "1.0.1",
     "institucional-janelas": "2.0.1",
     "institucional-letra": "1.0.0",
     "institucional-olhar": "1.0.0",
     "institucional-pizza": "2.0.0",
-    "institucional-planta": "2.0.0",
+    "institucional-planta": "2.0.1",
     "landing-anilhas": "1.1.0",
     "landing-corda": "1.0.0",
     "landing-mergulho": "1.0.0",
     "landing-prato": "1.0.0",
     "landing-reforma": "1.1.0",
     "portal-capa": "1.0.0",
-    "portal-receitas": "1.0.0"
+    "portal-receitas": "1.0.1"
   },
   "sistemas": {
+    "avisos": "1.0.0",
     "blog": "1.1.0",
     "busca": "1.0.0",
-    "editar": "1.0.0",
-    "formulario": "1.1.0",
+    "editar": "1.1.0",
+    "formulario": "1.2.0",
+    "login": "1.0.0",
     "mapa": "1.1.0",
-    "novidades": "1.1.0",
+    "novidades": "1.2.0",
     "whatsapp": "1.1.0"
   }
 }

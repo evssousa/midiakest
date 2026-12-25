@@ -2,6 +2,7 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-25: avisos automáticos (o dono escolhe quais e-mails saem, para quem e com que texto) e área com login (contas, grupos e materiais só para quem tem conta) na Base Kest. Base na 0.10.0; formulário e lista de e-mails na 1.2.0, com resposta automática para quem escreve.
 - 2026-12-25: "Textos do site" na Base Kest: o cliente muda textos, preços e fotos das páginas pelo painel, vendo o site ao lado, com versões para voltar. Configurado nos 12 modelos. Base na 0.9.0, blog na 1.1.0.
 - 2026-12-25: fase 2 da Base Kest, primeira parte: blog com painel para o cliente escrever, busca, e os portais Primeira página (notícias) e Vapor (receitas), também em `/modelos`. Base na 0.8.0.
 - 2026-12-25: 16 aparências novas das 4 peças (WhatsApp, formulário, mapa, lista de e-mails) aprovadas e construídas na Base Kest: 5 de cada, escolhidas por uma linha. Peças na 1.1.0, base na 0.7.0.
