@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-Kd2jWItL.js";var t=e(),n=({de:e,alt:n=``,...r})=>t.jsx(`img`,{src:e.foto,alt:n,style:{objectPosition:e.foco??`50% 35%`},...r});export{n as t};

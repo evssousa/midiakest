@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Corda, exemplo de aula de violão | Mídia Kest</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>@font-face{font-family:Gabarito;font-weight:400 800;src:url(f/gabarito.woff2) format("woff2");font-display:swap}
+:root{--noite:#0a0820;--claro:#f4f5fc;--mel:#e3a83c;--apoio:#4c4a68;--linha:#cfd0e2;--letra:"Gabarito",system-ui,sans-serif;--mola:cubic-bezier(.2,.8,.2,1);color-scheme:light}
+*{box-sizing:border-box;margin:0}html{scroll-padding-top:4.5rem}
+body{font:400 1.125rem/1.5 var(--letra);color:var(--noite);background:var(--claro);-webkit-font-smoothing:antialiased;overflow-x:clip}
+p{text-wrap:pretty}img,canvas,svg{display:block}img{max-width:none}a{color:inherit}button,input,select{font:inherit;color:inherit}ul,ol{list-style:none;padding:0}
+.caixa{width:min(100% - 2*clamp(1.15rem,4vw,4rem),84rem);margin-inline:auto}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+h1,h2,h3{font-weight:600;line-height:.98;letter-spacing:-.03em;text-wrap:balance}
+h2{font-size:clamp(2.5rem,5.6vw,5.4rem)}h3{font-size:clamp(1.45rem,2.2vw,2.1rem);line-height:1.1;letter-spacing:-.02em}
+.botao{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:3.3rem;padding:.6rem 1.6rem;border:0;border-radius:99px;background:var(--noite);color:#fff;font-weight:600;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background .2s,transform .2s}.botao:hover{background:#282456}.botao:active{transform:scale(.97)}.botao.mel{background:var(--mel);color:var(--noite)}.botao.mel:hover{background:#f3c163}
+.bloco{padding-block:clamp(4.5rem,9vw,8.5rem)}
+
+
+.abre{height:290vh;position:relative}.palco{position:sticky;top:0;height:100vh;height:100svh;overflow:clip;background:#b98b3f}
+.violao{position:absolute;left:0;top:0;width:var(--pw,100vw);transform-origin:49.7% 49.25%;will-change:transform}.violao img{width:100%}.violao img+img{position:absolute;inset:0;height:100%}.palco.viva .violao img+img{display:none}
+.escuro{position:absolute;inset:0;background:var(--noite);opacity:0}.cordas{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.topo{position:absolute;inset:0 0 auto;z-index:4}.topo .caixa{display:flex;align-items:center;gap:1.8rem;padding-block:1.1rem}.topo strong{margin-right:auto;font-size:1.5rem;font-weight:700;letter-spacing:-.03em}.topo a:not(.botao){font-weight:500;text-decoration:none;padding-block:.5rem}.topo a:not(.botao):hover{text-decoration:underline;text-underline-offset:.3em;text-decoration-thickness:2px}.topo nav{display:flex;align-items:center;gap:1.6rem;padding:.3rem .3rem .3rem 1.5rem;border-radius:99px;background:var(--claro)}.topo .botao{min-height:2.75rem;padding-inline:1.2rem}
+.titulo{position:absolute;z-index:1;left:max(clamp(1.15rem,4vw,4rem),calc((100vw - 84rem)/2));top:var(--cy,42%);transform:translateY(-50%);color:#fff;font-size:var(--fh,8vw);line-height:.96;white-space:nowrap}
+.titulo span{display:block}.titulo i{font-style:normal}.sobre{transition:opacity .35s,visibility 0s .35s}.palco.foi .sobre{opacity:0;visibility:hidden}.palco:not(.foi) .sobre{transition:opacity .35s}
+.pe{position:absolute;z-index:3;inset:auto 0 clamp(1.1rem,3.4svh,2.2rem)}.pe .caixa{display:flex;justify-content:space-between;align-items:flex-end}.pe .dir{width:17.5rem;display:grid;gap:1rem;justify-items:start;font-weight:500;line-height:1.35}.pe .esq{display:grid;gap:.7rem;justify-items:start;font-weight:500}
+.som{border:2px solid var(--noite);background:transparent;color:var(--noite)}@media(hover:hover){.som:hover{background:var(--noite);color:#fff}}.som svg{width:1.3rem;height:1.3rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.som .ondas{display:none}.som[aria-pressed=true] .ondas{display:block}.som[aria-pressed=true] .mudo{display:none}
+
+
+.aula{position:absolute;inset:0;z-index:3;color:#fff;visibility:hidden;opacity:0;transition:opacity .4s,visibility 0s .4s}.palco.chegou .aula{visibility:visible;opacity:1;transition:opacity .4s}
+.aula .fala{position:absolute;left:max(clamp(1.15rem,4vw,4rem),calc((100vw - 84rem)/2));top:50%;transform:translateY(-50%);width:min(33vw,30rem)}.aula h2{font-size:clamp(2.4rem,min(4.4vw,8.6svh),4.6rem)}.aula .diz{margin-top:1.1rem;min-height:4.5em;max-width:27ch}
+.acordes{display:flex;flex-wrap:wrap;gap:.5rem;margin-block:1.1rem 1.4rem}.acordes button{min-height:2.9rem;padding:.3rem 1.15rem;border:2px solid #6d69a3;border-radius:99px;background:transparent;font-weight:600;cursor:pointer;transition:background .2s}.acordes button:not([aria-pressed=true]):hover{background:#282456}.acordes [aria-pressed=true]{background:#fff;border-color:#fff;color:var(--noite)}
+.braco{position:absolute;inset:0;pointer-events:none}.casa{position:absolute;background:var(--mel);border-radius:3px;scale:1 0;transition:scale .6s var(--mola) calc(var(--i)*60ms)}.palco.chegou .casa{scale:1}
+.dedo{position:absolute;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);display:grid;place-content:center;border-radius:50%;background:var(--mel);color:var(--noite);font-weight:700;font-size:calc(var(--d)*.52);line-height:1;transition:left .45s var(--mola),top .45s var(--mola),scale .3s}.dedo.fora{scale:0}.nao{position:absolute;translate:-50% -50%;font-weight:600;font-size:1.3rem;color:#a9a6d4;line-height:1}
+.palco.chegou .role{opacity:0;visibility:hidden}
+
+
+.fio{height:44px;width:100%;margin-block:-8px;overflow:visible}.fio path{fill:none;stroke:var(--noite);vector-effect:non-scaling-stroke}
+.passos{margin-top:clamp(1.6rem,4vw,3.6rem)}.passos li>div{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr) minmax(0,1.1fr);gap:.6rem clamp(1.2rem,4vw,4rem);align-items:baseline;padding-block:clamp(1rem,2vw,1.8rem)}.passos b{font-weight:500;color:var(--apoio)}.passos h3{font-size:clamp(1.8rem,3.7vw,3.5rem);letter-spacing:-.03em}.passos p{color:var(--apoio);max-width:34ch}
+
+.quem{background:var(--mel)}.quem .caixa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(2rem,6vw,6.5rem);align-items:center}.quem figure{position:relative;height:min(86svh,46rem);border-radius:2rem;overflow:clip}.quem img{width:100%;height:112%;object-fit:cover;object-position:50% 40%;transform:translateY(calc(var(--v,.5)*-10.7%))}.quem p{max-width:42ch;margin-top:1.3rem;font-size:1.22rem;line-height:1.45}.quem ul{margin-top:2rem;display:grid;gap:.3rem;font-weight:600;font-size:1.22rem}
+
+.marca .caixa{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(1.6rem,5vw,5.5rem);align-items:start}.marca h2{font-size:clamp(2.4rem,4.8vw,4.6rem)}.modos{display:grid;margin-top:clamp(1.2rem,3vw,2.2rem)}.modos label{position:relative;display:grid;grid-template-columns:1.5rem minmax(0,1fr) auto;gap:.1rem .9rem;align-items:center;padding:.8rem 0;border-top:1px solid var(--linha);cursor:pointer}.modos input{width:1.4rem;height:1.4rem;accent-color:var(--noite);margin:0}.modos b{font-weight:600;font-size:1.25rem}.modos strong{font-weight:600;font-size:1.25rem}.modos span{grid-column:2/-1;color:var(--apoio);line-height:1.35}
+.agenda{background:var(--noite);color:#fff;border-radius:2rem;padding:clamp(1rem,2.6vw,2.2rem)}.grade{display:grid;grid-template-columns:auto repeat(6,minmax(0,1fr));gap:.45rem;align-items:center;text-align:center}.grade>span{font-weight:500;color:#c4c2e4}.grade>span.h{text-align:left;padding-right:.5rem}.grade button{min-height:3.2rem;border:0;border-radius:.9rem;background:#29265a;color:#fff;font-weight:600;padding:0;cursor:pointer;transition:background .2s}.grade button:not([aria-pressed=true]):hover{background:#443f8b}.grade [aria-pressed=true]{background:var(--mel);color:var(--noite)}.grade i{display:block;height:2px;width:1rem;margin:auto;background:#4a477c}.fecha{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;margin-top:1.4rem}.fecha p{font-size:1.25rem;font-weight:500;line-height:1.3}
+
+.duvidas .caixa{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:1.8rem clamp(1.6rem,5vw,5.5rem)}.duvidas{padding-top:0}.duvidas details{border-top:1px solid var(--linha)}.duvidas details:last-child{border-bottom:1px solid var(--linha)}.duvidas summary{display:flex;justify-content:space-between;gap:1rem;align-items:center;min-height:4rem;padding:.8rem 0;font-weight:600;font-size:1.25rem;line-height:1.25;cursor:pointer;list-style:none}.duvidas summary::-webkit-details-marker{display:none}.duvidas summary::after{content:"";flex:none;width:.7rem;height:.7rem;border:solid;border-width:0 2.5px 2.5px 0;rotate:45deg;margin:-.3rem .3rem 0 0;transition:rotate .3s}.duvidas [open] summary::after{rotate:225deg;margin-top:.3rem}.duvidas details p{padding-bottom:1.3rem;max-width:56ch;color:var(--apoio)}
+
+.fim{background:var(--noite);color:#fff;position:relative;overflow:clip}.roda{position:absolute;right:max(-16vw,-15rem);top:calc(50% - 2rem);width:min(74vw,68rem);translate:0 -49.25%;clip-path:circle(34% at 49.7% 49.25%);rotate:calc(-90deg + var(--v,.5)*50deg);transform-origin:49.7% 49.25%}.roda img{width:100%}.roda img+img{position:absolute;inset:0;height:100%}.fim .caixa{position:relative}.fim .chama{position:relative;display:grid;justify-items:start;gap:1.8rem;padding-block:clamp(4.5rem,9vw,8rem)}.fim h2{font-size:clamp(3rem,8vw,8rem);max-width:6em}.fim .fio path{stroke:var(--mel)}.chao{position:relative;background:var(--noite)}.fim .base{display:flex;flex-wrap:wrap;gap:.4rem 2.4rem;padding-block:1.4rem 2rem;color:#c4c2e4;font-size:1rem}
+
+@media(max-width:900px),(max-aspect-ratio:1/1){.topo a:not(.botao){display:none}.topo{background:var(--claro)}.topo .caixa{padding-block:.55rem}.topo nav{padding:0}
+.titulo{left:0;right:0;text-align:center}.titulo i{display:block}.role{bottom:calc(var(--pl,0px) + .8rem)!important}
+.pe{inset:auto 0 0;background:var(--claro);padding-block:1.1rem 1.1rem}.pe .caixa{flex-direction:column-reverse;align-items:stretch;gap:.8rem}.pe .dir{width:auto;gap:.8rem}.pe .dir p{font-size:1.08rem}.pe .dir .botao{width:100%}.pe .esq{grid-template-columns:auto 1fr;align-items:center;gap:.9rem;line-height:1.25;font-size:1rem}.pe .botao{min-height:3rem}.som{padding-inline:1.1rem}
+.aula .fala{top:4.6rem;transform:none;width:auto;right:1.15rem;left:1.15rem}.aula h2{font-size:clamp(1.9rem,8.6vw,3.4rem)}.aula .diz{margin-top:.5rem;font-size:1.02rem;line-height:1.35;min-height:2.7em;max-width:none}.acordes{margin-block:.6rem;flex-wrap:nowrap;gap:.35rem}.acordes button{flex:1;min-height:2.75rem;padding:.2rem 0;font-size:1rem;white-space:nowrap}.aula .fala>.botao{width:100%;min-height:2.9rem}
+.passos li>div{grid-template-columns:minmax(0,1fr)}.quem .caixa,.marca .caixa,.duvidas .caixa{grid-template-columns:minmax(0,1fr)}.quem figure{height:64svh}.grade{gap:.3rem}.grade button{min-height:2.9rem;border-radius:.7rem;font-size:1rem}.grade>span{font-size:.98rem}.agenda{border-radius:1.4rem;margin-inline:-.4rem}.fecha .botao{width:100%}.roda{width:150vw;right:-62vw;top:74%}.fim .chama{padding-bottom:21rem}.fim h2{max-width:none}.abre{height:265vh}}
+@media(prefers-reduced-motion:reduce){.abre{height:auto}.palco{position:relative}.aula{position:relative;inset:auto;min-height:100svh;background:var(--noite)}*,*::before{transition:none!important;animation:none!important}}
+
+.mk{all:revert;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1.5rem;margin:0;padding:.55rem max(1rem,3vw);background:#0a0d0b;color:#fff;font:500 .95rem/1.4 Arial,sans-serif;letter-spacing:0;text-align:left;position:relative;z-index:60}
+.mk p{all:unset;flex:1 1 18rem}.mk a{all:unset;cursor:pointer;padding:.35rem 0;font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#62ce71;text-decoration-thickness:2px}
+.mk a.mk-b{padding:.5rem 1rem;background:#62ce71;color:#0a0d0b;text-decoration:none}.mk a:focus-visible,.mk-d button:focus-visible{outline:3px solid #62ce71;outline-offset:3px}
+.mk-fim{padding-block:2rem;font-size:1.1rem}
+.mk-d{all:revert;box-sizing:border-box;width:min(30rem,calc(100vw - 2rem));margin:auto;padding:1.6rem;border:0;background:#fff;color:#0a0d0b;font:400 1.05rem/1.5 Arial,sans-serif;letter-spacing:0}
+.mk-d:not([open]){display:none}.mk-d::backdrop{background:rgb(10 13 11/.7)}.mk-d p{all:revert;margin:0 0 1rem;font:inherit;color:inherit}.mk-d blockquote{all:revert;margin:0 0 1.2rem;padding:.8rem 1rem;background:#e8f7ea}
+.mk-d button{all:unset;cursor:pointer;padding:.7rem 1.3rem;background:#0a0d0b;color:#fff;font-weight:700}
+</style>
+</head>
+<body>
+<aside class="mk" aria-label="Sobre este exemplo"><p>Exemplo de site da Mídia Kest. O negócio é inventado.</p><a href="/modelos">Ver outros exemplos</a><a class="mk-b" href="/briefing?tipo=landing&amp;visual=modelo&amp;modelo=landing-corda">Quero um site assim</a></aside>
+<div class="mk-palco" style="position:relative">
+<main>
+<section class="abre" id="inicio"><div class="palco">
+<div class="violao"><img class="base" src="f/violao.webp" alt="Violão visto de frente, com a roseta de madeira em volta da boca" fetchpriority="high"><img src="f/cordas.webp" alt=""></div><div class="escuro"></div>
+<header class="topo sobre"><div class="caixa"><strong>Lívia Torres</strong><nav aria-label="Principal"><a href="#caminho">Como evolui</a><a href="#livia">Quem ensina</a><a href="#horarios">Preço e horários</a><a class="botao" href="#horarios">Marcar aula</a></nav></div></header>
+<h1 class="titulo sobre"><span><i>Violão </i><i>para quem</i></span> <span>nunca tocou</span></h1><canvas class="cordas" aria-hidden="true"></canvas>
+<div class="pe sobre"><div class="caixa"><div class="esq"><button class="botao som" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="ondas" d="M15.5 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11"/><path class="mudo" d="m16 9.5 5 5m0-5-5 5"/></svg><span>Ligar o som</span></button><span class="dica">e passe o mouse nas cordas</span></div><div class="dir"><p>Aula particular, uma hora por semana, na sua casa ou por vídeo.</p><a class="botao" href="#horarios">Ver horários livres</a></div></div></div>
+<div class="aula"><div class="braco" aria-hidden="true"></div><div class="fala"><h2>Este é o seu <span>primeiro</span> acorde</h2><p class="diz" aria-live="polite"></p><div class="acordes" role="group" aria-label="Escolha o acorde"></div><button class="botao mel toca" type="button">Tocar</button></div></div>
+</div></section>
+
+<section class="bloco" id="caminho"><div class="caixa"><h2>Da primeira aula ao sexto mês</h2><ol class="passos"></ol></div></section>
+
+<section class="bloco quem" id="livia"><div class="caixa"><figure><img src="f/livia.webp" alt="Lívia tocando violão sentada na cama, de pernas cruzadas" loading="lazy"></figure><div><h2>A Lívia também começou do zero</h2><p>Aos 23 anos, com um violão emprestado e vergonha de tocar na frente dos outros. Por isso a aula dela não começa pela teoria: começa pela música que você já canta no chuveiro.</p><p>A partitura entra quando fizer falta, se fizer.</p><ul><li>11 anos dando aula</li><li>Licenciada em música</li><li>Alunos de 8 a 74 anos</li></ul></div></div></section>
+
+<section class="bloco marca" id="horarios"><div class="caixa"><div><h2>Escolha um horário</h2><div class="modos" role="radiogroup" aria-label="Tipo de aula"><label><input type="radio" name="modo" value="na minha casa" checked><b>Na sua casa</b><strong>R$ 110</strong><span>Ela leva um violão, se você ainda não tem.</span></label><label><input type="radio" name="modo" value="por vídeo"><b>Por vídeo</b><strong>R$ 80</strong><span>A aula fica gravada para você rever.</span></label><label><input type="radio" name="modo" value="em dupla"><b>Em dupla</b><strong>R$ 150</strong><span>Valor para os dois. Bom para casal, irmãos e amigos.</span></label></div></div>
+<div class="agenda"><div class="grade"></div><div class="fecha"><p aria-live="polite"></p><a class="botao mel zap" target="_blank" rel="noopener" href="https://wa.me/">Pedir este horário</a></div></div></div></section>
+
+<section class="bloco duvidas"><div class="caixa"><h2>Antes de começar</h2><div><details open><summary>Preciso comprar um violão?</summary><p>Não para a primeira aula. Depois de duas ou três, ela ajuda a escolher um bom, que não machuca os dedos, dentro do que você quer gastar.</p></details><details><summary>Tenho dedo pequeno ou grosso. Dá?</summary><p>Dá. O que muda é o tamanho do violão e a posição da mão, e isso se acerta na primeira aula.</p></details><details><summary>Quanto preciso treinar em casa?</summary><p>Quinze minutos por dia rendem mais do que duas horas no domingo. Você sai de cada aula com uma tarefa curta.</p></details><details><summary>E se eu precisar faltar?</summary><p>Avise até a véspera e a aula muda de dia sem custo.</p></details></div></div></section>
+</main>
+<footer class="fim"><div class="roda" aria-hidden="true"><img src="f/violao-m.webp" alt="" loading="lazy"><img src="f/cordas.webp" alt="" loading="lazy"></div><div class="caixa"><div class="chama"><h2>Qual música você quer tocar?</h2><a class="botao mel" target="_blank" rel="noopener" href="https://wa.me/?text=Oi%2C%20L%C3%ADvia!%20Quero%20aprender%20viol%C3%A3o.%20A%20m%C3%BAsica%20que%20eu%20quero%20tocar%20%C3%A9%20">Contar para a Lívia</a></div></div><div class="chao"><div class="caixa"><svg class="fio" viewBox="0 0 1000 44" preserveAspectRatio="none" aria-hidden="true"><path stroke-width="2" d="M0 22Q500 22 1000 22"/></svg><div class="base"><span>Lívia Torres, aulas de violão</span><span>(00) 00000-0000</span><span>Página de exemplo, com dados inventados.</span></div></div></div></footer>
+<script>
+const $=(s,p=document)=>p.querySelector(s),$$=(s,p=document)=>[...p.querySelectorAll(s)];
+/* Motor de rolagem: cada cena liga uma variável CSS (0 a 1) a um trecho da página. Sem JS ou com "reduzir movimento", tudo já aparece pronto. */
+const calmo=matchMedia("(prefers-reduced-motion:reduce)").matches,cenas=[];
+const topoDe=(e)=>{let t=0;for(;e;e=e.offsetParent)t+=e.offsetTop;return t};
+const cena=(el,faixa,prop="--v",aoMudar)=>{if(el)cenas.push({el,faixa,prop,aoMudar})};
+const entra=(ini,fim)=>(t,h,j)=>[t-j*ini,t-j*fim];
+const palavras=(el)=>{let n=0;const ande=(no)=>[...no.childNodes].forEach(c=>{if(c.nodeType===1&&!/^(INPUT|SELECT|BR)$/.test(c.tagName))return ande(c);if(c.nodeType!==3)return;const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(p=>{if(!p)return;if(!p.trim())return f.append(" ");const s=document.createElement("span"),d=document.createElement("span");s.className="pal";d.style.setProperty("--i",n++);d.textContent=p;s.append(d);f.append(s)});c.replaceWith(f)});ande(el);el.style.setProperty("--n",n-1)};
+const letras=(el)=>{const t=el.textContent;el.textContent="";[...t].forEach((c,i)=>{const s=document.createElement("span");s.className="let";s.style.setProperty("--i",i);s.textContent=c;el.append(s)});el.style.setProperty("--n",t.length-1)};
+let yy=scrollY,antes=0,andando=false;
+const mede=()=>{const j=innerHeight,max=Math.max(1,document.documentElement.scrollHeight-j-2);cenas.forEach(c=>{let [a,b]=c.faixa(topoDe(c.el),c.el.offsetHeight,j);b=Math.min(b,max);if(a>=b)a=b-j*.3;c.a=a;c.b=b});pinta()};
+const pinta=()=>{cenas.forEach(c=>{const v=calmo?(c.parado??1):Math.min(1,Math.max(0,(yy-c.a)/(c.b-c.a))),x=v.toFixed(4);if(x===c.x)return;c.x=x;c.el.style.setProperty(c.prop,x);c.aoMudar?.(v)});sempre()};
+const quadro=(t)=>{const d=Math.min(60,t-antes||16);antes=t;yy+=(scrollY-yy)*(1-Math.exp(-d/85));if(Math.abs(scrollY-yy)<.4){yy=scrollY;andando=false}pinta();if(andando)requestAnimationFrame(quadro)};
+addEventListener("scroll",()=>{if(!andando){andando=true;antes=0;requestAnimationFrame(quadro)}},{passive:true});
+/* Aviso de rolagem: diz o que a rolagem faz ali, enche junto com a cena e pulsa quando alguém toca no que só anima. */
+const role=(palco,texto,fundo,cor,extra="")=>{if(!palco||calmo)return;if(!$("#role-css"))document.head.insertAdjacentHTML("beforeend",`<style id="role-css">.role{all:unset;box-sizing:border-box;position:absolute;z-index:8;inset:auto 0 clamp(.9rem,2.6svh,1.7rem);margin-inline:auto;width:fit-content;display:flex;align-items:center;gap:.55rem;min-height:2.75rem;padding:.3rem 1.2rem .3rem .9rem;border-radius:99px;overflow:clip;isolation:isolate;background:var(--f);color:var(--c);font-size:1rem;font-weight:600;line-height:1.2;white-space:nowrap;cursor:pointer;opacity:clamp(0,(1 - var(--v,0))*14,1);scale:clamp(0,(1 - var(--v,0))*14,1)}.role::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--c);opacity:.2;transform:scaleX(var(--v,0));transform-origin:0 0}.role svg{width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;animation:role-desce 1.5s ease-in-out infinite}.role.avisa{animation:role-avisa .42s 2}@keyframes role-desce{0%,100%{transform:translateY(-14%)}50%{transform:translateY(20%)}}@keyframes role-avisa{40%{transform:scale(1.14)}}</style>`);
+const b=document.createElement("button");b.type="button";b.className="role";b.tabIndex=-1;b.setAttribute("aria-hidden","true");b.style.cssText=`--f:${fundo};--c:${cor};${extra}`;b.innerHTML=`<svg viewBox="0 0 24 24"><path style="stroke:inherit;stroke-width:2.4;stroke-dasharray:none" d="M12 4v16M5 13l7 7 7-7"/></svg>${texto}`;b.onclick=()=>scrollBy({top:innerHeight*.8,behavior:"smooth"});palco.append(b);
+palco.addEventListener("click",e=>{if(e.target.closest("a,button,input,label,[data-toca]"))return;b.classList.remove("avisa");void b.offsetWidth;b.classList.add("avisa")})};
+const liga=()=>{new ResizeObserver(mede).observe(document.body);addEventListener("resize",mede);mede()};
+const lim=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),suave=(a,b,x)=>{x=lim((x-a)/(b-a));return x*x*(3-2*x)},mix=(a,b,k)=>a+(b-a)*k;
+const palco=$(".palco"),abre=$(".abre"),violao=$(".violao"),dedoTela=matchMedia("(pointer:coarse)").matches;let V=0;
+if(dedoTela)$(".dica").textContent="e passe o dedo nas cordas";
+if(innerWidth<700)$(".violao .base").src="f/violao-m.webp";
+
+/* ---------- Som: cada corda é calculada na hora (uma batida de ruído que vai se afinando), sem baixar nenhum áudio ---------- */
+const MIDI=[40,45,50,55,59,64];let ctx=null,saida,som=false;const guardadas={};
+const nota=(m)=>guardadas[m]??=(()=>{const r=ctx.sampleRate,n=r*2.6|0,b=ctx.createBuffer(1,n,r),d=b.getChannelData(0),per=r/(440*2**((m-69)/12)),N=Math.floor(per-.5),fr=per-.5-N,l=new Float32Array(N+1);let u=0;for(let i=0;i<=N;i++){u=u*.55+(Math.random()*2-1)*.45;l[i]=u}let p=0,ant=0;const perde=.9965-(m-40)*.00006;for(let i=0;i<n;i++){const a=l[p],q=l[(p+1)%(N+1)],x=a*(1-fr)+q*fr;d[i]=a*Math.min(1,i/60)*Math.min(1,(n-i)/4000);l[p]=(x+ant)*.5*perde;ant=x;p=(p+1)%(N+1)}return b})();
+const soa=(i,casa,forca,quando=0)=>{if(!som||!ctx)return;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=nota(MIDI[i]+casa);g.gain.value=.25+.55*forca;s.connect(g).connect(saida);s.start(ctx.currentTime+quando)};
+const ligaSom=(v)=>{if(v&&!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();const f=ctx.createBiquadFilter(),c=ctx.createDynamicsCompressor();f.type="peaking";f.frequency.value=210;f.gain.value=5;f.connect(c).connect(ctx.destination);saida=f}if(v)ctx.resume();som=v;const b=$(".som");b.setAttribute("aria-pressed",v);$("span",b).textContent=v?"Desligar o som":"Ligar o som"};
+
+/* ---------- Geometria: a mesma conta serve para a foto, para as cordas e para o braço da aula ---------- */
+const FOTO=2600/3843,BOCA=[.497,.4925],RETAS=[[.31633,.31756,.31243],[.38956,.39101,.38906],[.46028,.46274,.46361],[.53005,.53284,.53634],[.60263,.60684,.61378],[.67168,.67646,.68632]].map(([a,m,b])=>{const c=2*(a-2*m+b);return[a,b-a-c,c]});
+const G={};const geo=()=>{const W=palco.clientWidth,H=innerHeight&&palco.clientHeight>innerHeight*1.4?innerHeight:$(".palco").clientHeight,pe=W<=900||W<=H;Object.assign(G,{W,H,pe});
+if(pe){const alt=$(".pe").offsetHeight;G.cx=W/2;const cab=$(".topo").offsetHeight;palco.style.setProperty("--pl",alt+"px");G.cy=(cab+H-alt)/2;G.pw=Math.max(W*1.6,(H-alt+30-G.cy)/.5075*FOTO,G.cy/.4925*FOTO);G.fh=Math.min(W*.135,G.pw*.088)}
+else{const longo=Math.max(W,1.18*H/FOTO);G.pw=longo*FOTO;G.cx=.4925*longo;G.cy=H*.415;G.fh=Math.min(W*.086,G.pw*.142,(.655*longo-$('.titulo').offsetLeft)/7.2)}
+G.ph=G.pw/FOTO;G.zmax=Math.hypot(Math.max(G.cx,W-G.cx),Math.max(G.cy,H-G.cy))/(.262*G.pw)*1.04;
+if(pe){const f=$(".aula .fala"),base=f.offsetTop+f.offsetHeight;G.nut=base+44;G.gap=Math.min((W-84)/5,72);G.l0=W/2-2.5*G.gap;G.fim=H-(H<720?66:78);G.tira=22}else{G.nut=W*.475;G.gap=Math.min(H*.118,104);G.l0=H*.485-2.5*G.gap;G.fim=W-Math.max(28,W*.03);G.tira=30}
+G.casa=(G.fim-G.nut)/4;palco.style.setProperty("--pw",G.pw+"px");palco.style.setProperty("--cy",G.cy+"px");palco.style.setProperty("--fh",G.fh+"px")};
+const zoom=()=>Math.exp(Math.log(G.zmax)*suave(.02,.62,V)),junta=()=>calmo?0:suave(.42,.9,V);
+/* onde a corda i passa na tela, dado o ponto ao longo dela */
+const lugarAula=(i)=>G.pe?G.l0+i*G.gap:G.l0+(5-i)*G.gap;
+const corda=(i,al)=>{const z=zoom(),y=BOCA[1]+(al-(G.pe?G.cy:G.cx))/(G.ph*z),[a,b,c]=RETAS[i],x=(a+b*y+c*y*y-BOCA[0])*G.pw*z;return mix(G.pe?G.cx+x:G.cy-x,lugarAula(i),junta())};
+const posta=()=>{const z=zoom();violao.style.transform=`translate(${G.cx-BOCA[0]*G.pw}px,${G.cy-BOCA[1]*G.ph}px) rotate(${G.pe?0:-90}deg) scale(${z})`;$(".escuro").style.opacity=suave(.5,.66,V)};
+
+/* ---------- Cordas ---------- */
+const amp=new Float32Array(6),fase=new Float32Array(6),W0=[52,58,64,71,78,86];let desenhaCordas=()=>{},acorda=()=>{};
+(()=>{if(calmo)return;const cv=$(".cordas"),gl=cv.getContext("webgl",{alpha:true,premultipliedAlpha:true,antialias:false});if(!gl)return;
+const VS="attribute vec2 a;varying vec2 u;void main(){u=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}";
+const FS=`precision highp float;varying vec2 u;uniform sampler2D tiras;uniform vec2 tela,c,foto,aula,vao;uniform float pe,z,m,tira,corte;uniform vec3 reta[6];uniform float amp[6],fase[6];
+void main(){vec2 p=u*tela;float al=pe>.5?p.y:p.x,ac=pe>.5?p.x:p.y,ca=pe>.5?c.y:c.x,cc=pe>.5?c.x:c.y,s=pe>.5?1.:-1.;float y=.4925+(al-ca)/(foto.y*z);float t=clamp((al-vao.x)/(vao.y-vao.x),0.,1.),onda=sin(3.14159*t);
+float larg=mix(64./2600.*foto.x*z,tira,m);vec4 o=vec4(0.);
+for(int i=0;i<6;i++){vec3 r=reta[i];float k=float(i),pos=mix(cc+s*(r.x+r.y*y+r.z*y*y-.497)*foto.x*z,aula.x+aula.y*(pe>.5?k:5.-k),m),A=amp[i]*onda,d=ac-pos;
+if(abs(d)>abs(A)+larg)continue;vec4 q=vec4(0.);for(int j=0;j<7;j++){float dd=d-A*sin(fase[i]+(float(j)-3.)*.32);float x=dd/larg*s+.5;if(x>0.&&x<1.){vec4 e=texture2D(tiras,vec2((k+clamp(x,.02,.98))/6.,mix(y,.38+.2*fract(y*3.),step(1.,m)*0.)));q+=vec4(e.rgb*e.a,e.a);}}
+q/=7.;q.rgb*=1.+.35*m;float sm=(1.-m)*.38*smoothstep(larg*.3,0.,abs(d-A*sin(fase[i])-larg*.2));o=o*(1.-q.a)+q;o.a=max(o.a,sm);}
+o*=smoothstep(corte-1.5,corte+.5,al);gl_FragColor=o;}`;
+const P=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS)){console.error(gl.getShaderInfoLog(x));return}gl.attachShader(P,x)}gl.linkProgram(P);gl.useProgram(P);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(gl.getAttribLocation(P,"a"));gl.vertexAttribPointer(gl.getAttribLocation(P,"a"),2,gl.FLOAT,false,0,0);
+const U={},u=(n)=>U[n]??=gl.getUniformLocation(P,n);let pronta=false,roda=false,antesT=0,vis=true;
+gl.uniform3fv(u("reta"),RETAS.flat());
+desenhaCordas=()=>{if(!pronta||!vis)return;const d=Math.min(devicePixelRatio||1,1.75),w=Math.round(G.W*d),h=Math.round(G.H*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}gl.viewport(0,0,w,h);const m=junta(),n=G.pe?G.H:G.W;gl.uniform2f(u("tela"),G.W,G.H);gl.uniform2f(u("c"),G.cx,G.cy);gl.uniform2f(u("foto"),G.pw,G.ph);gl.uniform2f(u("aula"),G.l0,G.gap);gl.uniform2f(u("vao"),mix(-.05*n,G.nut,m),mix(1.05*n,n*1.02,m));gl.uniform1f(u("pe"),G.pe?1:0);gl.uniform1f(u("z"),zoom());gl.uniform1f(u("m"),m);gl.uniform1f(u("tira"),G.tira);gl.uniform1f(u("corte"),m<=0?-9:mix(-9,G.nut,m));gl.uniform1fv(u("amp"),amp);gl.uniform1fv(u("fase"),fase);gl.drawArrays(gl.TRIANGLES,0,3)};
+const passo=(t)=>{const dt=Math.min(.05,(t-antesT)/1000||.016);antesT=t;let vivo=false;for(let i=0;i<6;i++){amp[i]*=Math.exp(-dt*(1.7+i*.22));if(amp[i]<.12)amp[i]=0;else vivo=true;fase[i]+=dt*W0[i]}desenhaCordas();if(vivo&&vis)requestAnimationFrame(passo);else roda=false};
+acorda=()=>{if(!roda&&pronta){roda=true;antesT=performance.now();requestAnimationFrame(passo)}};
+new IntersectionObserver(([e])=>{vis=e.isIntersecting;if(vis)desenhaCordas()}).observe(cv);cv.addEventListener("webglcontextlost",()=>{palco.classList.remove("viva");cv.remove()});
+fetch("f/tiras.webp").then(r=>r.blob()).then(b=>createImageBitmap(b)).then(m=>{gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());for(const[k,q]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,q);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,m);pronta=true;desenhaCordas();palco.classList.add("viva");if(V<.05)setTimeout(()=>passaMao(.75),500)}).catch(()=>{})})();
+
+const ACORDES=[{n:"Mi menor",c:[0,2,2,0,0,0],d:[0,2,3,0,0,0],t:"Dois dedos na segunda casa e o resto solto. Passe o mouse por todas as cordas."},{n:"Lá menor",c:[-1,0,2,2,1,0],d:[0,0,2,3,1,0],t:"Os dois dedos descem uma corda e o indicador entra na primeira casa."},{n:"Dó",c:[-1,3,2,0,1,0],d:[0,3,2,0,1,0],t:"Do Lá menor para o Dó, só o anelar muda de lugar."},{n:"Sol",c:[3,2,0,0,0,3],d:[2,1,0,0,0,3],t:"O mais aberto dos quatro. Com eles já dá para tocar muita música."}];let AC=0;
+const naAula=()=>palco.classList.contains("chegou");
+const fere=(i,forca,quando=0)=>{const a=ACORDES[AC],c=naAula()?a.c[i]:0;if(c<0)return;const sobe=()=>{amp[i]=Math.max(amp[i],(G.pe?5:7)*(.45+forca)*(naAula()?1:1.25));fase[i]=0;acorda()};quando?setTimeout(sobe,quando*1000):sobe();soa(i,c,forca,quando)};
+const passaMao=(f=.8)=>{let k=0;for(let i=0;i<6;i++)if(!naAula()||ACORDES[AC].c[i]>=0)fere(i,f,k++*.055+.001)};
+/* o mouse ou o dedo cruza a corda e ela vibra */
+let ult=null;const cruza=(e)=>{const r=palco.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(y<0||y>G.H||e.target.closest?.("a,button")){ult=null;return}const al=G.pe?y:x,ac=G.pe?x:y;if(ult&&(!naAula()||al>G.nut-20)){for(let i=0;i<6;i++){const p=corda(i,al),q=corda(i,ult.al);if((ult.ac-q)*(ac-p)<0)fere(i,lim(Math.abs(ac-ult.ac)/60,.15,1))}}ult={al,ac}};
+if(!calmo){palco.addEventListener("pointermove",cruza,{passive:true});palco.addEventListener("pointerdown",e=>{ult=null;cruza(e)},{passive:true});palco.addEventListener("pointerleave",()=>ult=null)}
+/* tocar bem em cima de uma corda também vale */
+palco.addEventListener("click",e=>{if(e.target.closest("a,button"))return;const r=palco.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,al=G.pe?y:x,ac=G.pe?x:y;if(naAula()&&al<G.nut)return;let m=-1,d=22;for(let i=0;i<6;i++){const k=Math.abs(corda(i,al)-ac);if(k<d){d=k;m=i}}if(m>=0){if(naAula()&&!som)ligaSom(true);fere(m,.8)}});
+$(".som").onclick=()=>{ligaSom(!som);if(som)passaMao(.8)};
+
+/* ---------- Braço da aula ---------- */
+const braco=$(".braco");braco.innerHTML=[0,1,2,3,4].map(i=>`<div class="casa" style="--i:${i}"></div>`).join("")+[0,1,2].map(()=>`<div class="dedo"></div>`).join("")+[0,1].map(()=>`<div class="nao">×</div>`).join("");
+$(".acordes").innerHTML=ACORDES.map((a,i)=>`<button type="button" aria-pressed="${!i}">${a.n}</button>`).join("");
+const poe=(el,al,ac)=>{el.style.left=(G.pe?ac:al)+"px";el.style.top=(G.pe?al:ac)+"px"};
+const mostraAcorde=()=>{const a=ACORDES[AC],d=Math.min(G.gap*.74,G.casa*.7,58);braco.style.setProperty("--d",d+"px");$$(".casa",braco).forEach((c,i)=>{const l=i?3:9,x=G.nut+i*G.casa-l/2,s=c.style;s.left=(G.pe?G.l0-8:x)+"px";s.top=(G.pe?x:G.l0-8)+"px";s.width=(G.pe?5*G.gap+16:l)+"px";s.height=(G.pe?l:5*G.gap+16)+"px"});
+const nos=a.c.map((c,i)=>[c,i]).filter(([c])=>c>0).sort((x,y)=>a.d[x[1]]-a.d[y[1]]);$$(".dedo",braco).forEach((el,k)=>{const q=nos[k];el.classList.toggle("fora",!q);if(q){poe(el,G.nut+(q[0]-.5)*G.casa,lugarAula(q[1]));el.textContent=a.d[q[1]]}});
+const m=a.c.map((c,i)=>[c,i]).filter(([c])=>c<0);$$(".nao",braco).forEach((el,k)=>{el.hidden=!m[k];if(m[k])poe(el,G.nut-22,lugarAula(m[k][1]))});
+$(".aula h2 span").textContent=["primeiro","segundo","terceiro","quarto"][AC];$(".diz").textContent=dedoTela?a.t.replace("Passe o mouse","Passe o dedo"):a.t;$$(".acordes button").forEach((b,i)=>b.setAttribute("aria-pressed",i===AC))};
+$$(".acordes button").forEach((b,i)=>b.onclick=()=>{AC=i;mostraAcorde();ligaSom(true);passaMao()});$(".toca").onclick=()=>{ligaSom(true);passaMao(.9)};
+
+/* ---------- Divisores que vibram ---------- */
+$(".passos").innerHTML=[["Primeira aula","Dois acordes, uma batida","E uma música inteira, devagar, do começo ao fim."],["Primeiro mês","Trocar sem parar","É a parte que faz muita gente desistir. Tem um jeito de treinar, e são cinco minutos por dia."],["Terceiro mês","Tocar e cantar junto","Com umas seis músicas que você mesmo escolheu."],["Sexto mês","Tirar de ouvido","Você escuta, acha o tom e acompanha quem estiver cantando."]].map(([a,b,c],i)=>`<li><svg class="fio" viewBox="0 0 1000 44" preserveAspectRatio="none" aria-hidden="true"><path stroke-width="${[6,4.2,2.8,1.6][i]}" d="M0 22Q500 22 1000 22"/></svg><div><b>${a}</b><h3>${b}</h3><p>${c}</p></div></li>`).join("");
+if(!calmo)$$(".fio").forEach(s=>{const p=$("path",s);let a=0,f=0,on=false,t0=0;const q=(t)=>{const d=Math.min(.05,(t-t0)/1000||.016);t0=t;a*=Math.exp(-d*2.4);f+=d*62;if(a<.3){on=false;p.setAttribute("d","M0 22Q500 22 1000 22");return}p.setAttribute("d",`M0 22Q500 ${(22+a*Math.cos(f)).toFixed(2)} 1000 22`);requestAnimationFrame(q)},puxa=(k)=>{a=Math.max(a,k);if(!on){on=true;t0=performance.now();requestAnimationFrame(q)}};s.addEventListener("pointerenter",()=>puxa(34));new IntersectionObserver(([e])=>{if(e.isIntersecting)puxa(26)},{rootMargin:"0px 0px -18% 0px"}).observe(s)});
+
+/* ---------- Horários ---------- */
+const DIAS=[["Seg","segunda"],["Ter","terça"],["Qua","quarta"],["Qui","quinta"],["Sex","sexta"],["Sáb","sábado"]],HORAS=["9h","14h","18h","19h"],LIVRE=["011000","100101","010010","001100"];let vez=[3,3];
+$(".grade").innerHTML="<span></span>"+DIAS.map(d=>`<span>${d[0]}</span>`).join("")+HORAS.map((h,j)=>`<span class="h">${h}</span>`+DIAS.map((d,i)=>LIVRE[j][i]==="1"?`<button type="button" data-v="${i},${j}" aria-label="${d[1]}, ${h}">${h}</button>`:"<i></i>").join("")).join("");
+const fecha=()=>{const m=$("[name=modo]:checked"),[i,j]=vez,q=`${DIAS[i][1]}, às ${HORAS[j]}`;$$(".grade button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===vez.join()));$(".fecha p").textContent=`${q[0].toUpperCase()+q.slice(1)}, ${m.value==="na minha casa"?"na sua casa":m.value}`;$(".zap").href="https://wa.me/?text="+encodeURIComponent(`Oi, Lívia! Quero aula de violão ${m.value}, ${DIAS[i][1]} às ${HORAS[j]}. Esse horário ainda está livre?`)};vez=[1,1];
+$(".grade").onclick=e=>{const b=e.target.closest("button");if(b){vez=b.dataset.v.split(",").map(Number);fecha()}};vez=$(".grade button").dataset.v.split(",").map(Number);$(".modos").addEventListener("change",fecha);fecha();
+
+const sempre=()=>{};
+const arruma=()=>{geo();posta();mostraAcorde();desenhaCordas()};arruma();addEventListener("resize",arruma);document.fonts?.ready.then(arruma);
+if(!calmo){cena(abre,(t,h,j)=>[0,h-j],"--v",v=>{V=v;palco.classList.toggle("foi",v>.06);palco.classList.toggle("chegou",v>.87);posta();desenhaCordas()});cena($(".quem figure"),(t,h,j)=>[t-j,t+h]);cena($(".fim"),(t,h,j)=>[t-j,t+h-j]);role(palco,"Role para entrar no violão","#0a0820","#fff")}
+liga();
+</script>
+</div>
+<aside class="mk mk-fim" aria-label="Sobre este modelo"><p>Este é o modelo Corda. No seu site entram as suas cores, letras, fotos e textos, com outra abertura.</p><a href="/modelos">Ver outros exemplos</a><a class="mk-b" href="/briefing?tipo=landing&amp;visual=modelo&amp;modelo=landing-corda">Quero um site assim</a></aside>
+<dialog class="mk-d" aria-label="Botão do WhatsApp"><p>No site pronto, este botão abre o WhatsApp do negócio com a mensagem:</p><blockquote></blockquote><form method="dialog"><button>Voltar ao exemplo</button></form></dialog>
+<script>addEventListener("click",e=>{const a=e.target.closest('a[href*="wa.me"]');if(!a)return;e.preventDefault();const d=document.querySelector(".mk-d");d.querySelector("blockquote").textContent=new URL(a.href).searchParams.get("text")||"Oi! Vim pelo site.";d.showModal()},true)</script>
+</body>
+</html>

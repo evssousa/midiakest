@@ -1,0 +1,1 @@
+var e={nome:`Prado Lins`,chamada:`Advocacia em português claro`,descricao:`Escritório de advocacia que explica a letra miúda: trabalho, consumidor, família, herança, aluguel e pequenas empresas.`,url:`https://exemplo.com.br`,email:``,telefone:`(00) 0000-0000`,whatsapp:``,endereco:`Rua de Exemplo, 210, sala 4`,responsavel:``};export{e as t};

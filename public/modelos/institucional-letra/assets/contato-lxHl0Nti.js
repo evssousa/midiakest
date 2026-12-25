@@ -1,0 +1,1 @@
+import{t as e}from"./site-B3fS-JYR.js";var t=t=>`https://wa.me/${e.whatsapp}?text=${encodeURIComponent(t)}`,n=()=>`tel:${e.telefone.replace(/[^\d+]/g,``)}`,r=()=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.endereco)}`;export{n,t as r,r as t};

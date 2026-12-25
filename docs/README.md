@@ -6,7 +6,7 @@ em [historico.md](historico.md) (só consulta) e o porquê das escolhas em [deci
 
 ## Status
 
-**Versão 1: 5 de 12 metas prontas.** Previsão: 10/01/2027 para receber clientes e ter os 10 primeiros modelos. Os outros 15 modelos
+**Versão 1: 6 de 12 metas prontas.** Previsão: 10/01/2027 para receber clientes. Os 10 primeiros modelos estão prontos; os outros 15
 dependem de peças que ainda não existem (blog, loja, agendamento): a data sai quando a fase 2 da Base Kest começar.
 
 | Meta da versão 1 | Status |
@@ -16,7 +16,7 @@ dependem de peças que ainda não existem (blog, loja, agendamento): a data sai 
 | Painel da agência, com equipe e sites dos clientes | ✅ |
 | Base Kest com 4 modelos e os primeiros sistemas, ensaiada com um pedido completo | ✅ |
 | Página `/modelos`, para o cliente ver os modelos | ✅ |
-| 10 modelos de landing e institucional (8 prontos) | 🔄 |
+| 10 modelos de landing e institucional | ✅ |
 | 15 modelos de portal, loja e sistema, com as peças de que precisam | ⏳ |
 | Pagamento testado com dinheiro de verdade | ⏳ dono |
 | Um site da Base Kest publicado pelo Coolify | ⏳ dono libera o acesso |
@@ -28,18 +28,17 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Próximos passos
 
-1. Modelos de landing e institucional que faltam, de dois em dois: desenho, OK do dono, construção. Prontos 4 landing e 4 institucionais, já em `/modelos`; falta 1 de cada. O Mergulho (2026-12-24) é o patamar pedido pelo dono para os próximos. Os dois que faltam estão desenhados (Letra miúda, advocacia; Corda, professor de violão) e esperam o OK do dono. Lista em `../base/docs/modelos.md` (G)
-2. Aparências das 4 peças prontas: WhatsApp, formulário, mapa e lista de e-mails (M)
-3. Fases 2, 3 e 4 da Base Kest, nesta ordem: portais, lojas e sistemas ([plano](plano-base-de-sites.md)) (G)
-4. Apagar da VPS o pedido, a conta e o site de ensaio, com o OK do dono (P)
-5. Publicar um site da Base Kest pelo Coolify, depois que o dono liberar o acesso (M)
-6. Acompanhar o teste de R$ 1 do Mercado Pago ([ecossistema.md](ecossistema.md)) (P)
-7. Pôr o e-mail da agência no site (`SITE.email`) e ligar o envio, depois que o dono criar a caixa (P)
-8. Cadastrar o site no Search Console, completar o texto de ajuda (`/admin/assistente`) e pôr o @ do Instagram quando existir (P)
+1. Aparências das 4 peças prontas: WhatsApp, formulário, mapa e lista de e-mails (M)
+2. Fases 2, 3 e 4 da Base Kest, nesta ordem: portais, lojas e sistemas ([plano](plano-base-de-sites.md)) (G)
+3. Apagar da VPS o pedido, a conta e o site de ensaio, com o OK do dono (P)
+4. Publicar um site da Base Kest pelo Coolify, depois que o dono liberar o acesso (M)
+5. Acompanhar o teste de R$ 1 do Mercado Pago ([ecossistema.md](ecossistema.md)) (P)
+6. Pôr o e-mail da agência no site (`SITE.email`) e ligar o envio, depois que o dono criar a caixa (P)
+7. Cadastrar o site no Search Console, completar o texto de ajuda (`/admin/assistente`) e pôr o @ do Instagram quando existir (P)
 
 ## Pendências suas
 
-- **Aprovar os desenhos** Letra miúda (advocacia) e Corda (professor de violão).
+- **Ouvir o Corda no celular:** em `/modelos/landing-corda`, ligar o som e passar o dedo nas cordas.
 - **Site de ensaio e Coolify:** olhar e dizer se posso apagar tudo; dar ao Coolify acesso à organização `midiakest` no GitHub, para os sites de clientes publicarem a cada push.
 - **Teste de R$ 1:** num pedido seu, criar uma cobrança avulsa de R$ 1 em Contratação, pagar por Pix pela área do cliente, avisar e depois devolver pelo app do Mercado Pago.
 - **E-mail da agência:** criar no domínio `midiakest.com.br` e dizer qual é o endereço.

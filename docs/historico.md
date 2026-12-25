@@ -2,6 +2,7 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-24: Letra miúda (advocacia) e Corda (professor de violão) construídos na Base Kest e publicados em `/modelos`. Com eles, 5 landings e 5 institucionais prontos.
 - 2026-12-24: documentação reorganizada. O README passou a ter só metas, próximos passos e pendências; o texto anterior está abaixo.
 
 ---

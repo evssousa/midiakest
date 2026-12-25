@@ -21,14 +21,15 @@ const FONTES = {
   "landing-prato": ['"Bricolage Grotesque";font-weight:400 800;font-stretch:75% 100%', ["bricolage"]],
   "landing-reforma": ["Archivo;font-weight:400 900;font-stretch:62% 125%", ["archivo"]],
   "landing-anilhas": ['"Hanken Grotesk";font-weight:400 800', ["hanken-grotesk", "big-shoulders;font-weight:400 900"]],
+  "landing-corda": ["Gabarito;font-weight:400 800", ["gabarito"]],
   "landing-mergulho": ['"Host Grotesk";font-weight:300 800', ["host-grotesk"]],
 };
 /** Em que tela da rolagem tirar as fotos. Sem isso, no topo da página. */
 const FOTO = { "landing-anilhas": 1.5, "institucional-planta": 1.85 };
 /** As outras páginas que passam no fim do vídeo de um site institucional. */
-const PASSEIO = { "institucional-olhar": ["servicos/consulta", "vacinas"], "institucional-janelas": ["especialidades", "equipe"], "institucional-pizza": ["a-casa", "festas"], "institucional-planta": ["projetos", "risque-a-sua"] };
+const PASSEIO = { "institucional-letra": ["areas", "prazos"], "institucional-olhar": ["servicos/consulta", "vacinas"], "institucional-janelas": ["especialidades", "equipe"], "institucional-pizza": ["a-casa", "festas"], "institucional-planta": ["projetos", "risque-a-sua"] };
 /** Até que ponto da página inicial o vídeo rola, em pontos. Menos: mais devagar. */
-const ATE = { "institucional-olhar": 2700 };
+const ATE = { "institucional-olhar": 2700, "institucional-letra": 3000, "landing-corda": 5200 };
 /** Nada que pareça um endereço de verdade. */
 const TROCAS = [
   [/Rua do Chafariz, 112, Centro, Tiradentes/g, "Rua de Exemplo, 112"],
