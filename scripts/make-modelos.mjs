@@ -26,7 +26,9 @@ const FONTES = {
 /** Em que tela da rolagem tirar as fotos. Sem isso, no topo da página. */
 const FOTO = { "landing-anilhas": 1.5, "institucional-planta": 1.85 };
 /** As outras páginas que passam no fim do vídeo de um site institucional. */
-const PASSEIO = { "institucional-janelas": ["especialidades", "equipe"], "institucional-pizza": ["a-casa", "festas"], "institucional-planta": ["projetos", "risque-a-sua"] };
+const PASSEIO = { "institucional-olhar": ["servicos/consulta", "vacinas"], "institucional-janelas": ["especialidades", "equipe"], "institucional-pizza": ["a-casa", "festas"], "institucional-planta": ["projetos", "risque-a-sua"] };
+/** Até que ponto da página inicial o vídeo rola, em pontos. Menos: mais devagar. */
+const ATE = { "institucional-olhar": 2700 };
 /** Nada que pareça um endereço de verdade. */
 const TROCAS = [
   [/Rua do Chafariz, 112, Centro, Tiradentes/g, "Rua de Exemplo, 112"],
@@ -127,7 +129,7 @@ for (const m of lista) {
   await (await naFoto()).resize(960).webp({ quality: 80 }).toFile(`${para}/capa.webp`);
   // Quem tem várias páginas mostra o começo do início e passa por mais duas.
   const passeio = PASSEIO[m.id] ?? [];
-  const trechos = [["", passeio.length ? 7.5 : SEGUNDOS, passeio.length ? 5200 : 8200], ...passeio.map((p) => [p, 3.2, 1700])];
+  const trechos = [["", passeio.length ? 7.5 : SEGUNDOS, ATE[m.id] ?? (passeio.length ? 5200 : 8200)], ...passeio.map((p) => [p, 3.2, 1700])];
   let n = 0;
   for (const [pagina, segundos, ate] of trechos) {
     if (pagina) await abre(pagina);

@@ -1,0 +1,1 @@
+var e={nome:`Focinho`,chamada:`Veterinária para cães e gatos`,descricao:`Consulta, vacina, exames e cirurgia para cães e gatos. Emergência a qualquer hora. Veja os preços e a carteirinha de vacinas.`,url:`https://exemplo.com.br`,email:``,telefone:`(00) 0000-0000`,whatsapp:``,endereco:`Rua de Exemplo, 80`,responsavel:``};export{e as t};

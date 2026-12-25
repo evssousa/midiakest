@@ -1,8 +1,9 @@
 {
-  "base": "0.6.0",
+  "base": "0.6.1",
   "layouts": {
     "em-branco": "1.0.0",
     "institucional-janelas": "2.0.0",
+    "institucional-olhar": "1.0.0",
     "institucional-pizza": "2.0.0",
     "institucional-planta": "2.0.0",
     "landing-anilhas": "1.1.0",
