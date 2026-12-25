@@ -1,0 +1,1 @@
+import{t as e}from"./site-DvrUPP_U.js";import{t}from"./jsx-runtime-B-bPrHAz.js";var n=t(),r=Math.min(1.4,6/e.nome.length),i=()=>n.jsx(`span`,{className:`marca`,"aria-hidden":`true`,style:{"--e":r},children:e.nome});export{i as n,r as t};

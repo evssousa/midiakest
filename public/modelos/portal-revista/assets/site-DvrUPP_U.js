@@ -1,0 +1,1 @@
+var e={nome:`Desvio`,chamada:`revista de viagem pelo Brasil`,descricao:`Viagens pelo Brasil feitas de ônibus, de carro e a pé, contadas por quem foi. Uma edição por mês, inteira e aberta para ler.`,url:`https://exemplo.com.br`,email:``,telefone:``,whatsapp:``,endereco:``,responsavel:``};export{e as t};

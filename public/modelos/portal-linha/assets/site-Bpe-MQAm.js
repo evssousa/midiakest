@@ -1,0 +1,1 @@
+var e={nome:`Ponteiro`,chamada:`Porto do Sal, hora a hora`,descricao:`O que acontece em Porto do Sal, na ordem em que acontece. Acompanhe ao vivo e volte a qualquer hora do dia.`,url:`https://exemplo.com.br`,email:``,telefone:``,whatsapp:``,endereco:``,responsavel:``};export{e as t};

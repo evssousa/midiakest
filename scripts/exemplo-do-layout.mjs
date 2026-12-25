@@ -90,7 +90,7 @@ export async function exemploDoLayout(m, para, { estilo }) {
   const rotas = join(SITE, "app/routes.ts");
   writeFileSync(rotas, readFileSync(rotas, "utf8").replace(/  \/\/ `solta`:[\s\S]*(?=\] satisfies)/, ""));
   writeFileSync(join(SITE, "app/Exemplo.tsx"), moldura({ estilo: estilo.replace(/\s*\n\s*/g, ""), quero: `/briefing?tipo=${m.tipo}&visual=modelo&modelo=${m.id}`, nome: m.nome }));
-  troca("app/root.tsx", ['import { Erro } from "./base/Erro";', 'import { Erro } from "./base/Erro";\nimport { Exemplo } from "./Exemplo";'], ["return <Outlet />;", "return <Exemplo><Outlet /></Exemplo>;"], ['href: "/favicon.svg"', 'href: "/favicon.svg?exemplo"']);
+  troca("app/root.tsx", ['import { Erro } from "./base/Erro";', 'import { Erro } from "./base/Erro";\nimport { Exemplo } from "./Exemplo";'], ["<Outlet />", "<Exemplo><Outlet /></Exemplo>"], ['href: "/favicon.svg"', 'href: "/favicon.svg?exemplo"']);
   troca("app/base/Erro.tsx", ['<a href="/" className="botao">', `<a href="${endereco}/" className="botao">`]);
   troca("app/base/seo.ts", ['{ tagName: "link", rel: "canonical", href: enderecoCompleto(caminho) },', ""], ['fora ? "noindex, nofollow" : "index, follow, max-image-preview:large"', '"noindex, nofollow"']);
   troca("vite.config.ts", ["defineConfig({", `defineConfig({\n  base: "${endereco}/",`]);
@@ -106,6 +106,16 @@ export async function exemploDoLayout(m, para, { estilo }) {
     mudar({ q: u.get("q") ?? "", ed: u.get("assunto") ?? "", b: u.get("bairro") ?? "" });
   }, []);`,
     ]);
+  if (m.id === "portal-linha")
+    troca("app/paginas/noticias.tsx", [
+      "const [p, mudar] = useState({ q: d.q, assunto: d.assunto });",
+      `const [p, mudar] = useState({ q: "", assunto: "" });
+  useEffect(() => {
+    const u = new URLSearchParams(location.search);
+    mudar({ q: u.get("q") ?? "", assunto: u.get("assunto") ?? "" });
+  }, []);`,
+    ]);
+  if (m.id === "portal-revista") troca("app/paginas/reportagens.tsx", ["const [q, mudar] = useState(d.q);", `const [q, mudar] = useState("");\n  useEffect(() => mudar(new URLSearchParams(location.search).get("q") ?? ""), []);`]);
   if (m.id === "portal-receitas")
     troca(
       "app/paginas/receitas.tsx",
