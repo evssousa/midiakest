@@ -1,0 +1,1 @@
+var e={nome:`Largo`,chamada:`As notícias de Barra Serena`,descricao:`O que acontece em Barra Serena e o que muda no seu bairro: obras, ônibus, vacina, preço e o que fazer no fim de semana.`,url:`https://exemplo.com.br`,email:``,telefone:``,whatsapp:``,endereco:``,responsavel:``};export{e as t};

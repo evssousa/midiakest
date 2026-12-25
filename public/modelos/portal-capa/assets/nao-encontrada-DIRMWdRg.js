@@ -1,0 +1,1 @@
+import{o as e,s as t}from"./jsx-runtime-B-bPrHAz.js";import{t as n}from"./Erro-Xj3EGSj_.js";var r=t(n),i=e(function(){return null});export{r as ErrorBoundary,i as default};

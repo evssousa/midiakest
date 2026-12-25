@@ -1,0 +1,1 @@
+var e={nome:`Destampa`,chamada:`Receitas com o que você tem em casa`,descricao:`Toque no que você tem na cozinha e veja o que dá para fazer agora. Receitas testadas, com passo a passo, relógio e lista de compras.`,url:`https://exemplo.com.br`,email:``,telefone:``,whatsapp:``,endereco:``,responsavel:``};export{e as t};

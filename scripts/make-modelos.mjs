@@ -1,5 +1,5 @@
 // Gera public/modelos/<código>/ (exemplo navegável, vídeo e fotos).
-// Landing page: uma página, a partir do desenho, no repositório privado ao lado. Site institucional: várias páginas, a partir do próprio layout da Base Kest.
+// Landing page: uma página, a partir do desenho, no repositório privado ao lado. Site institucional e portal: várias páginas, a partir do próprio layout da Base Kest.
 // Uso: node scripts/make-modelos.mjs [código...]     (--sem-video: só as páginas)
 // Precisa de ../desenhos, de ../base (fontes) e do Chrome.
 import { spawnSync } from "node:child_process";
@@ -26,10 +26,10 @@ const FONTES = {
 };
 /** Em que tela da rolagem tirar as fotos. Sem isso, no topo da página. */
 const FOTO = { "landing-anilhas": 1.5, "institucional-planta": 1.85 };
-/** As outras páginas que passam no fim do vídeo de um site institucional. */
-const PASSEIO = { "institucional-letra": ["areas", "prazos"], "institucional-olhar": ["servicos/consulta", "vacinas"], "institucional-janelas": ["especialidades", "equipe"], "institucional-pizza": ["a-casa", "festas"], "institucional-planta": ["projetos", "risque-a-sua"] };
+/** As outras páginas que passam no fim do vídeo de um site de várias páginas. */
+const PASSEIO = { "portal-capa": ["noticias/ponte", "agenda"], "portal-receitas": ["receitas", "receitas/ovos"], "institucional-letra": ["areas", "prazos"], "institucional-olhar": ["servicos/consulta", "vacinas"], "institucional-janelas": ["especialidades", "equipe"], "institucional-pizza": ["a-casa", "festas"], "institucional-planta": ["projetos", "risque-a-sua"] };
 /** Até que ponto da página inicial o vídeo rola, em pontos. Menos: mais devagar. */
-const ATE = { "institucional-olhar": 2700, "institucional-letra": 3000, "landing-corda": 5200 };
+const ATE = { "portal-capa": 4300, "portal-receitas": 3300, "institucional-olhar": 2700, "institucional-letra": 3000, "landing-corda": 5200 };
 /** Nada que pareça um endereço de verdade. */
 const TROCAS = [
   [/Rua do Chafariz, 112, Centro, Tiradentes/g, "Rua de Exemplo, 112"],
@@ -81,7 +81,7 @@ const pagina = (m) => {
 
 for (const m of lista) {
   const para = `public/modelos/${m.id}`;
-  if (m.tipo === "institucional") {
+  if (m.paginas) {
     // A pasta é refeita: guarda o vídeo e as fotos para o caso de --sem-video.
     const guarda = ["video.mp4", "capa.webp", "celular.webp"].filter((a) => existsSync(`${para}/${a}`)).map((a) => [a, readFileSync(`${para}/${a}`)]);
     await exemploDoLayout(m, para, { estilo: ESTILO });

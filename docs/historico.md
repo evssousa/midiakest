@@ -2,6 +2,7 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-25: fase 2 da Base Kest, primeira parte: blog com painel para o cliente escrever, busca, e os portais Primeira página (notícias) e Vapor (receitas), também em `/modelos`. Base na 0.8.0.
 - 2026-12-25: 16 aparências novas das 4 peças (WhatsApp, formulário, mapa, lista de e-mails) aprovadas e construídas na Base Kest: 5 de cada, escolhidas por uma linha. Peças na 1.1.0, base na 0.7.0.
 - 2026-12-24: Letra miúda (advocacia) e Corda (professor de violão) construídos na Base Kest e publicados em `/modelos`. Com eles, 5 landings e 5 institucionais prontos.
 - 2026-12-24: documentação reorganizada. O README passou a ter só metas, próximos passos e pendências; o texto anterior está abaixo.

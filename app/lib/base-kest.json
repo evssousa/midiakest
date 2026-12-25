@@ -1,5 +1,5 @@
 {
-  "base": "0.7.0",
+  "base": "0.8.0",
   "layouts": {
     "em-branco": "1.0.0",
     "institucional-janelas": "2.0.1",
@@ -11,9 +11,13 @@
     "landing-corda": "1.0.0",
     "landing-mergulho": "1.0.0",
     "landing-prato": "1.0.0",
-    "landing-reforma": "1.1.0"
+    "landing-reforma": "1.1.0",
+    "portal-capa": "1.0.0",
+    "portal-receitas": "1.0.0"
   },
   "sistemas": {
+    "blog": "1.0.0",
+    "busca": "1.0.0",
     "formulario": "1.1.0",
     "mapa": "1.1.0",
     "novidades": "1.1.0",

@@ -6,8 +6,8 @@ em [historico.md](historico.md) (só consulta) e o porquê das escolhas em [deci
 
 ## Status
 
-**Versão 1: 6 de 12 metas prontas.** Previsão: 10/01/2027 para receber clientes. Os 10 primeiros modelos estão prontos; os outros 15
-dependem de peças que ainda não existem (blog, loja, agendamento): a data sai quando a fase 2 da Base Kest começar.
+**Versão 1: 6 de 12 metas prontas.** Previsão: 10/01/2027 para receber clientes. 12 dos 25 modelos estão prontos, com os
+dois primeiros portais. Dos outros 13, lojas e sistemas dependem de peças que ainda não existem (loja, pagamento, agendamento).
 
 | Meta da versão 1 | Status |
 |---|---|
@@ -17,7 +17,7 @@ dependem de peças que ainda não existem (blog, loja, agendamento): a data sai 
 | Base Kest com 4 modelos e os primeiros sistemas, ensaiada com um pedido completo | ✅ |
 | Página `/modelos`, para o cliente ver os modelos | ✅ |
 | 10 modelos de landing e institucional | ✅ |
-| 15 modelos de portal, loja e sistema, com as peças de que precisam | ⏳ |
+| 15 modelos de portal, loja e sistema, com as peças de que precisam | 🔄 2 de 15 |
 | Pagamento testado com dinheiro de verdade | ⏳ dono |
 | Um site da Base Kest publicado pelo Coolify | ⏳ dono libera o acesso |
 | E-mail da agência, com avisos e recuperação de senha | ⏳ dono cria |
@@ -28,7 +28,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Próximos passos
 
-1. Fase 2 da Base Kest: editar pelo painel, blog e busca, e os 5 modelos de portal, com desenho antes. Dois desenhados em 2026-12-25, esperando aprovação ([plano](plano-base-de-sites.md)) (G)
+1. Resto da fase 2 da Base Kest: o cliente mudar no painel os textos fixos de landing e institucional, avisos, login, e mais 3 modelos de portal, com desenho antes ([plano](plano-base-de-sites.md)) (G)
 2. Fases 3 e 4: lojas e sistemas (G)
 3. Apagar da VPS o pedido, a conta e o site de ensaio, com o OK do dono (P)
 4. Publicar um site da Base Kest pelo Coolify, depois que o dono liberar o acesso (M)
@@ -38,7 +38,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Pendências suas
 
-- **Olhar e responder:** aprovar ou não os desenhos dos dois portais (notícias da cidade e blog de receitas, 2026-12-25); em `/modelos/landing-corda`, no celular, ligar o som e passar o dedo nas cordas.
+- **Olhar e responder:** os dois portais prontos, em `/modelos`; em `/modelos/landing-corda`, no celular, ligar o som e passar o dedo nas cordas.
 - **Site de ensaio e Coolify:** olhar e dizer se posso apagar tudo; dar ao Coolify acesso à organização `midiakest` no GitHub, para os sites de clientes publicarem a cada push.
 - **Teste de R$ 1:** num pedido seu, criar uma cobrança avulsa de R$ 1 em Contratação, pagar por Pix pela área do cliente, avisar e depois devolver pelo app do Mercado Pago.
 - **E-mail da agência:** criar no domínio `midiakest.com.br` e dizer qual é o endereço.

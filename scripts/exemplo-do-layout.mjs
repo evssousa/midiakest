@@ -25,6 +25,7 @@ import { useLocation } from "react-router";
 const ESTILO = ${JSON.stringify(estilo)};
 export function Exemplo({ children }: { children: ReactNode }) {
   const aviso = useRef<HTMLDialogElement>(null);
+  // Vazia: a pessoa mandou um formulário, e não um WhatsApp.
   const [mensagem, mudar] = useState("");
   const { pathname } = useLocation();
   useEffect(() => {
@@ -36,8 +37,20 @@ export function Exemplo({ children }: { children: ReactNode }) {
       mudar(new URL(a.href).searchParams.get("text") || "Oi! Vim pelo site.");
       aviso.current!.showModal();
     };
+    // Lista de e-mails e formulário: no exemplo não há para onde mandar.
+    const mandou = (e: SubmitEvent) => {
+      if ((e.target as HTMLFormElement).method !== "post") return;
+      e.preventDefault();
+      e.stopPropagation();
+      mudar("");
+      aviso.current!.showModal();
+    };
     addEventListener("click", clicou, true);
-    return () => removeEventListener("click", clicou, true);
+    addEventListener("submit", mandou, true);
+    return () => {
+      removeEventListener("click", clicou, true);
+      removeEventListener("submit", mandou, true);
+    };
   }, []);
   const saidas = (
     <>
@@ -51,30 +64,61 @@ export function Exemplo({ children }: { children: ReactNode }) {
       <aside className="mk" aria-label="Sobre este exemplo"><p>Exemplo de site da Mídia Kest. O negócio é inventado.</p>{saidas}</aside>
       <div className="mk-palco" style={{ position: "relative" }} data-pagina={pathname}>{children}</div>
       <aside className="mk mk-fim" aria-label="Sobre este modelo"><p>Este é o modelo ${nome}. No seu site entram as suas cores, letras, fotos e textos, com outra abertura.</p>{saidas}</aside>
-      <dialog className="mk-d" ref={aviso} aria-label="Botão do WhatsApp"><p>No site pronto, este botão abre o WhatsApp do negócio com a mensagem:</p><blockquote>{mensagem}</blockquote><form method="dialog"><button>Voltar ao exemplo</button></form></dialog>
+      <dialog className="mk-d" ref={aviso} aria-label="No site pronto">{mensagem ? <><p>{"No site pronto, este botão abre o WhatsApp com a mensagem:"}</p><blockquote style={{ whiteSpace: "pre-line" }}>{mensagem}</blockquote></> : <p>No site pronto, isto chega no painel de quem cuida do site. Aqui no exemplo, nada foi enviado.</p>}<form method="dialog"><button>Voltar ao exemplo</button></form></dialog>
     </>
   );
 }
 `;
 
+/** As notícias ou receitas de exemplo que têm página própria. */
+function enderecosDosTextos() {
+  const artigos = join(SITE, "kest/artigos.ts");
+  if (!existsSync(artigos)) return [];
+  // Em outro processo: este guardaria a configuração do primeiro modelo para todos.
+  const tipos = JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e", 'import { TIPOS } from "./app/sistemas/blog/regras.ts"; console.log(JSON.stringify(TIPOS))'], { cwd: SITE, encoding: "utf8" }));
+  const de = Object.fromEntries(tipos.filter((t) => !t.semPagina).map((t) => [t.codigo, t.endereco]));
+  return [...readFileSync(artigos, "utf8").matchAll(/tipo: "(\w+)", slug: "([^"]+)"/g)].flatMap(([, tipo, slug]) => (de[tipo] ? [`${de[tipo]}/${slug}`] : []));
+}
+
 export async function exemploDoLayout(m, para, { estilo }) {
   const { montar } = await import(pathToFileURL(join(BASE, "scripts/montar.mjs")).href);
   const endereco = `/modelos/${m.id}`;
   rmSync(SITE, { recursive: true, force: true });
-  montar(SITE, { layout: m.id });
+  montar(SITE, { layout: m.id, sistemas: m.tipo === "portal" ? ["novidades", ...(existsSync(join(BASE, "layouts", m.id, "config/formulario.ts")) ? ["formulario"] : [])] : [] });
 
   // O painel do cliente e os endereços do servidor não vão para o exemplo.
   const rotas = join(SITE, "app/routes.ts");
   writeFileSync(rotas, readFileSync(rotas, "utf8").replace(/  \/\/ `solta`:[\s\S]*(?=\] satisfies)/, ""));
   writeFileSync(join(SITE, "app/Exemplo.tsx"), moldura({ estilo: estilo.replace(/\s*\n\s*/g, ""), quero: `/briefing?tipo=${m.tipo}&visual=modelo&modelo=${m.id}`, nome: m.nome }));
-  troca("app/root.tsx", ['import { SITE } from "@kest/site";', 'import { SITE } from "@kest/site";\nimport { Exemplo } from "./Exemplo";'], ["return <Outlet />;", "return <Exemplo><Outlet /></Exemplo>;"], ['href: "/favicon.svg"', 'href: "/favicon.svg?exemplo"'], ['<a href="/" className="botao">', `<a href="${endereco}/" className="botao">`]);
-  troca("app/base/seo.ts", ['{ tagName: "link", rel: "canonical", href: enderecoCompleto(caminho) },', ""], ['fora ? "noindex, nofollow" : "index, follow, max-image-preview:large"', '"noindex, nofollow"'], ["export function seo({ titulo, descricao = SITE.descricao, caminho, imagem, fora }", "export function seo({ titulo, descricao = SITE.descricao, caminho, imagem }"]);
+  troca("app/root.tsx", ['import { Erro } from "./base/Erro";', 'import { Erro } from "./base/Erro";\nimport { Exemplo } from "./Exemplo";'], ["return <Outlet />;", "return <Exemplo><Outlet /></Exemplo>;"], ['href: "/favicon.svg"', 'href: "/favicon.svg?exemplo"']);
+  troca("app/base/Erro.tsx", ['<a href="/" className="botao">', `<a href="${endereco}/" className="botao">`]);
+  troca("app/base/seo.ts", ['{ tagName: "link", rel: "canonical", href: enderecoCompleto(caminho) },', ""], ['fora ? "noindex, nofollow" : "index, follow, max-image-preview:large"', '"noindex, nofollow"']);
   troca("vite.config.ts", ["defineConfig({", `defineConfig({\n  base: "${endereco}/",`]);
+  // A página fica pronta uma vez só: a data de hoje envelheceria.
+  if (m.id === "portal-capa") troca("app/blocos/Abertura.tsx", ["<p>{hoje}</p>", ""]);
+  // O filtro mora no endereço e, no site pronto, quem o lê primeiro é o servidor. Aqui a página é um arquivo: o navegador lê depois de abrir.
+  if (m.id === "portal-capa")
+    troca("app/paginas/noticias.tsx", [
+      "const [p, mudar] = useState({ q: d.q, ed: d.ed, b: d.b });",
+      `const [p, mudar] = useState({ q: "", ed: "", b: "" });
+  useEffect(() => {
+    const u = new URLSearchParams(location.search);
+    mudar({ q: u.get("q") ?? "", ed: u.get("assunto") ?? "", b: u.get("bairro") ?? "" });
+  }, []);`,
+    ]);
+  if (m.id === "portal-receitas")
+    troca(
+      "app/paginas/receitas.tsx",
+      ["const { search, key } = useLocation();", "const { search, key } = useLocation();\n  const [aberta, abrir] = useState(false);\n  useEffect(() => abrir(true), []);"],
+      ["<Lista key={key} busca={search}", '<Lista key={key + aberta} busca={aberta ? search : ""}'],
+      ["const hora = HORAS.find((h) => h.codigo === f.hora);\n  return seo", "const hora = HORAS.find(() => false);\n  return seo"],
+    );
+  const mais = [...enderecosDosTextos(), ...(m.paginas ?? []).map(([, p]) => `/${p}`)];
   writeFileSync(
     join(SITE, "react-router.config.ts"),
     `import type { Config } from "@react-router/dev/config";
 import { MAPA } from "./app/paginas/mapa.ts";
-export default { ssr: true, basename: "${endereco}/", routeDiscovery: { mode: "initial" }, prerender: [...MAPA] } satisfies Config;
+export default { ssr: true, basename: "${endereco}/", routeDiscovery: { mode: "initial" }, prerender: [...new Set([...MAPA.filter((p) => !p.includes("?")), ...${JSON.stringify(mais)}])] } satisfies Config;
 `,
   );
   // O compilador lê esta lista antes de conhecer os atalhos de pasta.
