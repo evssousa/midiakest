@@ -28,7 +28,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Próximos passos
 
-1. Resto da fase 2 da Base Kest: o cliente mudar no painel os textos fixos de landing e institucional, avisos, login, e mais 3 modelos de portal, com desenho antes ([plano](plano-base-de-sites.md)) (G)
+1. Resto da fase 2 da Base Kest: avisos, login, e mais 3 modelos de portal, com desenho antes ([plano](plano-base-de-sites.md)) (G)
 2. Fases 3 e 4: lojas e sistemas (G)
 3. Apagar da VPS o pedido, a conta e o site de ensaio, com o OK do dono (P)
 4. Publicar um site da Base Kest pelo Coolify, depois que o dono liberar o acesso (M)
