@@ -28,7 +28,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Próximos passos
 
-1. Aparências das 4 peças prontas: WhatsApp, formulário, mapa e lista de e-mails (M)
+1. Aparências das 4 peças (WhatsApp, formulário, mapa, lista de e-mails): desenho feito em 24/12, em `desenhos/pecas-aparencias`; aprovado, construir na Base Kest (M)
 2. Fases 2, 3 e 4 da Base Kest, nesta ordem: portais, lojas e sistemas ([plano](plano-base-de-sites.md)) (G)
 3. Apagar da VPS o pedido, a conta e o site de ensaio, com o OK do dono (P)
 4. Publicar um site da Base Kest pelo Coolify, depois que o dono liberar o acesso (M)
@@ -38,7 +38,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Pendências suas
 
-- **Ouvir o Corda no celular:** em `/modelos/landing-corda`, ligar o som e passar o dedo nas cordas.
+- **Olhar e responder:** aprovar o desenho das aparências das peças; em `/modelos/landing-corda`, no celular, ligar o som e passar o dedo nas cordas.
 - **Site de ensaio e Coolify:** olhar e dizer se posso apagar tudo; dar ao Coolify acesso à organização `midiakest` no GitHub, para os sites de clientes publicarem a cada push.
 - **Teste de R$ 1:** num pedido seu, criar uma cobrança avulsa de R$ 1 em Contratação, pagar por Pix pela área do cliente, avisar e depois devolver pelo app do Mercado Pago.
 - **E-mail da agência:** criar no domínio `midiakest.com.br` e dizer qual é o endereço.
