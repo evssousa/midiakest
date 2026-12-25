@@ -28,7 +28,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Próximos passos
 
-1. Resto da fase 2 da Base Kest: desenhar o portal Placar, o último dos cinco, e construir depois de aprovado ([plano](plano-base-de-sites.md)) (G)
+1. Resto da fase 2 da Base Kest: construir o portal Placar, o último dos cinco, depois que o dono aprovar o desenho (feito em 2026-12-25) ([plano](plano-base-de-sites.md)) (G)
 2. Fases 3 e 4: lojas e sistemas (G)
 3. Apagar da VPS o pedido, a conta e o site de ensaio, com o OK do dono (P)
 4. Publicar um site da Base Kest pelo Coolify, depois que o dono liberar o acesso (M)
@@ -38,6 +38,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Pendências suas
 
+- **Aprovar:** o desenho do portal Placar (campeonato de bairro), criado em 2026-12-25.
 - **Olhar e responder:** os quatro portais prontos, em `/modelos`, de preferência também no celular; em `/modelos/landing-corda`, no celular, ligar o som e passar o dedo nas cordas.
 - **Site de ensaio e Coolify:** olhar e dizer se posso apagar tudo; dar ao Coolify acesso à organização `midiakest` no GitHub, para os sites de clientes publicarem a cada push.
 - **Teste de R$ 1:** num pedido seu, criar uma cobrança avulsa de R$ 1 em Contratação, pagar por Pix pela área do cliente, avisar e depois devolver pelo app do Mercado Pago.
