@@ -2,6 +2,7 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-26: lojas Ficha técnica (eletrônico, com comparação) e Ateliê (peça única, com encomenda modelada na tela) construídas na Base Kest e em `/modelos`. Sistema `loja` na 1.1.0, com encomenda sob medida.
 - 2026-12-25: primeiras lojas da Base Kest, Arara (roupa) e Prateleira (mercearia), com sacola, estoque, pedidos, entrega com hora marcada, Mercado Pago na conta do cliente e painel. Também em `/modelos`. Sistemas `loja` e `pagamento` na 1.0.0, base na 0.11.0.
 - 2026-12-25: portal Placar (campeonato: jogos, tabela, times e histórias) construído na Base Kest e em `/modelos`. Com ele, os cinco portais estão prontos.
 - 2026-12-25: portais Linha do tempo (cobertura de acontecimentos) e Revista (publicação por edição) construídos na Base Kest e em `/modelos`. Blog na 1.2.0: um texto pode pertencer a outro, como a reportagem à edição.

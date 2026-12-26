@@ -1,0 +1,1 @@
+import{t as e}from"./site-DKMXTdcK.js";var t=t=>`https://wa.me/${e.whatsapp}?text=${encodeURIComponent(t)}`,n=()=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.endereco)}`;export{t as n,n as t};

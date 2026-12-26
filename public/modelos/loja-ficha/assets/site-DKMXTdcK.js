@@ -1,0 +1,1 @@
+var e={nome:`ouvido`,chamada:`Fones com 15 dias para testar em casa`,descricao:`Fones de ouvido com a ficha à vista: peso, bateria e quanto barulho cada um corta. Compare dois lado a lado e teste em casa por 15 dias.`,url:`https://exemplo.com.br`,email:``,telefone:``,whatsapp:``,endereco:`Rua dos Pinheiros, 210, Batel, Curitiba, PR`,responsavel:``};export{e as t};

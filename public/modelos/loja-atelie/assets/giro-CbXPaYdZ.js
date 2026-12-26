@@ -1,0 +1,1 @@
+import{O as e}from"./regras-zd5qcQSf.js";function t(t,n){let r=t.c,i=0;r.onpointerdown=e=>{n.puxando=!0,i=e.clientX,r.setPointerCapture(e.pointerId),t.acorda()},r.onpointermove=r=>{if(!n.puxando)return;let a=(r.clientX-i)/120;i=r.clientX,t.e.giro+=a,n.vel=e(a*40,-9,9),t.acorda()},r.onpointerup=r.onpointercancel=()=>{n.puxando=!1}}export{t};

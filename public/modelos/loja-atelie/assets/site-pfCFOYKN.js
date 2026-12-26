@@ -1,0 +1,1 @@
+var e={nome:`Dois Fornos`,chamada:`Cerâmica feita à mão, uma peça de cada`,descricao:`Vasos, copos e garrafas de cerâmica feitos no torno, em Cunha. Cada peça existe uma vez só. Você também pode desenhar a sua no site.`,url:`https://exemplo.com.br`,email:``,telefone:``,whatsapp:``,endereco:`Estrada do Barro, 300, Cunha, SP`,responsavel:``};export{e as t};

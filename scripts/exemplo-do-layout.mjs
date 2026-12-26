@@ -104,6 +104,19 @@ function lojaSemServidor(id) {
       ["...paraItem(p), busca:", "...paraItem(p), categoria: p.categoria, busca:"],
       ["loaderData: { corredor, q, itens } }: Route.ComponentProps) {", `loaderData: { q, itens: todos } }: Route.ComponentProps) {\n  ${filtro}const corredor = u.get("corredor") ?? "";\n  const itens = todos.filter((i) => !corredor || i.categoria === corredor);`],
     );
+  if (id === "loja-ficha") {
+    const depois = "const [aberta, abrir] = useState(false);\n  useEffect(() => abrir(true), []);\n  const params = aberta ? naBarra : new URLSearchParams();";
+    troca("app/paginas/fones.tsx", ['import { Link, useSearchParams', 'import { useEffect, useState } from "react";\nimport { Link, useSearchParams'], ["const [params, mudar] = useSearchParams();", `const [naBarra, mudar] = useSearchParams();\n  ${depois}`]);
+    troca("app/blocos/Buscar.tsx", ["const [params] = useSearchParams();", `const [naBarra] = useSearchParams();\n  ${depois}`]);
+    troca(
+      "app/paginas/comparar.tsx",
+      ["import { useEffect, useState }", "import { useEffect, useMemo, useState }"],
+      ["import { Link, useNavigate }", "import { Link, useLocation, useNavigate }"],
+      ["loaderData: { itens, escolhidos: l, sozinho } }: Route.ComponentProps) {", `loaderData: { itens, escolhidos: primeiros } }: Route.ComponentProps) {\n  ${filtro.replace("aberta, abrir", "lida, marcarLida").replace("abrir(true)", "marcarLida(true)").replace("aberta ?", "lida ?")}const com = u.get("com");\n  const sozinho = com === null;\n  const l = useMemo(() => (com === null ? primeiros : [...new Set(com.split(","))].flatMap((s) => itens.find((i) => i.slug === s) ?? []).slice(0, MAXIMO)), [com, itens, primeiros]);`],
+      ["if (sozinho && marcados.length > 1)", "if (!lida) return;\n    if (sozinho && marcados.length > 1)"],
+      ["}, [sozinho, l]);", "}, [lida, sozinho, l]);"],
+    );
+  }
 }
 
 export async function exemploDoLayout(m, para, { estilo }) {

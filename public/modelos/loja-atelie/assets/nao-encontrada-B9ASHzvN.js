@@ -1,0 +1,1 @@
+import{o as e,s as t}from"./jsx-runtime-DaTtAfoC.js";import{t as n}from"./Erro-466wFA2y.js";var r=t(n),i=e(function(){return null});export{r as ErrorBoundary,i as default};
