@@ -1,0 +1,1 @@
+import{i as e,n as t,t as n}from"./rolagem-D6p22P7c.js";import{t as r}from"./jsx-runtime-B-bPrHAz.js";var i=r(),a=({texto:r})=>i.jsx(n,{como:`h2`,className:`titulo`,faixa:e(.98,.62),children:i.jsx(t,{texto:r})}),o=({titulo:e,texto:t,children:n})=>i.jsxs(`header`,{className:`cabeca caixa`,children:[i.jsx(`h1`,{children:e}),t&&i.jsx(`p`,{children:t}),n]});export{a as n,o as t};

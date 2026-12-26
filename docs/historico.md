@@ -2,6 +2,7 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-25: portal Placar (campeonato: jogos, tabela, times e histórias) construído na Base Kest e em `/modelos`. Com ele, os cinco portais estão prontos.
 - 2026-12-25: portais Linha do tempo (cobertura de acontecimentos) e Revista (publicação por edição) construídos na Base Kest e em `/modelos`. Blog na 1.2.0: um texto pode pertencer a outro, como a reportagem à edição.
 - 2026-12-25: avisos automáticos (o dono escolhe quais e-mails saem, para quem e com que texto) e área com login (contas, grupos e materiais só para quem tem conta) na Base Kest. Base na 0.10.0; formulário e lista de e-mails na 1.2.0, com resposta automática para quem escreve.
 - 2026-12-25: "Textos do site" na Base Kest: o cliente muda textos, preços e fotos das páginas pelo painel, vendo o site ao lado, com versões para voltar. Configurado nos 12 modelos. Base na 0.9.0, blog na 1.1.0.

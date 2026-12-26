@@ -1,0 +1,1 @@
+import{pt as e,ut as t}from"./jsx-runtime-B-bPrHAz.js";var n=e(t(),1),r=`meu-time`,i=new Set,a;function o(){if(a===void 0)try{a=localStorage.getItem(r)}catch{a=null}return a}function s(e){a=e;try{e?localStorage.setItem(r,e):localStorage.removeItem(r)}catch{}for(let e of i)e()}var c=()=>n.useSyncExternalStore(e=>(i.add(e),()=>i.delete(e)),o,()=>null);export{c as n,s as t};

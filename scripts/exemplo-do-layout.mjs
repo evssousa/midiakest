@@ -116,6 +116,10 @@ export async function exemploDoLayout(m, para, { estilo }) {
   }, []);`,
     ]);
   if (m.id === "portal-revista") troca("app/paginas/reportagens.tsx", ["const [q, mudar] = useState(d.q);", `const [q, mudar] = useState("");\n  useEffect(() => mudar(new URLSearchParams(location.search).get("q") ?? ""), []);`]);
+  if (m.id === "portal-placar") {
+    troca("app/paginas/buscar.tsx", ["const [q, mudar] = useState(d.q);", `const [q, mudar] = useState("");\n  useEffect(() => mudar(new URLSearchParams(location.search).get("q") ?? ""), []);`]);
+    troca("app/paginas/jogos.tsx", ['const pedida = Number(u.get("rodada"));', 'const [aberta, abrir] = useState(false);\n  useEffect(() => abrir(true), []);\n  const pedida = aberta ? Number(u.get("rodada")) : 0;'], ["import { useEffect, useRef }", "import { useEffect, useRef, useState }"]);
+  }
   if (m.id === "portal-receitas")
     troca(
       "app/paginas/receitas.tsx",

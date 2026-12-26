@@ -27,9 +27,9 @@ const FONTES = {
 /** Em que tela da rolagem tirar as fotos. Sem isso, no topo da página. */
 const FOTO = { "landing-anilhas": 1.5, "institucional-planta": 1.85 };
 /** As outras páginas que passam no fim do vídeo de um site de várias páginas. */
-const PASSEIO = { "portal-linha": ["coberturas/festa-do-mar", "coberturas"], "portal-revista": ["reportagens/ouro-preto", "edicoes"], "portal-capa": ["noticias/ponte", "agenda"], "portal-receitas": ["receitas", "receitas/ovos"], "institucional-letra": ["areas", "prazos"], "institucional-olhar": ["servicos/consulta", "vacinas"], "institucional-janelas": ["especialidades", "equipe"], "institucional-pizza": ["a-casa", "festas"], "institucional-planta": ["projetos", "risque-a-sua"] };
+const PASSEIO = { "portal-placar": ["jogos/estacao-x-moinho", "times"], "portal-linha": ["coberturas/festa-do-mar", "coberturas"], "portal-revista": ["reportagens/ouro-preto", "edicoes"], "portal-capa": ["noticias/ponte", "agenda"], "portal-receitas": ["receitas", "receitas/ovos"], "institucional-letra": ["areas", "prazos"], "institucional-olhar": ["servicos/consulta", "vacinas"], "institucional-janelas": ["especialidades", "equipe"], "institucional-pizza": ["a-casa", "festas"], "institucional-planta": ["projetos", "risque-a-sua"] };
 /** Até que ponto da página inicial o vídeo rola, em pontos. Menos: mais devagar. */
-const ATE = { "portal-linha": 4600, "portal-revista": 3400, "portal-capa": 4300, "portal-receitas": 3300, "institucional-olhar": 2700, "institucional-letra": 3000, "landing-corda": 5200 };
+const ATE = { "portal-placar": 5600, "portal-linha": 4600, "portal-revista": 3400, "portal-capa": 4300, "portal-receitas": 3300, "institucional-olhar": 2700, "institucional-letra": 3000, "landing-corda": 5200 };
 /** Nada que pareça um endereço de verdade. */
 const TROCAS = [
   [/Rua do Chafariz, 112, Centro, Tiradentes/g, "Rua de Exemplo, 112"],

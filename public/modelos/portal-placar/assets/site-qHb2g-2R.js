@@ -1,0 +1,1 @@
+var e={nome:`Alambrado`,chamada:`O placar da Copa do Vale`,descricao:`Resultados, tabela e histórias da Copa do Vale, o campeonato dos bairros. Reveja cada gol e faça as contas da próxima rodada.`,url:`https://exemplo.com.br`,email:``,telefone:``,whatsapp:``,endereco:``,responsavel:``};export{e as t};
