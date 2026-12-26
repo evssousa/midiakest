@@ -28,7 +28,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Próximos passos
 
-1. Desenhar as três lojas que faltam (Ateliê, Ficha técnica e Cesta), mandar para o dono e construir ([plano](plano-base-de-sites.md)) (G)
+1. Construir as lojas Ateliê e Ficha técnica depois do OK do dono (desenhadas em 2026-12-26) e desenhar a Cesta ([plano](plano-base-de-sites.md)) (G)
 2. Fase 4: sistemas (G)
 3. Apagar da VPS o pedido, a conta e o site de ensaio, com o OK do dono (P)
 4. Publicar um site da Base Kest pelo Coolify, depois que o dono liberar o acesso (M)
