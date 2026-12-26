@@ -1,0 +1,1 @@
+var e={nome:`avesso`,chamada:`Roupa de todo dia em Pinhais`,descricao:`Camisas, casacos, malhas e vestidos do P ao GG. Escolha pela arara, compare com uma peça sua e retire na loja ou receba em casa.`,url:`https://exemplo.com.br`,email:``,telefone:``,whatsapp:``,endereco:`Rua das Flores, 100, Centro, Pinhais, PR`,responsavel:``};export{e as t};

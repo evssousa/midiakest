@@ -44,7 +44,7 @@ test("modelo: só com visual de modelo, só os do tipo, e a escolha do endereço
   assert.equal(limpar(r).modelo, "landing-prato");
   assert.equal(limpar({ ...r, tipo: "institucional" }).modelo, undefined);
   assert.equal(limpar({ ...r, visual: "exclusivo" }).modelo, undefined);
-  assert.equal(limpar({ ...r, tipo: "loja", modelo: "nao-sei" }).modelo, undefined, "loja ainda não tem modelo");
+  assert.equal(limpar({ ...r, tipo: "sistema", modelo: "nao-sei" }).modelo, undefined, "sistema ainda não tem modelo");
   assert.deepEqual(errosDe(CAMPOS, limpar({ ...r, modelo: "" })), {});
   assert.deepEqual(limpar({ tipo: "landing", visual: "modelo", modelo: "landing-prato" }), { tipo: "landing", visual: "modelo", modelo: "landing-prato" });
 });

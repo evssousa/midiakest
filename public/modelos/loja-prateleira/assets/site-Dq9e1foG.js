@@ -1,0 +1,1 @@
+var e={nome:`Esquina`,chamada:`Mercearia em Pinhais`,descricao:`Escreva a lista do seu jeito e veja a prateleira se encher. A Esquina separa a compra e leva até você no horário que escolher.`,url:`https://exemplo.com.br`,email:``,telefone:``,whatsapp:``,endereco:`Rua das Acácias, 40, Centro, Pinhais, PR`,responsavel:``};export{e as t};

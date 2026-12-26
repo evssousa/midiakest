@@ -1,5 +1,5 @@
 // Gera public/modelos/<código>/ (exemplo navegável, vídeo e fotos).
-// Landing page: uma página, a partir do desenho, no repositório privado ao lado. Site institucional e portal: várias páginas, a partir do próprio layout da Base Kest.
+// Landing page: uma página, a partir do desenho, no repositório privado ao lado. Site institucional, loja e portal: várias páginas, a partir do próprio layout da Base Kest.
 // Uso: node scripts/make-modelos.mjs [código...]     (--sem-video: só as páginas)
 // Precisa de ../desenhos, de ../base (fontes) e do Chrome.
 import { spawnSync } from "node:child_process";
@@ -27,9 +27,9 @@ const FONTES = {
 /** Em que tela da rolagem tirar as fotos. Sem isso, no topo da página. */
 const FOTO = { "landing-anilhas": 1.5, "institucional-planta": 1.85 };
 /** As outras páginas que passam no fim do vídeo de um site de várias páginas. */
-const PASSEIO = { "portal-placar": ["jogos/estacao-x-moinho", "times"], "portal-linha": ["coberturas/festa-do-mar", "coberturas"], "portal-revista": ["reportagens/ouro-preto", "edicoes"], "portal-capa": ["noticias/ponte", "agenda"], "portal-receitas": ["receitas", "receitas/ovos"], "institucional-letra": ["areas", "prazos"], "institucional-olhar": ["servicos/consulta", "vacinas"], "institucional-janelas": ["especialidades", "equipe"], "institucional-pizza": ["a-casa", "festas"], "institucional-planta": ["projetos", "risque-a-sua"] };
+const PASSEIO = { "loja-arara": ["roupas/camisa-quintal", "roupas"], "loja-prateleira": ["minha-lista", "prateleiras"], "portal-placar": ["jogos/estacao-x-moinho", "times"], "portal-linha": ["coberturas/festa-do-mar", "coberturas"], "portal-revista": ["reportagens/ouro-preto", "edicoes"], "portal-capa": ["noticias/ponte", "agenda"], "portal-receitas": ["receitas", "receitas/ovos"], "institucional-letra": ["areas", "prazos"], "institucional-olhar": ["servicos/consulta", "vacinas"], "institucional-janelas": ["especialidades", "equipe"], "institucional-pizza": ["a-casa", "festas"], "institucional-planta": ["projetos", "risque-a-sua"] };
 /** Até que ponto da página inicial o vídeo rola, em pontos. Menos: mais devagar. */
-const ATE = { "portal-placar": 5600, "portal-linha": 4600, "portal-revista": 3400, "portal-capa": 4300, "portal-receitas": 3300, "institucional-olhar": 2700, "institucional-letra": 3000, "landing-corda": 5200 };
+const ATE = { "loja-arara": 4300, "loja-prateleira": 4100, "portal-placar": 5600, "portal-linha": 4600, "portal-revista": 3400, "portal-capa": 4300, "portal-receitas": 3300, "institucional-olhar": 2700, "institucional-letra": 3000, "landing-corda": 5200 };
 /** Nada que pareça um endereço de verdade. */
 const TROCAS = [
   [/Rua do Chafariz, 112, Centro, Tiradentes/g, "Rua de Exemplo, 112"],

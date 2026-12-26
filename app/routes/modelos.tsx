@@ -8,7 +8,7 @@ import { seo } from "~/lib/seo";
 import { TIPO_LABEL } from "~/lib/site";
 
 export const meta = () =>
-  seo({ title: "Exemplos dos nossos sites", path: "/modelos", description: "Veja como são os sites da Mídia Kest: exemplos de landing page, site institucional e portal para abrir e navegar no computador e no celular." });
+  seo({ title: "Exemplos dos nossos sites", path: "/modelos", description: "Veja como são os sites da Mídia Kest: exemplos de landing page, site institucional, loja e portal para abrir e navegar no computador e no celular." });
 
 const MUDA = [
   ["Entra o que é seu", "Nome, logo, cores, letras, fotos, textos e preços."],

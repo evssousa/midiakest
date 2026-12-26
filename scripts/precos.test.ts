@@ -62,8 +62,8 @@ test("visual exclusivo monta em branco e muda as fases do prompt", () => {
   const p = montarPrompt(r);
   for (const x of ['"layout":"em-branco"', "até 2 rodadas de ajuste", "docs/desenho/index.html", "novo-site"]) assert.ok(p.includes(x), x);
   assert.ok(!p.includes("duas ou três direções") && !/undefined|\n{3}/.test(p));
-  const loja = montarPrompt({ ...r, tipo: "loja" });
-  assert.ok(loja.includes("até 2 rodadas") && !loja.includes("em-branco"));
+  const sistema = montarPrompt({ ...r, tipo: "sistema" });
+  assert.ok(sistema.includes("até 2 rodadas") && !sistema.includes("em-branco"));
 });
 
 test("modelo escolhido vai no pedido.json e no prompt", () => {
@@ -130,8 +130,10 @@ test("prompt leva o projeto e deixa os dados de contato de fora", () => {
   for (const x of ["projetos/midiakest/clientes/padaria-sol", "modelos/docs", "## Próximos passos", "## Pendências suas", "decisoes.md", "Só a fase 0"]) assert.ok(p.includes(x), x);
   // Só o site cuidado responde ao painel.
   assert.ok(!p.includes("MIDIAKEST_CHAVE") && montarPrompt({ ...pedido, plano: "gestao" }).includes("MIDIAKEST_CHAVE"));
-  const loja = montarPrompt({ ...pedido, tipo: "loja", plano: "gestao" });
-  assert.ok(loja.includes("painel-midiakest.mjs") && loja.includes("midiakest/clientes/padaria-sol") && !loja.includes("novo-site"));
+  const sistema = montarPrompt({ ...pedido, tipo: "sistema", plano: "gestao" });
+  assert.ok(sistema.includes("painel-midiakest.mjs") && sistema.includes("midiakest/clientes/padaria-sol") && !sistema.includes("novo-site"));
+  // A loja tem modelo pronto: o prompt manda montar pela Base Kest.
+  assert.ok(montarPrompt({ ...pedido, tipo: "loja", plano: "gestao" }).includes("novo-site"));
   assert.deepEqual([pastaDoProjeto("Açaí & Cia. / ../x"), pastaDoProjeto("***")], ["acai-cia-x", "site-do-cliente"]);
 });
 test("prompt funciona em todos os tipos", () => {

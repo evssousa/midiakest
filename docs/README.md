@@ -6,8 +6,8 @@ em [historico.md](historico.md) (só consulta) e o porquê das escolhas em [deci
 
 ## Status
 
-**Versão 1: 6 de 12 metas prontas.** Previsão: 10/01/2027 para receber clientes. 15 dos 25 modelos estão prontos, com
-os cinco portais. Dos outros 10, lojas e sistemas dependem de peças que ainda não existem (loja, pagamento, agendamento).
+**Versão 1: 6 de 12 metas prontas.** Previsão: 10/01/2027 para receber clientes. 17 dos 25 modelos estão prontos, com
+os cinco portais e as duas primeiras lojas. Faltam três lojas e cinco sistemas, que dependem de peças que ainda não existem (agendamento, mensalidade, relatórios).
 
 | Meta da versão 1 | Status |
 |---|---|
@@ -17,7 +17,7 @@ os cinco portais. Dos outros 10, lojas e sistemas dependem de peças que ainda n
 | Base Kest com 4 modelos e os primeiros sistemas, ensaiada com um pedido completo | ✅ |
 | Página `/modelos`, para o cliente ver os modelos | ✅ |
 | 10 modelos de landing e institucional | ✅ |
-| 15 modelos de portal, loja e sistema, com as peças de que precisam | 🔄 5 de 15 |
+| 15 modelos de portal, loja e sistema, com as peças de que precisam | 🔄 7 de 15 |
 | Pagamento testado com dinheiro de verdade | ⏳ dono |
 | Um site da Base Kest publicado pelo Coolify | ⏳ dono libera o acesso |
 | E-mail da agência, com avisos e recuperação de senha | ⏳ dono cria |
@@ -28,7 +28,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Próximos passos
 
-1. Fase 3 da Base Kest: lojas. Com o OK do dono nos desenhos da Arara e da Prateleira, construir as duas com o núcleo da loja e o pagamento ([plano](plano-base-de-sites.md)) (G)
+1. Desenhar as três lojas que faltam (Ateliê, Ficha técnica e Cesta), mandar para o dono e construir ([plano](plano-base-de-sites.md)) (G)
 2. Fase 4: sistemas (G)
 3. Apagar da VPS o pedido, a conta e o site de ensaio, com o OK do dono (P)
 4. Publicar um site da Base Kest pelo Coolify, depois que o dono liberar o acesso (M)
@@ -38,8 +38,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Pendências suas
 
-- **Aprovar:** os desenhos das duas primeiras lojas, roupa (Arara) e mercearia (Prateleira).
-- **Olhar e responder:** se a página de modelos deve explicar a diferença entre site institucional e portal; os cinco portais prontos, em `/modelos`, de preferência também no celular; em `/modelos/landing-corda`, no celular, ligar o som e passar o dedo nas cordas.
+- **Olhar e responder:** se a página de modelos deve explicar a diferença entre site institucional e portal; as duas lojas e os cinco portais prontos, em `/modelos`, de preferência também no celular; em `/modelos/landing-corda`, no celular, ligar o som e passar o dedo nas cordas.
 - **Site de ensaio e Coolify:** olhar e dizer se posso apagar tudo; dar ao Coolify acesso à organização `midiakest` no GitHub, para os sites de clientes publicarem a cada push.
 - **Teste de R$ 1:** num pedido seu, criar uma cobrança avulsa de R$ 1 em Contratação, pagar por Pix pela área do cliente, avisar e depois devolver pelo app do Mercado Pago.
 - **Segurança:** religar a confirmação em duas etapas em `/admin/conta`; em 23/12 o painel entrou só com a senha.

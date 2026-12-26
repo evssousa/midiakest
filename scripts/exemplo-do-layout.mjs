@@ -80,11 +80,37 @@ function enderecosDosTextos() {
   return [...readFileSync(artigos, "utf8").matchAll(/tipo: "(\w+)", slug: "([^"]+)"/g)].flatMap(([, tipo, slug]) => (de[tipo] ? [`${de[tipo]}/${slug}`] : []));
 }
 
+/** Os produtos de exemplo de uma loja. Em outro processo, pelo mesmo motivo. */
+const enderecosDosProdutos = () =>
+  JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e", 'const [{ PRODUTOS }, { LOJA }] = await Promise.all([import("./kest/produtos.ts"), import("./kest/config/loja.ts")]); console.log(JSON.stringify(PRODUTOS.map((p) => `${LOJA.endereco}/${p.slug}`)))'], { cwd: SITE, encoding: "utf8" }));
+/** Na loja, o filtro mora no endereço e a sacola pergunta coisas ao servidor. No exemplo, o navegador faz os dois. */
+function lojaSemServidor(id) {
+  // Cada loja com a sua sacola: os exemplos moram no mesmo endereço.
+  troca("app/sistemas/loja/sacola.ts", ['"kest:sacola"', `"kest:sacola:${id}"`]);
+  // Os horários livres são os de hoje, e não os do dia em que o exemplo foi gravado.
+  troca("app/sistemas/loja/site/sacola.tsx", ["loaderData: { ajustes: a, online, horas }", "loaderData: { ajustes: a, online }"], ["const [mudou, dizer]", "const [horas, marcarHoras] = useState<ReturnType<typeof janelas>>([]);\n  useEffect(() => marcarHoras(janelas(a, new Date())), [a]);\n  const [mudou, dizer]"]);
+  const filtro = 'const { search } = useLocation();\n  const [aberta, abrir] = useState(false);\n  useEffect(() => abrir(true), []);\n  const u = new URLSearchParams(aberta ? search : "");\n  ';
+  if (id === "loja-arara")
+    troca(
+      "app/paginas/roupas.tsx",
+      ['import { Link } from "react-router";', 'import { useEffect, useState } from "react";\nimport { Link, useLocation } from "react-router";'],
+      ["loaderData: { tipo, tam, roupas } }: Route.ComponentProps) {", `loaderData: { roupas: todas } }: Route.ComponentProps) {\n  ${filtro}const [tipo, tam] = [u.get("tipo") ?? "", u.get("tamanho") ?? ""];\n  const roupas = todas.filter((r) => (!tipo || r.categoria === tipo) && (!tam || tamanhos(r).includes(tam)));`],
+    );
+  if (id === "loja-prateleira")
+    troca(
+      "app/paginas/prateleiras.tsx",
+      ['import { useState } from "react";', 'import { useEffect, useState } from "react";'],
+      ["import { Form, Link }", "import { Form, Link, useLocation }"],
+      ["...paraItem(p), busca:", "...paraItem(p), categoria: p.categoria, busca:"],
+      ["loaderData: { corredor, q, itens } }: Route.ComponentProps) {", `loaderData: { q, itens: todos } }: Route.ComponentProps) {\n  ${filtro}const corredor = u.get("corredor") ?? "";\n  const itens = todos.filter((i) => !corredor || i.categoria === corredor);`],
+    );
+}
+
 export async function exemploDoLayout(m, para, { estilo }) {
   const { montar } = await import(pathToFileURL(join(BASE, "scripts/montar.mjs")).href);
   const endereco = `/modelos/${m.id}`;
   rmSync(SITE, { recursive: true, force: true });
-  montar(SITE, { layout: m.id, sistemas: m.tipo === "portal" ? ["novidades", ...(existsSync(join(BASE, "layouts", m.id, "config/formulario.ts")) ? ["formulario"] : [])] : [] });
+  montar(SITE, { layout: m.id, sistemas: m.tipo === "portal" || m.tipo === "loja" ? ["novidades", ...(existsSync(join(BASE, "layouts", m.id, "config/formulario.ts")) ? ["formulario"] : [])] : [] });
 
   // O painel do cliente e os endereços do servidor não vão para o exemplo.
   const rotas = join(SITE, "app/routes.ts");
@@ -127,7 +153,8 @@ export async function exemploDoLayout(m, para, { estilo }) {
       ["<Lista key={key} busca={search}", '<Lista key={key + aberta} busca={aberta ? search : ""}'],
       ["const hora = HORAS.find((h) => h.codigo === f.hora);\n  return seo", "const hora = HORAS.find(() => false);\n  return seo"],
     );
-  const mais = [...enderecosDosTextos(), ...(m.paginas ?? []).map(([, p]) => `/${p}`)];
+  if (m.tipo === "loja") lojaSemServidor(m.id);
+  const mais = [...enderecosDosTextos(), ...(m.tipo === "loja" ? enderecosDosProdutos() : []), ...(m.paginas ?? []).map(([, p]) => `/${p}`)];
   writeFileSync(
     join(SITE, "react-router.config.ts"),
     `import type { Config } from "@react-router/dev/config";

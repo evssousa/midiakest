@@ -1,0 +1,1 @@
+import{o as e,t}from"./jsx-runtime-DaTtAfoC.js";import{s as n}from"./conteudo-04ZMrzyf.js";import{n as r}from"./seo-ChxRU91O.js";import{t as i}from"./Lista-0XwMV_QN.js";var a=t(),o=()=>r({titulo:n.menu,descricao:n.descricao,caminho:`/minha-lista`,imagem:`/compartilhar.jpg`}),s=e(function({loaderData:{itens:e}}){return a.jsx(i,{itens:e,pagina:!0})});export{s as default,o as meta};

@@ -1,5 +1,5 @@
 {
-  "base": "0.10.0",
+  "base": "0.11.0",
   "layouts": {
     "em-branco": "1.0.1",
     "institucional-janelas": "2.0.1",
@@ -12,6 +12,8 @@
     "landing-mergulho": "1.0.0",
     "landing-prato": "1.0.0",
     "landing-reforma": "1.1.0",
+    "loja-arara": "1.0.0",
+    "loja-prateleira": "1.0.0",
     "portal-capa": "1.0.0",
     "portal-linha": "1.0.0",
     "portal-placar": "1.0.0",
@@ -25,8 +27,10 @@
     "editar": "1.1.0",
     "formulario": "1.2.0",
     "login": "1.0.0",
+    "loja": "1.0.0",
     "mapa": "1.1.0",
     "novidades": "1.2.0",
+    "pagamento": "1.0.0",
     "whatsapp": "1.1.0"
   }
 }
