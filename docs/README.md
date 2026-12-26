@@ -28,7 +28,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Próximos passos
 
-1. Trocar a abertura de Arara e Prateleira pela mais curta, desenhada em 2026-12-26, depois do OK do dono, e desenhar a Cesta, a última loja ([plano](plano-base-de-sites.md)) (G)
+1. Refazer a Prateleira no jeito dos aplicativos de entrega (versão 3 do desenho, 2026-12-26), depois do OK do dono, e desenhar a Cesta, a última loja ([plano](plano-base-de-sites.md)) (G)
 2. Fase 4: sistemas (G)
 3. Apagar da VPS o pedido, a conta e o site de ensaio, com o OK do dono (P)
 4. Publicar um site da Base Kest pelo Coolify, depois que o dono liberar o acesso (M)
@@ -38,7 +38,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Pendências suas
 
-- **Olhar e responder:** se aprova a nova abertura da Arara e da Prateleira (links na conversa); se a página de modelos deve explicar a diferença entre site institucional e portal; as quatro lojas e os cinco portais prontos, em `/modelos`, de preferência também no celular; em `/modelos/landing-corda`, no celular, ligar o som e passar o dedo nas cordas.
+- **Olhar e responder:** se aprova a nova Prateleira, no jeito dos aplicativos de entrega (link na conversa); se a página de modelos deve explicar a diferença entre site institucional e portal; as quatro lojas e os cinco portais prontos, em `/modelos`, de preferência também no celular; em `/modelos/landing-corda`, no celular, ligar o som e passar o dedo nas cordas.
 - **Site de ensaio e Coolify:** olhar e dizer se posso apagar tudo; dar ao Coolify acesso à organização `midiakest` no GitHub, para os sites de clientes publicarem a cada push.
 - **Teste de R$ 1:** num pedido seu, criar uma cobrança avulsa de R$ 1 em Contratação, pagar por Pix pela área do cliente, avisar e depois devolver pelo app do Mercado Pago.
 - **Segurança:** religar a confirmação em duas etapas em `/admin/conta`; em 23/12 o painel entrou só com a senha.
