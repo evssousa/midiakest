@@ -28,7 +28,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Próximos passos
 
-1. Fase 3 da Base Kest: lojas. Desenhar as duas primeiras e, com o OK do dono, construir com o núcleo da loja e o pagamento ([plano](plano-base-de-sites.md)) (G)
+1. Fase 3 da Base Kest: lojas. Com o OK do dono nos desenhos da Arara e da Prateleira, construir as duas com o núcleo da loja e o pagamento ([plano](plano-base-de-sites.md)) (G)
 2. Fase 4: sistemas (G)
 3. Apagar da VPS o pedido, a conta e o site de ensaio, com o OK do dono (P)
 4. Publicar um site da Base Kest pelo Coolify, depois que o dono liberar o acesso (M)
@@ -38,13 +38,12 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Pendências suas
 
-- **Decidir:** se a página de modelos deve explicar ao cliente a diferença entre site institucional e portal.
-- **Olhar e responder:** os cinco portais prontos, em `/modelos`, de preferência também no celular; em `/modelos/landing-corda`, no celular, ligar o som e passar o dedo nas cordas.
+- **Aprovar:** os desenhos das duas primeiras lojas, roupa (Arara) e mercearia (Prateleira).
+- **Olhar e responder:** se a página de modelos deve explicar a diferença entre site institucional e portal; os cinco portais prontos, em `/modelos`, de preferência também no celular; em `/modelos/landing-corda`, no celular, ligar o som e passar o dedo nas cordas.
 - **Site de ensaio e Coolify:** olhar e dizer se posso apagar tudo; dar ao Coolify acesso à organização `midiakest` no GitHub, para os sites de clientes publicarem a cada push.
 - **Teste de R$ 1:** num pedido seu, criar uma cobrança avulsa de R$ 1 em Contratação, pagar por Pix pela área do cliente, avisar e depois devolver pelo app do Mercado Pago.
-- **E-mail da agência:** criar no domínio `midiakest.com.br` e dizer qual é o endereço.
 - **Segurança:** religar a confirmação em duas etapas em `/admin/conta`; em 23/12 o painel entrou só com a senha.
-- **Instagram, por último:** criar o perfil, passar o @ e publicar os 9 posts salvos em `/admin/redes`, na ordem de [instagram-primeiros-posts.md](instagram-primeiros-posts.md).
+- **E-mail e Instagram, por último:** criar o e-mail no domínio `midiakest.com.br` e dizer o endereço; criar o perfil, passar o @ e publicar os 9 posts salvos em `/admin/redes`, na ordem de [instagram-primeiros-posts.md](instagram-primeiros-posts.md).
 
 ## Depois da versão 1
 
