@@ -1,0 +1,1 @@
+var e={nome:`Mimo`,chamada:`Cestas de presente em Curitiba`,descricao:`Monte a cesta de presente na tela, com flores, doces e pelúcias, e escreva o cartão. A Mimo copia à mão e entrega no dia que você escolher.`,url:`https://exemplo.com.br`,email:``,telefone:``,whatsapp:``,endereco:`Rua Augusto Stresser, 210, Juvevê, Curitiba, PR`,responsavel:``};export{e as t};

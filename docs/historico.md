@@ -2,6 +2,7 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-27: loja Cesta (cestas de presente) construída na Base Kest e em `/modelos`: a pessoa monta a cesta na tela, escreve o cartão e escolhe o dia. Com ela, as cinco lojas estão prontas. Sistema `loja` na 1.3.0: conjuntos de produtos, com o estoque de cada um.
 - 2026-12-27: Prateleira 2.0.0, refeita no jeito dos aplicativos de entrega: busca no alto, categorias, compras prontas, "+" em cada produto e a sacola aberta ao lado. Exemplo e vídeo refeitos em `/modelos`. Sistema `loja` na 1.2.0: o horário pode ser escolhido antes da sacola.
 - 2026-12-26: Arara 1.1.0: a abertura cabe em uma tela, com preço e compra; a lista vem logo depois, e tocar no tamanho já põe na sacola. Exemplo e vídeo refeitos em `/modelos`.
 - 2026-12-26: lojas Ficha técnica (eletrônico, com comparação) e Ateliê (peça única, com encomenda modelada na tela) construídas na Base Kest e em `/modelos`. Sistema `loja` na 1.1.0, com encomenda sob medida.

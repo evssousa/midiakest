@@ -106,6 +106,16 @@ function lojaSemServidor(id) {
       ["const { ajustes, horas, alturas } = loaderData ?? { ajustes: null, horas: [], alturas: {} };", "const { ajustes, alturas } = loaderData ?? { ajustes: null, alturas: {} };\n  const [horas, marcarHoras] = useState<ReturnType<typeof janelas>>([]);\n  useEffect(() => marcarHoras(ajustes ? janelas(ajustes, new Date()) : []), [ajustes]);"],
     );
   }
+  if (id === "loja-cesta") {
+    troca("app/paginas/avulsos.tsx", ["import { Link, useSearchParams", 'import { useEffect, useState } from "react";\nimport { Link, useSearchParams'], ["const [params] = useSearchParams();", `const [naBarra] = useSearchParams();\n  ${depois}`], ["tipoDe(new URLSearchParams(location.search))", "tipoDe(new URLSearchParams())"], ["export const meta = ({ location }: Route.MetaArgs)", "export const meta = ()"], ['import type { Route } from "./+types/avulsos";\n', ""]);
+    troca(
+      "app/layout/Casca.tsx",
+      ["import { Link, NavLink, Outlet,", 'import { useEffect, useState } from "react";\nimport { Link, NavLink, Outlet,'],
+      ["return { itens: l.map(paraItem),", "return { ajustes, itens: l.map(paraItem),"],
+      ["export default function Casca({ loaderData }: Route.ComponentProps) {", "export default function Casca({ loaderData }: Route.ComponentProps) {\n  const ajustes = loaderData?.ajustes;\n  const [horas, marcarHoras] = useState(loaderData?.horas ?? []);\n  useEffect(() => marcarHoras(ajustes ? janelas(ajustes, new Date()) : []), [ajustes]);"],
+      ["horas={loaderData?.horas ?? []}", "horas={horas}"],
+    );
+  }
   if (id === "loja-ficha") {
     troca("app/paginas/fones.tsx", ['import { Link, useSearchParams', 'import { useEffect, useState } from "react";\nimport { Link, useSearchParams'], ["const [params, mudar] = useSearchParams();", `const [naBarra, mudar] = useSearchParams();\n  ${depois}`]);
     troca("app/blocos/Buscar.tsx", ["const [params] = useSearchParams();", `const [naBarra] = useSearchParams();\n  ${depois}`]);

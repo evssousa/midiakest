@@ -27,11 +27,11 @@ const FONTES = {
 /** Em que tela da rolagem tirar as fotos. Sem isso, no topo da página. */
 const FOTO = { "landing-anilhas": 1.5, "institucional-planta": 1.85 };
 /** As outras páginas que passam no fim do vídeo de um site de várias páginas. */
-const PASSEIO = { "loja-ficha": ["fones/duna", "comparar"], "loja-atelie": ["encomenda", "pecas/gota-funda"], "loja-arara": ["roupas/camisa-quintal", "roupas"], "loja-prateleira": ["produtos/cafe-em-grao", "produtos"], "portal-placar": ["jogos/estacao-x-moinho", "times"], "portal-linha": ["coberturas/festa-do-mar", "coberturas"], "portal-revista": ["reportagens/ouro-preto", "edicoes"], "portal-capa": ["noticias/ponte", "agenda"], "portal-receitas": ["receitas", "receitas/ovos"], "institucional-letra": ["areas", "prazos"], "institucional-olhar": ["servicos/consulta", "vacinas"], "institucional-janelas": ["especialidades", "equipe"], "institucional-pizza": ["a-casa", "festas"], "institucional-planta": ["projetos", "risque-a-sua"] };
+const PASSEIO = { "loja-cesta": ["cestas/festa", "entrega"], "loja-ficha": ["fones/duna", "comparar"], "loja-atelie": ["encomenda", "pecas/gota-funda"], "loja-arara": ["roupas/camisa-quintal", "roupas"], "loja-prateleira": ["produtos/cafe-em-grao", "produtos"], "portal-placar": ["jogos/estacao-x-moinho", "times"], "portal-linha": ["coberturas/festa-do-mar", "coberturas"], "portal-revista": ["reportagens/ouro-preto", "edicoes"], "portal-capa": ["noticias/ponte", "agenda"], "portal-receitas": ["receitas", "receitas/ovos"], "institucional-letra": ["areas", "prazos"], "institucional-olhar": ["servicos/consulta", "vacinas"], "institucional-janelas": ["especialidades", "equipe"], "institucional-pizza": ["a-casa", "festas"], "institucional-planta": ["projetos", "risque-a-sua"] };
 /** Até que ponto da página inicial o vídeo rola, em pontos. Menos: mais devagar. */
-const ATE = { "loja-arara": 2100, "loja-prateleira": 2300, "portal-placar": 5600, "portal-linha": 4600, "portal-revista": 3400, "portal-capa": 4300, "portal-receitas": 3300, "institucional-olhar": 2700, "institucional-letra": 3000, "landing-corda": 5200 };
+const ATE = { "loja-cesta": 2300, "loja-arara": 2100, "loja-prateleira": 2300, "portal-placar": 5600, "portal-linha": 4600, "portal-revista": 3400, "portal-capa": 4300, "portal-receitas": 3300, "institucional-olhar": 2700, "institucional-letra": 3000, "landing-corda": 5200 };
 /** Um toque no começo do vídeo, para mostrar o que a página faz. */
-const TOQUE = { "loja-prateleira": ".faixa .botao" };
+const TOQUE = { "loja-cesta": ".motivos button:nth-child(3)", "loja-prateleira": ".faixa .botao" };
 /** Nada que pareça um endereço de verdade. */
 const TROCAS = [
   [/Rua do Chafariz, 112, Centro, Tiradentes/g, "Rua de Exemplo, 112"],
@@ -150,7 +150,7 @@ for (const m of lista) {
   if (r.status) throw new Error("ffmpeg falhou");
   rmSync(quadros, { recursive: true, force: true });
   // O que foi para a sacola no vídeo não aparece na foto do celular.
-  await c.js("localStorage.clear()");
+  await c.js("localStorage.clear();sessionStorage.clear()");
   await c.tela(390, 800);
   await abre();
   await (await naFoto()).webp({ quality: 80 }).toFile(`${para}/celular.webp`);

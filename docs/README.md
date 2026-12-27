@@ -7,7 +7,7 @@ em [historico.md](historico.md) (só consulta) e o porquê das escolhas em [deci
 ## Status
 
 **Versão 1: 6 de 12 metas prontas.** Previsão: 10/01/2027 para receber clientes. 19 dos 25 modelos estão prontos, com
-os cinco portais e quatro lojas. Faltam uma loja e cinco sistemas, que dependem de peças que ainda não existem (agendamento, mensalidade, relatórios).
+os cinco portais e as cinco lojas. Faltam cinco sistemas, que dependem de peças que ainda não existem (agendamento, mensalidade, relatórios).
 
 | Meta da versão 1 | Status |
 |---|---|
@@ -28,17 +28,16 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Próximos passos
 
-1. Construir a Cesta, a última loja, quando o dono aprovar o desenho (feito em 2026-12-27) ([plano](plano-base-de-sites.md)) (G)
-2. Fase 4: sistemas (G)
-3. Apagar da VPS o pedido, a conta e o site de ensaio, com o OK do dono (P)
-4. Publicar um site da Base Kest pelo Coolify, depois que o dono liberar o acesso (M)
-5. Acompanhar o teste de R$ 1 do Mercado Pago ([ecossistema.md](ecossistema.md)) (P)
-6. Pôr o e-mail da agência no site (`SITE.email`) e ligar o envio, depois que o dono criar a caixa (P)
-7. Cadastrar o site no Search Console, completar o texto de ajuda (`/admin/assistente`) e pôr o @ do Instagram quando existir (P)
+1. Começar os sistemas que faltam, pelo `agendamento` ([plano](plano-base-de-sites.md)) (G)
+2. Apagar da VPS o pedido, a conta e o site de ensaio, com o OK do dono (P)
+3. Publicar um site da Base Kest pelo Coolify, depois que o dono liberar o acesso (M)
+4. Acompanhar o teste de R$ 1 do Mercado Pago ([ecossistema.md](ecossistema.md)) (P)
+5. Pôr o e-mail da agência no site (`SITE.email`) e ligar o envio, depois que o dono criar a caixa (P)
+6. Cadastrar o site no Search Console, completar o texto de ajuda (`/admin/assistente`) e pôr o @ do Instagram quando existir (P)
 
 ## Pendências suas
 
-- **Olhar e responder:** o desenho da loja Cesta (https://claude.ai/artifact/REoDtkzAXSkN4uwk3wpFhD): aprovar ou dizer o que mudar; se a página de modelos deve explicar a diferença entre site institucional e portal; as quatro lojas e os cinco portais prontos, em `/modelos`, de preferência também no celular; em `/modelos/landing-corda`, no celular, ligar o som e passar o dedo nas cordas.
+- **Olhar e responder:** se a página de modelos deve explicar a diferença entre site institucional e portal; as cinco lojas e os cinco portais prontos, em `/modelos`, de preferência também no celular; em `/modelos/landing-corda`, no celular, ligar o som e passar o dedo nas cordas.
 - **Site de ensaio e Coolify:** olhar e dizer se posso apagar tudo; dar ao Coolify acesso à organização `midiakest` no GitHub, para os sites de clientes publicarem a cada push.
 - **Teste de R$ 1:** num pedido seu, criar uma cobrança avulsa de R$ 1 em Contratação, pagar por Pix pela área do cliente, avisar e depois devolver pelo app do Mercado Pago.
 - **Segurança:** religar a confirmação em duas etapas em `/admin/conta`; em 23/12 o painel entrou só com a senha.
