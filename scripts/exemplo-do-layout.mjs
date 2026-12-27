@@ -96,16 +96,17 @@ function lojaSemServidor(id) {
       ['import { Link } from "react-router";', 'import { useEffect, useState } from "react";\nimport { Link, useLocation } from "react-router";'],
       ["loaderData: { tipo, tam, roupas } }: Route.ComponentProps) {", `loaderData: { roupas: todas } }: Route.ComponentProps) {\n  ${filtro}const [tipo, tam] = [u.get("tipo") ?? "", u.get("tamanho") ?? ""];\n  const roupas = todas.filter((r) => (!tipo || r.categoria === tipo) && (!tam || tamanhos(r).includes(tam)));`],
     );
-  if (id === "loja-prateleira")
+  const depois = "const [aberta, abrir] = useState(false);\n  useEffect(() => abrir(true), []);\n  const params = aberta ? naBarra : new URLSearchParams();";
+  if (id === "loja-prateleira") {
+    troca("app/paginas/produtos.tsx", ["import { Link, useSearchParams", 'import { useEffect, useState } from "react";\nimport { Link, useSearchParams'], ["const [params] = useSearchParams();", `const [naBarra] = useSearchParams();\n  ${depois}`], ["filtroDe(new URLSearchParams(location.search))", "filtroDe(new URLSearchParams())"], ["export const meta = ({ location }: Route.MetaArgs)", "export const meta = ()"]);
+    troca("app/blocos/Busca.tsx", ["const [params] = useSearchParams();", `const [naBarra] = useSearchParams();\n  ${depois}`]);
     troca(
-      "app/paginas/prateleiras.tsx",
-      ['import { useState } from "react";', 'import { useEffect, useState } from "react";'],
-      ["import { Form, Link }", "import { Form, Link, useLocation }"],
-      ["...paraItem(p), busca:", "...paraItem(p), categoria: p.categoria, busca:"],
-      ["loaderData: { corredor, q, itens } }: Route.ComponentProps) {", `loaderData: { q, itens: todos } }: Route.ComponentProps) {\n  ${filtro}const corredor = u.get("corredor") ?? "";\n  const itens = todos.filter((i) => !corredor || i.categoria === corredor);`],
+      "app/layout/Casca.tsx",
+      ["import { Link, NavLink, Outlet,", 'import { useEffect, useState } from "react";\nimport { Link, NavLink, Outlet,'],
+      ["const { ajustes, horas, alturas } = loaderData ?? { ajustes: null, horas: [], alturas: {} };", "const { ajustes, alturas } = loaderData ?? { ajustes: null, alturas: {} };\n  const [horas, marcarHoras] = useState<ReturnType<typeof janelas>>([]);\n  useEffect(() => marcarHoras(ajustes ? janelas(ajustes, new Date()) : []), [ajustes]);"],
     );
+  }
   if (id === "loja-ficha") {
-    const depois = "const [aberta, abrir] = useState(false);\n  useEffect(() => abrir(true), []);\n  const params = aberta ? naBarra : new URLSearchParams();";
     troca("app/paginas/fones.tsx", ['import { Link, useSearchParams', 'import { useEffect, useState } from "react";\nimport { Link, useSearchParams'], ["const [params, mudar] = useSearchParams();", `const [naBarra, mudar] = useSearchParams();\n  ${depois}`]);
     troca("app/blocos/Buscar.tsx", ["const [params] = useSearchParams();", `const [naBarra] = useSearchParams();\n  ${depois}`]);
     troca(

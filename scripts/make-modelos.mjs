@@ -27,9 +27,11 @@ const FONTES = {
 /** Em que tela da rolagem tirar as fotos. Sem isso, no topo da página. */
 const FOTO = { "landing-anilhas": 1.5, "institucional-planta": 1.85 };
 /** As outras páginas que passam no fim do vídeo de um site de várias páginas. */
-const PASSEIO = { "loja-ficha": ["fones/duna", "comparar"], "loja-atelie": ["encomenda", "pecas/gota-funda"], "loja-arara": ["roupas/camisa-quintal", "roupas"], "loja-prateleira": ["minha-lista", "prateleiras"], "portal-placar": ["jogos/estacao-x-moinho", "times"], "portal-linha": ["coberturas/festa-do-mar", "coberturas"], "portal-revista": ["reportagens/ouro-preto", "edicoes"], "portal-capa": ["noticias/ponte", "agenda"], "portal-receitas": ["receitas", "receitas/ovos"], "institucional-letra": ["areas", "prazos"], "institucional-olhar": ["servicos/consulta", "vacinas"], "institucional-janelas": ["especialidades", "equipe"], "institucional-pizza": ["a-casa", "festas"], "institucional-planta": ["projetos", "risque-a-sua"] };
+const PASSEIO = { "loja-ficha": ["fones/duna", "comparar"], "loja-atelie": ["encomenda", "pecas/gota-funda"], "loja-arara": ["roupas/camisa-quintal", "roupas"], "loja-prateleira": ["produtos/cafe-em-grao", "produtos"], "portal-placar": ["jogos/estacao-x-moinho", "times"], "portal-linha": ["coberturas/festa-do-mar", "coberturas"], "portal-revista": ["reportagens/ouro-preto", "edicoes"], "portal-capa": ["noticias/ponte", "agenda"], "portal-receitas": ["receitas", "receitas/ovos"], "institucional-letra": ["areas", "prazos"], "institucional-olhar": ["servicos/consulta", "vacinas"], "institucional-janelas": ["especialidades", "equipe"], "institucional-pizza": ["a-casa", "festas"], "institucional-planta": ["projetos", "risque-a-sua"] };
 /** Até que ponto da página inicial o vídeo rola, em pontos. Menos: mais devagar. */
-const ATE = { "loja-arara": 2100, "loja-prateleira": 4100, "portal-placar": 5600, "portal-linha": 4600, "portal-revista": 3400, "portal-capa": 4300, "portal-receitas": 3300, "institucional-olhar": 2700, "institucional-letra": 3000, "landing-corda": 5200 };
+const ATE = { "loja-arara": 2100, "loja-prateleira": 2300, "portal-placar": 5600, "portal-linha": 4600, "portal-revista": 3400, "portal-capa": 4300, "portal-receitas": 3300, "institucional-olhar": 2700, "institucional-letra": 3000, "landing-corda": 5200 };
+/** Um toque no começo do vídeo, para mostrar o que a página faz. */
+const TOQUE = { "loja-prateleira": ".faixa .botao" };
 /** Nada que pareça um endereço de verdade. */
 const TROCAS = [
   [/Rua do Chafariz, 112, Centro, Tiradentes/g, "Rua de Exemplo, 112"],
@@ -138,6 +140,7 @@ for (const m of lista) {
     const fim = Math.min(await c.js("document.documentElement.scrollHeight-innerHeight"), ate);
     const total = Math.round(QPS * segundos), inicio = QPS * (pagina ? 0.8 : PARADO);
     for (let i = 0; i < total; i++) {
+      if (!pagina && i === Math.round(QPS * 0.8) && TOQUE[m.id]) await c.js(`document.querySelector("${TOQUE[m.id]}").click()`);
       const t = Math.max(0, Math.min(1, (i - inicio) / (total - inicio - QPS * 0.6)));
       await c.js(`scrollTo({top:${Math.round(fim * t)},behavior:"instant"});new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))`);
       writeFileSync(join(quadros, `${String(n++).padStart(4, "0")}.jpg`), await foto());
@@ -146,6 +149,8 @@ for (const m of lista) {
   const r = spawnSync(ffmpeg, ["-y", "-loglevel", "error", "-framerate", String(QPS), "-i", join(quadros, "%04d.jpg"), "-vf", "scale=960:600:flags=lanczos", "-c:v", "libx264", "-preset", "slow", "-crf", "29", "-pix_fmt", "yuv420p", "-movflags", "+faststart", `${para}/video.mp4`], { stdio: "inherit" });
   if (r.status) throw new Error("ffmpeg falhou");
   rmSync(quadros, { recursive: true, force: true });
+  // O que foi para a sacola no vídeo não aparece na foto do celular.
+  await c.js("localStorage.clear()");
   await c.tela(390, 800);
   await abre();
   await (await naFoto()).webp({ quality: 80 }).toFile(`${para}/celular.webp`);
