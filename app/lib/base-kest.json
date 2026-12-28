@@ -1,5 +1,5 @@
 {
-  "base": "0.12.0",
+  "base": "0.13.0",
   "layouts": {
     "em-branco": "1.0.1",
     "institucional-janelas": "2.0.1",
@@ -23,6 +23,7 @@
     "portal-receitas": "1.0.1",
     "portal-revista": "1.0.0",
     "sistema-agenda": "1.0.0",
+    "sistema-crm": "1.0.0",
     "sistema-mercado": "1.0.0"
   },
   "sistemas": {
@@ -30,6 +31,7 @@
     "avisos": "1.0.0",
     "blog": "1.2.0",
     "busca": "1.0.0",
+    "crm": "1.0.0",
     "editar": "1.2.0",
     "formulario": "1.2.0",
     "login": "1.0.0",

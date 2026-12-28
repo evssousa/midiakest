@@ -2,6 +2,7 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-28: CRM, o terceiro sistema da Base Kest, construído e em `/modelos`: painel com meta e funil, funil de arrastar, contatos com conversa, agenda, propostas com desconto e pedido de orçamento pelo site. No briefing, "Clientes e propostas", com preço sob análise.
 - 2026-12-28: Agenda, o primeiro sistema da Base Kest, construída e em `/modelos`: a pessoa marca, remarca e desmarca sozinha, entra na lista de espera e recebe lembrete; a equipe arrasta horários, fecha espaços, vê clientes e define os horários de trabalho. O exemplo mostra os dois lados na mesma página, sem servidor. No painel, um pedido de sistema só parte da Agenda se a pessoa escolheu esse modelo ou marcou Agendamento (`RESOLVE`, em `app/lib/pecas.ts`).
 - 2026-12-27: loja Cesta (cestas de presente) construída na Base Kest e em `/modelos`: a pessoa monta a cesta na tela, escreve o cartão e escolhe o dia. Com ela, as cinco lojas estão prontas. Sistema `loja` na 1.3.0: conjuntos de produtos, com o estoque de cada um.
 - 2026-12-27: Prateleira 2.0.0, refeita no jeito dos aplicativos de entrega: busca no alto, categorias, compras prontas, "+" em cada produto e a sacola aberta ao lado. Exemplo e vídeo refeitos em `/modelos`. Sistema `loja` na 1.2.0: o horário pode ser escolhido antes da sacola.

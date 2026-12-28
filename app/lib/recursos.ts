@@ -36,6 +36,7 @@ export const RECURSOS: Recurso[] = [
   { v: "avaliacoes", g: "Vendas e atendimento", l: "Avaliações de produtos", d: "Nota e comentário de quem comprou", em: ["loja"] },
 
   { v: "mercado", g: "Funções avançadas", l: "Caixa, estoque e contas", d: "Vender no balcão, repor e saber o lucro", em: ["sistema"], analise: true },
+  { v: "crm", g: "Funções avançadas", l: "Clientes e propostas", d: "Do primeiro contato à venda, com agenda e metas", em: ["sistema"], analise: true },
   { v: "login", g: "Funções avançadas", l: "Área com login", d: "Conteúdo só para quem tem conta", em: menos("landing", "loja") },
   { v: "relatorios", g: "Funções avançadas", l: "Relatórios", d: "Números do negócio em tabelas e gráficos", em: ["loja", "sistema", "outro"] },
   { v: "avisos", g: "Funções avançadas", l: "Avisos automáticos", d: "Um e-mail quando algo importante acontece", em: menos("landing", "portal") },

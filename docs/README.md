@@ -7,7 +7,7 @@ em [historico.md](historico.md) (só consulta) e o porquê das escolhas em [deci
 ## Status
 
 **Versão 1: 6 de 12 metas prontas.** Previsão: 10/01/2027 para receber clientes. 20 dos 25 modelos estão prontos, com
-os cinco portais e as cinco lojas. Dos sistemas, a Agenda e o Mercado. Faltam três: CRM, Restaurante e Turmas.
+os cinco portais e as cinco lojas. Dos sistemas, a Agenda, o Mercado e o CRM. Faltam dois: Escola e Restaurante.
 
 | Meta da versão 1 | Status |
 |---|---|
@@ -28,7 +28,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Próximos passos
 
-1. Desenhar os outros sistemas de gestão, no formato do Mercado e com animação: CRM (desenho pronto, aguarda aprovação), depois Restaurante e Turmas; fazer também a Agenda abrir em um painel do dia ([plano](plano-base-de-sites.md)) (G)
+1. Desenhar os outros sistemas de gestão, no formato do Mercado e com animação: Escola (desenho pronto, aguarda aprovação), depois Restaurante; fazer também a Agenda abrir em um painel do dia ([plano](plano-base-de-sites.md)) (G)
 2. Apagar da VPS o pedido, a conta e o site de ensaio, com o OK do dono (P)
 3. Publicar um site da Base Kest pelo Coolify, depois que o dono liberar o acesso (M)
 4. Acompanhar o teste de R$ 1 do Mercado Pago ([ecossistema.md](ecossistema.md)) (P)
@@ -37,7 +37,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Pendências suas
 
-- **Olhar e responder:** o desenho do sistema CRM, se pode construir; o Mercado pronto, em `/modelos`; a Agenda pronta, em `/modelos`, dos dois lados (quem marca e quem atende); se a página de modelos deve explicar a diferença entre site institucional e portal; as cinco lojas e os cinco portais prontos, em `/modelos`, de preferência também no celular; em `/modelos/landing-corda`, no celular, ligar o som e passar o dedo nas cordas.
+- **Olhar e responder:** o desenho do sistema Escola, se pode construir; o Mercado e o CRM prontos, em `/modelos`; a Agenda pronta, em `/modelos`, dos dois lados (quem marca e quem atende); se a página de modelos deve explicar a diferença entre site institucional e portal; as cinco lojas e os cinco portais prontos, em `/modelos`, de preferência também no celular; em `/modelos/landing-corda`, no celular, ligar o som e passar o dedo nas cordas.
 - **Site de ensaio e Coolify:** olhar e dizer se posso apagar tudo; dar ao Coolify acesso à organização `midiakest` no GitHub, para os sites de clientes publicarem a cada push.
 - **Teste de R$ 1:** num pedido seu, criar uma cobrança avulsa de R$ 1 em Contratação, pagar por Pix pela área do cliente, avisar e depois devolver pelo app do Mercado Pago.
 - **Segurança:** religar a confirmação em duas etapas em `/admin/conta`; em 23/12 o painel entrou só com a senha.
