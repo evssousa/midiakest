@@ -28,7 +28,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Próximos passos
 
-1. Construir o sistema Oficina, já desenhado, quando o dono aprovar; no ar, tirar a Agenda de `/modelos`, que ele achou parecida com loja ([plano](plano-base-de-sites.md)) (G)
+1. Construir a Oficina e a Pousada, já desenhadas, quando o dono aprovar; depois trocar o layout do CRM, da Escola e do Restaurante, um por vez, porque os sistemas não podem repetir o mesmo formato; no ar, tirar a Agenda de `/modelos`, que ele achou parecida com loja ([plano](plano-base-de-sites.md)) (G)
 2. Apagar da VPS o pedido, a conta e o site de ensaio, com o OK do dono (P)
 3. Publicar um site da Base Kest pelo Coolify, depois que o dono liberar o acesso (M)
 4. Acompanhar o teste de R$ 1 do Mercado Pago ([ecossistema.md](ecossistema.md)) (P)
@@ -37,7 +37,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Pendências suas
 
-- **Olhar e responder:** o desenho do sistema Oficina, que entra no lugar da Agenda; o preço de "Mesas, comandas e cozinha" no briefing; o Mercado, o CRM, a Escola e o Restaurante prontos, em `/modelos`; se a página de modelos deve explicar a diferença entre site institucional e portal; as cinco lojas e os cinco portais prontos, em `/modelos`, de preferência também no celular; em `/modelos/landing-corda`, no celular, ligar o som e passar o dedo nas cordas.
+- **Olhar e responder:** os desenhos da Oficina, com layout novo, e da Pousada; o preço de "Mesas, comandas e cozinha" no briefing; o Mercado, o CRM, a Escola e o Restaurante prontos, em `/modelos`; se a página de modelos deve explicar a diferença entre site institucional e portal; as cinco lojas e os cinco portais prontos, em `/modelos`, de preferência também no celular; em `/modelos/landing-corda`, no celular, ligar o som e passar o dedo nas cordas.
 - **Site de ensaio e Coolify:** olhar e dizer se posso apagar tudo; dar ao Coolify acesso à organização `midiakest` no GitHub, para os sites de clientes publicarem a cada push.
 - **Teste de R$ 1:** num pedido seu, criar uma cobrança avulsa de R$ 1 em Contratação, pagar por Pix pela área do cliente, avisar e depois devolver pelo app do Mercado Pago.
 - **Segurança:** religar a confirmação em duas etapas em `/admin/conta`; em 23/12 o painel entrou só com a senha.
