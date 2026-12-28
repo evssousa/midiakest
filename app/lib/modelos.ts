@@ -10,6 +10,8 @@ export interface Modelo {
   texto: string;
   /** As páginas do exemplo. Sem isto: página única, como toda landing page. */
   paginas?: [nome: string, endereco: string][];
+  /** Sistema: as telas dos dois lados, dentro da mesma página de exemplo. */
+  telas?: [nome: string, ancora: string][];
 }
 
 export const MODELOS: Modelo[] = [
@@ -33,6 +35,7 @@ export const MODELOS: Modelo[] = [
   { id: "loja-ficha", tipo: "loja", nome: "Ficha técnica", exemplo: "Loja de fones", para: "Fones, celulares, informática, bicicletas, ferramentas", texto: "O produto abre a loja com preço, botão de compra e as medidas à vista. A pessoa ordena por peso, bateria ou preço, escreve \"até 300\" na busca e põe até três lado a lado antes de comprar. Você cuida dos produtos, do estoque e dos pedidos pelo painel.", paginas: [["Início", ""], ["Fones", "fones"], ["Um fone", "fones/duna"], ["Comparar", "comparar"], ["Testar em casa", "testar-em-casa"], ["Sacola", "sacola"]] },
   { id: "loja-atelie", tipo: "loja", nome: "Ateliê", exemplo: "Olaria", para: "Cerâmica, artesanato, joias, marcenaria, arte", texto: "A peça à venda gira no torno já na primeira tela, com preço e compra. A pessoa vê cada uma no tamanho de verdade, ou modela a dela com o dedo, escolhe o esmalte, sabe o preço na hora e encomenda. Você recebe o desenho com as medidas no painel.", paginas: [["Início", ""], ["Peças", "pecas"], ["Uma peça", "pecas/gota-funda"], ["Encomenda", "encomenda"], ["O ateliê", "o-atelie"], ["Sacola", "sacola"]] },
   { id: "loja-cesta", tipo: "loja", nome: "Cesta", exemplo: "Cestas de presente", para: "Cestas, floricultura, chocolateria, confeitaria, empório", texto: "A pessoa monta a cesta na tela: arrasta as flores, os doces e o urso para dentro, e o preço acompanha. A fita amarra quando vai para a sacola, o cartão é escrito ali mesmo e o dia da entrega sai dos seus horários. Você recebe o pedido com a lista do que montar, e cada item sai do estoque.", paginas: [["Início", ""], ["Cestas prontas", "cestas"], ["Uma cesta", "cestas/festa"], ["Monte a sua", "monte"], ["Avulsos", "avulsos"], ["Cartão e entrega", "entrega"], ["Sacola", "sacola"]] },
+  { id: "sistema-agenda", tipo: "sistema", nome: "Agenda", exemplo: "Salão de cabelo", para: "Salão, barbearia, clínica, estúdio, professor", texto: "Quem marca escolhe o serviço e passa o pente pelas horas: os dentes que aparecem são os horários livres. Quem atende vê o dia inteiro, arrasta para mudar de hora, fecha um espaço e chama quem está na lista de espera. No exemplo, os dois lados estão ligados: marque um horário e veja ele chegar na agenda da equipe.", telas: [["Marcar horário", "#marcar"], ["Meu horário", "#meu-horario"], ["Agenda da equipe", "#agenda"], ["Clientes", "#clientes"], ["Horários de trabalho", "#horarios"]] },
 ];
 
 export const modeloPorId = (id: unknown) => MODELOS.find((m) => m.id === id);

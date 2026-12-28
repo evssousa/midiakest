@@ -66,11 +66,11 @@ export function CardModelo({ m }: { m: Modelo }) {
             <dd>{m.exemplo}, com nome e dados inventados</dd>
           </div>
           <div>
-            <dt className="font-semibold">{m.paginas ? "Páginas" : "Tamanho"}</dt>
+            <dt className="font-semibold">{m.paginas ? "Páginas" : m.telas ? "Telas" : "Tamanho"}</dt>
             <dd>
-              {m.paginas ? (
+              {m.paginas || m.telas ? (
                 <ul className="flex flex-wrap gap-x-4">
-                  {m.paginas.map(([nome, endereco]) => (
+                  {(m.paginas ?? m.telas)!.map(([nome, endereco]) => (
                     <li key={nome}>
                       <a href={`/modelos/${m.id}/${endereco}`} className="ligacao inline-block py-1">
                         {nome}

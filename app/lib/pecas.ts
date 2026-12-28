@@ -10,6 +10,9 @@ const SISTEMAS: Record<string, string> = lista.sistemas;
 /** Os modelos prontos de um tipo de site. */
 const modelosDe = (tipo: string) => Object.keys(LAYOUTS).filter((l) => l.startsWith(`${tipo}-`));
 
+/** Cada modelo de sistema resolve uma coisa só: a agenda não serve de ponto de partida para um estoque. Aqui, o recurso que chama cada um. */
+export const RESOLVE: Record<string, string> = { "sistema-agenda": "agendamento" };
+
 /** Tira e-mail e telefone digitados no meio do texto e impede que o texto "feche" o bloco do cliente. */
 export const limpa = (s: string) =>
   s
@@ -35,7 +38,7 @@ export function pecasDoPedido(r: Respostas, numero = "") {
   // Briefings antigos guardam o texto no lugar do código.
   const recursos = RECURSOS.filter((x) => pedidos.includes(x.v) || pedidos.includes(x.l));
   const sistemas = recursos.filter((x) => x.g !== "Ajuda com o material");
-  const modelos = modelosDe(tipo);
+  const modelos = modelosDe(tipo).filter((m) => tipo !== "sistema" || r.modelo === m || recursos.some((x) => x.v === RESOLVE[m]));
   // Visual exclusivo: a mesma base e os mesmos sistemas, sem as páginas de nenhum modelo.
   const exclusivo = r.visual === "exclusivo";
   // O modelo que o cliente escolheu. Sem escolha, o comando usa o principal do tipo.

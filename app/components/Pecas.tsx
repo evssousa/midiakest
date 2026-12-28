@@ -8,7 +8,7 @@ export function Pecas({ p }: { p: PecasDoPedido }) {
   return (
     <div className="grid gap-4 border-2 border-preto p-6">
       <h2 className="t3">Peças prontas</h2>
-      <p>{p.exclusivo ? `Visual exclusivo: desenho criado do zero${p.layout ? ", sobre a estrutura em branco da Base Kest" : ""}.` : p.escolhido ? `O cliente escolheu o modelo ${p.escolhido}. O pedido.json já leva a escolha.` : p.layout ? `${p.modelos.length === 1 ? "Modelo pronto" : "Modelos prontos"} para este tipo de site: ${lista.format(p.modelos)}.` : "Este tipo de site ainda não tem layout padrão: começa do zero."}</p>
+      <p>{p.exclusivo ? `Visual exclusivo: desenho criado do zero${p.layout ? ", sobre a estrutura em branco da Base Kest" : ""}.` : p.escolhido ? `O cliente escolheu o modelo ${p.escolhido}. O pedido.json já leva a escolha.` : p.layout ? `${p.modelos.length === 1 ? "Modelo pronto" : "Modelos prontos"} para este tipo de site: ${lista.format(p.modelos)}.` : "Nenhum modelo pronto serve para este pedido: começa do zero."}</p>
       {total > 0 && (
         <p>
           <strong className="font-semibold">

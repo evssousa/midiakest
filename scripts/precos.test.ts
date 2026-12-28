@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CAMPOS, errosDe, limpar, resumo } from "../app/lib/briefing.ts";
 import { acrescimo, calcular, desativados, estimativaCurta, faixa, lerReais, normalizar, temPreco } from "../app/lib/precos.ts";
-import { pastaDoProjeto, pecasDoPedido, pecasValidas, versoesDoSite } from "../app/lib/pecas.ts";
+import { pastaDoProjeto, pecasDoPedido, pecasValidas, RESOLVE, versoesDoSite } from "../app/lib/pecas.ts";
+import { MODELOS } from "../app/lib/modelos.ts";
 import { montarPrompt } from "../app/lib/prompt.ts";
 import { RECURSOS } from "../app/lib/recursos.ts";
 
@@ -143,12 +144,20 @@ test("prompt funciona em todos os tipos", () => {
   }
 });
 
+test("sistema: a Agenda só entra para quem pediu agenda", () => {
+  const r = { ...pedido, tipo: "sistema" };
+  assert.deepEqual([pecasDoPedido(r).layout, pecasDoPedido({ ...r, modelo: "nao-sei" }).modelos], [false, []]);
+  assert.deepEqual(pecasDoPedido({ ...r, recursos: ["agendamento"] }).modelos, ["sistema-agenda"]);
+  assert.equal(pecasDoPedido({ ...r, modelo: "sistema-agenda" }).pedido.layout, "sistema-agenda");
+  assert.ok(montarPrompt({ ...r, modelo: "sistema-agenda" }).includes('"layout":"sistema-agenda"'));
+  assert.deepEqual(Object.keys(RESOLVE).sort(), MODELOS.filter((m) => m.tipo === "sistema").map((m) => m.id).sort(), "diga em RESOLVE o que cada modelo de sistema resolve");
+});
 test("peças prontas em cada pedido, sem contato no arquivo", () => {
-  const r = { ...pedido, empresa: "Sol\n(85) 98888-7777", recursos: ["whatsapp", "mapa", "agendamento", "textos"] };
+  const r = { ...pedido, empresa: "Sol\n(85) 98888-7777", recursos: ["whatsapp", "mapa", "assinatura", "textos"] };
   const p = pecasDoPedido(r, "MK-1");
   assert.ok(p.modelos.length && p.modelos.every((m) => m.startsWith(`${p.pedido.tipo}-`)));
-  assert.deepEqual([p.layout, p.prontos, p.faltam, p.trabalho], [true, ["Botão do WhatsApp", "Mapa e endereço"], ["Agendamento"], ["Escrita dos textos"]]);
-  assert.deepEqual(p.pedido, { pedido: "MK-1", nome: "Sol [telefone retirado]", tipo: "institucional", recursos: ["whatsapp", "mapa", "agendamento", "textos"] });
+  assert.deepEqual([p.layout, p.prontos, p.faltam, p.trabalho], [true, ["Botão do WhatsApp", "Mapa e endereço"], ["Cobrança mensal"], ["Escrita dos textos"]]);
+  assert.deepEqual(p.pedido, { pedido: "MK-1", nome: "Sol [telefone retirado]", tipo: "institucional", recursos: ["whatsapp", "mapa", "assinatura", "textos"] });
   // Briefing antigo guarda o texto. Sem tipo, não há layout.
   assert.deepEqual([pecasDoPedido({ recursos: ["Agendamento"] }).pedido.recursos, pecasDoPedido({}).layout, pecasDoPedido({ tipo: "toString" }).layout], [["agendamento"], false, false]);
 });

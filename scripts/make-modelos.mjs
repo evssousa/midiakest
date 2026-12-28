@@ -1,5 +1,5 @@
 // Gera public/modelos/<código>/ (exemplo navegável, vídeo e fotos).
-// Landing page: uma página, a partir do desenho, no repositório privado ao lado. Site institucional, loja e portal: várias páginas, a partir do próprio layout da Base Kest.
+// Landing page e sistema: uma página, a partir do desenho, no repositório privado ao lado (o sistema mostra os dois lados sem precisar de servidor). Site institucional, loja e portal: várias páginas, a partir do próprio layout da Base Kest.
 // Uso: node scripts/make-modelos.mjs [código...]     (--sem-video: só as páginas)
 // Precisa de ../desenhos, de ../base (fontes) e do Chrome.
 import { spawnSync } from "node:child_process";
@@ -22,18 +22,21 @@ const FONTES = {
   "landing-reforma": ["Archivo;font-weight:400 900;font-stretch:62% 125%", ["archivo"]],
   "landing-anilhas": ['"Hanken Grotesk";font-weight:400 800', ["hanken-grotesk", "big-shoulders;font-weight:400 900"]],
   "landing-corda": ["Gabarito;font-weight:400 800", ["gabarito"]],
+  "sistema-agenda": ['"Special Gothic";font-weight:400 700', ["special-gothic", "special-gothic-expanded-one"]],
   "landing-mergulho": ['"Host Grotesk";font-weight:300 800', ["host-grotesk"]],
 };
 /** Em que tela da rolagem tirar as fotos. Sem isso, no topo da página. */
 const FOTO = { "landing-anilhas": 1.5, "institucional-planta": 1.85 };
 /** As outras páginas que passam no fim do vídeo de um site de várias páginas. */
-const PASSEIO = { "loja-cesta": ["cestas/festa", "entrega"], "loja-ficha": ["fones/duna", "comparar"], "loja-atelie": ["encomenda", "pecas/gota-funda"], "loja-arara": ["roupas/camisa-quintal", "roupas"], "loja-prateleira": ["produtos/cafe-em-grao", "produtos"], "portal-placar": ["jogos/estacao-x-moinho", "times"], "portal-linha": ["coberturas/festa-do-mar", "coberturas"], "portal-revista": ["reportagens/ouro-preto", "edicoes"], "portal-capa": ["noticias/ponte", "agenda"], "portal-receitas": ["receitas", "receitas/ovos"], "institucional-letra": ["areas", "prazos"], "institucional-olhar": ["servicos/consulta", "vacinas"], "institucional-janelas": ["especialidades", "equipe"], "institucional-pizza": ["a-casa", "festas"], "institucional-planta": ["projetos", "risque-a-sua"] };
+const PASSEIO = { "sistema-agenda": ["#agenda", "#clientes"], "loja-cesta": ["cestas/festa", "entrega"], "loja-ficha": ["fones/duna", "comparar"], "loja-atelie": ["encomenda", "pecas/gota-funda"], "loja-arara": ["roupas/camisa-quintal", "roupas"], "loja-prateleira": ["produtos/cafe-em-grao", "produtos"], "portal-placar": ["jogos/estacao-x-moinho", "times"], "portal-linha": ["coberturas/festa-do-mar", "coberturas"], "portal-revista": ["reportagens/ouro-preto", "edicoes"], "portal-capa": ["noticias/ponte", "agenda"], "portal-receitas": ["receitas", "receitas/ovos"], "institucional-letra": ["areas", "prazos"], "institucional-olhar": ["servicos/consulta", "vacinas"], "institucional-janelas": ["especialidades", "equipe"], "institucional-pizza": ["a-casa", "festas"], "institucional-planta": ["projetos", "risque-a-sua"] };
 /** Até que ponto da página inicial o vídeo rola, em pontos. Menos: mais devagar. */
 const ATE = { "loja-cesta": 2300, "loja-arara": 2100, "loja-prateleira": 2300, "portal-placar": 5600, "portal-linha": 4600, "portal-revista": 3400, "portal-capa": 4300, "portal-receitas": 3300, "institucional-olhar": 2700, "institucional-letra": 3000, "landing-corda": 5200 };
 /** Um toque no começo do vídeo, para mostrar o que a página faz. */
 const TOQUE = { "loja-cesta": ".motivos button:nth-child(3)", "loja-prateleira": ".faixa .botao" };
 /** Nada que pareça um endereço de verdade. */
 const TROCAS = [
+  [/franja\.com\.br/g, "franja.exemplo"],
+  [/Rua das Tesouras, 210(, Curitiba)?/g, "Rua de Exemplo, 210"],
   [/Rua do Chafariz, 112, Centro, Tiradentes/g, "Rua de Exemplo, 112"],
   [/Rua das Oficinas, 480, Eldorado, Contagem/g, "Rua de Exemplo, 480"],
   [/ no centro de Tiradentes/g, " na mesma casa"],
@@ -55,6 +58,7 @@ const pagina = (m) => {
   let h = readFileSync(`../desenhos/${m.id}/index.html`, "utf8");
   const [familia, arquivos] = FONTES[m.id] ?? [];
   if (!familia) throw new Error(`Diga em FONTES a fonte de ${m.id}`);
+  const coisa = m.tipo === "sistema" ? "sistema" : "site";
   const quero = `/briefing?tipo=${m.tipo}&amp;visual=modelo&amp;modelo=${m.id}`;
   const nome = (a) => `"${a.replace(/(^|-)(.)/g, (_, t, l) => (t && " ") + l.toUpperCase())}"`;
   const faces = arquivos.map((x, i) => {
@@ -68,16 +72,16 @@ const pagina = (m) => {
     .replace(/<title>[^<]*<\/title>/, `<title>${m.nome}, exemplo de ${m.exemplo.toLowerCase()} | Mídia Kest</title>\n<meta name="robots" content="noindex">\n<link rel="icon" href="/favicon.svg">`)
     .replace(/<style>[\s\S]*?<\/style>/, (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace("<style>", `<style>${faces}`).replace("</style>", `${ESTILO}\n</style>`))
     .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<body([^>]*)>/, `<body$1>\n<aside class="mk" aria-label="Sobre este exemplo"><p>Exemplo de site da Mídia Kest. O negócio é inventado.</p><a href="/modelos">Ver outros exemplos</a><a class="mk-b" href="${quero}">Quero um site assim</a></aside>\n<div class="mk-palco" style="position:relative">`)
+    .replace(/<body([^>]*)>/, `<body$1>\n<aside class="mk" aria-label="Sobre este exemplo"><p>Exemplo de ${coisa} da Mídia Kest. O negócio é inventado.</p><a href="/modelos">Ver outros exemplos</a><a class="mk-b" href="${quero}">Quero um ${coisa} assim</a></aside>\n<div class="mk-palco" style="position:relative">`)
     .replace(
       /<\/body>/,
       `</div>
-<aside class="mk mk-fim" aria-label="Sobre este modelo"><p>Este é o modelo ${m.nome}. No seu site entram as suas cores, letras, fotos e textos, com outra abertura.</p><a href="/modelos">Ver outros exemplos</a><a class="mk-b" href="${quero}">Quero um site assim</a></aside>
-<dialog class="mk-d" aria-label="Botão do WhatsApp"><p>No site pronto, este botão abre o WhatsApp do negócio com a mensagem:</p><blockquote></blockquote><form method="dialog"><button>Voltar ao exemplo</button></form></dialog>
+<aside class="mk mk-fim" aria-label="Sobre este modelo"><p>Este é o modelo ${m.nome}. No seu ${coisa} entram as suas cores, letras, fotos e textos, com outra abertura.</p><a href="/modelos">Ver outros exemplos</a><a class="mk-b" href="${quero}">Quero um ${coisa} assim</a></aside>
+<dialog class="mk-d" aria-label="Botão do WhatsApp"><p>No ${coisa} pronto, este botão abre o WhatsApp do negócio com a mensagem:</p><blockquote></blockquote><form method="dialog"><button>Voltar ao exemplo</button></form></dialog>
 <script>addEventListener("click",e=>{const a=e.target.closest('a[href*="wa.me"]');if(!a)return;e.preventDefault();const d=document.querySelector(".mk-d");d.querySelector("blockquote").textContent=new URL(a.href).searchParams.get("text")||"Oi! Vim pelo site.";d.showModal()},true)</script>
 </body>`,
     );
-  if (/googleapis|gstatic|claude:search|Tiradentes|Contagem/.test(h)) throw new Error(`${m.id}: sobrou algo que não pode ir ao ar`);
+  if (/googleapis|gstatic|claude:search|Tiradentes|Contagem|Curitiba/.test(h)) throw new Error(`${m.id}: sobrou algo que não pode ir ao ar`);
   return h;
 };
 
