@@ -1,5 +1,5 @@
 {
-  "base": "0.13.0",
+  "base": "0.14.0",
   "layouts": {
     "em-branco": "1.0.1",
     "institucional-janelas": "2.0.1",
@@ -25,7 +25,8 @@
     "sistema-agenda": "1.0.0",
     "sistema-crm": "1.0.0",
     "sistema-escola": "1.0.0",
-    "sistema-mercado": "1.0.0"
+    "sistema-mercado": "1.0.0",
+    "sistema-restaurante": "1.0.0"
   },
   "sistemas": {
     "agendamento": "1.0.0",
@@ -42,6 +43,7 @@
     "mercado": "1.0.0",
     "novidades": "1.2.0",
     "pagamento": "1.0.0",
+    "restaurante": "1.0.0",
     "whatsapp": "1.1.0"
   }
 }

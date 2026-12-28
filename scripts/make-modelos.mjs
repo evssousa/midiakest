@@ -25,17 +25,18 @@ const FONTES = {
   "sistema-agenda": ['"Special Gothic";font-weight:400 700', ["special-gothic", "special-gothic-expanded-one"]],
   "sistema-crm": ["Onest;font-weight:400 900", ["onest"]],
   "sistema-escola": ["Lexend;font-weight:400 800", ["lexend"]],
+  "sistema-restaurante": ["Gabarito;font-weight:400 900", ["gabarito"]],
   "sistema-mercado": ["Geist;font-weight:400 800", ["geist"]],
   "landing-mergulho": ['"Host Grotesk";font-weight:300 800', ["host-grotesk"]],
 };
 /** Em que tela da rolagem tirar as fotos. Sem isso, no topo da página. */
 const FOTO = { "landing-anilhas": 1.5, "institucional-planta": 1.85 };
 /** As outras páginas que passam no fim do vídeo de um site de várias páginas. */
-const PASSEIO = { "sistema-escola": ["#turmas", "#chamada"], "sistema-crm": ["#funil", "#propostas"], "sistema-mercado": ["#caixa", "#contas"], "sistema-agenda": ["#agenda", "#clientes"], "loja-cesta": ["cestas/festa", "entrega"], "loja-ficha": ["fones/duna", "comparar"], "loja-atelie": ["encomenda", "pecas/gota-funda"], "loja-arara": ["roupas/camisa-quintal", "roupas"], "loja-prateleira": ["produtos/cafe-em-grao", "produtos"], "portal-placar": ["jogos/estacao-x-moinho", "times"], "portal-linha": ["coberturas/festa-do-mar", "coberturas"], "portal-revista": ["reportagens/ouro-preto", "edicoes"], "portal-capa": ["noticias/ponte", "agenda"], "portal-receitas": ["receitas", "receitas/ovos"], "institucional-letra": ["areas", "prazos"], "institucional-olhar": ["servicos/consulta", "vacinas"], "institucional-janelas": ["especialidades", "equipe"], "institucional-pizza": ["a-casa", "festas"], "institucional-planta": ["projetos", "risque-a-sua"] };
+const PASSEIO = { "sistema-restaurante": ["#salao", "#cozinha"], "sistema-escola": ["#turmas", "#chamada"], "sistema-crm": ["#funil", "#propostas"], "sistema-mercado": ["#caixa", "#contas"], "sistema-agenda": ["#agenda", "#clientes"], "loja-cesta": ["cestas/festa", "entrega"], "loja-ficha": ["fones/duna", "comparar"], "loja-atelie": ["encomenda", "pecas/gota-funda"], "loja-arara": ["roupas/camisa-quintal", "roupas"], "loja-prateleira": ["produtos/cafe-em-grao", "produtos"], "portal-placar": ["jogos/estacao-x-moinho", "times"], "portal-linha": ["coberturas/festa-do-mar", "coberturas"], "portal-revista": ["reportagens/ouro-preto", "edicoes"], "portal-capa": ["noticias/ponte", "agenda"], "portal-receitas": ["receitas", "receitas/ovos"], "institucional-letra": ["areas", "prazos"], "institucional-olhar": ["servicos/consulta", "vacinas"], "institucional-janelas": ["especialidades", "equipe"], "institucional-pizza": ["a-casa", "festas"], "institucional-planta": ["projetos", "risque-a-sua"] };
 /** Até que ponto da página inicial o vídeo rola, em pontos. Menos: mais devagar. */
 const ATE = { "loja-cesta": 2300, "loja-arara": 2100, "loja-prateleira": 2300, "portal-placar": 5600, "portal-linha": 4600, "portal-revista": 3400, "portal-capa": 4300, "portal-receitas": 3300, "institucional-olhar": 2700, "institucional-letra": 3000, "landing-corda": 5200 };
-/** Ajustes para o aviso do exemplo não brigar com a página. O menu do Mercado, o do CRM e o da Escola ficam presos embaixo, no celular. */
-const AJUSTE = { "sistema-escola": ".demo{display:none!important}@media(max-width:940px){.mk-fim{padding-bottom:6rem}}", "sistema-crm": ".demo{display:none!important}@media(max-width:940px){.mk-fim{padding-bottom:6rem}}", "sistema-mercado": ".demo{display:none!important}@media(max-width:940px){.mk-fim{padding-bottom:6rem}}" };
+/** Ajustes para o aviso do exemplo não brigar com a página. O menu dos sistemas de gestão fica preso embaixo, no celular. */
+const AJUSTE = { "sistema-restaurante": ".demo{display:none!important}@media(max-width:940px){.mk-fim{padding-bottom:6rem}}", "sistema-escola": ".demo{display:none!important}@media(max-width:940px){.mk-fim{padding-bottom:6rem}}", "sistema-crm": ".demo{display:none!important}@media(max-width:940px){.mk-fim{padding-bottom:6rem}}", "sistema-mercado": ".demo{display:none!important}@media(max-width:940px){.mk-fim{padding-bottom:6rem}}" };
 /** Um toque no começo do vídeo, para mostrar o que a página faz. */
 const TOQUE = { "loja-cesta": ".motivos button:nth-child(3)", "loja-prateleira": ".faixa .botao" };
 /** Nada que pareça um endereço de verdade. */
