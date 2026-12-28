@@ -28,7 +28,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Próximos passos
 
-1. Construir o sistema Balcão quando o dono aprovar o desenho (feito em 2026-12-28), depois fazer a Agenda abrir em um painel do dia, como o Balcão (sistema não é loja), e desenhar Estoque, Carteira e Números ([plano](plano-base-de-sites.md)) (G)
+1. Construir o sistema Mercado quando o dono aprovar o desenho (feito em 2026-12-28; o Balcão foi recusado), depois fazer a Agenda abrir em um painel do dia e desenhar os outros sistemas de gestão: Escritório, Restaurante e Turmas ([plano](plano-base-de-sites.md)) (G)
 2. Apagar da VPS o pedido, a conta e o site de ensaio, com o OK do dono (P)
 3. Publicar um site da Base Kest pelo Coolify, depois que o dono liberar o acesso (M)
 4. Acompanhar o teste de R$ 1 do Mercado Pago ([ecossistema.md](ecossistema.md)) (P)
