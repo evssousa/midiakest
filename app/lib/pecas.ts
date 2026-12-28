@@ -11,7 +11,7 @@ const SISTEMAS: Record<string, string> = lista.sistemas;
 const modelosDe = (tipo: string) => Object.keys(LAYOUTS).filter((l) => l.startsWith(`${tipo}-`));
 
 /** Cada modelo de sistema resolve uma coisa só: a agenda não serve de ponto de partida para um estoque. Aqui, o recurso que chama cada um. */
-export const RESOLVE: Record<string, string> = { "sistema-agenda": "agendamento", "sistema-mercado": "mercado", "sistema-crm": "crm" };
+export const RESOLVE: Record<string, string> = { "sistema-agenda": "agendamento", "sistema-mercado": "mercado", "sistema-crm": "crm", "sistema-escola": "escola" };
 
 /** Tira e-mail e telefone digitados no meio do texto e impede que o texto "feche" o bloco do cliente. */
 export const limpa = (s: string) =>

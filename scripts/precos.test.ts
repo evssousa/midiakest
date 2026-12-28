@@ -150,6 +150,7 @@ test("sistema: cada modelo só entra para quem pediu o que ele resolve", () => {
   assert.deepEqual(pecasDoPedido({ ...r, recursos: ["agendamento"] }).modelos, ["sistema-agenda"]);
   assert.deepEqual(pecasDoPedido({ ...r, recursos: ["mercado"] }).modelos, ["sistema-mercado"]);
   assert.deepEqual(pecasDoPedido({ ...r, recursos: ["crm"] }).modelos, ["sistema-crm"]);
+  assert.deepEqual(pecasDoPedido({ ...r, recursos: ["escola"] }).modelos, ["sistema-escola"]);
   assert.equal(pecasDoPedido({ ...r, recursos: ["mercado"] }).pedido.layout, "sistema-mercado", "sem escolher o modelo, não parte da Agenda");
   assert.equal(pecasDoPedido({ ...r, modelo: "sistema-agenda" }).pedido.layout, "sistema-agenda");
   assert.ok(montarPrompt({ ...r, modelo: "sistema-agenda" }).includes('"layout":"sistema-agenda"'));
