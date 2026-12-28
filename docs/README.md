@@ -7,7 +7,7 @@ em [historico.md](historico.md) (só consulta) e o porquê das escolhas em [deci
 ## Status
 
 **Versão 1: 6 de 12 metas prontas.** Previsão: 10/01/2027 para receber clientes. 20 dos 25 modelos estão prontos, com
-os cinco portais e as cinco lojas. O primeiro sistema, a Agenda, também. Faltam quatro sistemas, que dependem de peças que ainda não existem (mensalidade, relatórios).
+os cinco portais e as cinco lojas. Dos sistemas, a Agenda e o Mercado. Faltam três: Escritório, Restaurante e Turmas.
 
 | Meta da versão 1 | Status |
 |---|---|
@@ -17,7 +17,7 @@ os cinco portais e as cinco lojas. O primeiro sistema, a Agenda, também. Faltam
 | Base Kest com 4 modelos e os primeiros sistemas, ensaiada com um pedido completo | ✅ |
 | Página `/modelos`, para o cliente ver os modelos | ✅ |
 | 10 modelos de landing e institucional | ✅ |
-| 15 modelos de portal, loja e sistema, com as peças de que precisam | 🔄 10 de 15 |
+| 15 modelos de portal, loja e sistema, com as peças de que precisam | 🔄 12 de 15 |
 | Pagamento testado com dinheiro de verdade | ⏳ dono |
 | Um site da Base Kest publicado pelo Coolify | ⏳ dono libera o acesso |
 | E-mail da agência, com avisos e recuperação de senha | ⏳ dono cria |
@@ -28,7 +28,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Próximos passos
 
-1. Construir o sistema Mercado quando o dono aprovar o desenho (feito em 2026-12-28; o Balcão foi recusado), depois fazer a Agenda abrir em um painel do dia e desenhar os outros sistemas de gestão: Escritório, Restaurante e Turmas ([plano](plano-base-de-sites.md)) (G)
+1. Desenhar os outros sistemas de gestão, no formato do Mercado e com animação: Escritório, depois Restaurante e Turmas; fazer também a Agenda abrir em um painel do dia ([plano](plano-base-de-sites.md)) (G)
 2. Apagar da VPS o pedido, a conta e o site de ensaio, com o OK do dono (P)
 3. Publicar um site da Base Kest pelo Coolify, depois que o dono liberar o acesso (M)
 4. Acompanhar o teste de R$ 1 do Mercado Pago ([ecossistema.md](ecossistema.md)) (P)
@@ -37,7 +37,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Pendências suas
 
-- **Olhar e responder:** o desenho do sistema Balcão (https://claude.ai/artifact/Gp6jHAa27KR4aCRoapzyBp): aprovar ou dizer o que mudar; a Agenda pronta, em `/modelos`, dos dois lados (quem marca e quem atende); se a página de modelos deve explicar a diferença entre site institucional e portal; as cinco lojas e os cinco portais prontos, em `/modelos`, de preferência também no celular; em `/modelos/landing-corda`, no celular, ligar o som e passar o dedo nas cordas.
+- **Olhar e responder:** o Mercado pronto, em `/modelos`; a Agenda pronta, em `/modelos`, dos dois lados (quem marca e quem atende); se a página de modelos deve explicar a diferença entre site institucional e portal; as cinco lojas e os cinco portais prontos, em `/modelos`, de preferência também no celular; em `/modelos/landing-corda`, no celular, ligar o som e passar o dedo nas cordas.
 - **Site de ensaio e Coolify:** olhar e dizer se posso apagar tudo; dar ao Coolify acesso à organização `midiakest` no GitHub, para os sites de clientes publicarem a cada push.
 - **Teste de R$ 1:** num pedido seu, criar uma cobrança avulsa de R$ 1 em Contratação, pagar por Pix pela área do cliente, avisar e depois devolver pelo app do Mercado Pago.
 - **Segurança:** religar a confirmação em duas etapas em `/admin/conta`; em 23/12 o painel entrou só com a senha.

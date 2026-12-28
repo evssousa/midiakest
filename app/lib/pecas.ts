@@ -11,7 +11,7 @@ const SISTEMAS: Record<string, string> = lista.sistemas;
 const modelosDe = (tipo: string) => Object.keys(LAYOUTS).filter((l) => l.startsWith(`${tipo}-`));
 
 /** Cada modelo de sistema resolve uma coisa só: a agenda não serve de ponto de partida para um estoque. Aqui, o recurso que chama cada um. */
-export const RESOLVE: Record<string, string> = { "sistema-agenda": "agendamento" };
+export const RESOLVE: Record<string, string> = { "sistema-agenda": "agendamento", "sistema-mercado": "mercado" };
 
 /** Tira e-mail e telefone digitados no meio do texto e impede que o texto "feche" o bloco do cliente. */
 export const limpa = (s: string) =>
@@ -43,6 +43,8 @@ export function pecasDoPedido(r: Respostas, numero = "") {
   const exclusivo = r.visual === "exclusivo";
   // O modelo que o cliente escolheu. Sem escolha, o comando usa o principal do tipo.
   const escolhido = !exclusivo && modelos.includes(String(r.modelo)) ? String(r.modelo) : "";
+  // Em sistema, o principal não serve para tudo: sem escolha, vai o que resolve o que ele pediu.
+  const partida = escolhido || (!exclusivo && tipo === "sistema" ? (modelos[0] ?? "") : "");
   const nomes = (l: typeof recursos) => l.map((x) => x.l);
   return {
     // O código do layout começa pelo tipo do site: "landing-prato".
@@ -53,7 +55,7 @@ export function pecasDoPedido(r: Respostas, numero = "") {
     prontos: nomes(sistemas.filter((x) => Object.hasOwn(SISTEMAS, x.v))),
     faltam: nomes(sistemas.filter((x) => !Object.hasOwn(SISTEMAS, x.v))),
     trabalho: nomes(recursos.filter((x) => x.g === "Ajuda com o material")),
-    pedido: { ...(numero && { pedido: numero }), nome: limpa(String(r.empresa ?? "")).replace(/\s+/g, " ").trim() || "Site do cliente", tipo, recursos: recursos.map((x) => x.v), ...(exclusivo && modelos.length > 0 && { layout: "em-branco" }), ...(escolhido && { layout: escolhido }) },
+    pedido: { ...(numero && { pedido: numero }), nome: limpa(String(r.empresa ?? "")).replace(/\s+/g, " ").trim() || "Site do cliente", tipo, recursos: recursos.map((x) => x.v), ...(exclusivo && modelos.length > 0 && { layout: "em-branco" }), ...(partida && { layout: partida }) },
   };
 }
 export type PecasDoPedido = ReturnType<typeof pecasDoPedido>;

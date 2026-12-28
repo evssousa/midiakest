@@ -144,10 +144,12 @@ test("prompt funciona em todos os tipos", () => {
   }
 });
 
-test("sistema: a Agenda só entra para quem pediu agenda", () => {
+test("sistema: cada modelo só entra para quem pediu o que ele resolve", () => {
   const r = { ...pedido, tipo: "sistema" };
   assert.deepEqual([pecasDoPedido(r).layout, pecasDoPedido({ ...r, modelo: "nao-sei" }).modelos], [false, []]);
   assert.deepEqual(pecasDoPedido({ ...r, recursos: ["agendamento"] }).modelos, ["sistema-agenda"]);
+  assert.deepEqual(pecasDoPedido({ ...r, recursos: ["mercado"] }).modelos, ["sistema-mercado"]);
+  assert.equal(pecasDoPedido({ ...r, recursos: ["mercado"] }).pedido.layout, "sistema-mercado", "sem escolher o modelo, não parte da Agenda");
   assert.equal(pecasDoPedido({ ...r, modelo: "sistema-agenda" }).pedido.layout, "sistema-agenda");
   assert.ok(montarPrompt({ ...r, modelo: "sistema-agenda" }).includes('"layout":"sistema-agenda"'));
   assert.deepEqual(Object.keys(RESOLVE).sort(), MODELOS.filter((m) => m.tipo === "sistema").map((m) => m.id).sort(), "diga em RESOLVE o que cada modelo de sistema resolve");
