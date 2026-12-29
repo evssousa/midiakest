@@ -26,22 +26,22 @@ const FONTES = {
   "sistema-pousada": ['"Albert Sans";font-weight:400 800', ["albert-sans", "young-serif;font-weight:400"]],
   "sistema-crm": ['"Rethink Sans";font-weight:400 800', ["rethink-sans"]],
   "sistema-escola": ['"Radio Canada Big";font-weight:400 700', ["radio-canada-big"]],
-  "sistema-restaurante": ["Gabarito;font-weight:400 900", ["gabarito"]],
+  "sistema-restaurante": ['"Sofia Sans";font-weight:400 800', ["sofia-sans", "sofia-sans-extra-condensed;font-weight:700 900"]],
   "sistema-mercado": ["Geist;font-weight:400 800", ["geist"]],
   "landing-mergulho": ['"Host Grotesk";font-weight:300 800', ["host-grotesk"]],
 };
 /** Em que tela da rolagem tirar as fotos. Sem isso, no topo da página. */
 const FOTO = { "landing-anilhas": 1.5, "institucional-planta": 1.85 };
 /** As outras páginas que passam no fim do vídeo de um site de várias páginas. */
-const PASSEIO = { "sistema-restaurante": ["#salao", "#cozinha"], "sistema-escola": ["#alunos", "#aluno/bianca", "#mensal"], "sistema-crm": ["#hoje/1", "#clientes", "#vendas"], "sistema-mercado": ["#caixa", "#contas"], "sistema-oficina": ["#carro/gol", "#dinheiro"], "sistema-pousada": ["#ficha/2", "#dinheiro"], "loja-cesta": ["cestas/festa", "entrega"], "loja-ficha": ["fones/duna", "comparar"], "loja-atelie": ["encomenda", "pecas/gota-funda"], "loja-arara": ["roupas/camisa-quintal", "roupas"], "loja-prateleira": ["produtos/cafe-em-grao", "produtos"], "portal-placar": ["jogos/estacao-x-moinho", "times"], "portal-linha": ["coberturas/festa-do-mar", "coberturas"], "portal-revista": ["reportagens/ouro-preto", "edicoes"], "portal-capa": ["noticias/ponte", "agenda"], "portal-receitas": ["receitas", "receitas/ovos"], "institucional-letra": ["areas", "prazos"], "institucional-olhar": ["servicos/consulta", "vacinas"], "institucional-janelas": ["especialidades", "equipe"], "institucional-pizza": ["a-casa", "festas"], "institucional-planta": ["projetos", "risque-a-sua"] };
+const PASSEIO = { "sistema-restaurante": ["#pedido/8", "#conta/6", "#cozinha"], "sistema-escola": ["#alunos", "#aluno/bianca", "#mensal"], "sistema-crm": ["#hoje/1", "#clientes", "#vendas"], "sistema-mercado": ["#caixa", "#contas"], "sistema-oficina": ["#carro/gol", "#dinheiro"], "sistema-pousada": ["#ficha/2", "#dinheiro"], "loja-cesta": ["cestas/festa", "entrega"], "loja-ficha": ["fones/duna", "comparar"], "loja-atelie": ["encomenda", "pecas/gota-funda"], "loja-arara": ["roupas/camisa-quintal", "roupas"], "loja-prateleira": ["produtos/cafe-em-grao", "produtos"], "portal-placar": ["jogos/estacao-x-moinho", "times"], "portal-linha": ["coberturas/festa-do-mar", "coberturas"], "portal-revista": ["reportagens/ouro-preto", "edicoes"], "portal-capa": ["noticias/ponte", "agenda"], "portal-receitas": ["receitas", "receitas/ovos"], "institucional-letra": ["areas", "prazos"], "institucional-olhar": ["servicos/consulta", "vacinas"], "institucional-janelas": ["especialidades", "equipe"], "institucional-pizza": ["a-casa", "festas"], "institucional-planta": ["projetos", "risque-a-sua"] };
 /** Até que ponto da página inicial o vídeo rola, em pontos. Menos: mais devagar. */
 const ATE = { "loja-cesta": 2300, "loja-arara": 2100, "loja-prateleira": 2300, "portal-placar": 5600, "portal-linha": 4600, "portal-revista": 3400, "portal-capa": 4300, "portal-receitas": 3300, "institucional-olhar": 2700, "institucional-letra": 3000, "landing-corda": 5200 };
 /** Ajustes para o aviso do exemplo não brigar com a página. O menu dos sistemas de gestão fica preso embaixo, no celular. */
-const AJUSTE = { "sistema-restaurante": ".demo{display:none!important}@media(max-width:940px){.mk-fim{padding-bottom:6rem}}", "sistema-escola": "@media(min-width:901px){.app{height:calc(100dvh - 3.6rem)}}@media(max-width:900px){.mk-fim{padding-bottom:6.5rem}}", "sistema-crm": ".mk-fim{padding-bottom:6.5rem}", "sistema-mercado": ".demo{display:none!important}@media(max-width:940px){.mk-fim{padding-bottom:6rem}}" };
+const AJUSTE = { "sistema-restaurante": "@media(min-width:901px){.parede{height:calc(100dvh - 3.6rem - clamp(4.6rem,5.4vw + 2.2vh,8.4rem))}.dentro{height:calc(100dvh - 3.6rem)}}", "sistema-escola": "@media(min-width:901px){.app{height:calc(100dvh - 3.6rem)}}@media(max-width:900px){.mk-fim{padding-bottom:6.5rem}}", "sistema-crm": ".mk-fim{padding-bottom:6.5rem}", "sistema-mercado": ".demo{display:none!important}@media(max-width:940px){.mk-fim{padding-bottom:6rem}}" };
 /** Um toque no começo do vídeo, para mostrar o que a página faz. */
 /** Segundos no começo, quando a primeira tela não tem o que rolar. */
-const COMECO = { "sistema-crm": 4, "sistema-escola": 4 };
-const TOQUE = { "sistema-crm": ".ops button", "sistema-escola": ".vez .b", "loja-cesta": ".motivos button:nth-child(3)", "loja-prateleira": ".faixa .botao" };
+const COMECO = { "sistema-restaurante": 4, "sistema-crm": 4, "sistema-escola": 4 };
+const TOQUE = { "sistema-restaurante": "[data-f=levei]", "sistema-crm": ".ops button", "sistema-escola": ".vez .b", "loja-cesta": ".motivos button:nth-child(3)", "loja-prateleira": ".faixa .botao" };
 /** Nada que pareça um endereço de verdade. */
 const TROCAS = [
   [/franja\.com\.br/g, "franja.exemplo"],

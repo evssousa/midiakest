@@ -7,7 +7,7 @@ em [historico.md](historico.md) (só consulta) e o porquê das escolhas em [deci
 ## Status
 
 **Versão 1: 7 de 12 metas prontas.** Previsão: 10/01/2027 para receber clientes. Os 27 modelos estão prontos, com
-os cinco portais e as cinco lojas. São seis sistemas: Mercado, CRM, Escola, Restaurante, Oficina e Pousada. A Escola e o Restaurante ainda vão ganhar layout novo.
+os cinco portais e as cinco lojas. São seis sistemas: Mercado, CRM, Escola, Restaurante, Oficina e Pousada. Cada um tem o seu próprio formato de tela.
 
 | Meta da versão 1 | Status |
 |---|---|
@@ -28,16 +28,15 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Próximos passos
 
-1. Restaurante: desenho novo pronto desde 2026-12-29, esperando o sim do dono para construir (até lá, não rodar `make-modelos.mjs sistema-restaurante`, que lê o desenho). É o último sistema a trocar, porque os sistemas não podem repetir o mesmo formato ([plano](plano-base-de-sites.md)) (G)
-2. Apagar da VPS o pedido, a conta e o site de ensaio, com o OK do dono (P)
-3. Publicar um site da Base Kest pelo Coolify, depois que o dono liberar o acesso (M)
-4. Acompanhar o teste de R$ 1 do Mercado Pago ([ecossistema.md](ecossistema.md)) (P)
-5. Pôr o e-mail da agência no site (`SITE.email`) e ligar o envio, depois que o dono criar a caixa (P)
-6. Cadastrar o site no Search Console, completar o texto de ajuda (`/admin/assistente`) e pôr o @ do Instagram quando existir (P)
+1. Apagar da VPS o pedido, a conta e o site de ensaio, com o OK do dono (P)
+2. Publicar um site da Base Kest pelo Coolify, depois que o dono liberar o acesso (M)
+3. Acompanhar o teste de R$ 1 do Mercado Pago ([ecossistema.md](ecossistema.md)) (P)
+4. Pôr o e-mail da agência no site (`SITE.email`) e ligar o envio, depois que o dono criar a caixa (P)
+5. Cadastrar o site no Search Console, completar o texto de ajuda (`/admin/assistente`) e pôr o @ do Instagram quando existir (P)
 
 ## Pendências suas
 
-- **Olhar e responder:** o desenho novo do Restaurante, e se posso construir; os preços de "Mesas, comandas e cozinha", "Carros, orçamento e conserto" e "Quartos, reservas e hóspedes" no briefing; o Mercado, o CRM, a Escola, o Restaurante, a Oficina e a Pousada prontos, em `/modelos`; se a página de modelos deve explicar a diferença entre site institucional e portal; as cinco lojas e os cinco portais prontos, em `/modelos`, de preferência também no celular; em `/modelos/landing-corda`, no celular, ligar o som e passar o dedo nas cordas.
+- **Olhar e responder:** os preços de "Mesas, comandas e cozinha", "Carros, orçamento e conserto" e "Quartos, reservas e hóspedes" no briefing; o Mercado, o CRM, a Escola, o Restaurante, a Oficina e a Pousada prontos, em `/modelos`; se a página de modelos deve explicar a diferença entre site institucional e portal; as cinco lojas e os cinco portais prontos, em `/modelos`, de preferência também no celular; em `/modelos/landing-corda`, no celular, ligar o som e passar o dedo nas cordas.
 - **Site de ensaio e Coolify:** olhar e dizer se posso apagar tudo; dar ao Coolify acesso à organização `midiakest` no GitHub, para os sites de clientes publicarem a cada push.
 - **Teste de R$ 1:** num pedido seu, criar uma cobrança avulsa de R$ 1 em Contratação, pagar por Pix pela área do cliente, avisar e depois devolver pelo app do Mercado Pago.
 - **Segurança:** religar a confirmação em duas etapas em `/admin/conta`; em 23/12 o painel entrou só com a senha.

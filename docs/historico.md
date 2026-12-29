@@ -2,6 +2,7 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-29: Restaurante 2.0.0, refeito para leigos na Base Kest e trocado em `/modelos`: todas as mesas em uma tela, e a que precisa de alguém cresce e diz o que fazer; pedido tocando na foto, conta uma pergunta por vez com o troco pronto, cozinha pela ordem de espera e dinheiro do dia. Era o último sistema a trocar de formato. Exemplo e vídeo refeitos.
 - 2026-12-29: Escola 2.0.0, refeita para leigos na Base Kest e trocada em `/modelos`: três partes coloridas (aulas, alunos e mensalidades), a aberta cresce e as outras mostram o que falta; chamada tocando em quem faltou, matrícula em dois passos e mensagem pronta para quem atrasou. Exemplo e vídeo refeitos.
 - 2026-12-29: CRM 2.0.0, refeito para leigos na Base Kest e trocado em `/modelos`: um cliente por vez, com o que fazer agora e um toque no que aconteceu; a foto do projeto sai do traço de lápis e ganha cor até a venda; preço com mensagem do WhatsApp pronta e vendas do mês em fotos. Exemplo e vídeo refeitos.
 - 2026-12-28: Pousada, sistema da Base Kest feito para leigos, construído e em `/modelos`: folhinha que escolhe o dia, um botão por quarto, reserva em três perguntas com a mensagem do WhatsApp pronta, conta do hóspede, limpeza, hóspedes e dinheiro. A arrumação entra com a própria senha e só vê a limpeza. No briefing, "Quartos, reservas e hóspedes", com preço sob análise.

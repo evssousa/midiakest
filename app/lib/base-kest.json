@@ -28,7 +28,7 @@
     "sistema-mercado": "1.0.0",
     "sistema-oficina": "1.0.0",
     "sistema-pousada": "1.0.0",
-    "sistema-restaurante": "1.0.0"
+    "sistema-restaurante": "2.0.0"
   },
   "sistemas": {
     "agendamento": "1.0.0",
@@ -47,7 +47,7 @@
     "oficina": "1.0.0",
     "pagamento": "1.0.0",
     "pousada": "1.0.0",
-    "restaurante": "1.0.0",
+    "restaurante": "2.0.0",
     "whatsapp": "1.1.0"
   }
 }
