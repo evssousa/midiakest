@@ -32,7 +32,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 Ordem decidida pelo dono em 29/12/2026: **1º** o ambiente pronto, funcionando e fácil de usar, principalmente para o cliente; **2º** os
 sites dos clientes indo ao ar; **3º** o Instagram. Não começar uma fase antes de o dono aprovar a anterior.
 
-1. Painel que o cliente usa no próprio site (Base Kest): revisado e com os defeitos corrigidos em 29/12. Falta o dono aprovar as seis mudanças propostas, e aplicar (G)
+1. Painel que o cliente usa no próprio site (Base Kest): revisado, corrigido e com as seis mudanças feitas em 29/12 (base 0.15.0). Falta o dono dizer se ficou bom (P)
 2. Painel da agência (`/admin`): a mesma revisão, e completar o texto de ajuda em `/admin/assistente` (G)
 3. Acompanhar o teste de R$ 1 do Mercado Pago ([ecossistema.md](ecossistema.md)) (P)
 4. Pôr o e-mail da agência no site (`SITE.email`) e ligar o envio, depois que o dono criar a caixa; cadastrar no Search Console (P)
@@ -41,7 +41,7 @@ sites dos clientes indo ao ar; **3º** o Instagram. Não começar uma fase antes
 
 ## Pendências suas
 
-- **Aprovar:** as seis mudanças do painel que o cliente usa no próprio site (`docs/revisao-painel-do-cliente.md`, na Base Kest).
+- **Aprovar:** o painel que o cliente usa no próprio site, depois das seis mudanças (`docs/revisao-painel-do-cliente.md`, na Base Kest).
 - **Olhar e responder:** os preços de "Mesas, comandas e cozinha", "Carros, orçamento e conserto" e "Quartos, reservas e hóspedes" no briefing; o Mercado, o CRM, a Escola, o Restaurante, a Oficina e a Pousada prontos, em `/modelos`; se a página de modelos deve explicar a diferença entre site institucional e portal; as cinco lojas e os cinco portais prontos, em `/modelos`, de preferência também no celular; em `/modelos/landing-corda`, no celular, ligar o som e passar o dedo nas cordas.
 - **GitHub:** apagar o repositório `clinica-ensaio-teste` da organização (Settings, no fim da página, "Delete this repository"), o único resto do ensaio. Só na 2ª fase: dar ao Coolify acesso à organização `midiakest` no GitHub, para os sites de clientes publicarem a cada push.
 - **Teste de R$ 1:** num pedido seu, criar uma cobrança avulsa de R$ 1 em Contratação, pagar por Pix pela área do cliente, avisar e depois devolver pelo app do Mercado Pago.

@@ -1,5 +1,5 @@
 {
-  "base": "0.14.1",
+  "base": "0.15.0",
   "layouts": {
     "em-branco": "1.0.1",
     "institucional-janelas": "2.0.1",
@@ -31,21 +31,21 @@
     "sistema-restaurante": "2.0.0"
   },
   "sistemas": {
-    "agendamento": "1.0.1",
-    "avisos": "1.0.0",
-    "blog": "1.2.0",
+    "agendamento": "1.1.0",
+    "avisos": "1.0.1",
+    "blog": "1.2.1",
     "busca": "1.0.0",
     "crm": "2.0.0",
-    "editar": "1.2.0",
+    "editar": "1.2.1",
     "escola": "2.0.0",
-    "formulario": "1.2.1",
-    "login": "1.0.1",
-    "loja": "1.3.1",
+    "formulario": "1.3.0",
+    "login": "1.1.0",
+    "loja": "1.4.0",
     "mapa": "1.1.0",
     "mercado": "1.0.0",
-    "novidades": "1.2.0",
+    "novidades": "1.2.1",
     "oficina": "1.0.0",
-    "pagamento": "1.0.1",
+    "pagamento": "1.0.2",
     "pousada": "1.0.0",
     "restaurante": "2.0.0",
     "whatsapp": "1.1.0"
