@@ -16,7 +16,8 @@ import { depoimentoDo, gravarDepoimento, retirarDepoimento, type Depoimento } fr
 import { avisarAgencia } from "~/lib/email.server";
 import { desistirExtra, extrasDoPedido, listarExtras, pedirExtra, type Extra, type ExtraPedido } from "~/lib/extras.server";
 import { hoje, parcelas } from "~/lib/financeiro";
-import { situacao } from "~/lib/pedidos";
+import { marcacoesDo } from "~/lib/marcacoes.server";
+import { conferindoTudo, situacaoDoCliente } from "~/lib/pedidos";
 import { reais } from "~/lib/precos";
 import { siteDoPedido } from "~/lib/sites.server";
 import { pegarBriefing } from "~/lib/store.server";
@@ -30,7 +31,7 @@ async function meuPedido(request: Request, protocolo: string) {
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const id = await meuPedido(request, params.protocolo);
-  const [b, eventos, mensagens, proposta, contrato, cobrancas, ajustes, site, pedidos, depoimento] = await Promise.all([pegarBriefing(id), eventosDe(id), lerMensagens({ briefing: id }, "cliente"), propostaAtual(id), contratoDe(id), cobrancasDoPedido(id), lerContratacao(), siteDoPedido(id), extrasDoPedido(id), depoimentoDo(id)]);
+  const [b, eventos, mensagens, proposta, contrato, cobrancas, ajustes, site, pedidos, depoimento, marcacoes] = await Promise.all([pegarBriefing(id), eventosDe(id), lerMensagens({ briefing: id }, "cliente"), propostaAtual(id), contratoDe(id), cobrancasDoPedido(id), lerContratacao(), siteDoPedido(id), extrasDoPedido(id), depoimentoDo(id), marcacoesDo(id)]);
   if (!b) throw resposta(null, { status: 404 });
   // Só o que é do cliente: as anotações da agência e a origem da visita não saem do servidor.
   return {
@@ -44,6 +45,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     // Código que impede dois cliques de gerarem duas cobranças.
     codigo: randomBytes(8).toString("hex"),
     depoimento: b.status === "concluido" ? { nome: depoimento?.nome ?? b.nome, negocio: depoimento?.negocio ?? b.empresa, feito: depoimento } : null,
+    // Comentários escritos no protótipo que o cliente ainda não enviou.
+    porEnviar: marcacoes.filter((m) => !m.enviada).length,
     contratoLiberado: ajustes.liberado,
     cobrancas: cobrancas.filter((c) => c.status !== "cancelada"),
     protocolo: b.protocolo, empresa: b.empresa, status: b.status, tipo: b.tipo, plano: b.plano, prototipo: b.prototipo, estimativa: b.estimativa, existente: Boolean(b.origem.existente), criadoEm: b.criadoEm, grupos: resumo(b.respostas), eventos, mensagens,
@@ -258,13 +261,18 @@ function Depoer({ d, erro }: { d: { nome: string; negocio: string; feito: Depoim
   );
 }
 
-function Prototipo({ url, protocolo, espera, parcela, erro }: { url: string; protocolo: string; espera: boolean; parcela: number; erro?: string | null }) {
+function Prototipo({ url, protocolo, espera, porEnviar, parcela, erro }: { url: string; protocolo: string; espera: boolean; porEnviar: number; parcela: number; erro?: string | null }) {
   const [ajustes, setAjustes] = useState(false);
   const ocupado = useNavigation().state !== "idle";
   return (
     <section className={espera ? "bg-verde p-[clamp(1.5rem,3vw,2.5rem)]" : "border-t-2 border-preto pt-5"}>
       <h2 className="t3">Protótipo</h2>
       <p className="mt-2">{espera ? "Abra no computador e no celular. Para pedir mudanças, toque no ponto do site e escreva ali mesmo. Se estiver tudo certo, aprove." : "Esta é a última versão que enviamos."}</p>
+      {espera && porEnviar > 0 && (
+        <p className="mt-5 bg-white p-4 font-semibold">
+          {porEnviar === 1 ? "Você escreveu 1 comentário e ainda não enviou." : `Você escreveu ${porEnviar} comentários e ainda não enviou.`} Toque em "Abrir e comentar" e depois em "Enviar".
+        </p>
+      )}
       <div className="mt-5 flex flex-wrap items-center gap-x-7 gap-y-3">
         {espera && (
           <Link to={`/cliente/pedido/${protocolo}/revisar`} className="btn btn-preto ml-1">
@@ -277,7 +285,7 @@ function Prototipo({ url, protocolo, espera, parcela, erro }: { url: string; pro
       </div>
       {espera && !ajustes && (
         <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4 border-t-2 border-preto pt-6">
-          <Form method="post" onSubmit={(e) => !confirm(`Aprovar este protótipo? ${parcela ? `A segunda parcela, de ${reais(parcela)}, é gerada agora.` : "O projeto segue para a entrega."}`) && e.preventDefault()}>
+          <Form method="post" onSubmit={(e) => !confirm(`Aprovar este protótipo? ${porEnviar ? "Os comentários que você não enviou não serão feitos. " : ""}${parcela ? `A segunda parcela, de ${reais(parcela)}, é gerada agora.` : "O projeto segue para a entrega."}`) && e.preventDefault()}>
             <button name="acao" value="aprovar" className="btn btn-linha ml-1" disabled={ocupado}>
               Aprovar
             </button>
@@ -308,17 +316,32 @@ function Prototipo({ url, protocolo, espera, parcela, erro }: { url: string; pro
   );
 }
 
+/** No celular vem antes de tudo; no computador, fica ao lado. */
+const NoAr = ({ endereco, protocolo, className }: { endereco: string; protocolo: string; className: string }) => (
+  <section className={`grid justify-items-start gap-1 border-t-2 border-preto pt-5 ${className}`}>
+    <h2 className="t3 mb-1">Seu site está no ar</h2>
+    {endereco && (
+      <a href={endereco} target="_blank" rel="noreferrer" className="ligacao py-2 break-all">
+        {endereco.replace(/^https:\/\/|\/$/g, "")}
+      </a>
+    )}
+    <Link to={`/cliente/pedido/${protocolo}/relatorio`} className="ligacao py-2">
+      Ver o relatório do mês
+    </Link>
+  </section>
+);
+
 export default function Pedido({ loaderData, actionData }: Route.ComponentProps) {
   const p = loaderData;
-  const s = situacao(p.status);
   const erro = (...acoes: string[]) => (actionData && acoes.includes(actionData.acao) ? actionData.erro : null);
   const pagar = p.cobrancas.filter((c) => c.status === "aberta");
+  const s = situacaoDoCliente(p.status, { conferindo: conferindoTudo(pagar), semTermo: !p.contratoLiberado });
   const decidir = p.status === "proposta" && p.proposta?.status === "enviada";
   return (
     <>
       <section className="escuro border-t border-grafite">
         <div className="caixa py-[clamp(2rem,5vw,4rem)]">
-          <Link to="/cliente" className="ligacao">
+          <Link to="/cliente" className="ligacao -my-2.5 inline-block py-2.5">
             Todos os pedidos
           </Link>
           <p className="mt-8 text-nevoa">
@@ -331,6 +354,7 @@ export default function Pedido({ loaderData, actionData }: Route.ComponentProps)
       </section>
       <div className="caixa grid gap-14 py-14 lg:grid-cols-[1.6fr_1fr]">
         <div className="grid min-w-0 content-start gap-14">
+          {p.site?.ligado && <NoAr endereco={p.site.endereco} protocolo={p.protocolo} className="lg:hidden" />}
           {p.site && !p.site.ligado && (
             <section className="border-2 border-erro p-[clamp(1.5rem,3vw,2.5rem)]">
               <h2 className="t3">Seu site está fora do ar</h2>
@@ -369,7 +393,7 @@ export default function Pedido({ loaderData, actionData }: Route.ComponentProps)
               </ul>
             </section>
           )}
-          {p.prototipo && <Prototipo url={p.prototipo} protocolo={p.protocolo} espera={p.status === "feedback"} parcela={p.assinado && p.proposta ? parcelas(p.proposta.valor)[1] : 0} erro={erro("aprovar", "ajustes")} />}
+          {p.prototipo && p.status !== "concluido" && <Prototipo url={p.prototipo} protocolo={p.protocolo} espera={p.status === "feedback"} porEnviar={p.porEnviar} parcela={p.assinado && p.proposta ? parcelas(p.proposta.valor)[1] : 0} erro={erro("aprovar", "ajustes")} />}
           {(p.extras.length > 0 || p.pedidos.length > 0) && <Extras extras={p.extras} pedidos={p.pedidos} codigo={p.codigo} erro={erro("extra")} />}
           <section>
             <h2 className="t3 mb-5">Recados</h2>
@@ -378,19 +402,7 @@ export default function Pedido({ loaderData, actionData }: Route.ComponentProps)
           {p.depoimento && p.existente && <Depoer d={p.depoimento} erro={erro("depoimento")} />}
         </div>
         <aside className="grid min-w-0 content-start gap-12">
-          {p.site?.ligado && (
-            <section className="grid justify-items-start gap-3 border-t-2 border-preto pt-5">
-              <h2 className="t3">Seu site está no ar</h2>
-              {p.site.endereco && (
-                <a href={p.site.endereco} target="_blank" rel="noreferrer" className="ligacao break-all">
-                  {p.site.endereco.replace(/^https:\/\/|\/$/g, "")}
-                </a>
-              )}
-              <Link to={`/cliente/pedido/${p.protocolo}/relatorio`} className="ligacao">
-                Ver o relatório do mês
-              </Link>
-            </section>
-          )}
+          {p.site?.ligado && <NoAr endereco={p.site.endereco} protocolo={p.protocolo} className="max-lg:hidden" />}
           <section>
             <h2 className="t3 mb-5">Histórico</h2>
             <Historico eventos={p.eventos} criadoEm={p.criadoEm} briefing={!p.existente} />
@@ -404,7 +416,7 @@ export default function Pedido({ loaderData, actionData }: Route.ComponentProps)
                 </Link>
               )}
               <details className="w-full">
-                <summary className="font-semibold">Ver a proposta aceita</summary>
+                <summary className="py-2 font-semibold">Ver a proposta aceita</summary>
                 <div className="mt-5">
                   <ResumoProposta p={p.proposta} />
                 </div>
@@ -417,7 +429,7 @@ export default function Pedido({ loaderData, actionData }: Route.ComponentProps)
             </div>
           )}
           {!p.existente && <details className="border-t-2 border-preto pt-4">
-            <summary className="font-semibold">Ver as respostas do briefing</summary>
+            <summary className="py-2 font-semibold">Ver as respostas do briefing</summary>
             {p.grupos.map((g) => (
               <dl key={g.id} className="mt-5 grid gap-3">
                 {g.itens.map((i) => (

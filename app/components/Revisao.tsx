@@ -81,7 +81,7 @@ export function Revisao({ url, voltar, empresa, marcacoes, comenta = false, agen
       <div className="grid min-h-0 justify-items-center bg-[#dfe5e1]">
         {src && <iframe ref={quadro} src={src} title={`Protótipo de ${empresa}`} sandbox="allow-scripts allow-same-origin allow-forms allow-popups" className={`h-full border-0 bg-white ${celular ? "w-[390px] max-w-full" : "w-full"}`} />}
       </div>
-      <aside ref={lado} className="grid min-h-0 content-start gap-6 overflow-y-auto border-t-4 border-preto p-5 lg:border-t-0 lg:border-l-4">
+      <aside ref={lado} className="flex min-h-0 flex-col gap-6 overflow-y-auto border-t-4 border-preto p-5 lg:border-t-0 lg:border-l-4">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
           <Link to={voltar} className="ligacao py-1">
             Voltar para o pedido
@@ -167,17 +167,22 @@ export function Revisao({ url, voltar, empresa, marcacoes, comenta = false, agen
         {agencia && marcacoes.length === 0 && <p className="text-cinza">O cliente ainda não comentou neste protótipo.</p>}
 
         {comenta && novas.length > 0 && (
-          <Form method="post" className="grid gap-4 border-t-2 border-preto pt-5" onSubmit={(e) => !confirm("Enviar os comentários e pedir os ajustes? Depois de enviar, você espera a próxima versão.") && e.preventDefault()}>
+          <Form id="enviar-ajustes" method="post" className="grid gap-4 border-t-2 border-preto pt-5" onSubmit={(e) => !confirm("Enviar os comentários e pedir os ajustes? Depois de enviar, você espera a próxima versão.") && e.preventDefault()}>
             <label>
               <span className="mb-2 block font-semibold">Mais alguma coisa? (opcional)</span>
               <textarea name="texto" maxLength={1500} rows={2} className="entrada !min-h-20" />
             </label>
-            <button name="acao" value="enviar" className="btn btn-preto ml-1 justify-self-start" disabled={ocupado}>
-              Enviar {novas.length === 1 ? "1 ajuste" : `${novas.length} ajustes`}
-            </button>
           </Form>
         )}
         <Aviso erro={erro} />
+        {/* Sempre à vista: sem enviar, a agência não recebe os comentários. */}
+        {comenta && novas.length > 0 && !ponto && (
+          <div className="sticky -bottom-5 -mx-5 mt-auto -mb-5 border-t-2 border-preto bg-white px-5 py-3">
+            <button form="enviar-ajustes" name="acao" value="enviar" className="btn btn-preto ml-1" disabled={ocupado}>
+              Enviar {novas.length === 1 ? "1 ajuste" : `${novas.length} ajustes`} para a agência
+            </button>
+          </div>
+        )}
       </aside>
     </div>
   );

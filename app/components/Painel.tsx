@@ -53,6 +53,12 @@ export function Andamento({ status }: { status: string }) {
   const atual = situacao(status).etapa;
   if (atual < 0) return null;
   return (
+    <>
+    {atual < ETAPAS_PEDIDO.length && (
+      <p className="mb-2.5 text-[0.95rem] sm:hidden" aria-hidden="true">
+        Etapa {atual + 1} de {ETAPAS_PEDIDO.length}: <strong>{ETAPAS_PEDIDO[atual]}</strong>
+      </p>
+    )}
     <ol className="grid grid-cols-6 gap-1.5 sm:gap-2.5" aria-label="Etapas do pedido">
       {ETAPAS_PEDIDO.map((e, i) => (
         <li key={e} aria-current={i === atual ? "step" : undefined} className={i <= atual ? "" : "text-nevoa"}>
@@ -61,6 +67,7 @@ export function Andamento({ status }: { status: string }) {
         </li>
       ))}
     </ol>
+    </>
   );
 }
 

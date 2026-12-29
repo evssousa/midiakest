@@ -67,7 +67,7 @@ export default function TelaContrato({ loaderData: d, actionData }: Route.Compon
   const erro = ocupado ? "" : actionData?.erro;
   return (
     <div className="caixa py-12">
-      <Link to={`/cliente/pedido/${d.protocolo}`} className="ligacao print:hidden">
+      <Link to={`/cliente/pedido/${d.protocolo}`} className="ligacao -my-2.5 inline-block py-2.5 print:hidden">
         Voltar para o pedido
       </Link>
       <h1 className="t2 mt-6">{d.passo === "dados" ? "Seus dados para o termo" : "Termo de trabalho"}</h1>

@@ -2,25 +2,26 @@ import { Link } from "react-router";
 import type { Route } from "./+types/inicio";
 import { Copiar } from "~/components/Contratacao";
 import { exigirCliente } from "~/lib/cliente.server";
+import { cobrancasDoCliente, lerContratacao } from "~/lib/contratacao.server";
 import { pedidosDoCliente } from "~/lib/conversa.server";
 import { data } from "~/lib/datas";
 import { codigoDo, lerIndicacao, porcento, saldoDo } from "~/lib/indicacoes.server";
-import { situacao } from "~/lib/pedidos";
+import { conferindoTudo, situacaoDoCliente } from "~/lib/pedidos";
 import { reais } from "~/lib/precos";
 import { absoluteUrl, TIPO_LABEL, type TipoId } from "~/lib/site";
 import { sitesDoCliente } from "~/lib/sites.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const c = await exigirCliente(request);
-  const [pedidos, { ativo, creditoPct, descontoPct, teto }, saldo, sites] = await Promise.all([pedidosDoCliente(c.id), lerIndicacao(), saldoDo(c.id), sitesDoCliente(c.id)]);
+  const [pedidos, { ativo, creditoPct, descontoPct, teto }, saldo, sites, cobrancas, { liberado }] = await Promise.all([pedidosDoCliente(c.id), lerIndicacao(), saldoDo(c.id), sitesDoCliente(c.id), cobrancasDoCliente(c.id), lerContratacao()]);
   const noAr = Object.fromEntries(sites.map((s) => [s.briefingId, s.ligado]));
-  return { nome: c.nome.split(" ")[0], saldo, pedidos: pedidos.map((p) => ({ ...p, noAr: noAr[p.id] as boolean | undefined })), indique: ativo ? { credito: creditoPct ? porcento(creditoPct, teto, " do valor do projeto dela em crédito") : "", desconto: descontoPct ? porcento(descontoPct, teto, " de desconto no projeto") : "", link: absoluteUrl(`/?i=${await codigoDo(c.id)}`) } : null };
+  return { nome: c.nome.split(" ")[0], saldo, pedidos: pedidos.map((p) => ({ ...p, noAr: noAr[p.id] as boolean | undefined, s: situacaoDoCliente(p.status, { conferindo: conferindoTudo(cobrancas.filter((x) => x.briefingId === p.id && x.status === "aberta")), semTermo: !liberado }) })), indique: ativo ? { credito: creditoPct ? porcento(creditoPct, teto, " do valor do projeto dela em crédito") : "", desconto: descontoPct ? porcento(descontoPct, teto, " de desconto no projeto") : "", link: absoluteUrl(`/?i=${await codigoDo(c.id)}`) } : null };
 }
 
 export default function Inicio({ loaderData }: Route.ComponentProps) {
   const { nome, pedidos, saldo, indique } = loaderData;
   // Primeiro o que depende do cliente.
-  const ordem = [...pedidos].sort((a, b) => Number(situacao(b.status).vez === "cliente") - Number(situacao(a.status).vez === "cliente"));
+  const ordem = [...pedidos].sort((a, b) => Number(b.s.vez === "cliente") - Number(a.s.vez === "cliente"));
   return (
     <div className="caixa py-12">
       <div className="flex flex-wrap items-end justify-between gap-6">
@@ -34,7 +35,7 @@ export default function Inicio({ loaderData }: Route.ComponentProps) {
       ) : (
         <ul className="mt-10 grid gap-5">
           {ordem.map((p) => {
-            const s = situacao(p.status);
+            const { s } = p;
             const vez = s.vez === "cliente";
             // Projeto concluído com site ligado ao painel: o que importa é se o site está no ar.
             const site = p.status === "concluido" && p.noAr !== undefined;

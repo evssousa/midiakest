@@ -32,7 +32,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 Ordem decidida pelo dono em 29/12/2026: **1º** o ambiente pronto, funcionando e fácil de usar, principalmente para o cliente; **2º** os
 sites dos clientes indo ao ar; **3º** o Instagram. Não começar uma fase antes de o dono aprovar a anterior.
 
-1. Área do cliente (`/cliente`): percorrer do briefing à entrega como um leigo, no celular e no computador, e corrigir o que travar ou confundir (G)
+1. Área do cliente (`/cliente`): percorrer do briefing à entrega como um leigo, no celular e no computador, e corrigir o que travar ou confundir. Feito em 29/12: caminho inteiro percorrido e defeitos corrigidos. Falta: o dono aprovar as mudanças de [revisao-area-do-cliente.md](revisao-area-do-cliente.md) e aplicar (M)
 2. Painel que o cliente usa no próprio site (Base Kest): a mesma revisão (G)
 3. Painel da agência (`/admin`): a mesma revisão, e completar o texto de ajuda em `/admin/assistente` (G)
 4. Acompanhar o teste de R$ 1 do Mercado Pago ([ecossistema.md](ecossistema.md)) (P)
@@ -42,6 +42,7 @@ sites dos clientes indo ao ar; **3º** o Instagram. Não começar uma fase antes
 
 ## Pendências suas
 
+- **Aprovar:** as cinco mudanças da área do cliente em [revisao-area-do-cliente.md](revisao-area-do-cliente.md).
 - **Olhar e responder:** os preços de "Mesas, comandas e cozinha", "Carros, orçamento e conserto" e "Quartos, reservas e hóspedes" no briefing; o Mercado, o CRM, a Escola, o Restaurante, a Oficina e a Pousada prontos, em `/modelos`; se a página de modelos deve explicar a diferença entre site institucional e portal; as cinco lojas e os cinco portais prontos, em `/modelos`, de preferência também no celular; em `/modelos/landing-corda`, no celular, ligar o som e passar o dedo nas cordas.
 - **GitHub:** apagar o repositório `clinica-ensaio-teste` da organização (Settings, no fim da página, "Delete this repository"), o único resto do ensaio. Só na 2ª fase: dar ao Coolify acesso à organização `midiakest` no GitHub, para os sites de clientes publicarem a cada push.
 - **Teste de R$ 1:** num pedido seu, criar uma cobrança avulsa de R$ 1 em Contratação, pagar por Pix pela área do cliente, avisar e depois devolver pelo app do Mercado Pago.
@@ -67,7 +68,7 @@ painel, testar tirar e colocar no ar e ver se as visitas contam.
 **Uso no dia a dia:** [como funciona](como-funciona.md) · [design](design.md) · [ecossistema](ecossistema.md) · [equipe](equipe.md) ·
 [protótipo](prototipo.md) · [deploy na VPS](deploy-vps.md) · [o que todo projeto de cliente copia](../modelos/README.md)
 
-**Ligados ao que falta:** [base de sites](plano-base-de-sites.md) · [primeiros posts](instagram-primeiros-posts.md)
+**Ligados ao que falta:** [base de sites](plano-base-de-sites.md) · [primeiros posts](instagram-primeiros-posts.md) · [revisão da área do cliente](revisao-area-do-cliente.md)
 
 **Já executados (consulta):** [área do cliente](plano-area-do-cliente.md) · [gerador de posts](plano-instagram.md) · [ideias](ideias.md)
 

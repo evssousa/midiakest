@@ -1,7 +1,7 @@
 // O que o assistente sabe e as regras que valem para qualquer resposta dele. Sem rede e sem banco: tudo aqui é testável.
 import { RODADAS } from "./briefing.ts";
 import { DIAS_TOLERANCIA, HORAS_VOLTA, MULTA } from "./financeiro.ts";
-import { SITUACOES } from "./pedidos.ts";
+import { SITUACOES, situacaoDoCliente } from "./pedidos.ts";
 import { COMPARACAO, DUVIDAS, PLANOS, PROCESSO, SERVICOS, TIPO_LABEL, type TipoId } from "./site.ts";
 
 export const PERGUNTA_MAX = 500;
@@ -124,7 +124,7 @@ export function textoAjuda(regras = "", simulador = false, fora: string[] = []):
     ...PROCESSO.map((p, i) => `${i + 1}. ${p.t}: ${p.d}`),
     "",
     "# Situações que aparecem no pedido",
-    ...Object.values(SITUACOES).map((s) => `- ${s.l}: ${s.txt}`),
+    ...Object.keys(SITUACOES).map((id) => situacaoDoCliente(id)).map((s) => `- ${s.l}: ${s.txt}`),
   ].join("\n");
 }
 

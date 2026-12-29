@@ -70,7 +70,7 @@ export default function Pagar({ loaderData, actionData }: Route.ComponentProps) 
   const saiu = c.tipo === "mensalidade" && hoje > maisDias(c.vencimento, DIAS_TOLERANCIA);
   return (
     <div className="caixa py-12">
-      <Link to="/cliente/financeiro" className="ligacao">
+      <Link to="/cliente/financeiro" className="ligacao -my-2.5 inline-block py-2.5">
         Todas as cobranças
       </Link>
       <h1 className="t2 mt-6">{reais(c.valor + c.multa)}</h1>
@@ -141,11 +141,11 @@ export default function Pagar({ loaderData, actionData }: Route.ComponentProps) 
       )}
       {pix && (
         <section className="mt-10 grid max-w-[56rem] gap-10 md:grid-cols-[18rem_1fr] md:items-start">
-          <div role="img" aria-label="QR code do Pix" className="w-full max-w-72 border-2 border-preto [&_svg]:block [&_svg]:h-auto [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: pix.qr }} />
+          <div role="img" aria-label="QR code do Pix" className="w-full max-w-72 max-md:order-last border-2 border-preto [&_svg]:block [&_svg]:h-auto [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: pix.qr }} />
           <div className="grid gap-6">
             <h2 className="t3">{c.link ? "Ou pague com Pix" : "Pague com Pix"}</h2>
             <p>
-              Abra o aplicativo do seu banco e leia o QR code, ou copie o código e cole na opção Pix copia e cola. O valor já vem preenchido. Antes de confirmar, veja se o nome de quem recebe é <strong>{pix.nome}</strong>.
+              No celular, toque em "Copiar código", abra o aplicativo do seu banco e cole na opção Pix copia e cola. No computador, leia o QR code com o celular. O valor já vem preenchido. Antes de confirmar, veja se o nome de quem recebe é <strong>{pix.nome}</strong>.
             </p>
             <Copiar rotulo="Pix copia e cola" texto={pix.codigo} botao="Copiar código" />
           </div>
