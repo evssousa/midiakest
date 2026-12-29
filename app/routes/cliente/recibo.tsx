@@ -15,5 +15,5 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 export const meta = () => [{ title: "Recibo | Mídia Kest" }, { name: "robots", content: "noindex" }];
 
 export default function ReciboCliente({ loaderData }: Route.ComponentProps) {
-  return <Recibo r={loaderData.r} voltar="/cliente/financeiro" rotuloVoltar="Financeiro" />;
+  return <Recibo r={loaderData.r} voltar="/cliente/financeiro" rotuloVoltar="Pagamentos" />;
 }

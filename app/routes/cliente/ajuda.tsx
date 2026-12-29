@@ -47,7 +47,7 @@ export default function Ajuda({ loaderData, actionData }: Route.ComponentProps) 
           </section>
           <section id="pessoa" className="scroll-mt-6">
             <h2 className="t3">Falar com uma pessoa</h2>
-            <p className="mt-2 text-cinza">Conte o que aconteceu e abrimos um chamado. A resposta chega nesta página.</p>
+            <p className="mt-2 text-cinza">Conte o que aconteceu. A resposta chega nesta página.</p>
             <Form method="post" encType="multipart/form-data" className="mt-6 grid gap-6">
               <Campo rotulo="Assunto" name="assunto" required maxLength={160} placeholder="Ex.: o formulário não envia" />
               {pedidos.length > 0 && (
@@ -76,16 +76,16 @@ export default function Ajuda({ loaderData, actionData }: Route.ComponentProps) 
               )}
               <Aviso erro={actionData?.erro} />
               <button className="btn btn-preto ml-1 justify-self-start" disabled={ocupado}>
-                Enviar chamado
+                Enviar pedido de ajuda
               </button>
             </Form>
           </section>
         </div>
         <div className="grid min-w-0 content-start gap-14">
           <section>
-            <h2 className="t3">Seus chamados</h2>
+            <h2 className="t3">Seus pedidos de ajuda</h2>
             {chamados.length === 0 ? (
-              <p className="mt-3 text-cinza">Você ainda não abriu nenhum.</p>
+              <p className="mt-3 text-cinza">Você ainda não fez nenhum.</p>
             ) : (
               <ul className="mt-4 border-t-2 border-preto">
                 {chamados.map((h) => (

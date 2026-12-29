@@ -1,7 +1,7 @@
-import { data, Form, useNavigation } from "react-router";
+import { data, Form, Link, useNavigation } from "react-router";
 import type { Route } from "./+types/conta";
 import { AvisosConta } from "~/components/Avisos";
-import { Aviso, Campo } from "~/components/Painel";
+import { Aviso, Campo, Sair } from "~/components/Painel";
 import { atualizarConta, exigirCliente, trocarSenha } from "~/lib/cliente.server";
 import { erroConta, SENHA_MIN } from "~/lib/pedidos";
 import { FalarCom } from "~/components/FalarCom";
@@ -40,7 +40,7 @@ export default function Conta({ loaderData, actionData }: Route.ComponentProps) 
           <Campo rotulo="Nome" name="nome" defaultValue={loaderData.nome} required maxLength={120} autoComplete="name" />
           <Campo rotulo="Telefone (opcional)" name="whatsapp" type="tel" defaultValue={loaderData.whatsapp} maxLength={40} autoComplete="tel" />
           <p className="text-cinza">
-            E-mail de acesso: <strong className="break-all text-preto">{loaderData.email}</strong>. Para trocar, abra um chamado.
+            E-mail de acesso: <strong className="break-all text-preto">{loaderData.email}</strong>. Para trocar, peça em Ajuda.
           </p>
           <div className="flex items-center gap-5 pl-1">
             <button className="btn btn-preto" disabled={ocupado}>
@@ -62,6 +62,12 @@ export default function Conta({ loaderData, actionData }: Route.ComponentProps) 
           </div>
         </Form>
         <AvisosConta lado="cliente" />
+      </div>
+      <div className="mt-14 grid gap-4 border-t-2 border-preto px-1 pt-8 md:hidden">
+        <Link to="/" className="btn btn-linha">
+          Ver o site da Mídia Kest
+        </Link>
+        <Sair sair="/cliente/sair" className="btn btn-preto w-full" />
       </div>
       <p className="mt-14 max-w-[44rem] border-t border-linha pt-6 text-cinza">
         Para receber uma cópia dos seus dados ou apagar a conta, escreva para{" "}

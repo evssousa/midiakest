@@ -113,7 +113,7 @@ export const aprovarPrototipo = (briefingId: number, texto: string) =>
     const p = contrato && (await propostaAtual(briefingId));
     const p2 = p ? parcelas(p.valor)[1] : null;
     if (!(await mudarSituacao(briefingId, p2 === 0 ? "entrega" : "parcela2", "cliente", texto || "Protótipo aprovado.", "feedback"))) return false;
-    if (p2) await criarCobranca(briefingId, { chave: "parcela2", tipo: "parcela2", descricao: "2ª parcela: aprovação do protótipo", valor: p2, vencimento: maisDias(hoje(), (await lerContratacao()).diasParcela) });
+    if (p2) await criarCobranca(briefingId, { chave: "parcela2", tipo: "parcela2", descricao: "2ª parcela: aprovação da prévia", valor: p2, vencimento: maisDias(hoje(), (await lerContratacao()).diasParcela) });
     return true;
   });
 

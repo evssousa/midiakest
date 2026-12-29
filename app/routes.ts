@@ -58,6 +58,7 @@ export default [
     route("cliente/pedido/:protocolo", "routes/cliente/pedido.tsx"),
     route("cliente/pedido/:protocolo/termo", "routes/cliente/contrato.tsx"),
     route("cliente/pedido/:protocolo/relatorio", "routes/cliente/relatorio.tsx"),
+    route("cliente/pedido/:protocolo/:parte", "routes/cliente/pedido-parte.tsx"),
     route("cliente/financeiro", "routes/cliente/financeiro.tsx"),
     route("cliente/financeiro/:id", "routes/cliente/pagar.tsx"),
     route("cliente/financeiro/:id/recibo", "routes/cliente/recibo.tsx"),

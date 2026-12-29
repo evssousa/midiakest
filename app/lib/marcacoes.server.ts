@@ -35,7 +35,7 @@ export const enviarMarcacoes = (briefingId: number, recado: string): Promise<{ t
   transacao(async () => {
     const novas = (await marcacoesDo(briefingId)).filter((m) => !m.enviada);
     if (!novas.length) return { erro: "Toque em um ponto do site e escreva o primeiro comentário." };
-    const resumo = [novas.length === 1 ? "1 comentário em cima do protótipo:" : `${novas.length} comentários em cima do protótipo:`, ...novas.map((m) => `${m.n}. ${m.texto}`), recado.trim() && `\n${recado.trim()}`].filter(Boolean).join("\n");
+    const resumo = [novas.length === 1 ? "1 comentário em cima da prévia:" : `${novas.length} comentários em cima da prévia:`, ...novas.map((m) => `${m.n}. ${m.texto}`), recado.trim() && `\n${recado.trim()}`].filter(Boolean).join("\n");
     const texto = resumo.length > 4000 ? `${resumo.slice(0, 3990)}...` : resumo;
     if (!(await mudarSituacao(briefingId, "ajustes", "cliente", texto, "feedback"))) return { erro: "Este protótipo já foi respondido." };
     await muda("UPDATE marcacoes SET enviada = 1 WHERE briefing_id = ?", [briefingId]);

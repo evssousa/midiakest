@@ -1,5 +1,5 @@
 // Peças comuns ao painel da agência e à área do cliente: cabeçalho, conversa, histórico e campos.
-import { useEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { Form, Link, NavLink, useFetcher, useRevalidator } from "react-router";
 import { dataHora } from "~/lib/datas";
 import { ETAPAS_PEDIDO, situacao, type Autor, type Evento, type Mensagem, type Nota } from "~/lib/pedidos";
@@ -8,32 +8,39 @@ import { Anexos, CampoArquivos } from "./Arquivos";
 import { aparelhoLigado } from "./Avisos";
 import { Logo } from "./ui";
 
-export function CabecalhoPainel({ inicio, rotulo, menu, sair, children }: { inicio: string; rotulo: string; menu: { to: string; l: string; n?: number }[]; sair: string; children?: ReactNode }) {
+export function Sair({ sair, className = "ligacao py-2" }: { sair: string; className?: string }) {
+  return (
+    <Form
+      method="post"
+      action={sair}
+      onSubmit={(e) => {
+        const campo = e.currentTarget.elements.namedItem("aparelho") as HTMLInputElement;
+        campo.value = aparelhoLigado(sair.startsWith("/admin") ? "agencia" : "cliente");
+      }}
+    >
+      <input type="hidden" name="aparelho" />
+      <button className={className}>Sair</button>
+    </Form>
+  );
+}
+
+/** `barra`: no celular o menu fica embaixo, e o cabeçalho mostra só a logo. `ativo`: quando um item está aberto, se não for só pelo endereço. */
+export function CabecalhoPainel({ inicio, rotulo, menu, sair, barra, ativo, children }: { inicio: string; rotulo: string; menu: { to: string; l: string; n?: number }[]; sair: string; barra?: boolean; ativo?: (to: string) => boolean; children?: ReactNode }) {
   return (
     <header className="escuro print:hidden">
       <div className="caixa flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-4">
         <Link to={inicio} aria-label={rotulo}>
           <Logo />
         </Link>
-        <nav aria-label="Painel" className="flex flex-wrap items-center gap-x-4 sm:gap-x-5">
+        <nav aria-label="Painel" className={`flex flex-wrap items-center gap-x-4 sm:gap-x-5 ${barra ? "max-md:hidden" : ""}`}>
           {menu.map((m) => (
-            <NavLink key={m.to} to={m.to} end={m.to === inicio} className={({ isActive }) => `inline-flex items-center gap-2 py-2 font-semibold decoration-verde decoration-[3px] underline-offset-8 hover:underline ${isActive ? "underline" : ""}`}>
+            <NavLink key={m.to} to={m.to} end={m.to === inicio} className={({ isActive }) => `inline-flex items-center gap-2 py-2 font-semibold decoration-verde decoration-[3px] underline-offset-8 hover:underline ${(ativo ? ativo(m.to) : isActive) ? "underline" : ""}`}>
               {m.l}
               {Boolean(m.n) && <Novas n={m.n!} />}
             </NavLink>
           ))}
           {children}
-          <Form
-            method="post"
-            action={sair}
-            onSubmit={(e) => {
-              const campo = e.currentTarget.elements.namedItem("aparelho") as HTMLInputElement;
-              campo.value = aparelhoLigado(inicio === "/admin" ? "agencia" : "cliente");
-            }}
-          >
-            <input type="hidden" name="aparelho" />
-            <button className="ligacao py-2">Sair</button>
-          </Form>
+          <Sair sair={sair} />
         </nav>
       </div>
     </header>
@@ -85,7 +92,7 @@ export function Historico({ eventos, criadoEm, briefing = true, nome = (s) => si
       ))}
       {briefing && (
         <li>
-          <p className="font-semibold">Briefing enviado</p>
+          <p className="font-semibold">Pedido enviado</p>
           <time dateTime={criadoEm} className="text-[0.95rem] text-cinza">
             {dataHora(criadoEm)}
           </time>
@@ -212,16 +219,28 @@ export function Conversa({ mensagens, eu, outro, vazio, rotulo = "Escrever recad
 }
 
 export function Campo({ rotulo, ajuda, className = "", ...p }: { rotulo: string; ajuda?: string } & InputHTMLAttributes<HTMLInputElement>) {
+  const id = useId();
+  const [ver, setVer] = useState(false);
+  const senha = p.type === "password";
   return (
-    <label className={`block ${className}`}>
-      <span className="mb-2 block font-semibold">{rotulo}</span>
-      <input className="entrada" aria-describedby={ajuda ? `${p.name}-ajuda` : undefined} {...p} />
+    <div className={className}>
+      <label htmlFor={id} className="mb-2 block font-semibold">
+        {rotulo}
+      </label>
+      <div className="relative">
+        <input className={`entrada ${senha ? "!pr-28" : ""}`} aria-describedby={ajuda ? `${id}-ajuda` : undefined} {...p} id={id} type={senha && ver ? "text" : p.type} />
+        {senha && (
+          <button type="button" aria-label={ver ? "Esconder a senha" : "Mostrar a senha"} className="absolute inset-y-0 right-0 px-4 text-[0.95rem] font-semibold underline underline-offset-4" onClick={() => setVer(!ver)}>
+            {ver ? "Esconder" : "Mostrar"}
+          </button>
+        )}
+      </div>
       {ajuda && (
-        <span id={`${p.name}-ajuda`} className="mt-1.5 block text-[0.95rem] opacity-75">
+        <span id={`${id}-ajuda`} className="mt-1.5 block text-[0.95rem] opacity-75">
           {ajuda}
         </span>
       )}
-    </label>
+    </div>
   );
 }
 

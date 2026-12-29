@@ -22,7 +22,7 @@ export function RelatorioMes({ r, meses }: { r: Relatorio; meses: string[] }) {
       <dl className="mt-10 flex flex-wrap gap-x-16 gap-y-6 bg-menta p-6">
         {r.visitas !== null && <Valor t="Vezes que o site foi aberto" v={n(r.visitas)} />}
         {r.noAr !== null && <Valor t="Das verificações, o site respondeu" v={`${n(r.noAr)}%`} />}
-        <Valor t={r.chamados === 1 ? "Chamado resolvido" : "Chamados resolvidos"} v={n(r.chamados)} />
+        <Valor t={r.chamados === 1 ? "Pedido de ajuda atendido" : "Pedidos de ajuda atendidos"} v={n(r.chamados)} />
       </dl>
       <section className="mt-12">
         <h2 className="t3">O que foi feito</h2>

@@ -8,7 +8,7 @@ import { Marca } from "./ui";
 
 const SUGESTOES = {
   site: ["Quanto custa um site?", "Em quanto tempo fica pronto?", "Qual é a diferença entre site entregue e site cuidado?"],
-  cliente: ["Como pago uma parcela?", "Como vejo o protótipo e peço ajustes?", "Meu site está com problema. O que eu faço?"],
+  cliente: ["Como pago uma parcela?", "Como vejo a prévia e peço mudanças?", "Meu site está com problema. O que eu faço?"],
 };
 const SEM_REDE = "A resposta não chegou. Confira a sua internet e envie de novo.";
 

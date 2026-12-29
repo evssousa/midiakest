@@ -18,7 +18,7 @@ import { depoimentoDo } from "~/lib/depoimentos.server";
 import { avisarCliente, avisarPessoa, emailLigado } from "~/lib/email.server";
 import { concluirExtra, extrasDoPedido } from "~/lib/extras.server";
 import { anotar, colegas } from "~/lib/equipe.server";
-import { ehSituacao, nomeNoPainel, situacao, SITUACOES, urlPrototipo } from "~/lib/pedidos";
+import { ehSituacao, nomeNoPainel, situacao, situacaoDoCliente, SITUACOES, urlPrototipo } from "~/lib/pedidos";
 import { marcacoesDo } from "~/lib/marcacoes.server";
 import { calcular } from "~/lib/precos";
 import { pecasDoPedido } from "~/lib/pecas";
@@ -89,7 +89,7 @@ export async function action({ request, params }: Route.ActionArgs) {
       const arquivos = arquivosDo(f);
       const erro = await escrever({ briefing: b.id }, "agencia", texto, eu.nome, arquivos);
       if (erro) return ruim(erro);
-      void avisarCliente(b, `Recado novo sobre o pedido ${b.protocolo}`, resumoMensagem(texto, arquivos.length), caminho);
+      void avisarCliente(b, `Recado novo sobre o pedido ${b.protocolo}`, resumoMensagem(texto, arquivos.length), `${caminho}/recados`);
       return bom("Enviado");
     }
     case "responsavel": {
@@ -138,7 +138,7 @@ export async function action({ request, params }: Route.ActionArgs) {
       if (falta) return ruim(falta);
       await mudarSituacao(b.id, s, "agencia", texto);
       await anotar(eu, `Mudou ${b.empresa} para "${nomeNoPainel(s)}"`, aqui);
-      void avisarCliente(b, `Pedido ${b.protocolo}: ${situacao(s).l}`, [situacao(s).txt, s === "concluido" && "Conte como foi trabalhar com a gente: o espaço para o depoimento está no pedido.", texto].filter(Boolean).join("\n\n"), caminho);
+      void avisarCliente(b, `Pedido ${b.protocolo}: ${situacaoDoCliente(s).l}`, [situacao(s).txt, s === "concluido" && "Conte como foi trabalhar com a gente: o espaço para o depoimento está no pedido.", texto].filter(Boolean).join("\n\n"), caminho);
       const m = s === "concluido" ? await iniciarMensalidade(b.id) : null;
       return bom(m ? `Situação atualizada. A mensalidade começa em ${dataCurta(`${m.inicio}-${String(m.dia).padStart(2, "0")}`)}.` : "Situação atualizada");
     }
@@ -149,7 +149,7 @@ export async function action({ request, params }: Route.ActionArgs) {
       if (falta) return ruim(falta);
       await enviarPrototipo(b.id, url, texto);
       await anotar(eu, `Enviou o protótipo de ${b.empresa}`, aqui);
-      void avisarCliente(b, `O protótipo do pedido ${b.protocolo} está pronto`, [situacao("feedback").txt, texto].filter(Boolean).join("\n\n"), caminho);
+      void avisarCliente(b, `A prévia do seu site está pronta: ${b.protocolo}`, [situacao("feedback").txt, texto].filter(Boolean).join("\n\n"), caminho);
       return bom("Protótipo enviado");
     }
     case "convite":

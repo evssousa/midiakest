@@ -60,7 +60,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   if (f.get("acao") === "resolver") {
     await mudarChamado(h.id, "resolvido");
     await anotar(eu, `Resolveu o chamado "${h.assunto}"`, aqui);
-    void avisarCliente(h, `Chamado resolvido: ${h.assunto}`, "Conte como foi o atendimento, com uma nota de 1 a 5. Se ainda precisar, responda e o chamado reabre.", doCliente);
+    void avisarCliente(h, `Pedido de ajuda resolvido: ${h.assunto}`, "Conte como foi o atendimento, com uma nota de 1 a 5. Se ainda precisar, responda e a conversa reabre.", doCliente);
     return resposta({ erro: null, passar: "", feito: "" });
   }
   if (f.get("acao") === "apagar" && !h.clienteId) {
@@ -74,7 +74,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   const arquivos = h.clienteId ? arquivosDo(f) : [];
   const erro = await escrever({ chamado: h.id }, "agencia", texto, eu.nome, arquivos);
   if (erro) return resposta({ erro, passar: "", feito: "" }, { status: 400 });
-  void avisarCliente(h, `Resposta no chamado "${h.assunto}"`, resumoMensagem(texto, arquivos.length), doCliente);
+  void avisarCliente(h, `Resposta sobre "${h.assunto}"`, resumoMensagem(texto, arquivos.length), doCliente);
   return resposta({ erro: null, passar: "", feito: "" });
 }
 

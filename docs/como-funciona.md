@@ -34,7 +34,8 @@ Referência técnica. O que falta fazer está no [README.md](README.md).
 - **Relatório do mês** (`app/lib/relatorio.server.ts`): visitas (contadas pelo `painel-midiakest.mjs`), tempo no ar e o que foi feito. Só números medidos. A rotina confere os sites a cada 5 minutos
   e avisa a agência depois de 2 falhas seguidas.
 - Situações do pedido, de quem é a vez e os textos que o cliente lê: `app/lib/pedidos.ts`.
-- `/cliente`: pedidos, recados, resposta ao protótipo, ajuda (chamados) e conta. Contas em `app/lib/cliente.server.ts`,
+- `/cliente`: início, pagamentos, ajuda e conta. O pedido mostra só o que fazer agora; recados, extras, proposta, respostas e histórico têm tela própria.
+  Para o cliente, protótipo é "a prévia do seu site", chamado é "pedido de ajuda" e financeiro é "Pagamentos". Contas em `app/lib/cliente.server.ts`,
   conversas em `app/lib/conversa.server.ts`. Toda consulta do cliente filtra pelo id dele.
 - **Contratação** (`app/lib/contratacao.server.ts`): proposta → aceite → termo de trabalho (no código, `contrato`) → 1ª parcela → protótipo aprovado → 2ª parcela → entrega.
   Cada passo grava o registro e muda a situação na mesma transação. Tela da agência: `/admin/briefing/:id/contratacao`.

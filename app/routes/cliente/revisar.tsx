@@ -8,7 +8,7 @@ import { avisarAgencia } from "~/lib/email.server";
 import { apagarMarcacao, enviarMarcacoes, marcacoesDo, marcar } from "~/lib/marcacoes.server";
 import { pegarBriefing } from "~/lib/store.server";
 
-export const meta = () => [{ title: "Comentar o protótipo | Mídia Kest" }, { name: "robots", content: "noindex, nofollow" }];
+export const meta = () => [{ title: "Comentar a prévia do site | Mídia Kest" }, { name: "robots", content: "noindex, nofollow" }];
 
 async function meu(request: Request, protocolo: string) {
   const c = await exigirCliente(request);

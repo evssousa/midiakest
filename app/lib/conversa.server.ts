@@ -34,6 +34,9 @@ export async function pedidosDoCliente(clienteId: number) {
   return l.map((b) => ({ id: b.id as number, protocolo: b.protocolo as string, empresa: b.empresa as string, tipo: b.tipo as string, status: b.status as string, novas: Number(b.novas), existente: Boolean(b.existente), criadoEm: iso(b.criado_em) }));
 }
 
+/** Recados da agência que o cliente ainda não abriu. */
+export const recadosNovos = async (briefingId: number) => Number((await linhas("SELECT COUNT(*) AS n FROM mensagens WHERE briefing_id = ? AND autor = 'agencia' AND lida = 0", [briefingId]))[0].n);
+
 /** Id do pedido, só se for deste cliente. Toda tela e ação do cliente passa por aqui. */
 export async function idDoPedido(protocolo: string, clienteId: number): Promise<number | null> {
   return (await linhas("SELECT id FROM briefings WHERE protocolo = ? AND cliente_id = ?", [protocolo, clienteId]))[0]?.id ?? null;

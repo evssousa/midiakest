@@ -41,7 +41,7 @@ export default function ChamadoCliente({ loaderData }: Route.ComponentProps) {
   const h = loaderData;
   return (
     <div className="caixa max-w-[60rem] py-12">
-      <Link to="/cliente/ajuda" className="ligacao">
+      <Link to="/cliente/ajuda" className="ligacao -my-2.5 inline-block py-2.5">
         Voltar para Ajuda
       </Link>
       <h1 className="mt-6 text-[clamp(2rem,4vw,3.2rem)] break-words">{h.assunto}</h1>
@@ -59,7 +59,7 @@ export default function ChamadoCliente({ loaderData }: Route.ComponentProps) {
         )}
       </div>
       {h.status === "resolvido" && <Avaliar nota={h.nota} />}
-      <Conversa anexos mensagens={h.mensagens} eu="cliente" outro="Mídia Kest" vazio="" rotulo={h.status === "resolvido" ? "Escrever e reabrir o chamado" : "Responder"} />
+      <Conversa anexos mensagens={h.mensagens} eu="cliente" outro="Mídia Kest" vazio="" rotulo={h.status === "resolvido" ? "Escrever e reabrir o pedido" : "Responder"} />
     </div>
   );
 }

@@ -16,7 +16,7 @@ export default function Financeiro({ loaderData }: Route.ComponentProps) {
   const pagas = loaderData.lista.filter((c) => c.status === "paga");
   return (
     <div className="caixa py-12">
-      <h1 className="t2">Financeiro</h1>
+      <h1 className="t2">Pagamentos</h1>
       {abertas.length === 0 ? (
         <p className="lide mt-8 text-cinza">{pagas.length ? "Você está em dia. Nada para pagar agora." : "Nada para pagar agora. As parcelas aparecem aqui depois que você assina o termo de trabalho."}</p>
       ) : (

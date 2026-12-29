@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/inicio";
+import { ConviteAvisos } from "~/components/Avisos";
 import { Copiar } from "~/components/Contratacao";
 import { exigirCliente } from "~/lib/cliente.server";
 import { cobrancasDoCliente, lerContratacao } from "~/lib/contratacao.server";
@@ -23,15 +24,24 @@ export default function Inicio({ loaderData }: Route.ComponentProps) {
   // Primeiro o que depende do cliente.
   const ordem = [...pedidos].sort((a, b) => Number(b.s.vez === "cliente") - Number(a.s.vez === "cliente"));
   return (
-    <div className="caixa py-12">
+    <>
+    <ConviteAvisos lado="cliente" />
+    <div className="caixa py-10 md:py-12">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <h1 className="t2">Olá, {nome}</h1>
-        <Link to="/briefing" className="btn btn-preto mr-1">
-          Pedir outro projeto
-        </Link>
+        {pedidos.length > 0 && (
+          <Link to="/briefing" className="ligacao py-2">
+            Pedir outro projeto
+          </Link>
+        )}
       </div>
       {pedidos.length === 0 ? (
-        <p className="lide mt-8 text-cinza">Você ainda não tem pedidos nesta conta. Preencha o briefing e ele aparece aqui.</p>
+        <div className="mt-8 grid justify-items-start gap-6">
+          <p className="lide text-cinza">Você ainda não tem pedidos nesta conta. Conte o que você precisa e ele aparece aqui.</p>
+          <Link to="/briefing" className="btn btn-preto ml-1">
+            Pedir um projeto
+          </Link>
+        </div>
       ) : (
         <ul className="mt-10 grid gap-5">
           {ordem.map((p) => {
@@ -81,5 +91,6 @@ export default function Inicio({ loaderData }: Route.ComponentProps) {
         </section>
       )}
     </div>
+    </>
   );
 }

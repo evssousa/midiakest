@@ -90,6 +90,8 @@ export default function TelaContrato({ loaderData: d, actionData }: Route.Compon
 
       {d.passo === "ler" && (
         <>
+          {/* Fora do texto assinado: só explica a palavra. */}
+          <p className="mb-8 max-w-[46rem] border-l-4 border-verde pl-4">Neste termo, "protótipo" é a prévia do seu site: a versão que você vê e aprova antes da entrega.</p>
           <TextoContrato texto={d.texto} />
           <Form key={d.hash} method="post" className="mt-12 grid max-w-[46rem] gap-6 bg-verde p-[clamp(1.5rem,3vw,2.5rem)] print:hidden" noValidate>
             <h2 className="t3">Assinar</h2>

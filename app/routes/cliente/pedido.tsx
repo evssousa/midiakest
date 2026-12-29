@@ -1,20 +1,17 @@
-// Um pedido na área do cliente: situação, protótipo, recados, histórico e respostas do briefing.
-import { randomBytes } from "node:crypto";
+// Um pedido na área do cliente: em que pé está e o que fazer agora. Os outros assuntos ficam em pedido-parte.tsx.
 import { useState } from "react";
-import { data as resposta, Form, Link, redirect, useNavigation } from "react-router";
+import { data as resposta, Form, Link, useNavigation } from "react-router";
 import type { Route } from "./+types/pedido";
+import { FormPergunta, Partes, type Parte } from "~/components/AreaCliente";
 import { LinhaCobranca, ResumoProposta } from "~/components/Contratacao";
-import { PainelEstimativa } from "~/components/Estimativa";
-import { Andamento, Aviso, Campo, Conversa, Historico } from "~/components/Painel";
-import { arquivosDo, ENVIO_GRANDE, lerFormulario } from "~/lib/arquivos.server";
-import { resumo } from "~/lib/briefing";
+import { Andamento, Aviso, Campo } from "~/components/Painel";
 import { exigirCliente } from "~/lib/cliente.server";
 import { aprovarPrototipo, cobrancasDoPedido, contratoDe, lerContratacao, propostaAtual, responderProposta } from "~/lib/contratacao.server";
 import { validadeLegivel, type Proposta } from "~/lib/contrato";
-import { escrever, eventosDe, idDoPedido, lerMensagens, mudarSituacao, resumoMensagem } from "~/lib/conversa.server";
+import { idDoPedido, mudarSituacao, recadosNovos } from "~/lib/conversa.server";
 import { depoimentoDo, gravarDepoimento, retirarDepoimento, type Depoimento } from "~/lib/depoimentos.server";
 import { avisarAgencia } from "~/lib/email.server";
-import { desistirExtra, extrasDoPedido, listarExtras, pedirExtra, type Extra, type ExtraPedido } from "~/lib/extras.server";
+import { extrasDoPedido, listarExtras } from "~/lib/extras.server";
 import { hoje, parcelas } from "~/lib/financeiro";
 import { marcacoesDo } from "~/lib/marcacoes.server";
 import { conferindoTudo, situacaoDoCliente } from "~/lib/pedidos";
@@ -31,52 +28,35 @@ async function meuPedido(request: Request, protocolo: string) {
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const id = await meuPedido(request, params.protocolo);
-  const [b, eventos, mensagens, proposta, contrato, cobrancas, ajustes, site, pedidos, depoimento, marcacoes] = await Promise.all([pegarBriefing(id), eventosDe(id), lerMensagens({ briefing: id }, "cliente"), propostaAtual(id), contratoDe(id), cobrancasDoPedido(id), lerContratacao(), siteDoPedido(id), extrasDoPedido(id), depoimentoDo(id), marcacoesDo(id)]);
+  const [b, novas, proposta, contrato, cobrancas, ajustes, site, pedidos, depoimento, marcacoes, extras] = await Promise.all([pegarBriefing(id), recadosNovos(id), propostaAtual(id), contratoDe(id), cobrancasDoPedido(id), lerContratacao(), siteDoPedido(id), extrasDoPedido(id), depoimentoDo(id), marcacoesDo(id), listarExtras(true)]);
   if (!b) throw resposta(null, { status: 404 });
   // Só o que é do cliente: as anotações da agência e a origem da visita não saem do servidor.
   return {
+    novas,
     proposta: proposta?.status === "recusada" ? null : proposta,
     vencida: proposta?.status === "enviada" && proposta.validade < hoje(),
     // O motivo escrito pela agência não sai do painel.
     site: site ? { ligado: site.ligado, endereco: site.endereco, porAtraso: site.modo === "auto" && site.atrasado } : null,
     assinado: Boolean(contrato),
-    extras: contrato && b.status !== "cancelado" ? await listarExtras(true) : [],
-    pedidos,
-    // Código que impede dois cliques de gerarem duas cobranças.
-    codigo: randomBytes(8).toString("hex"),
+    temExtras: pedidos.length > 0 || Boolean(contrato && b.status !== "cancelado" && extras.length),
     depoimento: b.status === "concluido" ? { nome: depoimento?.nome ?? b.nome, negocio: depoimento?.negocio ?? b.empresa, feito: depoimento } : null,
-    // Comentários escritos no protótipo que o cliente ainda não enviou.
+    // Comentários escritos na prévia que o cliente ainda não enviou.
     porEnviar: marcacoes.filter((m) => !m.enviada).length,
     contratoLiberado: ajustes.liberado,
     cobrancas: cobrancas.filter((c) => c.status !== "cancelada"),
-    protocolo: b.protocolo, empresa: b.empresa, status: b.status, tipo: b.tipo, plano: b.plano, prototipo: b.prototipo, estimativa: b.estimativa, existente: Boolean(b.origem.existente), criadoEm: b.criadoEm, grupos: resumo(b.respostas), eventos, mensagens,
+    protocolo: b.protocolo, empresa: b.empresa, status: b.status, prototipo: b.prototipo, existente: Boolean(b.origem.existente),
   };
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
   const id = await meuPedido(request, params.protocolo);
-  const f = await lerFormulario(request);
-  if (!f) return resposta({ erro: ENVIO_GRANDE, acao: "escrever" }, { status: 413 });
+  const f = await request.formData();
   const b = (await pegarBriefing(id))!;
   const texto = String(f.get("texto") ?? "").trim();
   const painel = `/admin/briefing/${id}`;
   const falha = (erro: string) => resposta({ erro, acao }, { status: 400 });
   const acao = String(f.get("acao"));
 
-  if (acao === "escrever") {
-    const arquivos = arquivosDo(f);
-    const erro = await escrever({ briefing: id }, "cliente", texto, "", arquivos);
-    if (erro) return falha(erro);
-    void avisarAgencia(`Recado novo no pedido ${params.protocolo}`, resumoMensagem(texto, arquivos.length), painel, "recados", b.responsavel);
-    return { erro: null, acao };
-  }
-  if (acao === "extra") {
-    const r = await pedirExtra(id, Number(f.get("extra")) || 0, Number(f.get("valor")) || 0, texto, String(f.get("codigo") ?? ""));
-    if ("erro" in r) return falha(r.erro);
-    void avisarAgencia(`Extra pedido: ${r.nome}`, `${b.empresa}, pedido ${b.protocolo}. ${texto}`, `${painel}/contratacao`, "financeiro");
-    return redirect(`/cliente/financeiro/${r.cobrancaId}`);
-  }
-  if (acao === "desistir") return (await desistirExtra(id, Number(f.get("id")) || 0)) ? { erro: null, acao: "extra" } : resposta({ erro: "Este extra já está em pagamento. Para desistir, escreva nos recados.", acao: "extra" }, { status: 400 });
   if (acao === "depoimento") {
     if (b.status !== "concluido") return falha("O depoimento abre quando o projeto é concluído.");
     const s = (k: string, max: number) => String(f.get(k) ?? "").trim().replace(/\s+/g, " ").slice(0, max);
@@ -107,21 +87,26 @@ export async function action({ request, params }: Route.ActionArgs) {
     if (texto.length > 4000) return falha("O texto passou de 4000 caracteres. Encurte e envie de novo.");
     // Só vale se o protótipo ainda estiver esperando resposta (evita dois cliques ou tela antiga).
     const valeu = aprovou ? await aprovarPrototipo(id, texto) : await mudarSituacao(id, "ajustes", "cliente", texto, "feedback");
-    if (!valeu) return { erro: "Este protótipo já foi respondido.", acao };
+    if (!valeu) return { erro: "Esta prévia já foi respondida.", acao };
     void avisarAgencia(`${aprovou ? "Protótipo aprovado" : "Pedido de ajustes"}: ${params.protocolo}`, texto || "O cliente aprovou o protótipo.", painel, "desenvolver", b.responsavel);
     return { erro: null, acao };
   }
   throw resposta(null, { status: 400 });
 }
 
-function TelaProposta({ p, vencida, erro }: { p: Proposta; vencida: boolean; erro?: string | null }) {
+function TelaProposta({ p, protocolo, vencida, erro }: { p: Proposta; protocolo: string; vencida: boolean; erro?: string | null }) {
   const [mudar, setMudar] = useState(false);
   const ocupado = useNavigation().state !== "idle";
   return (
     <section className="bg-verde p-[clamp(1.5rem,3vw,2.5rem)]">
       <h2 className="t3">Proposta</h2>
-      <p className="mt-2 mb-7">{vencida ? `Esta proposta venceu em ${validadeLegivel(p)}. Peça uma nova nos recados.` : `Vale até ${validadeLegivel(p)}. Aceitar não gera cobrança: o próximo passo é ler e assinar o termo de trabalho.`}</p>
+      <p className="mt-2 mb-7">{vencida ? `Esta proposta venceu em ${validadeLegivel(p)}. Escreva para a gente e enviamos outra.` : `Vale até ${validadeLegivel(p)}. Aceitar não gera cobrança: o próximo passo é ler e assinar o termo de trabalho.`}</p>
       <ResumoProposta p={p} />
+      {vencida && (
+        <Link to={`/cliente/pedido/${protocolo}/recados`} className="btn btn-preto mt-7 ml-1">
+          Pedir uma proposta nova
+        </Link>
+      )}
       {!vencida && !mudar && (
         <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4 border-t-2 border-preto pt-6">
           <Form method="post">
@@ -153,61 +138,6 @@ function TelaProposta({ p, vencida, erro }: { p: Proposta; vencida: boolean; err
         </Form>
       )}
       <Aviso erro={erro} />
-    </section>
-  );
-}
-
-function Extras({ extras, pedidos, codigo, erro }: { extras: Extra[]; pedidos: ExtraPedido[]; codigo: string; erro?: string | null }) {
-  const ocupado = useNavigation().state !== "idle";
-  return (
-    <section className="border-t-2 border-preto pt-5">
-      <h2 className="t3">Extras</h2>
-      {extras.length > 0 && <p className="mt-2 text-cinza">Para somar ao seu projeto. O trabalho começa quando o pagamento é confirmado.</p>}
-      {pedidos.length > 0 && (
-        <ul className="mt-5 grid gap-3">
-          {pedidos.map((x) => (
-            <li key={x.id} className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 bg-menta p-4">
-              <span className="min-w-0">
-                <span className="block font-semibold break-words">{x.nome}</span>
-                {x.feitoEm ? "Pronto" : x.status === "paga" ? "Pago, estamos fazendo" : x.informado ? "Conferindo o pagamento" : `Falta pagar ${reais(x.valor)}`}
-              </span>
-              {x.status === "aberta" && !x.informado && (
-                <Form method="post" onSubmit={(e) => !confirm(`Desistir de "${x.nome}"? A cobrança é cancelada.`) && e.preventDefault()}>
-                  <input type="hidden" name="id" value={x.id} />
-                  <button name="acao" value="desistir" className="py-2 font-semibold underline underline-offset-4" disabled={ocupado}>
-                    Desistir
-                  </button>
-                </Form>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-      <Aviso erro={erro} />
-      <div className="mt-5">
-        {extras.map((e) => (
-          <details key={e.id} className="duvida">
-            <summary>
-              {e.nome}, {reais(e.valor)}
-            </summary>
-            <div className="pb-6">
-              {e.descricao && <p className="mb-5 max-w-[42rem] whitespace-pre-line">{e.descricao}</p>}
-              <Form method="post" className="grid max-w-[42rem] gap-4" onSubmit={(ev) => !confirm(`Pedir "${e.nome}"? Uma cobrança de ${reais(e.valor)} é gerada agora.`) && ev.preventDefault()}>
-                <input type="hidden" name="extra" value={e.id} />
-                <input type="hidden" name="valor" value={e.valor} />
-                <input type="hidden" name="codigo" value={codigo} />
-                <label>
-                  <span className="mb-2 block font-semibold">Detalhes (opcional)</span>
-                  <textarea name="texto" maxLength={2000} rows={2} className="entrada !min-h-20" />
-                </label>
-                <button name="acao" value="extra" className="btn btn-preto ml-1 justify-self-start" disabled={ocupado}>
-                  Quero este
-                </button>
-              </Form>
-            </div>
-          </details>
-        ))}
-      </div>
     </section>
   );
 }
@@ -261,41 +191,48 @@ function Depoer({ d, erro }: { d: { nome: string; negocio: string; feito: Depoim
   );
 }
 
-function Prototipo({ url, protocolo, espera, porEnviar, parcela, erro }: { url: string; protocolo: string; espera: boolean; porEnviar: number; parcela: number; erro?: string | null }) {
+function Previa({ url, protocolo, porEnviar, parcela, erro }: { url: string; protocolo: string; porEnviar: number; parcela: number; erro?: string | null }) {
   const [ajustes, setAjustes] = useState(false);
   const ocupado = useNavigation().state !== "idle";
   return (
-    <section className={espera ? "bg-verde p-[clamp(1.5rem,3vw,2.5rem)]" : "border-t-2 border-preto pt-5"}>
-      <h2 className="t3">Protótipo</h2>
-      <p className="mt-2">{espera ? "Abra no computador e no celular. Para pedir mudanças, toque no ponto do site e escreva ali mesmo. Se estiver tudo certo, aprove." : "Esta é a última versão que enviamos."}</p>
-      {espera && porEnviar > 0 && (
+    <section className="bg-verde p-[clamp(1.5rem,3vw,2.5rem)]">
+      <h2 className="t3">A prévia do seu site</h2>
+      <p className="mt-2">Abra e veja com calma, no celular e no computador. Para mudar algo, toque no ponto do site e escreva ali mesmo.</p>
+      {porEnviar > 0 && (
         <p className="mt-5 bg-white p-4 font-semibold">
           {porEnviar === 1 ? "Você escreveu 1 comentário e ainda não enviou." : `Você escreveu ${porEnviar} comentários e ainda não enviou.`} Toque em "Abrir e comentar" e depois em "Enviar".
         </p>
       )}
       <div className="mt-5 flex flex-wrap items-center gap-x-7 gap-y-3">
-        {espera && (
-          <Link to={`/cliente/pedido/${protocolo}/revisar`} className="btn btn-preto ml-1">
-            Abrir e comentar
-          </Link>
-        )}
-        <a href={url} target="_blank" rel="noreferrer" className={espera ? "py-2 font-semibold underline underline-offset-4" : "btn ml-1"}>
-          {espera ? "Abrir só o site" : "Abrir o protótipo"}
+        <Link to={`/cliente/pedido/${protocolo}/revisar`} className="btn btn-preto ml-1">
+          Abrir e comentar
+        </Link>
+        <a href={url} target="_blank" rel="noreferrer" className="py-2 font-semibold underline underline-offset-4">
+          Abrir só o site
         </a>
       </div>
-      {espera && !ajustes && (
-        <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4 border-t-2 border-preto pt-6">
-          <Form method="post" onSubmit={(e) => !confirm(`Aprovar este protótipo? ${porEnviar ? "Os comentários que você não enviou não serão feitos. " : ""}${parcela ? `A segunda parcela, de ${reais(parcela)}, é gerada agora.` : "O projeto segue para a entrega."}`) && e.preventDefault()}>
-            <button name="acao" value="aprovar" className="btn btn-linha ml-1" disabled={ocupado}>
-              Aprovar
+      {!ajustes ? (
+        <div className="mt-7 border-t-2 border-preto pt-6">
+          <p className="mb-4 font-semibold">Está tudo certo?</p>
+          <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
+            <FormPergunta
+              method="post"
+              pergunta={{
+                titulo: "Aprovar o seu site?",
+                texto: `${porEnviar ? "Os comentários que você não enviou não serão feitos. " : ""}${parcela ? `Depois de aprovar, você recebe a cobrança da segunda parcela, de ${reais(parcela)}, e o site segue para a entrega.` : "Depois de aprovar, o site segue para a entrega."}`,
+                sim: "Sim, aprovar",
+              }}
+            >
+              <button name="acao" value="aprovar" className="btn btn-linha ml-1" disabled={ocupado}>
+                Aprovar o site
+              </button>
+            </FormPergunta>
+            <button type="button" className="py-2 font-semibold underline underline-offset-4" onClick={() => setAjustes(true)}>
+              Pedir mudanças por texto
             </button>
-          </Form>
-          <button type="button" className="py-2 font-semibold underline underline-offset-4" onClick={() => setAjustes(true)}>
-            Pedir ajustes por texto
-          </button>
+          </div>
         </div>
-      )}
-      {espera && ajustes && (
+      ) : (
         <Form method="post" className="mt-7 grid gap-4 border-t-2 border-preto pt-6">
           <label>
             <span className="mb-2 block font-semibold">O que precisa mudar?</span>
@@ -303,7 +240,7 @@ function Prototipo({ url, protocolo, espera, porEnviar, parcela, erro }: { url: 
           </label>
           <div className="flex flex-wrap items-center gap-7">
             <button name="acao" value="ajustes" className="btn btn-preto ml-1" disabled={ocupado}>
-              Enviar ajustes
+              Enviar
             </button>
             <button type="button" className="py-2 font-semibold underline underline-offset-4" onClick={() => setAjustes(false)}>
               Cancelar
@@ -316,18 +253,20 @@ function Prototipo({ url, protocolo, espera, porEnviar, parcela, erro }: { url: 
   );
 }
 
-/** No celular vem antes de tudo; no computador, fica ao lado. */
-const NoAr = ({ endereco, protocolo, className }: { endereco: string; protocolo: string; className: string }) => (
-  <section className={`grid justify-items-start gap-1 border-t-2 border-preto pt-5 ${className}`}>
-    <h2 className="t3 mb-1">Seu site está no ar</h2>
-    {endereco && (
-      <a href={endereco} target="_blank" rel="noreferrer" className="ligacao py-2 break-all">
-        {endereco.replace(/^https:\/\/|\/$/g, "")}
-      </a>
-    )}
-    <Link to={`/cliente/pedido/${protocolo}/relatorio`} className="ligacao py-2">
-      Ver o relatório do mês
-    </Link>
+const NoAr = ({ endereco, protocolo }: { endereco: string; protocolo: string }) => (
+  <section className="bg-menta p-[clamp(1.5rem,3vw,2.5rem)]">
+    <h2 className="t3">Seu site está no ar</h2>
+    <div className="mt-5 flex flex-wrap items-center gap-x-7 gap-y-3">
+      {endereco && (
+        <a href={endereco} target="_blank" rel="noreferrer" className="btn btn-preto ml-1">
+          Abrir o meu site
+        </a>
+      )}
+      <Link to={`/cliente/pedido/${protocolo}/relatorio`} className="ligacao py-2">
+        Ver o relatório do mês
+      </Link>
+    </div>
+    {endereco && <p className="mt-4 break-all text-cinza">{endereco.replace(/^https:\/\/|\/$/g, "")}</p>}
   </section>
 );
 
@@ -337,111 +276,83 @@ export default function Pedido({ loaderData, actionData }: Route.ComponentProps)
   const pagar = p.cobrancas.filter((c) => c.status === "aberta");
   const s = situacaoDoCliente(p.status, { conferindo: conferindoTudo(pagar), semTermo: !p.contratoLiberado });
   const decidir = p.status === "proposta" && p.proposta?.status === "enviada";
+  const assina = p.status === "assinatura" && !p.assinado && p.contratoLiberado;
+  const previa = p.prototipo && p.status === "feedback";
+  // Só o que depende do cliente agora. O resto fica nos botões, cada assunto na sua tela.
+  const agora = Boolean(p.site || p.depoimento || decidir || assina || pagar.length || previa);
+  const partes: Parte[] = [
+    { to: "recados", l: "Recados", d: p.novas ? (p.novas === 1 ? "1 recado novo" : `${p.novas} recados novos`) : "Tirar dúvidas e mandar fotos ou textos", destaque: p.novas > 0 },
+    ...(p.prototipo && !previa && p.status !== "concluido" ? [{ to: p.prototipo, l: "Ver a prévia do site", d: "A última versão que enviamos", fora: true }] : []),
+    ...(p.temExtras ? [{ to: "extras", l: "Pedir algo a mais", d: "Extras com o preço de cada um" }] : []),
+    ...(p.proposta?.status === "aceita" ? [{ to: "proposta", l: "Proposta e termo", d: "O que foi combinado e os valores" }] : []),
+    ...(p.existente ? [] : [{ to: "respostas", l: "O que você pediu", d: "As suas respostas e o orçamento" }]),
+    { to: "historico", l: "O que já aconteceu", d: "Cada etapa, com a data" },
+  ];
   return (
     <>
       <section className="escuro border-t border-grafite">
-        <div className="caixa py-[clamp(2rem,5vw,4rem)]">
-          <Link to="/cliente" className="ligacao -my-2.5 inline-block py-2.5">
-            Todos os pedidos
+        <div className="caixa pt-4 pb-9 md:py-[clamp(2rem,4vw,3.5rem)]">
+          <Link to="/cliente" className="ligacao inline-block py-2.5 max-md:hidden">
+            Voltar para o início
           </Link>
-          <p className="mt-8 text-nevoa">
+          <p className="text-nevoa md:mt-6">
             {p.empresa}, protocolo {p.protocolo}
           </p>
           <h1 className="t2 mt-2 max-w-[18ch] break-words">{p.existente && p.site && p.status === "concluido" ? (p.site.ligado ? "Site no ar" : "Site fora do ar") : s.l}</h1>
-          <p className="lide mt-4 mb-10 text-nevoa">{p.existente && p.status === "concluido" ? "Este site já está com a gente. Se precisar de algo, escreva nos recados ou abra um chamado em Ajuda." : s.txt}</p>
-          {!p.existente && <Andamento status={p.status} />}
+          <p className="lide mt-4 text-nevoa">{p.existente && p.status === "concluido" ? "Este site já está com a gente. Se precisar de algo, escreva nos recados ou fale com a gente em Ajuda." : s.txt}</p>
+          {!p.existente && (
+            <div className="mt-7 md:mt-10">
+              <Andamento status={p.status} />
+            </div>
+          )}
         </div>
       </section>
-      <div className="caixa grid gap-14 py-14 lg:grid-cols-[1.6fr_1fr]">
-        <div className="grid min-w-0 content-start gap-14">
-          {p.site?.ligado && <NoAr endereco={p.site.endereco} protocolo={p.protocolo} className="lg:hidden" />}
-          {p.site && !p.site.ligado && (
-            <section className="border-2 border-erro p-[clamp(1.5rem,3vw,2.5rem)]">
-              <h2 className="t3">Seu site está fora do ar</h2>
-              <p className="mt-2">{p.site.porAtraso ? "A mensalidade passou do prazo. Depois do pagamento, o site volta sozinho." : "Se tiver dúvida, escreva nos recados abaixo."}</p>
-              {p.site.porAtraso && (
-                <Link to="/cliente/financeiro" className="btn btn-preto mt-5 ml-1">
-                  Ver o que pagar
-                </Link>
-              )}
-            </section>
-          )}
-          {p.depoimento && !p.existente && <Depoer d={p.depoimento} erro={erro("depoimento")} />}
-          {decidir && <TelaProposta key={p.proposta!.id} p={p.proposta!} vencida={p.vencida} erro={erro("aceitar", "mudar")} />}
-          {p.status === "assinatura" && !p.assinado && (
-            <section className={`p-[clamp(1.5rem,3vw,2.5rem)] ${p.contratoLiberado ? "bg-verde" : "bg-menta"}`}>
-              <h2 className="t3">Termo de trabalho</h2>
-              <p className="mt-2">{p.contratoLiberado ? "Ele explica como trabalhamos. Leia com calma e assine por aqui mesmo. Você vai precisar do CPF ou CNPJ e da senha da sua conta." : "Você aceitou a proposta. Estamos preparando o termo de trabalho, e ele aparece aqui quando estiver pronto."}</p>
-              {p.contratoLiberado && (
+      <div className={`caixa grid gap-10 py-10 md:py-14 ${agora ? "lg:grid-cols-[1.6fr_1fr] lg:gap-14" : ""}`}>
+        {agora && (
+          <div className="grid min-w-0 content-start gap-10">
+            {p.site && !p.site.ligado && (
+              <section className="border-2 border-erro p-[clamp(1.5rem,3vw,2.5rem)]">
+                <h2 className="t3">Seu site está fora do ar</h2>
+                <p className="mt-2">{p.site.porAtraso ? "A mensalidade passou do prazo. Depois do pagamento, o site volta sozinho." : "Se tiver dúvida, escreva nos recados."}</p>
+                {p.site.porAtraso && (
+                  <Link to="/cliente/financeiro" className="btn btn-preto mt-5 ml-1">
+                    Ver o que pagar
+                  </Link>
+                )}
+              </section>
+            )}
+            {p.site?.ligado && <NoAr endereco={p.site.endereco} protocolo={p.protocolo} />}
+            {decidir && <TelaProposta key={p.proposta!.id} p={p.proposta!} protocolo={p.protocolo} vencida={p.vencida} erro={erro("aceitar", "mudar")} />}
+            {assina && (
+              <section className="bg-verde p-[clamp(1.5rem,3vw,2.5rem)]">
+                <h2 className="t3">Termo de trabalho</h2>
+                <p className="mt-2">Ele explica como trabalhamos. Leia com calma e assine por aqui mesmo. Você vai precisar do CPF ou CNPJ e da senha da sua conta.</p>
                 <Link to={`/cliente/pedido/${p.protocolo}/termo`} className="btn btn-preto mt-5 ml-1">
                   Ler e assinar
                 </Link>
-              )}
-            </section>
-          )}
-          {pagar.length > 0 && (
-            <section>
-              <h2 className="t3 mb-4">Para pagar</h2>
-              <ul className="border-t-2 border-preto">
-                {pagar.map((c) => (
-                  <LinhaCobranca key={c.id} c={c}>
-                    <Link to={`/cliente/financeiro/${c.id}`} className={c.informadoEm ? "ligacao justify-self-start" : "btn btn-preto mx-1 justify-self-start"}>
-                      {c.informadoEm ? "Ver os dados" : "Pagar"}
-                    </Link>
-                  </LinhaCobranca>
-                ))}
-              </ul>
-            </section>
-          )}
-          {p.prototipo && p.status !== "concluido" && <Prototipo url={p.prototipo} protocolo={p.protocolo} espera={p.status === "feedback"} porEnviar={p.porEnviar} parcela={p.assinado && p.proposta ? parcelas(p.proposta.valor)[1] : 0} erro={erro("aprovar", "ajustes")} />}
-          {(p.extras.length > 0 || p.pedidos.length > 0) && <Extras extras={p.extras} pedidos={p.pedidos} codigo={p.codigo} erro={erro("extra")} />}
-          <section>
-            <h2 className="t3 mb-5">Recados</h2>
-            <Conversa anexos mensagens={p.mensagens} eu="cliente" outro="Mídia Kest" vazio={`Nenhum recado ainda. Use este espaço para tirar dúvidas sobre o ${p.existente ? "site" : "pedido"}.`} />
-          </section>
-          {p.depoimento && p.existente && <Depoer d={p.depoimento} erro={erro("depoimento")} />}
-        </div>
-        <aside className="grid min-w-0 content-start gap-12">
-          {p.site?.ligado && <NoAr endereco={p.site.endereco} protocolo={p.protocolo} className="max-lg:hidden" />}
-          <section>
-            <h2 className="t3 mb-5">Histórico</h2>
-            <Historico eventos={p.eventos} criadoEm={p.criadoEm} briefing={!p.existente} />
-          </section>
-          {p.proposta?.status === "aceita" && (
-            <section className="grid justify-items-start gap-3 border-t-2 border-preto pt-5">
-              <h2 className="t3">Contratação</h2>
-              {p.assinado && (
-                <Link to={`/cliente/pedido/${p.protocolo}/termo`} className="ligacao">
-                  Ver o termo assinado
-                </Link>
-              )}
-              <details className="w-full">
-                <summary className="py-2 font-semibold">Ver a proposta aceita</summary>
-                <div className="mt-5">
-                  <ResumoProposta p={p.proposta} />
-                </div>
-              </details>
-            </section>
-          )}
-          {p.estimativa && !p.proposta && (
-            <div className="escuro p-6">
-              <PainelEstimativa e={p.estimativa} tipo={p.tipo} plano={p.plano} detalhes explicar titulo="O orçamento do seu briefing" nota="Valor calculado no dia do envio. A proposta confirma o valor depois que a gente lê o seu pedido." />
-            </div>
-          )}
-          {!p.existente && <details className="border-t-2 border-preto pt-4">
-            <summary className="py-2 font-semibold">Ver as respostas do briefing</summary>
-            {p.grupos.map((g) => (
-              <dl key={g.id} className="mt-5 grid gap-3">
-                {g.itens.map((i) => (
-                  <div key={i.id}>
-                    <dt className="text-[0.95rem] text-cinza">{i.label}</dt>
-                    <dd className="break-words whitespace-pre-line">{i.valor}</dd>
-                  </div>
-                ))}
-              </dl>
-            ))}
-          </details>}
-        </aside>
+              </section>
+            )}
+            {pagar.length > 0 && (
+              <section>
+                <h2 className="t3 mb-4">Para pagar</h2>
+                <ul className="border-t-2 border-preto">
+                  {pagar.map((c) => (
+                    <LinhaCobranca key={c.id} c={c}>
+                      <Link to={`/cliente/financeiro/${c.id}`} className={c.informadoEm ? "ligacao justify-self-start py-2" : "btn btn-preto mx-1 justify-self-start"}>
+                        {c.informadoEm ? "Ver os dados" : "Pagar"}
+                      </Link>
+                    </LinhaCobranca>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {previa && <Previa url={p.prototipo} protocolo={p.protocolo} porEnviar={p.porEnviar} parcela={p.assinado && p.proposta ? parcelas(p.proposta.valor)[1] : 0} erro={erro("aprovar", "ajustes")} />}
+            {p.depoimento && <Depoer d={p.depoimento} erro={erro("depoimento")} />}
+          </div>
+        )}
+        <nav aria-label="Assuntos do pedido">
+          <Partes itens={partes.map((x) => (x.fora ? x : { ...x, to: `/cliente/pedido/${p.protocolo}/${x.to}` }))} largo={!agora} />
+        </nav>
       </div>
     </>
   );

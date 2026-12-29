@@ -21,7 +21,7 @@ const metade = (v: Faixa): Faixa => ({ de: Math.ceil(v.de / 2), ate: Math.ceil(v
 function Formato({ nome, v, aberta, mensal, num }: { nome: string; v: Faixa; aberta: boolean; mensal: number | null; num: string }) {
   const parcela = faixa(metade(v), aberta);
   const linhas = [
-    ...(v.ate ? [["1ª parcela, para começar", parcela], ["2ª parcela, quando você aprova o protótipo", parcela]] : []),
+    ...(v.ate ? [["1ª parcela, para começar", parcela], ["2ª parcela, quando você aprova a prévia", parcela]] : []),
     ["Depois que o site está no ar", mensalidade(mensal)],
   ];
   return (
@@ -47,13 +47,13 @@ function Explicacao({ e, aberto, so }: { e: Estimativa; aberto?: boolean; so?: s
   const pct = e.entrega.de ? Math.round((e.gestao.de / e.entrega.de) * 100) : 100;
   const itens = [
     ["O valor", `Somamos o tipo de projeto e o que você marcou. ${e.aberta ? "“A partir de” aparece quando uma parte do projeto precisa de análise: ela recebe o valor na proposta." : e.entrega.ate > e.entrega.de ? "O primeiro valor é essa soma. O segundo deixa uma folga para detalhes que só aparecem na conversa." : ""}`],
-    ["Site entregue", "Você paga o projeto em duas parcelas iguais: uma para começar e outra quando aprova o protótipo. Recebe os arquivos, cuida da hospedagem e não tem mensalidade."],
+    ["Site entregue", "Você paga o projeto em duas parcelas iguais: uma para começar e outra quando aprova a prévia do site. Recebe os arquivos, cuida da hospedagem e não tem mensalidade."],
     ["Site cuidado", `${!e.gestao.ate ? "Não tem entrada." : pct < 100 ? `A entrada é ${pct}% do valor do projeto, também em duas parcelas iguais.` : "A entrada é o valor do projeto, também em duas parcelas iguais."}${e.gestao.mensal === 0 ? "" : " A mensalidade só começa depois que o site está no ar e inclui hospedagem, suporte e cópias de segurança."}`],
   ];
   const mostra = itens.filter(([t]) => t === "O valor" || !so || t === (so === "entrega" ? "Site entregue" : "Site cuidado"));
   return (
     <details open={aberto} className="mt-5 border-t border-[#3a453e] pt-4 text-[0.975rem]">
-      <summary className="font-semibold">Como esse valor é calculado</summary>
+      <summary className="py-2 font-semibold">Como esse valor é calculado</summary>
       <dl className="mt-3 grid gap-3">
         {mostra.map(([t, d]) => (
           <div key={t}>

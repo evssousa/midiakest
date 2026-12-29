@@ -85,7 +85,7 @@ export function AvisosConta({ lado }: { lado: Lado }) {
   return (
     <section className="max-w-[32rem]">
       <h2 className="t3">Avisos neste aparelho</h2>
-      <p className="mt-3 text-cinza">{lado === "cliente" ? "Receba uma notificação quando a agência responder, enviar o protótipo ou gerar uma cobrança." : "Receba uma notificação quando um cliente escrever, responder uma proposta, pagar ou quando algo estiver com você."}</p>
+      <p className="mt-3 text-cinza">{lado === "cliente" ? "Receba uma notificação quando a agência responder, enviar a prévia do site ou gerar uma cobrança." : "Receba uma notificação quando um cliente escrever, responder uma proposta, pagar ou quando algo estiver com você."}</p>
       <div className="mt-5" role="status">
         {estado === "ligado" ? (
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">

@@ -39,11 +39,10 @@ export default function Entrar({ actionData }: Route.ComponentProps) {
         </Link>
       </p>
       <p className="text-nevoa">
-        Ainda não é cliente? A conta é criada no fim do{" "}
-        <Link to="/briefing" className="ligacao text-white">
-          briefing
-        </Link>
-        .
+        Ainda não é cliente? <Link to="/briefing" className="ligacao text-white">
+          Peça o seu projeto
+        </Link>{" "}
+        e crie a conta no final.
       </p>
     </TelaAcesso>
   );

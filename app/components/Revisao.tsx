@@ -1,8 +1,9 @@
 // O protótipo aberto com os comentários presos nele. O cliente comenta; a agência lê e marca como feito.
 // A conversa com a página do protótipo é por mensagens (public/revisar.js). Regras em docs/prototipo.md.
 import { useEffect, useRef, useState } from "react";
-import { Form, Link, useFetcher, useNavigation } from "react-router";
+import { Link, useFetcher, useNavigation } from "react-router";
 import type { Marcacao } from "~/lib/marcacoes";
+import { FormPergunta } from "./AreaCliente";
 import { Aviso } from "./Painel";
 
 interface Ponto {
@@ -79,7 +80,7 @@ export function Revisao({ url, voltar, empresa, marcacoes, comenta = false, agen
   return (
     <div className="grid h-svh grid-rows-[minmax(0,1fr)_minmax(0,45svh)] lg:grid-cols-[minmax(0,1fr)_25rem] lg:grid-rows-1">
       <div className="grid min-h-0 justify-items-center bg-[#dfe5e1]">
-        {src && <iframe ref={quadro} src={src} title={`Protótipo de ${empresa}`} sandbox="allow-scripts allow-same-origin allow-forms allow-popups" className={`h-full border-0 bg-white ${celular ? "w-[390px] max-w-full" : "w-full"}`} />}
+        {src && <iframe ref={quadro} src={src} title={`Prévia do site de ${empresa}`} sandbox="allow-scripts allow-same-origin allow-forms allow-popups" className={`h-full border-0 bg-white ${celular ? "w-[390px] max-w-full" : "w-full"}`} />}
       </div>
       <aside ref={lado} className="flex min-h-0 flex-col gap-6 overflow-y-auto border-t-4 border-preto p-5 lg:border-t-0 lg:border-l-4">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
@@ -118,7 +119,7 @@ export function Revisao({ url, voltar, empresa, marcacoes, comenta = false, agen
           <p className="border-l-8 border-erro bg-menta p-4">
             {agencia
               ? "Este protótipo não carregou o arquivo de comentários. Confira a linha do revisar.js e a permissão para abrir dentro deste site. O passo a passo está em modelos/README.md."
-              : "Este protótipo não aceita comentários em cima dele. Volte para o pedido e escreva os ajustes por lá."}
+              : "Esta prévia não aceita comentários em cima dela. Volte para o pedido e escreva os ajustes por lá."}
           </p>
         )}
         {comenta && pronto && (
@@ -133,7 +134,7 @@ export function Revisao({ url, voltar, empresa, marcacoes, comenta = false, agen
             <p className="mt-3 text-cinza">{comentando ? "Toque no ponto do site que você quer mudar e escreva." : "Use o site normalmente e mude de página. Volte para Comentar quando achar o ponto."}</p>
           </div>
         )}
-        {pronto === null && <p className="text-cinza">Abrindo o protótipo...</p>}
+        {pronto === null && <p className="text-cinza">Abrindo a prévia...</p>}
 
         {marcacoes.length > 0 && (
           <ol className="grid gap-3">
@@ -167,12 +168,12 @@ export function Revisao({ url, voltar, empresa, marcacoes, comenta = false, agen
         {agencia && marcacoes.length === 0 && <p className="text-cinza">O cliente ainda não comentou neste protótipo.</p>}
 
         {comenta && novas.length > 0 && (
-          <Form id="enviar-ajustes" method="post" className="grid gap-4 border-t-2 border-preto pt-5" onSubmit={(e) => !confirm("Enviar os comentários e pedir os ajustes? Depois de enviar, você espera a próxima versão.") && e.preventDefault()}>
+          <FormPergunta id="enviar-ajustes" method="post" className="grid gap-4 border-t-2 border-preto pt-5" pergunta={{ titulo: "Enviar para a agência?", texto: "Fazemos as mudanças e avisamos quando a nova versão estiver pronta.", sim: `Sim, enviar ${novas.length === 1 ? "1 ajuste" : `${novas.length} ajustes`}` }}>
             <label>
               <span className="mb-2 block font-semibold">Mais alguma coisa? (opcional)</span>
               <textarea name="texto" maxLength={1500} rows={2} className="entrada !min-h-20" />
             </label>
-          </Form>
+          </FormPergunta>
         )}
         <Aviso erro={erro} />
         {/* Sempre à vista: sem enviar, a agência não recebe os comentários. */}

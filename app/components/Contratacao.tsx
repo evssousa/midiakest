@@ -63,27 +63,50 @@ export const Valor = ({ t, v, alerta }: { t: string; v: string; alerta?: boolean
   </div>
 );
 
-/** O que está sendo contratado e quando cada valor é pago. */
+/** O que está sendo contratado: o total primeiro, depois como ele se divide. */
 export function ResumoProposta({ p }: { p: Pick<Proposta, "plano" | "escopo" | "prazo" | "valor" | "desconto" | "mensal" | "entregue"> }) {
   const [p1, p2] = parcelas(p.valor);
+  const parte = "flex items-baseline justify-between gap-5 border-t border-preto/25 py-3";
   return (
-    <div className="grid gap-7">
-      <dl className="grid gap-x-10 gap-y-5 sm:grid-cols-2">
-        <Valor t={`${p.plano === "gestao" ? "Site cuidado" : "Site entregue"}, desenvolvimento`} v={reais(p.valor)} />
-        <Valor t="Para começar" v={reais(p1)} />
-        <Valor t="Na aprovação do protótipo" v={reais(p2)} />
-        {p.mensal > 0 && <Valor t="Depois de publicado" v={`${reais(p.mensal)} por mês`} />}
-      </dl>
-      {p.desconto > 0 && <p className="border-l-4 border-verde pl-4">Já com {reais(p.desconto)} de desconto por indicação. Sem ele, o desenvolvimento seria {reais(p.valor + p.desconto)}.</p>}
-      <p className="max-w-[46rem]">Você pode desistir em até 7 dias da assinatura e recebe tudo de volta. Depois da entrega, há 90 dias de garantia para corrigir falhas. As regras completas estão no termo de trabalho.</p>
-      {p.entregue > 0 && <p className="max-w-[46rem]">Se um dia quiser levar o site para outra hospedagem, você paga só o que faltar para {reais(p.entregue)}, o valor dele como site entregue. A entrada e as mensalidades já pagas contam.</p>}
+    <div className="grid max-w-[46rem] gap-7">
       <div>
-        <h3 className="font-semibold tracking-normal">O que será feito</h3>
-        <p className="mt-2 max-w-[46rem] break-words whitespace-pre-line">{p.escopo}</p>
+        <p className="font-semibold">Valor para criar o projeto, no formato {p.plano === "gestao" ? "site cuidado" : "site entregue"}</p>
+        <p className="mt-1 text-[clamp(3rem,9vw,4.5rem)] leading-none font-semibold tracking-[-0.045em]">{reais(p.valor)}</p>
+        <p className="mt-5 mb-2">Você paga em duas partes:</p>
+        <dl>
+          {[
+            ["Para começar", reais(p1)],
+            ["Quando você aprovar a prévia", reais(p2)],
+          ].map(([l, v]) => (
+            <div key={l} className={parte}>
+              <dt>{l}</dt>
+              <dd className="shrink-0 text-xl font-semibold">{v}</dd>
+            </div>
+          ))}
+          {p.mensal > 0 && (
+            <div className={`${parte} border-t-2 !border-preto`}>
+              <dt>Mensalidade, só depois que o site estiver no ar</dt>
+              <dd className="shrink-0 text-xl font-semibold">{reais(p.mensal)} por mês</dd>
+            </div>
+          )}
+        </dl>
+        {p.desconto > 0 && <p className="mt-3 border-l-4 border-preto pl-4">Já com {reais(p.desconto)} de desconto por indicação. Sem ele, seria {reais(p.valor + p.desconto)}.</p>}
       </div>
       <div>
-        <h3 className="font-semibold tracking-normal">Prazo</h3>
-        <p className="mt-2 max-w-[46rem] break-words">{p.prazo}</p>
+        <h3 className="text-xl font-semibold tracking-[-0.02em]">O que será feito</h3>
+        <p className="mt-2 break-words whitespace-pre-line">{p.escopo}</p>
+      </div>
+      <div>
+        <h3 className="text-xl font-semibold tracking-[-0.02em]">Prazo</h3>
+        <p className="mt-2 break-words">{p.prazo}</p>
+      </div>
+      <div>
+        <p>Você pode desistir em até 7 dias da assinatura e recebe tudo de volta.</p>
+        <details className="mt-1">
+          <summary className="py-2 font-semibold">Garantia{p.entregue > 0 ? " e mudança de hospedagem" : ""}</summary>
+          <p className="mt-1">Depois da entrega, há 90 dias de garantia para corrigir falhas. As regras completas estão no termo de trabalho.</p>
+          {p.entregue > 0 && <p className="mt-3">Se um dia quiser levar o site para outra hospedagem, você paga só o que faltar para {reais(p.entregue)}, o valor dele como site entregue. A entrada e as mensalidades já pagas contam.</p>}
+        </details>
       </div>
     </div>
   );
@@ -108,7 +131,7 @@ export function LinhaCobranca({ c, empresa, recibo, children }: { c: Cobranca; e
         </p>
         {aviso && <p className="mt-1 font-semibold text-erro">{aviso}</p>}
         {recibo && c.status === "paga" && (
-          <Link to={`${recibo}/financeiro/${c.id}/recibo`} className="mt-1 inline-block py-1 underline underline-offset-4">
+          <Link to={`${recibo}/financeiro/${c.id}/recibo`} className="mt-1 inline-block py-2.5 underline underline-offset-4">
             Ver o recibo
           </Link>
         )}

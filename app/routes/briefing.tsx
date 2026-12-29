@@ -206,10 +206,10 @@ export default function BriefingPagina({ loaderData }: Route.ComponentProps) {
         <div className="caixa faixa grid justify-items-start gap-7">
           <Marca className="h-24 w-auto" entra />
           <h1 ref={titulo} tabIndex={-1} className="t1 max-w-[16ch] outline-none">
-            Briefing recebido
+            Pedido recebido
           </h1>
           <p className="lide text-nevoa">
-            O seu protocolo é <strong className="text-verde">{enviado.protocolo}</strong>. {cliente ? "O pedido já está na sua área." : "Agora crie uma senha para acompanhar o pedido, ver o protótipo e trocar recados com a gente."}
+            O seu protocolo é <strong className="text-verde">{enviado.protocolo}</strong>. {cliente ? "O pedido já está na sua área." : "Agora crie uma senha para acompanhar o pedido, ver a prévia do site e trocar recados com a gente."}
           </p>
           <div className="flex flex-wrap gap-5 pl-1">
             {enviado.acesso && (
@@ -233,14 +233,14 @@ export default function BriefingPagina({ loaderData }: Route.ComponentProps) {
   const estimativa: Estimativa | null = orcamento?.ok ? orcamento.e : null;
   const botaoAlterar = (
     <button type="button" className="ligacao py-2" onClick={() => irPara(0)}>
-      Alterar o briefing
+      Alterar as respostas
     </button>
   );
   return (
     <div className="grid lg:grid-cols-[22rem_1fr]">
       <aside className="escuro px-5 py-6 lg:px-10 lg:py-14">
         <div className="lg:sticky lg:top-32">
-        <p className="text-xl font-semibold max-lg:sr-only">Briefing</p>
+        <p className="text-xl font-semibold max-lg:sr-only">Seu pedido</p>
         <p className="mt-3 text-nevoa max-lg:hidden [@media(max-height:46rem)]:hidden">As respostas ficam salvas neste navegador até você enviar.{comValor && " No fim, você vê o orçamento."}</p>
         {indicado && desconto && <p className="mt-4 border-l-4 border-verde pl-4 max-lg:mt-0 max-lg:mb-4">Você veio por indicação. Se ela for confirmada, a proposta sai com {desconto}.</p>}
         <ol className="flex gap-1.5 lg:mt-8 lg:grid lg:gap-1" aria-label="Etapas">
@@ -291,7 +291,7 @@ export default function BriefingPagina({ loaderData }: Route.ComponentProps) {
           <h1 ref={titulo} tabIndex={-1} className="t2 outline-none">
             {!revisao ? etapa.titulo : estimativa ? `O orçamento ${ALVO[String(limpo.tipo)] ?? "do seu site"}` : "Confira antes de enviar"}
           </h1>
-          <p className="lide mt-4 text-cinza">{!revisao ? etapa.intro : estimativa ? "Quer colocar ou tirar alguma coisa, ou trocar o formato? Altere o briefing e o valor é calculado de novo. Nada foi enviado ainda." : "Se algo mudou, volte na etapa e corrija. Nada foi enviado ainda."}</p>
+          <p className="lide mt-4 text-cinza">{!revisao ? etapa.intro : estimativa ? "Quer colocar ou tirar alguma coisa, ou trocar o formato? Altere as respostas e o valor é calculado de novo. Nada foi enviado ainda." : "Se algo mudou, volte na etapa e corrija. Nada foi enviado ainda."}</p>
 
           {!revisao && (
             <div className="mt-10 grid gap-8">
@@ -380,7 +380,7 @@ export default function BriefingPagina({ loaderData }: Route.ComponentProps) {
 
         <div className={calculando ? "hidden" : "mt-10 flex flex-wrap items-center gap-6 pl-1"}>
           <button className="btn" disabled={ocupado}>
-            {revisao ? (ocupado ? "Enviando..." : "Enviar briefing") : !alterando ? "Continuar" : comValor ? "Ver o novo valor" : "Voltar para a revisão"}
+            {revisao ? (ocupado ? "Enviando..." : "Enviar o pedido") : !alterando ? "Continuar" : comValor ? "Ver o novo valor" : "Voltar para a revisão"}
           </button>
           {revisao && botaoAlterar}
           {alterando && n + 1 < ETAPAS.length && (
