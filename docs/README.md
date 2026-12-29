@@ -6,8 +6,8 @@ em [historico.md](historico.md) (só consulta) e o porquê das escolhas em [deci
 
 ## Status
 
-**Versão 1: 6 de 12 metas prontas.** Previsão: 10/01/2027 para receber clientes. 21 dos 25 modelos estão prontos, com
-os cinco portais e as cinco lojas. Dos sistemas, o Mercado, o CRM, a Escola, o Restaurante e a Oficina, que entrou no lugar da Agenda em `/modelos`.
+**Versão 1: 7 de 12 metas prontas.** Previsão: 10/01/2027 para receber clientes. Os 27 modelos estão prontos, com
+os cinco portais e as cinco lojas. São seis sistemas: Mercado, CRM, Escola, Restaurante, Oficina e Pousada. O CRM, a Escola e o Restaurante ainda vão ganhar layout novo.
 
 | Meta da versão 1 | Status |
 |---|---|
@@ -17,7 +17,7 @@ os cinco portais e as cinco lojas. Dos sistemas, o Mercado, o CRM, a Escola, o R
 | Base Kest com 4 modelos e os primeiros sistemas, ensaiada com um pedido completo | ✅ |
 | Página `/modelos`, para o cliente ver os modelos | ✅ |
 | 10 modelos de landing e institucional | ✅ |
-| 15 modelos de portal, loja e sistema, com as peças de que precisam | 🔄 13 de 15 |
+| 15 modelos de portal, loja e sistema, com as peças de que precisam | ✅ 16 prontos |
 | Pagamento testado com dinheiro de verdade | ⏳ dono |
 | Um site da Base Kest publicado pelo Coolify | ⏳ dono libera o acesso |
 | E-mail da agência, com avisos e recuperação de senha | ⏳ dono cria |
@@ -28,7 +28,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Próximos passos
 
-1. Construir a Pousada quando o dono aprovar o desenho novo, com a folhinha e feito para leigo; depois trocar o layout do CRM, da Escola e do Restaurante, um por vez, porque os sistemas não podem repetir o mesmo formato ([plano](plano-base-de-sites.md)) (G)
+1. Trocar o layout do CRM, da Escola e do Restaurante, um por vez, com desenho aprovado antes e feito para leigo, porque os sistemas não podem repetir o mesmo formato ([plano](plano-base-de-sites.md)) (G)
 2. Apagar da VPS o pedido, a conta e o site de ensaio, com o OK do dono (P)
 3. Publicar um site da Base Kest pelo Coolify, depois que o dono liberar o acesso (M)
 4. Acompanhar o teste de R$ 1 do Mercado Pago ([ecossistema.md](ecossistema.md)) (P)
@@ -37,7 +37,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 ## Pendências suas
 
-- **Olhar e responder:** o desenho novo da Pousada; os preços de "Mesas, comandas e cozinha" e "Carros, orçamento e conserto" no briefing; o Mercado, o CRM, a Escola, o Restaurante e a Oficina prontos, em `/modelos`; se a página de modelos deve explicar a diferença entre site institucional e portal; as cinco lojas e os cinco portais prontos, em `/modelos`, de preferência também no celular; em `/modelos/landing-corda`, no celular, ligar o som e passar o dedo nas cordas.
+- **Olhar e responder:** os preços de "Mesas, comandas e cozinha", "Carros, orçamento e conserto" e "Quartos, reservas e hóspedes" no briefing; o Mercado, o CRM, a Escola, o Restaurante, a Oficina e a Pousada prontos, em `/modelos`; se a página de modelos deve explicar a diferença entre site institucional e portal; as cinco lojas e os cinco portais prontos, em `/modelos`, de preferência também no celular; em `/modelos/landing-corda`, no celular, ligar o som e passar o dedo nas cordas.
 - **Site de ensaio e Coolify:** olhar e dizer se posso apagar tudo; dar ao Coolify acesso à organização `midiakest` no GitHub, para os sites de clientes publicarem a cada push.
 - **Teste de R$ 1:** num pedido seu, criar uma cobrança avulsa de R$ 1 em Contratação, pagar por Pix pela área do cliente, avisar e depois devolver pelo app do Mercado Pago.
 - **Segurança:** religar a confirmação em duas etapas em `/admin/conta`; em 23/12 o painel entrou só com a senha.

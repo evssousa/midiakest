@@ -2,6 +2,7 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-28: Pousada, sistema da Base Kest feito para leigos, construído e em `/modelos`: folhinha que escolhe o dia, um botão por quarto, reserva em três perguntas com a mensagem do WhatsApp pronta, conta do hóspede, limpeza, hóspedes e dinheiro. A arrumação entra com a própria senha e só vê a limpeza. No briefing, "Quartos, reservas e hóspedes", com preço sob análise.
 - 2026-12-28: Restaurante, o quinto sistema da Base Kest, construído e em `/modelos`: painel do dia, salão visto de cima (arrastar troca ou junta mesas), pedido na mesa, cozinha, cardápio com o que está em falta e caixa com conta dividida e fechamento. Dono, salão e cozinha entram com a própria senha e veem telas diferentes. No briefing, "Mesas, comandas e cozinha", com preço sob análise.
 - 2026-12-28: Escola, o quarto sistema da Base Kest, construído e em `/modelos`: painel do mês, turmas com os lugares (arrastar matricula), chamada por foto, ficha de cada aluno, mensalidades e pedido de aula de teste pelo site. Quem dá aula entra com a própria senha e não vê valores. No briefing, "Turmas, chamada e mensalidades", com preço sob análise.
 - 2026-12-28: CRM, o terceiro sistema da Base Kest, construído e em `/modelos`: painel com meta e funil, funil de arrastar, contatos com conversa, agenda, propostas com desconto e pedido de orçamento pelo site. No briefing, "Clientes e propostas", com preço sob análise.
