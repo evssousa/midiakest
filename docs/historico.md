@@ -2,6 +2,7 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-29: área do cliente aprovada pelo dono. Painel do cliente na Base Kest percorrido como leigo e defeitos corrigidos (base 0.14.1, loja 1.3.1, agendamento 1.0.1, formulário 1.2.1, contas 1.0.1, pagamento 1.0.1).
 - 2026-12-29: cinco mudanças na área do cliente: menu embaixo no celular, pedido com uma coisa por vez, proposta com o total em destaque, palavras comuns e perguntas em janela do próprio site. Detalhes em [revisao-area-do-cliente.md](revisao-area-do-cliente.md).
 - 2026-12-29: área do cliente percorrida inteira como leigo e defeitos corrigidos: títulos que dizem o que fazer, "Conferindo o pagamento", comentários do protótipo que não se perdem, Pix do celular com o código primeiro. Detalhes e propostas em [revisao-area-do-cliente.md](revisao-area-do-cliente.md).
 - 2026-12-29: ensaio de 23/12 apagado com o OK do dono: pedido MKPS3SBQ, conta, site, contêiner e banco na VPS, e a pasta no computador. O repositório `clinica-ensaio-teste` ficou para o dono apagar no GitHub.
