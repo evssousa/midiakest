@@ -36,7 +36,7 @@ export const RECURSOS: Recurso[] = [
   { v: "avaliacoes", g: "Vendas e atendimento", l: "Avaliações de produtos", d: "Nota e comentário de quem comprou", em: ["loja"] },
 
   { v: "mercado", g: "Funções avançadas", l: "Caixa, estoque e contas", d: "Vender no balcão, repor e saber o lucro", em: ["sistema"], analise: true },
-  { v: "crm", g: "Funções avançadas", l: "Clientes e propostas", d: "Do primeiro contato à venda, com agenda e metas", em: ["sistema"], analise: true },
+  { v: "crm", g: "Funções avançadas", l: "Clientes e propostas", d: "Com quem falar hoje, preço pelo WhatsApp e meta do mês", em: ["sistema"], analise: true },
   { v: "escola", g: "Funções avançadas", l: "Turmas, chamada e mensalidades", d: "Para quem dá aula em turma: lugares, presença e quem pagou", em: ["sistema"], analise: true },
   { v: "restaurante", g: "Funções avançadas", l: "Mesas, comandas e cozinha", d: "Para restaurante: pedido na mesa, tela da cozinha, cardápio e caixa do dia", em: ["sistema"], analise: true },
   { v: "oficina", g: "Funções avançadas", l: "Carros, orçamento e conserto", d: "Para oficina: o cliente aprova pelo celular, o mecânico marca o que fez", em: ["sistema"], analise: true },
