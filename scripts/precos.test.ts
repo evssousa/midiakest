@@ -152,10 +152,12 @@ test("sistema: cada modelo só entra para quem pediu o que ele resolve", () => {
   assert.deepEqual(pecasDoPedido({ ...r, recursos: ["crm"] }).modelos, ["sistema-crm"]);
   assert.deepEqual(pecasDoPedido({ ...r, recursos: ["escola"] }).modelos, ["sistema-escola"]);
   assert.deepEqual(pecasDoPedido({ ...r, recursos: ["restaurante"] }).modelos, ["sistema-restaurante"]);
+  assert.deepEqual(pecasDoPedido({ ...r, recursos: ["oficina"] }).modelos, ["sistema-oficina"]);
   assert.equal(pecasDoPedido({ ...r, recursos: ["mercado"] }).pedido.layout, "sistema-mercado", "sem escolher o modelo, não parte da Agenda");
   assert.equal(pecasDoPedido({ ...r, modelo: "sistema-agenda" }).pedido.layout, "sistema-agenda");
   assert.ok(montarPrompt({ ...r, modelo: "sistema-agenda" }).includes('"layout":"sistema-agenda"'));
-  assert.deepEqual(Object.keys(RESOLVE).sort(), MODELOS.filter((m) => m.tipo === "sistema").map((m) => m.id).sort(), "diga em RESOLVE o que cada modelo de sistema resolve");
+  // A Agenda não aparece mais em /modelos, mas continua sendo o ponto de partida de quem pede horário marcado.
+  assert.deepEqual(Object.keys(RESOLVE).filter((m) => m !== "sistema-agenda").sort(), MODELOS.filter((m) => m.tipo === "sistema").map((m) => m.id).sort(), "diga em RESOLVE o que cada modelo de sistema resolve");
 });
 test("peças prontas em cada pedido, sem contato no arquivo", () => {
   const r = { ...pedido, empresa: "Sol\n(85) 98888-7777", recursos: ["whatsapp", "mapa", "assinatura", "textos"] };

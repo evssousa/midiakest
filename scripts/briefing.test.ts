@@ -45,13 +45,13 @@ test("modelo: só com visual de modelo, só os do tipo, e a escolha do endereço
   assert.equal(limpar({ ...r, tipo: "institucional" }).modelo, undefined);
   assert.equal(limpar({ ...r, visual: "exclusivo" }).modelo, undefined);
   assert.equal(limpar({ ...r, tipo: "outro", modelo: "nao-sei" }).modelo, undefined, "outro tipo de projeto não tem modelo");
-  assert.equal(limpar({ ...r, tipo: "sistema", modelo: "sistema-agenda" }).modelo, "sistema-agenda");
+  assert.equal(limpar({ ...r, tipo: "sistema", modelo: "sistema-oficina" }).modelo, "sistema-oficina");
   assert.deepEqual(errosDe(CAMPOS, limpar({ ...r, modelo: "" })), {});
   assert.deepEqual(limpar({ tipo: "landing", visual: "modelo", modelo: "landing-prato" }), { tipo: "landing", visual: "modelo", modelo: "landing-prato" });
 });
 
 test("todo modelo pronto na Base Kest está em /modelos, com exemplo, vídeo e fotos", () => {
-  assert.deepEqual(MODELOS.map((m) => m.id).sort(), Object.keys(base.layouts).filter((l) => l !== "em-branco").sort());
+  assert.deepEqual(MODELOS.map((m) => m.id).sort(), Object.keys(base.layouts).filter((l) => l !== "em-branco" && l !== "sistema-agenda").sort());
   for (const m of MODELOS) {
     assert.ok(m.id.startsWith(`${m.tipo}-`));
     for (const f of ["index.html", "video.mp4", "capa.webp", "celular.webp"]) assert.ok(existsSync(`public/modelos/${m.id}/${f}`), `${m.id}/${f}: rode scripts/make-modelos.mjs`);
