@@ -2,6 +2,7 @@
 import { data as resposta, Form, Link, redirect, useNavigation } from "react-router";
 import type { Route } from "./+types/chamado";
 import { Copiar } from "~/components/Contratacao";
+import { pedeAntes } from "~/components/Pergunta";
 import { Aviso, Conversa, Voltar } from "~/components/Painel";
 import { arquivosDo, ENVIO_GRANDE, lerFormulario } from "~/lib/arquivos.server";
 import { caminhoConversa } from "~/lib/assistente.server";
@@ -51,16 +52,16 @@ export async function action({ request, params }: Route.ActionArgs) {
     if (nota) await anotarChamado(h.id, eu.nome, nota);
     if (mudou) {
       await passarChamado(h.id, para?.id ?? null);
-      await anotar(eu, para ? `Passou o chamado "${h.assunto}" para ${para.nome}` : `Deixou o chamado "${h.assunto}" sem responsável`, aqui);
+      await anotar(eu, para ? `Passou o pedido de ajuda "${h.assunto}" para ${para.nome}` : `Deixou o pedido de ajuda "${h.assunto}" sem responsável`, aqui);
     }
-    if (para && para.id !== numeroDe(eu)) void avisarPessoa(para.id, mudou ? `Chamado com você: ${h.assunto}` : `Nota no chamado: ${h.assunto}`, nota || `De ${h.cliente}`, aqui);
+    if (para && para.id !== numeroDe(eu)) void avisarPessoa(para.id, mudou ? `Pedido de ajuda com você: ${h.assunto}` : `Nota no pedido de ajuda: ${h.assunto}`, nota || `De ${h.cliente}`, aqui);
     // Quem passou adiante um chamado que só tinha recebido não abre mais esta tela.
     if (mudou && !eu.acessos.includes("chamados") && para?.id !== numeroDe(eu)) return redirect("/admin");
     return resposta({ erro: null, passar: "", feito: mudou ? "Feito" : "Nota salva" });
   }
   if (f.get("acao") === "resolver") {
     await mudarChamado(h.id, "resolvido");
-    await anotar(eu, `Resolveu o chamado "${h.assunto}"`, aqui);
+    await anotar(eu, `Resolveu o pedido de ajuda "${h.assunto}"`, aqui);
     void avisarCliente(h, `Pedido de ajuda resolvido: ${h.assunto}`, "Conte como foi o atendimento, com uma nota de 1 a 5. Se ainda precisar, responda e a conversa reabre.", doCliente);
     return resposta({ erro: null, passar: "", feito: "" });
   }
@@ -85,11 +86,11 @@ export default function ChamadoAdmin({ loaderData, actionData }: Route.Component
   const cuida = equipe.find((c) => c.id === h.responsavel)?.nome;
   return (
     <div className="max-w-[60rem]">
-      <Voltar to="/admin/chamados">Voltar para os chamados</Voltar>
+      <Voltar to="/admin/chamados">Voltar para a Ajuda</Voltar>
       <h1 className="mt-6 text-[clamp(2rem,4vw,3.2rem)] break-words">{h.assunto}</h1>
       <div className="mt-3 mb-10 flex flex-wrap items-center gap-x-6 gap-y-2">
         <p className="text-cinza">
-          {h.status === "aberto" ? "Esperando a agência" : CHAMADO[h.status]}, de {h.cliente}
+          {h.status === "aberto" ? "Esperando você" : CHAMADO[h.status]}, de {h.cliente}
           {cuida && `, com ${cuida}`}
         </p>
         {h.briefingId && pedidos && (
@@ -99,7 +100,7 @@ export default function ChamadoAdmin({ loaderData, actionData }: Route.Component
         )}
         {h.status !== "resolvido" && (
           <Form method="post" preventScrollReset>
-            <button name="acao" value="resolver" className="ligacao py-2">
+            <button name="acao" value="resolver" className="btn btn-linha btn-p mx-1" disabled={ocupado}>
               Marcar como resolvido
             </button>
           </Form>
@@ -127,7 +128,7 @@ export default function ChamadoAdmin({ loaderData, actionData }: Route.Component
       )}
       {h.conversa && (
         <details className="duvida mb-10">
-          <summary>Conversa com o assistente antes do chamado</summary>
+          <summary>Conversa com o assistente antes do pedido</summary>
           <p className="max-w-[42rem] pb-6 break-words whitespace-pre-line text-cinza">{h.conversa}</p>
         </details>
       )}
@@ -139,7 +140,7 @@ export default function ChamadoAdmin({ loaderData, actionData }: Route.Component
           <label>
             <span className="mb-2 block font-semibold">Quem cuida</span>
             <select name="para" defaultValue={cuida ? String(h.responsavel) : ""} className="entrada">
-              <option value="">Quem atende os chamados</option>
+              <option value="">Quem atende os pedidos de ajuda</option>
               {equipe.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.nome}
@@ -160,8 +161,8 @@ export default function ChamadoAdmin({ loaderData, actionData }: Route.Component
         </Form>
       </details>
       {!h.clienteId && apaga && (
-        <Form method="post" className="mt-12" onSubmit={(e) => !confirm("Apagar esta conversa? Ela some também para a pessoa.") && e.preventDefault()}>
-          <button name="acao" value="apagar" className="py-2 font-semibold text-erro underline underline-offset-4">
+        <Form method="post" className="mt-12">
+          <button name="acao" value="apagar" className="py-2 font-semibold text-erro underline underline-offset-4" onClick={pedeAntes({ titulo: "Apagar esta conversa?", texto: "Ela some também para a pessoa.", sim: "Apagar a conversa" })}>
             Apagar esta conversa
           </button>
         </Form>

@@ -1,40 +1,22 @@
 import { Link, redirect, useSearchParams } from "react-router";
 import type { Route } from "./+types/lista";
 import { Novas } from "~/components/Painel";
-import { ehComigo, inicioDe } from "~/lib/acessos";
-import { exigir, numeroDe } from "~/lib/auth.server";
+import { inicioDe } from "~/lib/acessos";
+import { exigir } from "~/lib/auth.server";
 import { lerContratacao } from "~/lib/contratacao.server";
 import { data, dataHora } from "~/lib/datas";
-import { colegas } from "~/lib/equipe.server";
-import { dataCurta, hoje } from "~/lib/financeiro";
+import { pedidosPara } from "~/lib/fila.server";
+import { dataCurta } from "~/lib/financeiro";
 import { nomeNoPainel, situacao } from "~/lib/pedidos";
-import { estimativaCurta } from "~/lib/precos";
 import { TIPO_LABEL, type TipoId } from "~/lib/site";
-import { listarBriefings } from "~/lib/store.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const eu = await exigir(request);
   const pode = (a: (typeof eu.acessos)[number]) => eu.acessos.includes(a);
   if (!pode("pedidos")) throw redirect(inicioDe(eu.acessos));
-  const valores = pode("propostas") || pode("financeiro");
-  const [lista, equipe] = await Promise.all([listarBriefings(), colegas()]);
+  const lista = await pedidosPara(eu);
   const esperando = lista.filter((b) => b.status === "assinatura").length;
-  return {
-    origens: valores,
-    semContrato: pode("ajustes") && esperando > 0 && !(await lerContratacao()).liberado ? esperando : 0,
-    lista: lista.map(({ id, status, nome, empresa, tipo, plano, criadoEm, origem, estimativa, novas, responsavel, prazo, extras }) => ({
-      id, status, nome, empresa, tipo, criadoEm,
-      novas: pode("recados") ? novas : 0,
-      extras: pode("desenvolver") ? extras : 0,
-      // Com uma pessoa escolhida, o pedido espera por ela; sem ninguém, por quem tem a função.
-      comigo: situacao(status).vez === "agencia" && (responsavel === null ? ehComigo(status, eu.acessos) : responsavel === numeroDe(eu)),
-      com: responsavel === numeroDe(eu) ? "você" : (equipe.find((c) => c.id === responsavel)?.nome ?? ""),
-      prazo: situacao(status).vez === "agencia" ? prazo : "",
-      atrasado: situacao(status).vez === "agencia" && prazo !== "" && prazo < hoje(),
-      valor: valores && estimativa ? estimativaCurta(estimativa, plano) : "",
-      campanha: origem.utm_campaign ?? origem.utm_source ?? origem.referencia ?? "",
-    })),
-  };
+  return { origens: pode("propostas") || pode("financeiro"), semContrato: pode("ajustes") && esperando > 0 && !(await lerContratacao()).liberado ? esperando : 0, lista };
 }
 
 type Item = Route.ComponentProps["loaderData"]["lista"][number];
@@ -58,15 +40,15 @@ export default function Lista({ loaderData }: Route.ComponentProps) {
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
         <h1 className="t2">Pedidos</h1>
         {loaderData.origens && (
-          <Link to="/admin/origens" className="ligacao py-1">
+          <Link to="/admin/origens" className="ligacao inline-block py-2.5">
             De onde vêm os pedidos
           </Link>
         )}
       </div>
       {loaderData.semContrato > 0 && (
         <p className="mt-6 max-w-[48rem] border-l-8 border-erro bg-menta p-4">
-          {loaderData.semContrato === 1 ? "Um cliente aceitou a proposta e espera o termo." : `${loaderData.semContrato} clientes aceitaram a proposta e esperam o termo.`} Complete os dados e libere a assinatura em{" "}
-          <Link to="/admin/ajustes" className="ligacao">
+          {loaderData.semContrato === 1 ? "Um cliente aceitou a proposta e espera o termo." : `${loaderData.semContrato} clientes aceitaram a proposta e esperam o termo.`} Libere a assinatura em{" "}
+          <Link to="/admin/ajustes?parte=termo" className="ligacao">
             Ajustes
           </Link>
           .
@@ -74,7 +56,7 @@ export default function Lista({ loaderData }: Route.ComponentProps) {
       )}
       <nav aria-label="Filtrar pedidos" className="mt-6 flex flex-wrap gap-2">
         {filtros.map((f) => (
-          <Link key={f.id} to={f.id ? `?ver=${f.id}` : "/admin"} aria-current={f === filtro ? "page" : undefined} className={`border-2 border-preto px-4 py-2 font-semibold ${f === filtro ? "bg-preto text-white" : "hover:bg-menta"}`}>
+          <Link key={f.id} to={f.id ? `?ver=${f.id}` : "/admin/pedidos"} aria-current={f === filtro ? "page" : undefined} className={`border-2 border-preto px-4 py-2 font-semibold ${f === filtro ? "bg-preto text-white" : "hover:bg-menta"}`}>
             {f.l} {lista.filter(f.vale).length}
           </Link>
         ))}

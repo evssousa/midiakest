@@ -23,7 +23,7 @@ export default function Origens({ loaderData }: Route.ComponentProps) {
   const dias = Number(useSearchParams()[0].get("dias") ?? 90);
   return (
     <>
-      <Voltar to="/admin">Voltar para os pedidos</Voltar>
+      <Voltar to="/admin/pedidos">Voltar para os pedidos</Voltar>
       <h1 className="t2 mt-5">De onde vêm os pedidos</h1>
       <p className="lide mt-4 text-cinza">Veja qual anúncio traz quem fecha, e não só quem clica.</p>
       <nav aria-label="Período" className="mt-6 flex flex-wrap gap-2">

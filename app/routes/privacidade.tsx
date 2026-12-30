@@ -15,7 +15,7 @@ export default function Privacidade() {
             <strong>O que você escreve no briefing:</strong> nome, telefone (se quiser informar), e-mail, dados da empresa e do projeto.
           </li>
           <li>
-            <strong>Na sua conta:</strong> nome, e-mail, telefone, recados, chamados, notas de atendimento, arquivos que você anexar e comentários nos protótipos. A senha é guardada de um jeito que nem nós conseguimos ler.
+            <strong>Na sua conta:</strong> nome, e-mail, telefone, recados, pedidos de ajuda, notas de atendimento, arquivos que você anexar e comentários nas prévias. A senha é guardada de um jeito que nem nós conseguimos ler.
           </li>
           <li>
             <strong>Se você escrever para a agência pela Ajuda:</strong> nome, e-mail e mensagens.
@@ -57,7 +57,7 @@ export default function Privacidade() {
         <p>
           O assistente é um robô. Parte das respostas pode ser feita pelo Gemini, a inteligência artificial do Google, em um plano gratuito. Nesse plano, o Google pode guardar as mensagens, mostrar a revisores humanos e usar para melhorar os produtos dele.
           Por isso, enviamos só a sua pergunta, as últimas mensagens da conversa e o nosso texto de ajuda. Antes, o site tenta retirar e-mails, telefones, documentos e protocolos. Nomes e outras informações escritas no meio da frase podem passar: não escreva dados
-          pessoais nem sigilosos ali. Seus pedidos, termos assinados, pagamentos e chamados não são enviados ao assistente.
+          pessoais nem sigilosos ali. Seus pedidos, termos assinados, pagamentos e pedidos de ajuda não são enviados ao assistente.
         </p>
         <p>As perguntas ficam em nosso servidor por cerca de 30 dias, sem ligação com a sua conta, para melhorarmos as respostas. Se você pedir para enviar a conversa junto com uma mensagem à agência, uma cópia fica guardada com ela.</p>
 

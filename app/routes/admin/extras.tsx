@@ -1,7 +1,9 @@
 // Extras que o cliente compra sozinho e os valores da indicação.
 import { data as resposta, Form, useNavigation } from "react-router";
 import type { Route } from "./+types/extras";
-import { Aviso, Campo } from "~/components/Painel";
+import { Criar } from "~/components/Abas";
+import { pedeAntes } from "~/components/Pergunta";
+import { Aviso, Campo, Voltar } from "~/components/Painel";
 import { exigir } from "~/lib/auth.server";
 import { gravarConfig } from "~/lib/db.server";
 import { anotar } from "~/lib/equipe.server";
@@ -73,7 +75,7 @@ function Editar({ e, retorno }: { e?: Extra; retorno?: { erro: string; ok: strin
           {e ? "Salvar" : "Criar extra"}
         </button>
         {e && (
-          <button name="acao" value="apagar" className="py-2 font-semibold text-erro underline underline-offset-4" disabled={ocupado} onClick={(ev) => !confirm(`Apagar "${e.nome}" da lista? O que já foi pedido continua valendo.`) && ev.preventDefault()}>
+          <button name="acao" value="apagar" className="py-2 font-semibold text-erro underline underline-offset-4" disabled={ocupado} onClick={pedeAntes({ titulo: `Apagar "${e.nome}" da lista?`, texto: "O que já foi pedido continua valendo.", sim: "Apagar o extra" })}>
             Apagar
           </button>
         )}
@@ -89,7 +91,8 @@ export default function Extras({ loaderData, actionData }: Route.ComponentProps)
   const de = (id: number) => (actionData && actionData.acao !== "indicacao" && actionData.id === id ? actionData : undefined);
   return (
     <div className="max-w-[60rem]">
-      <h1 className="t2">Extras e indicação</h1>
+      <Voltar to="/admin/precos">Voltar para os preços</Voltar>
+      <h1 className="t2 mt-5">Extras e indicação</h1>
       <section className="mt-10">
         <h2 className="t3">Extras</h2>
         <p className="mt-2 max-w-[46rem] text-cinza">Quem já assinou o termo vê esta lista no pedido e pede sozinho. A cobrança nasce na hora e, depois de paga, o extra vira tarefa para quem desenvolve.</p>
@@ -112,8 +115,10 @@ export default function Extras({ loaderData, actionData }: Route.ComponentProps)
             ))}
           </ul>
         )}
-        <h3 className="mt-10 mb-5 text-xl">Novo extra</h3>
-        <Editar key={extras.length} retorno={de(0)} />
+        <Criar key={extras.length} botao="Criar um extra" aberto={Boolean(de(0)?.erro)}>
+          <Editar retorno={de(0)?.erro ? de(0) : undefined} />
+        </Criar>
+        <div className="mt-4">{!ocupado && <Aviso ok={de(0)?.ok} />}</div>
       </section>
 
       <section className="mt-16 border-t-2 border-preto pt-6">

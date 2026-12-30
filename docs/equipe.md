@@ -7,9 +7,9 @@ pessoa, ou acessos específicos. O cliente fala com a agência só pelo site, se
 
 | Função | Vê e faz | Não vê |
 |---|---|---|
-| Desenvolvimento | Pedidos, situação, prompt, protótipo e sites | Valores, orçamento, e-mail e telefone do cliente; lê os recados, mas não responde |
-| Financeiro | Pedidos, propostas, cobranças e mensalidades | Prompt, recados (só leitura), chamados |
-| Atendimento | Pedidos, recados, chamados, links de acesso e senha dos clientes | Valores, cobranças |
+| Desenvolvimento | Pedidos, situação, projeto, prévia e sites | Valores, orçamento, e-mail e telefone do cliente; lê os recados, mas não responde |
+| Financeiro | Pedidos, propostas, cobranças e mensalidades | Arquivos do projeto, recados (só leitura), pedidos de ajuda |
+| Atendimento | Pedidos, recados, pedidos de ajuda, links de acesso e senha dos clientes | Valores, cobranças |
 | Marketing | Só Redes: gerar os posts do Instagram | Pedidos, clientes e valores |
 | Administração | Tudo, inclusive a equipe | |
 | Cliente | Só a área dele, em `/cliente`, com outra conta e outra sessão | O painel |
@@ -26,17 +26,17 @@ pessoa, ou acessos específicos. O cliente fala com a agência só pelo site, se
 2. Toda página e toda ação chama `exigir(request, "<acesso>")` (`app/lib/auth.server.ts`). Esconder o botão é só conforto: quem barra é o servidor.
 3. Os acessos são lidos do banco a cada página: mudar, bloquear ou apagar vale na hora.
 4. O que a pessoa não pode ver não é enviado ao navegador dela (`loader` de `admin/detalhe.tsx`).
-5. Sem o Financeiro, ninguém leva o pedido para uma etapa que ainda não foi paga nem envia protótipo antes do termo e da 1ª parcela (`faltaPagar`).
+5. Sem o acesso Pagamentos, ninguém leva o pedido para uma etapa que ainda não foi paga nem envia a prévia antes do termo e da 1ª parcela (`faltaPagar`).
 6. O cliente vê o primeiro nome de quem respondeu. A equipe vê o nome completo.
 7. **O que a equipe fez**: propostas, pagamentos, sites, situações e acessos ficam registrados por 1 ano, com o nome da pessoa.
 
 **Tela ou ação nova:** comece por `exigir` com o acesso certo, registre com `anotar` se mexer em dinheiro, site, acesso ou apagar algo, e inclua na
 lista do teste `scripts/equipe.test.ts`.
 
-## Responsável, chamados passados e duas etapas
+## Responsável, pedidos de ajuda passados e duas etapas
 
 - **Responsável** (`briefings.responsavel`, 0 é a conta principal): o pedido aparece em "Esperando você" só para ele. Sem responsável, aparece para quem tem a função da etapa.
-- **Chamado passado**: quem recebe abre só aquele chamado, mesmo sem o acesso Chamados e sem ver o e-mail. Ao passar adiante, deixa de ver.
+- **Pedido de ajuda passado**: quem recebe abre só aquele, mesmo sem o acesso Ajuda e sem ver o e-mail. Ao passar adiante, deixa de ver.
 - **Nota interna**: fica em `chamado_notas`, separada das mensagens. Nenhuma leitura do cliente passa por essa tabela.
 - **Confirmação em duas etapas** (`app/lib/duasetapas.server.ts`): cada um liga em Conta, com aplicativo autenticador e 8 códigos de emergência. O administrador desliga a de quem perdeu o celular
   e pode exigir de todos: quem não ligou só abre a Conta. O segredo é cifrado com o `SESSION_SECRET`: trocar essa variável obriga todos a ligar de novo.

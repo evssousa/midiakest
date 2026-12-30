@@ -40,7 +40,7 @@ export async function action({ request }: Route.ActionArgs) {
     if (c) {
       const r = await abrirChamado(c.id, assuntoDe(texto), texto, null, conversa);
       if ("erro" in r) return falha(r.erro);
-      void avisarAgencia(`Chamado novo de ${c.nome}`, texto, `/admin/chamados/${r.id}`, "chamados");
+      void avisarAgencia(`Pedido de ajuda de ${c.nome}`, texto, `/admin/chamados/${r.id}`, "chamados");
       return redirect(`/cliente/ajuda/${r.id}`);
     }
     // O limite conta só o que seria gravado: errar o e-mail não gasta a vez.

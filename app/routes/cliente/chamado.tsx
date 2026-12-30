@@ -33,7 +33,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   const arquivos = arquivosDo(f);
   const erro = await escrever({ chamado: h.id }, "cliente", texto, "", arquivos);
   if (erro) return resposta({ erro }, { status: 400 });
-  void avisarAgencia(`Mensagem no chamado "${h.assunto}"`, resumoMensagem(texto, arquivos.length), `/admin/chamados/${h.id}`, "chamados", h.responsavel);
+  void avisarAgencia(`Mensagem no pedido de ajuda "${h.assunto}"`, resumoMensagem(texto, arquivos.length), `/admin/chamados/${h.id}`, "chamados", h.responsavel);
   return { erro: null };
 }
 

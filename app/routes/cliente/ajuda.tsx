@@ -28,7 +28,7 @@ export async function action({ request }: Route.ActionArgs) {
   const texto = String(f.get("texto") ?? "");
   const r = await abrirChamado(c.id, String(f.get("assunto") ?? ""), texto, protocolo ? await idDoPedido(protocolo, c.id) : null, f.get("junto") === "on" ? await conversaEmTexto(request) : null, arquivosDo(f));
   if ("erro" in r) return resposta(r, { status: 400 });
-  void avisarAgencia(`Chamado novo de ${c.nome}`, texto, `/admin/chamados/${r.id}`, "chamados");
+  void avisarAgencia(`Pedido de ajuda de ${c.nome}`, texto, `/admin/chamados/${r.id}`, "chamados");
   return redirect(`/cliente/ajuda/${r.id}`);
 }
 

@@ -5,7 +5,7 @@ import { AcoesCobranca, AvisoCobranca } from "~/components/AcoesCobranca";
 import { LinhaCobranca, Valor } from "~/components/Contratacao";
 import { exigir, sameOrigin } from "~/lib/auth.server";
 import { anotar } from "~/lib/equipe.server";
-import { garantirMensalidades, resumoFinanceiro, todasCobrancas } from "~/lib/contratacao.server";
+import { garantirMensalidades, lembretes, resumoFinanceiro, todasCobrancas } from "~/lib/contratacao.server";
 import { DIAS_TOLERANCIA, hoje, limiteMensalidade, type Cobranca } from "~/lib/financeiro";
 import { mpLigado, problemasDePagamento, resolverProblema } from "~/lib/mercadopago.server";
 import { reais } from "~/lib/precos";
@@ -14,7 +14,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   await exigir(request, "financeiro");
   await garantirMensalidades();
   const [lista, totais, problemas] = await Promise.all([todasCobrancas(), resumoFinanceiro(), problemasDePagamento()]);
-  return { lista, totais, problemas, mp: mpLigado(), hoje: hoje() };
+  return { zaps: await lembretes(lista), lista, totais, problemas, mp: mpLigado(), hoje: hoje() };
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -25,7 +25,7 @@ export async function action({ request }: Route.ActionArgs) {
   return null;
 }
 
-function Grupo({ titulo, itens }: { titulo: string; itens: Cobranca[] }) {
+function Grupo({ titulo, itens, zaps = {} }: { titulo: string; itens: Cobranca[]; zaps?: Record<number, string> }) {
   if (!itens.length) return null;
   return (
     <section>
@@ -34,9 +34,9 @@ function Grupo({ titulo, itens }: { titulo: string; itens: Cobranca[] }) {
         {itens.map((c) => (
           <LinhaCobranca key={`${c.id}${c.status}`} c={c} empresa recibo="/admin">
             <div className="grid gap-1 md:justify-items-end">
-              <AcoesCobranca c={c} />
-              <Link to={`/admin/briefing/${c.briefingId}/contratacao`} className="justify-self-start py-2 text-[0.95rem] underline underline-offset-4 md:justify-self-end">
-                Abrir contratação
+              <AcoesCobranca c={c} zap={zaps[c.id]} />
+              <Link to={`/admin/briefing/${c.briefingId}/contratacao?parte=cobrancas`} className="justify-self-start py-2 text-[0.95rem] underline underline-offset-4 md:justify-self-end">
+                Abrir o pedido
               </Link>
             </div>
           </LinhaCobranca>
@@ -47,7 +47,7 @@ function Grupo({ titulo, itens }: { titulo: string; itens: Cobranca[] }) {
 }
 
 export default function Financeiro({ loaderData }: Route.ComponentProps) {
-  const { lista, totais, problemas, mp, hoje } = loaderData;
+  const { zaps, lista, totais, problemas, mp, hoje } = loaderData;
   const abertas = lista.filter((c) => c.status === "aberta");
   const semAviso = abertas.filter((c) => !c.informadoEm);
   const passou = (c: Cobranca) => !!limiteMensalidade(c, hoje)?.passou;
@@ -55,7 +55,7 @@ export default function Financeiro({ loaderData }: Route.ComponentProps) {
   return (
     <>
       <AvisoCobranca />
-      <h1 className="t2">Financeiro</h1>
+      <h1 className="t2">Pagamentos</h1>
       <dl className="mt-8 flex flex-wrap gap-x-16 gap-y-6 bg-menta p-6">
         <Valor t="A receber" v={reais(totais.receber)} />
         <Valor t="Atrasado" v={reais(totais.atrasado)} alerta={totais.atrasado > 0} />
@@ -81,12 +81,12 @@ export default function Financeiro({ loaderData }: Route.ComponentProps) {
           </ul>
         </section>
       )}
-      {lista.length === 0 && <p className="lide mt-10 text-cinza">Nenhuma cobrança ainda. Elas nascem quando um cliente assina o termo, ou na tela de contratação de cada pedido.</p>}
+      {lista.length === 0 && <p className="lide mt-10 text-cinza">Nenhuma cobrança ainda. Elas nascem quando um cliente assina o termo, ou em cada pedido, na parte Proposta e pagamentos.</p>}
       <div className="mt-14 grid gap-14">
         <Grupo titulo="Para conferir: o cliente avisou que pagou" itens={abertas.filter((c) => c.informadoEm)} />
-        <Grupo titulo={`Mensalidades com mais de ${DIAS_TOLERANCIA} dias de atraso: o site sai do ar`} itens={semAviso.filter(passou)} />
-        <Grupo titulo="Atrasadas" itens={semAviso.filter((c) => c.vencimento < hoje && !passou(c))} />
-        <Grupo titulo="A vencer" itens={semAviso.filter((c) => c.vencimento >= hoje)} />
+        <Grupo titulo={`Mensalidades com mais de ${DIAS_TOLERANCIA} dias de atraso: o site sai do ar`} zaps={zaps} itens={semAviso.filter(passou)} />
+        <Grupo titulo="Atrasadas" zaps={zaps} itens={semAviso.filter((c) => c.vencimento < hoje && !passou(c))} />
+        <Grupo titulo="A vencer" zaps={zaps} itens={semAviso.filter((c) => c.vencimento >= hoje)} />
         {pagas.length > 0 && (
           <details>
             <summary className="py-2 font-semibold underline underline-offset-4">Ver as pagas</summary>

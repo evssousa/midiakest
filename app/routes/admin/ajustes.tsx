@@ -1,7 +1,9 @@
 // Dados que entram no termo de trabalho e no Pix, e a chave que libera a assinatura.
 import { data, Form, redirect, useNavigation } from "react-router";
 import type { Route } from "./+types/ajustes";
-import { Aviso, Campo, useIrAoErro } from "~/components/Painel";
+import { Abas, Parte, useAbas } from "~/components/Abas";
+import { Aviso, Campo } from "~/components/Painel";
+import { pedeAntes } from "~/components/Pergunta";
 import { exigir, sameOrigin } from "~/lib/auth.server";
 import { gravarContratacao, lerContratacao } from "~/lib/contratacao.server";
 import { MODELO, pendenciasContrato, type Contratacao } from "~/lib/contrato";
@@ -70,6 +72,7 @@ export async function action({ request }: Route.ActionArgs) {
   return data({ ok: "Ajustes salvos", erro: "", erros });
 }
 
+const ABAS = [{ id: "agencia", l: "Dados da agência" }, { id: "pix", l: "Pix para receber" }, { id: "termo", l: "Termo de trabalho" }];
 const Erro = ({ t }: { t?: string }) =>
   t ? (
     <p role="alert" className="mt-1.5 font-semibold text-erro">
@@ -81,7 +84,8 @@ export default function Ajustes({ loaderData, actionData }: Route.ComponentProps
   const { c, faltam } = loaderData;
   const ocupado = useNavigation().state !== "idle";
   const e: Erros = actionData?.erros ?? {};
-  useIrAoErro(actionData);
+  const abas = useAbas(ABAS, undefined, actionData);
+  const { aba } = abas;
   return (
     <>
       <h1 className="t2">Ajustes</h1>
@@ -104,8 +108,10 @@ export default function Ajustes({ loaderData, actionData }: Route.ComponentProps
         )}
       </div>
 
-      <Form method="post" preventScrollReset className="mt-12 grid max-w-[60rem] gap-14" noValidate>
-        <section className="grid gap-6 sm:grid-cols-2">
+      <Abas {...abas} rotulo="Partes dos ajustes" />
+
+      <Form method="post" preventScrollReset className="mt-10 grid max-w-[60rem] gap-10" noValidate>
+        <Parte id="agencia" aba={aba} className="grid gap-6 sm:grid-cols-2">
           <h2 className="t3 sm:col-span-2">Agência no termo</h2>
           <Campo rotulo="Nome completo ou razão social" name="nome" defaultValue={c.nome} maxLength={160} />
           <div>
@@ -114,12 +120,12 @@ export default function Ajustes({ loaderData, actionData }: Route.ComponentProps
           </div>
           <Campo rotulo="Endereço" name="endereco" defaultValue={c.endereco} maxLength={300} />
           {c.contrato.includes("{{FORO}}") && <Campo rotulo="Cidade do foro" name="foro" defaultValue={c.foro} maxLength={120} placeholder="Ex.: Fortaleza, CE" ajuda="Onde uma disputa seria resolvida." />}
-        </section>
+        </Parte>
 
-        <section className="grid gap-6 sm:grid-cols-2">
+        <Parte id="pix" aba={aba} className="grid gap-6 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <h2 className="t3">Pix para receber</h2>
-            <p className="mt-2 max-w-[42rem] text-cinza">O site monta o QR code com o valor de cada cobrança. O dinheiro cai direto na conta desta chave, e você confirma o recebimento no Financeiro.</p>
+            <p className="mt-2 max-w-[42rem] text-cinza">O site monta o QR code com o valor de cada cobrança. O dinheiro cai direto na conta desta chave, e você confirma o recebimento em Pagamentos.</p>
           </div>
           <label>
             <span className="mb-2 block font-semibold">Tipo da chave</span>
@@ -144,18 +150,18 @@ export default function Ajustes({ loaderData, actionData }: Route.ComponentProps
             <Campo rotulo="Dias para pagar cada parcela" name="diasParcela" inputMode="numeric" defaultValue={c.diasParcela} maxLength={2} />
             <Erro t={e.diasParcela} />
           </div>
-        </section>
+        </Parte>
 
-        <section>
+        <Parte id="termo" aba={aba}>
           <h2 className="t3">Texto do termo de trabalho</h2>
           <p className="mt-2 max-w-[42rem] text-cinza">
             É o que o cliente lê e assina antes de o projeto começar. Você pode mudar o que quiser. As marcações entre chaves, como <strong className="text-preto">{"{{VALOR}}"}</strong>, são preenchidas
             sozinhas em cada pedido. Mudar o texto não altera termos já assinados.
           </p>
-          <textarea key={c.contrato} name="contrato" aria-label="Texto do termo de trabalho" defaultValue={c.contrato} maxLength={60000} className="entrada mt-5 !field-sizing-fixed h-[36rem]" />
-        </section>
+          <textarea key={c.contrato} name="contrato" aria-label="Texto do termo de trabalho" defaultValue={c.contrato} maxLength={60000} className="entrada mt-5 !field-sizing-fixed h-[30rem]" />
+        </Parte>
 
-        <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-x-8 gap-y-3 border-t-2 border-preto bg-white py-4 pl-1">
+        <div className="sticky bottom-0 z-10 max-lg:bottom-17 flex flex-wrap items-center gap-x-8 gap-y-3 border-t-2 border-preto bg-white py-4 pl-1">
           <label className="flex items-center gap-3 font-semibold">
             <input key={String(c.liberado)} type="checkbox" name="liberado" defaultChecked={c.liberado} className="h-5 w-5 accent-verde-escuro" />
             Liberar a assinatura
@@ -166,11 +172,13 @@ export default function Ajustes({ loaderData, actionData }: Route.ComponentProps
           <Aviso erro={ocupado ? "" : actionData?.erro} ok={ocupado ? "" : actionData?.ok} />
         </div>
       </Form>
-      <Form method="post" preventScrollReset className="mt-10" onSubmit={(ev) => !confirm("Trocar o texto do termo pelo modelo original? O texto atual será perdido.") && ev.preventDefault()}>
-        <button name="acao" value="restaurar" className="py-2 font-semibold text-erro underline underline-offset-4">
+      <Parte id="termo" aba={aba}>
+      <Form method="post" preventScrollReset className="mt-10">
+        <button name="acao" value="restaurar" className="py-2 font-semibold text-erro underline underline-offset-4" onClick={pedeAntes({ titulo: "Voltar ao modelo original?", texto: "O texto atual do termo se perde, e a assinatura fica desligada até você liberar de novo.", sim: "Trocar pelo modelo" })}>
           Voltar ao modelo original
         </button>
       </Form>
+      </Parte>
     </>
   );
 }

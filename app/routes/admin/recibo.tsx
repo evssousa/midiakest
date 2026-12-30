@@ -15,5 +15,5 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 export const meta = () => [{ title: "Recibo | Painel" }, { name: "robots", content: "noindex" }];
 
 export default function ReciboAdmin({ loaderData }: Route.ComponentProps) {
-  return <Recibo r={loaderData.r} voltar="/admin/financeiro" rotuloVoltar="Financeiro" agencia />;
+  return <Recibo r={loaderData.r} voltar="/admin/financeiro" rotuloVoltar="Pagamentos" agencia />;
 }

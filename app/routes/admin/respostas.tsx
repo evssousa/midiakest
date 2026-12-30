@@ -1,6 +1,8 @@
-// Respostas prontas da equipe, usadas nos recados e nos chamados.
+// Respostas prontas da equipe, usadas nos recados e nos pedidos de ajuda.
 import { data as resposta, Form, useNavigation } from "react-router";
 import type { Route } from "./+types/respostas";
+import { Criar } from "~/components/Abas";
+import { pedeAntes } from "~/components/Pergunta";
 import { Aviso, Campo } from "~/components/Painel";
 import { exigir } from "~/lib/auth.server";
 import { TEXTO_MAX } from "~/lib/pedidos";
@@ -38,7 +40,7 @@ function Editar({ r, retorno }: { r?: RespostaPronta; retorno?: { erro: string; 
           {r ? "Salvar" : "Criar resposta"}
         </button>
         {r && (
-          <button name="acao" value="apagar" className="py-2 font-semibold text-erro underline underline-offset-4" disabled={ocupado} onClick={(e) => !confirm(`Apagar "${r.titulo}"?`) && e.preventDefault()}>
+          <button name="acao" value="apagar" className="py-2 font-semibold text-erro underline underline-offset-4" disabled={ocupado} onClick={pedeAntes({ titulo: `Apagar "${r.titulo}"?`, sim: "Apagar a resposta" })}>
             Apagar
           </button>
         )}
@@ -69,8 +71,12 @@ export default function Respostas({ loaderData, actionData }: Route.ComponentPro
         ))}
       </ul>
       <section className="mt-12">
-        <h2 className="t3 mb-5">Nova resposta</h2>
-        <Editar key={loaderData.respostas.length} retorno={de(0)} />
+        <Criar key={loaderData.respostas.length} botao="Criar uma resposta" aberto={Boolean(de(0)?.erro)}>
+          <Editar retorno={de(0)?.erro ? de(0) : undefined} />
+        </Criar>
+        <div className="mt-4">
+          <Aviso ok={de(0)?.ok} />
+        </div>
       </section>
     </div>
   );

@@ -44,6 +44,9 @@ export async function idDoPedido(protocolo: string, clienteId: number): Promise<
 
 // ───────────── Mensagens ─────────────
 
+/** Recados do cliente que ninguém da agência abriu. */
+export const recadosDoCliente = async (briefingId: number) => Number((await linhas("SELECT COUNT(*) AS n FROM mensagens WHERE briefing_id = ? AND autor = 'cliente' AND lida = 0", [briefingId]))[0].n);
+
 type Onde = { briefing: number } | { chamado: number };
 const coluna = (o: Onde): [string, number] => ("briefing" in o ? ["briefing_id", o.briefing] : ["chamado_id", o.chamado]);
 
@@ -125,7 +128,7 @@ export const todosChamados = () => buscarChamados("1 = 1", [], "agencia");
 export const chamado = async (id: number): Promise<Chamado | undefined> => (await buscarChamados("h.id = ?", [id], "agencia"))[0];
 
 function erroChamado(assunto: string, texto: string): string | null {
-  if (!assunto) return "Escreva o assunto do chamado.";
+  if (!assunto) return "Escreva o assunto.";
   if (!texto.trim()) return "Conte o que está acontecendo.";
   if (texto.trim().length > TEXTO_MAX) return `A descrição passou de ${TEXTO_MAX} caracteres. Encurte e envie de novo.`;
   return null;
@@ -141,7 +144,7 @@ export async function abrirChamado(clienteId: number, assunto: string, texto: st
   const erro = erroChamado(a, texto) ?? erroArquivos(arquivos);
   if (erro) return { erro };
   const [n] = await linhas("SELECT COUNT(*) AS n FROM chamados WHERE cliente_id = ? AND criado_em > UTC_TIMESTAMP() - INTERVAL 1 DAY", [clienteId]);
-  if (Number(n.n) >= 10) return { erro: "Você já abriu 10 chamados hoje. Continue a conversa em um deles." };
+  if (Number(n.n) >= 10) return { erro: "Você já fez 10 pedidos de ajuda hoje. Continue a conversa em um deles." };
   return gravarChamado({ clienteId, briefingId, assunto: a, texto, conversa }, arquivos);
 }
 

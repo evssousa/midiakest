@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { buscar, comPergunta, inventou, lerRegras, mascarar, PAGINAS, prontas, respostaSimples, textoAjuda } from "../app/lib/ajuda.ts";
-import { caminhoConversa, conversaEmTexto, estadoAssistente, gravarAjustes, idDaConversa, limparDescanso, perguntar, perguntarIA, resumoAssistente } from "../app/lib/assistente.server.ts";
+import { caminhoConversa, conversaEmTexto, estadoAssistente, gravarAjustes, idDaConversa, limparDescanso, perguntar, perguntarIA, resumoAssistente, tirarDaLista } from "../app/lib/assistente.server.ts";
 import { criarConta } from "../app/lib/cliente.server.ts";
 import { abrirChamado, abrirChamadoVisitante, apagarChamadoVisitante, assuntoDe, chamado, chamadoDoCliente, chamadoDoVisitante, todosChamados } from "../app/lib/conversa.server.ts";
 import { db, linhas, muda } from "../app/lib/db.server.ts";
@@ -160,6 +160,8 @@ test("a conversa é de quem tem o código, e sem IA usa as respostas prontas", c
   assert.equal((await linhas("SELECT COUNT(*) AS n FROM assistente_mensagens WHERE texto LIKE '%ana@x.com%'"))[0].n, 0);
   const r = await resumoAssistente();
   assert.deepEqual([r.total, r.nenhuma, r.semResposta[0].pergunta], [2, 1, "qual a capital da França?"]);
+  await tirarDaLista("qual a capital da França?");
+  assert.equal((await resumoAssistente()).semResposta.some((x) => x.pergunta === "qual a capital da França?"), false);
   for (const s of ["", "   ", "x".repeat(501)]) assert.ok("erro" in (await perguntar(req(a.cookie), s)));
 });
 

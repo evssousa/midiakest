@@ -88,7 +88,7 @@ export async function action({ request, params }: Route.ActionArgs) {
     // Só vale se o protótipo ainda estiver esperando resposta (evita dois cliques ou tela antiga).
     const valeu = aprovou ? await aprovarPrototipo(id, texto) : await mudarSituacao(id, "ajustes", "cliente", texto, "feedback");
     if (!valeu) return { erro: "Esta prévia já foi respondida.", acao };
-    void avisarAgencia(`${aprovou ? "Protótipo aprovado" : "Pedido de ajustes"}: ${params.protocolo}`, texto || "O cliente aprovou o protótipo.", painel, "desenvolver", b.responsavel);
+    void avisarAgencia(`${aprovou ? "Prévia aprovada" : "Pedido de ajustes"}: ${params.protocolo}`, texto || "O cliente aprovou a prévia.", painel, "desenvolver", b.responsavel);
     return { erro: null, acao };
   }
   throw resposta(null, { status: 400 });

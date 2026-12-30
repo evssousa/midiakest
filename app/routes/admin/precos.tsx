@@ -1,6 +1,6 @@
 // Tabela de preços do orçamento. Campo vazio significa "sem preço": o briefing avisa que o valor vai na proposta.
 import { data, Form, Link, useNavigation } from "react-router";
-import { useIrAoErro } from "~/components/Painel";
+import { Abas, Parte, useAbas } from "~/components/Abas";
 import type { Route } from "./+types/precos";
 import { exigir, sameOrigin } from "~/lib/auth.server";
 import { anotar } from "~/lib/equipe.server";
@@ -121,17 +121,20 @@ const REGRAS = [
   ["Desativar", "some do briefing, e o preço fica guardado. Tipo de projeto desativado também sai das listas de serviços do site."],
 ];
 
+const GRUPOS = [...new Set(RECURSOS.map((r) => r.g))];
+const ABAS = [{ id: "tipos", l: "Tipos de site" }, { id: "tamanho", l: "Páginas e produtos" }, { id: "formato", l: "Visual e site cuidado" }, ...GRUPOS.map((g) => ({ id: g, l: g }))];
+
 export default function TelaPrecos({ loaderData, actionData }: Route.ComponentProps) {
   const p: Precos = loaderData.precos;
   const ocupado = useNavigation().state !== "idle";
   const erros: Erros = actionData?.erros ?? {};
-  useIrAoErro(actionData);
-  const grupos = [...new Set(RECURSOS.map((r) => r.g))];
+  const abas = useAbas(ABAS, undefined, actionData);
+  const { aba } = abas;
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
         <h1 className="t2">Preços</h1>
-        <Link to="/admin/extras" className="ligacao py-1">
+        <Link to="/admin/extras" className="ligacao inline-block py-2.5">
           Extras e indicação
         </Link>
       </div>
@@ -143,7 +146,9 @@ export default function TelaPrecos({ loaderData, actionData }: Route.ComponentPr
           </Link>
         </p>
       )}
-      <dl className="mt-6 grid max-w-[48rem] gap-1.5 bg-menta p-6">
+      <details className="mt-3 max-w-[48rem]">
+        <summary className="py-2 font-semibold underline underline-offset-4">Como preencher</summary>
+      <dl className="mt-2 grid gap-1.5 bg-menta p-6">
         {REGRAS.map(([t, d]) => (
           <div key={t}>
             <dt className="inline font-semibold">{t}: </dt>
@@ -151,24 +156,19 @@ export default function TelaPrecos({ loaderData, actionData }: Route.ComponentPr
           </div>
         ))}
       </dl>
+      </details>
+      <Abas {...abas} rotulo="Partes da tabela" />
 
-      <Form method="post" preventScrollReset className="mt-12 grid max-w-[60rem] gap-14" noValidate>
-        <section>
+      <Form method="post" preventScrollReset className="mt-10 grid max-w-[60rem] gap-10" noValidate>
+        <Parte id="tipos" aba={aba}>
           <h2 className="t3 mb-5">Tipo de projeto</h2>
           <Cabeca />
           {TIPOS.map((t) => (
             <Linha key={t} id={`tipo.${t}`} nome={TIPO_LABEL[t]} p={p.tipos[t]} erros={erros} />
           ))}
-        </section>
+        </Parte>
 
-        <section>
-          <h2 className="t3">Visual exclusivo</h2>
-          <div className="mt-5 sm:max-w-[24rem]">
-            <Entrada visivel prefixo="%" nome="exclusivoPct" rotulo="Quanto soma" valor={p.exclusivoPct === null ? "" : String(p.exclusivoPct)} erros={erros} />
-            <p className="mt-2 text-[0.95rem] text-cinza">Sobre o valor do tipo de projeto, para quem pede o desenho criado do zero. Páginas e recursos não entram nessa porcentagem.</p>
-          </div>
-        </section>
-
+        <Parte id="tamanho" aba={aba} className="grid gap-12">
         <section>
           <h2 className="t3">Páginas</h2>
           <p className="mt-2 text-cinza">Com um dos dois vazio, a quantidade de páginas não muda o valor.</p>
@@ -187,17 +187,26 @@ export default function TelaPrecos({ loaderData, actionData }: Route.ComponentPr
             ))}
           </div>
         </section>
+        </Parte>
 
-        {grupos.map((g) => (
-          <section key={g}>
+        {GRUPOS.map((g) => (
+          <Parte key={g} id={g} aba={aba}>
             <h2 className="t3 mb-5">{g}</h2>
             <Cabeca />
             {RECURSOS.filter((r) => r.g === g).map((r) => (
               <Linha key={r.v} id={`rec.${r.v}`} nome={r.l} d={r.d} p={p.recursos[r.v]} erros={erros} />
             ))}
-          </section>
+          </Parte>
         ))}
 
+        <Parte id="formato" aba={aba} className="grid gap-12">
+        <section>
+          <h2 className="t3">Visual exclusivo</h2>
+          <div className="mt-5 sm:max-w-[24rem]">
+            <Entrada visivel prefixo="%" nome="exclusivoPct" rotulo="Quanto soma" valor={p.exclusivoPct === null ? "" : String(p.exclusivoPct)} erros={erros} />
+            <p className="mt-2 text-[0.95rem] text-cinza">Sobre o valor do tipo de projeto, para quem pede o desenho criado do zero. Páginas e recursos não entram nessa porcentagem.</p>
+          </div>
+        </section>
         <section>
           <h2 className="t3">Site cuidado</h2>
           <div className="mt-5 sm:max-w-[24rem]">
@@ -205,8 +214,9 @@ export default function TelaPrecos({ loaderData, actionData }: Route.ComponentPr
             <p className="mt-2 text-[0.95rem] text-cinza">Parte do valor do projeto cobrada na entrada. Com 100, a entrada é igual ao valor do site entregue.</p>
           </div>
         </section>
+        </Parte>
 
-        <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-x-8 gap-y-3 border-t-2 border-preto bg-white py-4 pl-1">
+        <div className="sticky bottom-0 z-10 max-lg:bottom-17 flex flex-wrap items-center gap-x-8 gap-y-3 border-t-2 border-preto bg-white py-4 pl-1">
           <label className="flex items-center gap-3 font-semibold">
             <input type="checkbox" name="ativo" defaultChecked={p.ativo} className="h-5 w-5 accent-verde-escuro" />
             Mostrar o orçamento no fim do briefing
@@ -214,7 +224,7 @@ export default function TelaPrecos({ loaderData, actionData }: Route.ComponentPr
           <button className="btn btn-preto" disabled={ocupado}>
             Salvar preços
           </button>
-          <p role="status" className={`font-semibold ${actionData?.erro ? "text-erro" : "text-verde-escuro"}`}>
+          <p role={actionData?.erro ? "alert" : "status"} className={`font-semibold ${actionData?.erro ? "text-erro" : "text-verde-escuro"}`}>
             {ocupado ? "" : actionData?.erro || (actionData?.salvo ? "Preços salvos" : "")}
           </p>
         </div>

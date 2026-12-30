@@ -9,6 +9,7 @@ import { dataHora } from "~/lib/datas";
 import { anotar } from "~/lib/equipe.server";
 import { temChave } from "~/lib/assistente.server";
 import { gerarImagens } from "~/redes/arte.server";
+import { pedeAntes } from "~/components/Pergunta";
 import { MUSICA_IDS, MUSICAS, type Musica } from "~/redes/musica";
 import { apagarPost, depoimentosParaPost, lerImagem, lerPost, listarPosts, marcarPublicado, prepararFoto, salvarPost, sugerirTextos } from "~/redes/posts.server";
 import { falta, FORMATOS, FORMATOS_DO, IMAGENS, LIMITE, limiteTexto, limparCampos, nomeArquivo, padrao, referencias, TIPO_IDS, TIPOS, type Campos, type DepoimentoPost } from "~/redes/tipos";
@@ -468,9 +469,9 @@ function Historico({ posts }: { posts: Awaited<ReturnType<typeof listarPosts>> }
                     {p.publicadoEm ? "Desmarcar publicado" : "Marcar como publicado"}
                   </button>
                 </Form>
-                <Form method="post" preventScrollReset onSubmit={(e) => !confirm("Apagar este post do histórico?") && e.preventDefault()}>
+                <Form method="post" preventScrollReset>
                   <input type="hidden" name="id" value={p.id} />
-                  <button name="acao" value="apagar" className="py-2 font-semibold text-erro underline underline-offset-4" disabled={ocupado}>
+                  <button name="acao" value="apagar" className="py-2 font-semibold text-erro underline underline-offset-4" disabled={ocupado} onClick={pedeAntes({ titulo: "Apagar este post?", texto: "Ele sai do histórico do painel. O que já está no Instagram continua lá.", sim: "Apagar o post" })}>
                     Apagar
                   </button>
                 </Form>

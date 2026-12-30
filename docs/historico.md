@@ -2,6 +2,7 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-29: seis mudanças no painel da agência: menu em grupos e barra embaixo no celular, Início com tudo o que espera pela pessoa, pedido com o que fazer agora e cada assunto na sua tela, WhatsApp com a mensagem pronta, telas longas em partes, perguntas em janela do próprio site e aviso antes de sair com texto por salvar. Detalhes em [revisao-painel-da-agencia.md](revisao-painel-da-agencia.md).
 - 2026-12-29: o dono muda o próprio e-mail e a senha em `/admin/conta`. O acesso das variáveis do servidor fica só para emergência ([equipe.md](equipe.md)).
 - 2026-12-29: painel do cliente aprovado pelo dono. Painel da agência percorrido como leigo e defeitos corrigidos: avisos que ficavam fora da tela, "Pagamento confirmado", erro que leva ao campo e botão de copiar nos links. Detalhes e propostas em [revisao-painel-da-agencia.md](revisao-painel-da-agencia.md).
 - 2026-12-29: seis mudanças no painel do cliente, na Base Kest: menu embaixo no celular e em três grupos no computador, Início que diz o que fazer, mensagem do WhatsApp pronta, telas em partes, palavras comuns e perguntas em janela do próprio site (base 0.15.0, loja 1.4.0, agendamento 1.1.0, formulário 1.3.0, contas 1.1.0; ajustes em avisos, blog, editar, novidades e pagamento). Lista de versões atualizada.

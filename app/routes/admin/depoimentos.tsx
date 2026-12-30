@@ -1,6 +1,7 @@
 // Depoimentos dos clientes: ler e publicar no site os que foram autorizados.
 import { data as resposta, Form, Link, useNavigation } from "react-router";
 import type { Route } from "./+types/depoimentos";
+import { Voltar } from "~/components/Painel";
 import { exigir } from "~/lib/auth.server";
 import { data } from "~/lib/datas";
 import { listarDepoimentos, publicarDepoimento } from "~/lib/depoimentos.server";
@@ -23,7 +24,8 @@ export default function Depoimentos({ loaderData, actionData }: Route.ComponentP
   const ocupado = useNavigation().state !== "idle";
   return (
     <div className="max-w-[60rem]">
-      <h1 className="t2">Depoimentos</h1>
+      <Voltar to="/admin/clientes">Voltar para os clientes</Voltar>
+      <h1 className="t2 mt-5">Depoimentos</h1>
       <p className="lide mt-4 text-cinza">O cliente escreve quando o projeto é concluído. Os publicados aparecem na página inicial do site.</p>
       {actionData?.erro && (
         <p role="alert" className="mt-5 font-semibold text-erro">

@@ -7,6 +7,8 @@ import { iso, linhas, muda, transacao } from "./db.server.ts";
 import { creditarIndicacao, descontoDe, devolverCredito } from "./indicacoes.server.ts";
 import { hoje, maisDias, mesesACobrar, MULTA, multaDe, nomeMes, parcelas, proximoMes, type Cobranca } from "./financeiro.ts";
 import type { SituacaoId } from "./pedidos.ts";
+import { absoluteUrl } from "./site.ts";
+import { zapCobranca, zapPara } from "./zap.ts";
 import type { DadosRecibo } from "./recibo.ts";
 
 // ───────────── Ajustes da agência ─────────────
@@ -28,6 +30,9 @@ export async function propostaAtual(briefingId: number): Promise<Proposta | null
   const [r] = await linhas("SELECT * FROM propostas WHERE briefing_id = ? ORDER BY id DESC LIMIT 1", [briefingId]);
   return r ? proposta(r) : null;
 }
+
+/** Pedidos com proposta enviada que passou da validade: o cliente não consegue mais aceitar. */
+export const propostasVencidas = async (): Promise<number[]> => (await linhas("SELECT briefing_id FROM propostas WHERE status = 'enviada' AND validade < ?", [hoje()])).map((p) => p.briefing_id);
 
 /** Envia uma proposta no lugar da anterior. Depois do contrato assinado, não muda mais. `valor` e `entregue` são os cheios: o desconto de indicação sai aqui, igual nos dois. */
 export const enviarProposta = (briefingId: number, p: Pick<Proposta, "plano" | "escopo" | "prazo" | "valor" | "mensal" | "validade"> & { entregue?: number }) =>
@@ -195,6 +200,19 @@ export async function resumoFinanceiro() {
     [hoje(), hoje(), hoje(), hoje().slice(0, 7)],
   );
   return { receber: Number(r.receber), atrasado: Number(r.atrasado), recebido: Number(r.recebido) };
+}
+/** Lembrete de cada cobrança aberta, já escrito para o WhatsApp do cliente. Sem conta, não há onde pagar. */
+export async function lembretes(cobrancas: Cobranca[]): Promise<Record<number, string>> {
+  const abertas = cobrancas.filter((c) => c.status === "aberta" && !c.informadoEm);
+  if (!abertas.length) return {};
+  const ids = [...new Set(abertas.map((c) => c.briefingId))];
+  const donos = new Map((await linhas(`SELECT id, nome, empresa, whatsapp FROM briefings WHERE cliente_id IS NOT NULL AND id IN (${ids.map(() => "?").join(",")})`, ids)).map((b) => [b.id as number, b]));
+  return Object.fromEntries(
+    abertas.flatMap((c) => {
+      const b = donos.get(c.briefingId);
+      return b ? [[c.id, zapPara(b.whatsapp, zapCobranca({ nome: b.nome, empresa: b.empresa }, c, hoje(), absoluteUrl("/cliente/financeiro")))]] : [];
+    }),
+  );
 }
 /** Quantas cobranças o cliente avisou que pagou e ninguém conferiu. */
 export const paraConferir = async () => Number((await linhas("SELECT COUNT(*) AS n FROM cobrancas WHERE status = 'aberta' AND informado_em IS NOT NULL"))[0].n);

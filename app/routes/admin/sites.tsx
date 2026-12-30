@@ -2,8 +2,10 @@
 import { useEffect } from "react";
 import { data as resposta, Form, Link, useNavigation, useRevalidator, useSearchParams } from "react-router";
 import type { Route } from "./+types/sites";
+import { Abas, Parte, useAbas } from "~/components/Abas";
 import { Copiar } from "~/components/Contratacao";
 import { Aviso, Campo } from "~/components/Painel";
+import { pedeAntes } from "~/components/Pergunta";
 import { conferir, exigir, sameOrigin } from "~/lib/auth.server";
 import { listarClientes } from "~/lib/cliente.server";
 import { anotar } from "~/lib/equipe.server";
@@ -153,12 +155,18 @@ export default function Sites({ loaderData, actionData }: Route.ComponentProps) 
         )}
       </div>
     ) : null;
+  const abas = useAbas([{ id: "sites", l: "Sites ligados", n: sites.length }, { id: "ligar", l: "Ligar um site" }, ...(clientes.length ? [{ id: "existente", l: "Adicionar um que já existe" }] : [])], sites.length ? "sites" : "ligar");
+  const { aba } = abas;
   return (
     <>
       <h1 className="t2">Sites</h1>
       <p className="lide mt-4 max-w-[46rem] text-cinza">Os sites dos clientes perguntam a este painel, a cada minuto, se podem ficar no ar.</p>
+      <Abas {...abas} rotulo="Partes dos sites" />
 
-      {sites.length > 0 && (
+      <Parte id="sites" aba={aba}>
+      {sites.length === 0 ? (
+        <p className="mt-10 text-lg">Nenhum site ligado ainda.</p>
+      ) : (
         <ul className="mt-10 border-t-2 border-preto">
           {sites.map((s) => {
             const historico = eventos.filter((e) => e.siteId === s.id);
@@ -192,11 +200,14 @@ export default function Sites({ loaderData, actionData }: Route.ComponentProps) 
                       </Link>
                     </p>
                   </div>
-                  <Form key={`${s.modo}${s.ligado}`} method="post" preventScrollReset className="grid gap-3 md:w-72">
+                  {/* Com o site no ar, tirar é exceção: fica recolhido. */}
+                  <details open={!s.ligado || s.modo !== "auto" || undefined} className="md:w-72">
+                  <summary className="py-2 font-semibold underline underline-offset-4">{s.ligado ? "Tirar do ar" : "Colocar no ar"}</summary>
+                  <Form key={`${s.modo}${s.ligado}`} method="post" preventScrollReset className="mt-3 grid gap-3">
                     <input type="hidden" name="id" value={s.id} />
-                    <Campo rotulo="Motivo (só você vê)" name="motivo" maxLength={300} autoComplete="off" />
+                    <Campo rotulo="Motivo (só a equipe vê)" name="motivo" maxLength={300} autoComplete="off" />
                     <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pl-1">
-                      <button name="acao" value={s.ligado ? "desligar" : "ligar"} className="btn btn-preto" disabled={ocupado} onClick={(e) => s.ligado && !confirm(`Tirar ${s.nome} do ar para todo mundo?`) && e.preventDefault()}>
+                      <button name="acao" value={s.ligado ? "desligar" : "ligar"} className="btn btn-preto" disabled={ocupado} onClick={s.ligado ? pedeAntes({ titulo: `Tirar ${s.nome} do ar?`, texto: "Ninguém consegue abrir o site até você colocar de volta.", sim: "Tirar do ar" }) : undefined}>
                         {s.ligado ? "Tirar do ar" : "Colocar no ar"}
                       </button>
                       {s.modo !== "auto" && (
@@ -206,6 +217,7 @@ export default function Sites({ loaderData, actionData }: Route.ComponentProps) 
                       )}
                     </div>
                   </Form>
+                  </details>
                 </div>
                 {retorno(s.id)}
                 <details>
@@ -229,10 +241,10 @@ export default function Sites({ loaderData, actionData }: Route.ComponentProps) 
                         <button name="acao" value="endereco" className="btn btn-preto" disabled={ocupado}>
                           Salvar endereço
                         </button>
-                        <button name="acao" value="chave" className={LINK} disabled={ocupado} onClick={(e) => !confirm("Criar outra chave? O site perde o contato até a chave nova ser colocada no servidor dele.") && e.preventDefault()}>
+                        <button name="acao" value="chave" className={LINK} disabled={ocupado} onClick={pedeAntes({ titulo: "Criar outra chave?", texto: "O site perde o contato com o painel até a chave nova ser colocada no servidor dele.", sim: "Criar outra chave" })}>
                           Trocar a chave
                         </button>
-                        {apaga && <button name="acao" value="apagar" className={`${LINK} text-erro`} disabled={ocupado} onClick={(e) => !confirm(`Apagar ${s.nome} do painel? O site fica no estado em que está e deixa de ser controlado.`) && e.preventDefault()}>
+                        {apaga && <button name="acao" value="apagar" className={`${LINK} text-erro`} disabled={ocupado} onClick={pedeAntes({ titulo: `Apagar ${s.nome} do painel?`, texto: "O site fica como está e deixa de ser controlado por aqui.", sim: "Apagar do painel" })}>
                           Apagar do painel
                         </button>}
                       </div>
@@ -244,8 +256,9 @@ export default function Sites({ loaderData, actionData }: Route.ComponentProps) 
           })}
         </ul>
       )}
+      </Parte>
 
-      <section className="mt-14 max-w-[46rem]">
+      <Parte id="ligar" aba={aba} className="mt-10 max-w-[46rem]">
         <h2 className="t3">Ligar um site ao painel</h2>
         <p className="mt-2 text-cinza">Escolha o pedido para a mensalidade controlar o site sozinha. Para um site sem pedido, escreva só o nome.</p>
         <Form key={sites.length} method="post" preventScrollReset className="mt-6 grid gap-6 sm:grid-cols-2" noValidate>
@@ -269,10 +282,10 @@ export default function Sites({ loaderData, actionData }: Route.ComponentProps) 
           </div>
         </Form>
         <div className="mt-6">{retorno(0)}</div>
-      </section>
+      </Parte>
 
       {clientes.length > 0 && (
-        <section className="mt-14 max-w-[46rem]">
+        <Parte id="existente" aba={aba} className="mt-10 max-w-[46rem]">
           <h2 className="t3">Adicionar um site que já existe</h2>
           <p className="mt-2 text-cinza">Para um site feito antes do painel. Ele aparece na conta do cliente como concluído, sem briefing, proposta nem termo.</p>
           <Form key={sites.length} method="post" preventScrollReset className="mt-6 grid gap-6 sm:grid-cols-2" noValidate>
@@ -308,7 +321,7 @@ export default function Sites({ loaderData, actionData }: Route.ComponentProps) 
             </div>
           </Form>
           <div className="mt-6">{retorno(-1)}</div>
-        </section>
+        </Parte>
       )}
     </>
   );

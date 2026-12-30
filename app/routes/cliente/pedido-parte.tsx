@@ -64,7 +64,7 @@ export async function action({ request, params }: Route.ActionArgs) {
       const arquivos = arquivosDo(f);
       const erro = await escrever({ briefing: b.id }, "cliente", texto, "", arquivos);
       if (erro) return resposta({ erro }, { status: 400 });
-      void avisarAgencia(`Recado novo no pedido ${b.protocolo}`, resumoMensagem(texto, arquivos.length), painel, "recados", b.responsavel);
+      void avisarAgencia(`Recado novo no pedido ${b.protocolo}`, resumoMensagem(texto, arquivos.length), `${painel}/recados`, "recados", b.responsavel);
       return { erro: null };
     }
     case "extra": {

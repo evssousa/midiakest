@@ -1,4 +1,4 @@
-// A equipe vê os comentários do cliente em cima do protótipo e marca o que já fez.
+// A equipe vê os comentários do cliente em cima da prévia e marca o que já fez.
 import { data as resposta, redirect } from "react-router";
 import type { Route } from "./+types/revisar";
 import { Revisao } from "~/components/Revisao";
@@ -6,7 +6,7 @@ import { conferir, exigir } from "~/lib/auth.server";
 import { marcacoesDo, resolverMarcacao } from "~/lib/marcacoes.server";
 import { pegarBriefing } from "~/lib/store.server";
 
-export const meta = () => [{ title: "Comentários do protótipo | Painel Mídia Kest" }, { name: "robots", content: "noindex, nofollow" }];
+export const meta = () => [{ title: "Comentários da prévia | Painel Mídia Kest" }, { name: "robots", content: "noindex, nofollow" }];
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   await exigir(request, "pedidos");

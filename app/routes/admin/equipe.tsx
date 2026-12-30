@@ -3,6 +3,8 @@ import { useState } from "react";
 import { data as resposta, Form, Link, useNavigation } from "react-router";
 import type { Route } from "./+types/equipe";
 import { Copiar } from "~/components/Contratacao";
+import { Criar } from "~/components/Abas";
+import { pedeAntes } from "~/components/Pergunta";
 import { Aviso, Campo } from "~/components/Painel";
 import { ACESSOS, acessosDe, FUNCAO_IDS, FUNCOES, lerLista, TODOS, type Acesso, type Funcao } from "~/lib/acessos";
 import { exigirAdmin } from "~/lib/auth.server";
@@ -179,14 +181,14 @@ export default function Equipe({ loaderData, actionData }: Route.ComponentProps)
                       </button>
                     )}
                     {p.duasEtapas && (
-                      <button name="acao" value="2e" className={MENOR} disabled={ocupado} onClick={(e) => !confirm(`Desligar a confirmação em duas etapas de ${p.nome}? Faça isso só se a própria pessoa pediu porque perdeu o celular.`) && e.preventDefault()}>
+                      <button name="acao" value="2e" className={MENOR} disabled={ocupado} onClick={pedeAntes({ titulo: `Desligar as duas etapas de ${p.nome}?`, texto: "Faça isso só se a própria pessoa pediu porque perdeu o celular.", sim: "Desligar" })}>
                         Desligar duas etapas
                       </button>
                     )}
                     <button name="acao" value={p.ativo ? "bloquear" : "desbloquear"} className={MENOR} disabled={ocupado}>
                       {p.ativo ? "Bloquear" : "Desbloquear"}
                     </button>
-                    <button name="acao" value="apagar" className={`${MENOR} text-erro`} disabled={ocupado} onClick={(e) => !confirm(`Apagar ${p.nome} da equipe? O que a pessoa escreveu e fez continua registrado.`) && e.preventDefault()}>
+                    <button name="acao" value="apagar" className={`${MENOR} text-erro`} disabled={ocupado} onClick={pedeAntes({ titulo: `Apagar ${p.nome} da equipe?`, texto: "O que a pessoa escreveu e fez continua registrado.", sim: "Apagar da equipe" })}>
                       Apagar
                     </button>
                   </div>
@@ -198,8 +200,8 @@ export default function Equipe({ loaderData, actionData }: Route.ComponentProps)
       </ul>
 
       <section className="mt-14 max-w-[60rem]">
-        <h2 className="t3">Adicionar uma pessoa</h2>
-        <Form key={equipe.length} method="post" preventScrollReset className="mt-6 grid gap-6 sm:grid-cols-2" noValidate>
+        <Criar key={equipe.length} botao="Adicionar uma pessoa" aberto={equipe.length === 0 || Boolean(actionData?.id === 0 && actionData.erro)}>
+        <Form method="post" preventScrollReset className="mt-6 grid gap-6 sm:grid-cols-2" noValidate>
           <Campo rotulo="Nome" name="nome" maxLength={120} autoComplete="off" ajuda="O cliente vê só o primeiro nome nas respostas." />
           <Campo rotulo="E-mail" name="email" type="email" maxLength={190} autoComplete="off" />
           <Acessos />
@@ -207,9 +209,11 @@ export default function Equipe({ loaderData, actionData }: Route.ComponentProps)
             <button name="acao" value="criar" className="btn btn-preto" disabled={ocupado}>
               Adicionar e criar convite
             </button>
-            {retorno(0)}
+            {actionData?.erro && retorno(0)}
           </div>
         </Form>
+        </Criar>
+        {!actionData?.erro && <div className="mt-6">{retorno(0)}</div>}
       </section>
 
       <Form method="post" preventScrollReset className="mt-16 grid max-w-[60rem] justify-items-start gap-3 border-t-2 border-preto pt-5">

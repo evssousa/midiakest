@@ -182,7 +182,24 @@ export async function resumoAssistente() {
     `SELECT r.id, r.criado_em, (SELECT p.texto FROM assistente_mensagens p WHERE p.conversa = r.conversa AND p.autor = 'pessoa' AND p.id < r.id ORDER BY p.id DESC LIMIT 1) AS pergunta
      FROM assistente_mensagens r WHERE r.fonte = 'nenhuma' ORDER BY r.id DESC LIMIT 60`,
   );
-  return { total: Number(n.total), ia: Number(n.ia ?? 0), nenhuma: Number(n.nenhuma ?? 0), semResposta: l.map((x) => ({ id: x.id as number, pergunta: (x.pergunta ?? "") as string, criadoEm: iso(x.criado_em) })) };
+  // A mesma pergunta aparece uma vez, com quantas pessoas fizeram.
+  const semResposta = new Map<string, { id: number; pergunta: string; vezes: number; criadoEm: string }>();
+  for (const x of l) {
+    const pergunta = String(x.pergunta ?? "").trim();
+    const igual = semResposta.get(pergunta.toLowerCase());
+    if (igual) igual.vezes++;
+    else if (pergunta) semResposta.set(pergunta.toLowerCase(), { id: x.id, pergunta, vezes: 1, criadoEm: iso(x.criado_em) });
+  }
+  return { total: Number(n.total), ia: Number(n.ia ?? 0), nenhuma: Number(n.nenhuma ?? 0), semResposta: [...semResposta.values()] };
+}
+/** Tira da lista uma pergunta já vista pela agência, em todas as vezes que ela apareceu. Vale como respondida por uma pessoa. */
+export async function tirarDaLista(pergunta: string) {
+  const l = await linhas(
+    `SELECT r.id FROM assistente_mensagens r WHERE r.fonte = 'nenhuma'
+       AND (SELECT TRIM(p.texto) FROM assistente_mensagens p WHERE p.conversa = r.conversa AND p.autor = 'pessoa' AND p.id < r.id ORDER BY p.id DESC LIMIT 1) = ?`,
+    [pergunta.trim()],
+  );
+  if (l.length) await muda(`UPDATE assistente_mensagens SET fonte = 'pessoa' WHERE id IN (${l.map(() => "?").join(",")})`, l.map((r) => r.id));
 }
 
 // ───────────── Endereço secreto da conversa de quem não tem conta ─────────────

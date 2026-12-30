@@ -25,9 +25,14 @@ export default [
   route("admin/login", "routes/admin/login.tsx"),
   route("admin/sair", "routes/admin/sair.ts"),
   route("admin/convite/:token", "routes/admin/convite.tsx"),
-  // Protótipo com comentários: tela cheia, fora do cabeçalho.
+  // Prévia com comentários: tela cheia, fora do cabeçalho.
   route("admin/briefing/:id/revisar", "routes/admin/revisar.tsx"),
-  layout("routes/admin/layout.tsx", [route("admin", "routes/admin/lista.tsx"), route("admin/briefing/:id", "routes/admin/detalhe.tsx"), route("admin/precos", "routes/admin/precos.tsx"),
+  layout("routes/admin/layout.tsx", [
+    route("admin", "routes/admin/inicio.tsx"),
+    route("admin/pedidos", "routes/admin/lista.tsx"),
+    route("admin/precos", "routes/admin/precos.tsx"),
+    // Uma tela por assunto do pedido: recados, prévia, histórico... Sem assunto, o que fazer agora.
+    route("admin/briefing/:id/:parte?", "routes/admin/detalhe.tsx"),
     route("admin/briefing/:id/contratacao", "routes/admin/contratacao.tsx"),
     route("admin/financeiro", "routes/admin/financeiro.tsx"),
     route("admin/financeiro/:id/recibo", "routes/admin/recibo.tsx"),

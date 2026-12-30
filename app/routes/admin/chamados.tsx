@@ -11,7 +11,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const eu = await exigir(request);
   const geral = eu.acessos.includes("chamados");
   const [todos, equipe, notas] = await Promise.all([todosChamados(), colegas(), geral ? mediaDasNotas() : null]);
-  // Sem o acesso Chamados, a pessoa vê só os que passaram para ela.
+  // Sem o acesso Ajuda, a pessoa vê só os que passaram para ela.
   const vistos = geral ? todos : todos.filter((h) => h.responsavel === numeroDe(eu));
   if (!geral && !vistos.length) throw new Response("Sem acesso", { status: 403 });
   return {
@@ -27,7 +27,7 @@ export default function Chamados({ loaderData }: Route.ComponentProps) {
   const { chamados, geral, notas } = loaderData;
   return (
     <>
-      <h1 className="t2">Chamados</h1>
+      <h1 className="t2">Ajuda</h1>
       {geral ? (
         <p className="mt-4 flex flex-wrap gap-x-8 gap-y-2">
           {notas && <span>Nota média de {notas.media.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} em {notas.n === 1 ? "1 avaliação" : `${notas.n} avaliações`} dos últimos 90 dias</span>}
@@ -36,10 +36,10 @@ export default function Chamados({ loaderData }: Route.ComponentProps) {
           </Link>
         </p>
       ) : (
-        <p className="lide mt-4 text-cinza">Os chamados que passaram para você.</p>
+        <p className="lide mt-4 text-cinza">Os pedidos de ajuda que passaram para você.</p>
       )}
       {chamados.length === 0 ? (
-        <p className="lide mt-8 text-cinza">Nenhum chamado. As mensagens de clientes e de visitantes do site aparecem aqui.</p>
+        <p className="lide mt-8 text-cinza">Nenhum pedido de ajuda. As mensagens de clientes e de visitantes do site aparecem aqui.</p>
       ) : (
         <ul className="mt-8 border-t-2 border-preto">
           {chamados.map((h) => (
@@ -58,7 +58,7 @@ export default function Chamados({ loaderData }: Route.ComponentProps) {
                 <time dateTime={h.atualizadoEm} title={dataHora(h.atualizadoEm)} className="text-cinza">
                   {data(h.atualizadoEm)}
                 </time>
-                <span className={`justify-self-start px-3 py-1 font-semibold ${h.status === "aberto" ? "bg-verde" : "bg-menta"}`}>{h.status === "aberto" ? "Esperando a agência" : CHAMADO[h.status]}</span>
+                <span className={`justify-self-start px-3 py-1 font-semibold ${h.status === "aberto" ? "bg-verde" : "bg-menta"}`}>{h.status === "aberto" ? "Esperando você" : CHAMADO[h.status]}</span>
               </Link>
             </li>
           ))}

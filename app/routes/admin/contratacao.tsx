@@ -2,9 +2,12 @@
 import { useState } from "react";
 import { data as resposta, Form, Link, useNavigation } from "react-router";
 import type { Route } from "./+types/contratacao";
+import { Abas, Parte, useAbas } from "~/components/Abas";
 import { AcoesCobranca, AvisoCobranca } from "~/components/AcoesCobranca";
 import { LinhaCobranca, ProvaAssinatura, ResumoProposta, TextoContrato } from "~/components/Contratacao";
 import { Aviso, Campo, Voltar } from "~/components/Painel";
+import { pedeAntes } from "~/components/Pergunta";
+import { BotaoZap } from "~/components/Zap";
 import { conferir, exigir, sameOrigin } from "~/lib/auth.server";
 import {
   assinaturaDe,
@@ -17,6 +20,7 @@ import {
   enviarProposta,
   garantirMensalidades,
   gravarAssinatura,
+  lembretes,
   lerContratacao,
   ligarPagamento,
   naoRecebido,
@@ -35,8 +39,9 @@ import { lerIndicacao, porcento, saldoDo, usarCredito } from "~/lib/indicacoes.s
 import { nomeNoPainel, urlPrototipo } from "~/lib/pedidos";
 import { lerReais, reais } from "~/lib/precos";
 import { RECURSOS } from "~/lib/recursos";
-import { TIPO_LABEL, type TipoId } from "~/lib/site";
+import { absoluteUrl, TIPO_LABEL, type TipoId } from "~/lib/site";
 import { pegarBriefing, type Briefing } from "~/lib/store.server";
+import { zapPara, zapSituacao } from "~/lib/zap";
 
 async function pedido(id: string) {
   const b = await pegarBriefing(Number(id) || 0);
@@ -77,6 +82,10 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     b: { id: b.id, empresa: b.empresa, protocolo: b.protocolo, status: b.status, temConta: Boolean(b.clienteId) },
     proposta,
     contrato,
+    zap: b.clienteId ? zapPara(b.whatsapp, zapSituacao(b, "proposta", absoluteUrl(`/cliente/pedido/${b.protocolo}`))) : "",
+    zaps: dinheiro ? await lembretes(cobrancas) : {},
+    clientes: acessos.includes("clientes"),
+    pedidos: acessos.includes("pedidos"),
     cobrancas: dinheiro ? cobrancas : [],
     mensalidade: dinheiro ? mensalidade : null,
     dinheiro,
@@ -214,7 +223,7 @@ function NovaProposta({ inicial, visto, outra, erro, ocupado }: { inicial: Route
   const [gestao, setGestao] = useState(inicial.plano === "gestao");
   return (
     <details open={!outra || Boolean(erro) || undefined} className="mt-6">
-      <summary className={ABRE}>{outra ? "Enviar outra proposta no lugar desta" : "Nova proposta"}</summary>
+      <summary className={outra ? ABRE : "hidden"}>Enviar outra proposta no lugar desta</summary>
       <Form method="post" preventScrollReset className="mt-5 grid gap-6 sm:grid-cols-2" noValidate>
         <fieldset className="sm:col-span-2">
           <legend className="mb-2 font-semibold">Formato</legend>
@@ -232,10 +241,10 @@ function NovaProposta({ inicial, visto, outra, erro, ocupado }: { inicial: Route
           <textarea name="escopo" defaultValue={inicial.escopo} maxLength={8000} rows={8} className="entrada" />
           <span className="mt-1.5 block text-[0.95rem] text-cinza">Entra no termo. O que não estiver aqui vira orçamento à parte.</span>
         </label>
-        <Campo rotulo={gestao ? "Entrada pelo desenvolvimento" : "Valor do desenvolvimento"} name="valor" inputMode="decimal" autoComplete="off" defaultValue={campo(inicial.valor)} placeholder="1.500,00" ajuda="Dividido em 50% para começar e 50% na aprovação do protótipo." />
+        <Campo rotulo={gestao ? "Entrada pelo desenvolvimento" : "Valor do desenvolvimento"} name="valor" inputMode="decimal" autoComplete="off" defaultValue={campo(inicial.valor)} placeholder="1.500,00" ajuda="Dividido em 50% para começar e 50% na aprovação da prévia." />
         {gestao && <Campo rotulo="Mensalidade" name="mensal" inputMode="decimal" autoComplete="off" defaultValue={campo(inicial.mensal)} placeholder="120,00" ajuda="Começa depois da publicação." />}
         {gestao && <Campo className="sm:col-span-2" rotulo="Valor como site entregue" name="entregue" inputMode="decimal" autoComplete="off" defaultValue={campo(inicial.entregue)} placeholder="3.000,00" ajuda="Entra no termo. Quem quiser levar o site paga a diferença entre este valor e o que já pagou de entrada e mensalidades." />}
-        <Campo className="sm:col-span-2" rotulo="Prazo" name="prazo" defaultValue={inicial.prazo} maxLength={200} placeholder="Quando sai o protótipo e quando o site é publicado" />
+        <Campo className="sm:col-span-2" rotulo="Prazo" name="prazo" defaultValue={inicial.prazo} maxLength={200} placeholder="Quando sai a prévia e quando o site é publicado" />
         <Campo rotulo="A proposta vale até" name="validade" type="date" defaultValue={inicial.validade} />
         {visto && (
           <div className="grid gap-2 border-l-8 border-verde bg-menta p-4 sm:col-span-2">
@@ -262,7 +271,7 @@ function NovaProposta({ inicial, visto, outra, erro, ocupado }: { inicial: Route
 export default function TelaContratacao({ loaderData, actionData }: Route.ComponentProps) {
   const { b, proposta, contrato, cobrancas, mensalidade, previa, liberado, temPix, inicial, proximoMes, dinheiro, propoe, ajusta } = loaderData;
   const ajustes = ajusta ? (
-    <Link to="/admin/ajustes" className="ligacao">
+    <Link to="/admin/ajustes?parte=termo" className="ligacao">
       Ajustes
     </Link>
   ) : (
@@ -271,19 +280,48 @@ export default function TelaContratacao({ loaderData, actionData }: Route.Compon
   const ocupado = useNavigation().state !== "idle";
   const de = (acao: string): { erro?: string; ok?: string } => (!ocupado && actionData?.acao === acao ? { erro: actionData.erro, ok: actionData.ok } : {});
   const vencida = proposta?.status === "enviada" && proposta.validade < loaderData.hoje;
+  const abertas = cobrancas.filter((c) => c.status === "aberta").length;
+  const abas = useAbas(
+    [{ id: "proposta", l: "Proposta" }, { id: "termo", l: "Termo" }, ...(dinheiro ? [{ id: "cobrancas", l: "Cobranças", n: abertas || undefined }, { id: "mensalidade", l: "Mensalidade" }] : [])],
+    contrato && dinheiro ? "cobrancas" : "proposta",
+  );
+  const { aba } = abas;
   return (
     <>
-      <Voltar to={`/admin/briefing/${b.id}`}>Voltar para o pedido</Voltar>
+      <Voltar to={loaderData.pedidos ? `/admin/briefing/${b.id}` : "/admin/financeiro"}>{loaderData.pedidos ? "Voltar para o pedido" : "Voltar para os pagamentos"}</Voltar>
       <AvisoCobranca />
-      <h1 className="t2 mt-5">Contratação</h1>
+      <h1 className="t2 mt-5">Proposta e pagamentos</h1>
       <p className="mt-3 break-words text-cinza">
         {b.empresa}, protocolo {b.protocolo}. Situação: {nomeNoPainel(b.status)}.
       </p>
-      {!b.temConta && <p className="mt-5 max-w-[46rem] border-l-8 border-verde bg-menta p-4">O cliente ainda não tem conta. Gere o link de acesso no pedido para ele ver a proposta.</p>}
+      {!b.temConta && (
+        <p className="mt-5 max-w-[46rem] border-l-8 border-verde bg-menta p-4">
+          O cliente ainda não tem conta e não vê esta parte.{" "}
+          {loaderData.clientes && loaderData.pedidos ? (
+            <Link to={`/admin/briefing/${b.id}/cliente`} className="ligacao">
+              Enviar o link de acesso
+            </Link>
+          ) : (
+            "Peça o link de acesso a quem cuida das contas."
+          )}
+        </p>
+      )}
+      <Abas {...abas} rotulo="Partes da contratação" />
 
-      <div className="mt-12 grid max-w-[64rem] gap-16">
-        <section>
+      <div className="mt-10 max-w-[64rem]">
+        <Parte id="proposta" aba={aba}>
           <h2 className="t3">Proposta</h2>
+          <div className="mt-4 empty:hidden">
+            <Aviso ok={de("proposta").ok} />
+          </div>
+          {de("proposta").ok && loaderData.zap && (
+            <div className="mt-4 grid max-w-[46rem] justify-items-start gap-4 border-2 border-preto p-6">
+              <p>A proposta já aparece na área do cliente. Avise pelo WhatsApp também: a mensagem abre escrita, e você confere antes de enviar.</p>
+              <BotaoZap endereco={loaderData.zap} className="mx-1">
+                Avisar pelo WhatsApp
+              </BotaoZap>
+            </div>
+          )}
           {proposta && (
             <div className="mt-5 bg-menta p-6">
               <p className="mb-6 font-semibold">
@@ -299,10 +337,9 @@ export default function TelaContratacao({ loaderData, actionData }: Route.Compon
             </p>
           )}
           {!contrato && propoe && <NovaProposta key={proposta?.id ?? 0} inicial={inicial} visto={loaderData.visto} outra={Boolean(proposta)} erro={de("proposta").erro} ocupado={ocupado} />}
-          <Aviso ok={de("proposta").ok} />
-        </section>
+        </Parte>
 
-        <section>
+        <Parte id="termo" aba={aba}>
           <h2 className="t3">Termo de trabalho</h2>
           {contrato ? (
             <>
@@ -335,9 +372,9 @@ export default function TelaContratacao({ loaderData, actionData }: Route.Compon
               )}
             </>
           )}
-        </section>
+        </Parte>
 
-        {dinheiro && <section>
+        {dinheiro && <Parte id="cobrancas" aba={aba}>
           <h2 className="t3">Cobranças</h2>
           {!temPix && (
             <p className="mt-4 max-w-[46rem] border-l-8 border-erro bg-menta p-4">
@@ -351,12 +388,12 @@ export default function TelaContratacao({ loaderData, actionData }: Route.Compon
             <ul className="mt-4 border-t-2 border-preto">
               {cobrancas.map((c) => (
                 <LinhaCobranca key={`${c.id}${c.status}`} c={c} recibo="/admin">
-                  <AcoesCobranca c={c} credito={loaderData.credito} />
+                  <AcoesCobranca c={c} credito={loaderData.credito} zap={loaderData.zaps[c.id]} />
                 </LinhaCobranca>
               ))}
             </ul>
           ) : (
-            <p className="mt-3 max-w-[46rem] text-cinza">Nenhuma ainda. A primeira parcela nasce quando o cliente assina, e a segunda quando ele aprova o protótipo.</p>
+            <p className="mt-3 max-w-[46rem] text-cinza">Nenhuma ainda. A primeira parcela nasce quando o cliente assina, e a segunda quando ele aprova a prévia.</p>
           )}
           <details className="mt-5" open={Boolean(de("avulsa").erro) || undefined}>
             <summary className={ABRE}>Criar cobrança avulsa</summary>
@@ -374,15 +411,15 @@ export default function TelaContratacao({ loaderData, actionData }: Route.Compon
             </Form>
           </details>
           <Aviso ok={de("avulsa").ok} />
-        </section>}
+        </Parte>}
 
-        {dinheiro && <section>
+        {dinheiro && <Parte id="mensalidade" aba={aba}>
           <h2 className="t3">Mensalidade</h2>
           <p className="mt-3 max-w-[46rem] text-cinza">
             {mensalidade?.ativa
               ? `Ligada: ${reais(mensalidade.valor)}, todo dia ${mensalidade.dia}. Cada cobrança aparece para o cliente 10 dias antes de vencer. Mudanças valem para as próximas.`
               : mensalidade
-                ? "Parada. As cobranças já criadas continuam na lista acima."
+                ? "Parada. As cobranças já criadas continuam em Cobranças."
                 : "Começa sozinha quando você muda o pedido para Concluído: a primeira vence um mês depois. Se preferir, ligue antes por aqui. Cada cobrança aparece para o cliente 10 dias antes de vencer."}
           </p>
           <Form key={JSON.stringify(mensalidade)} method="post" preventScrollReset className="mt-5 grid gap-6 sm:grid-cols-3" noValidate>
@@ -394,7 +431,7 @@ export default function TelaContratacao({ loaderData, actionData }: Route.Compon
                 {mensalidade?.ativa ? "Salvar mensalidade" : "Ligar mensalidade"}
               </button>
               {mensalidade?.ativa && (
-                <button name="acao" value="parar" className={`${ABRE} text-erro`} disabled={ocupado} onClick={(e) => !confirm("Parar de criar novas mensalidades?") && e.preventDefault()}>
+                <button name="acao" value="parar" className={`${ABRE} text-erro`} disabled={ocupado} onClick={pedeAntes({ titulo: "Parar a mensalidade?", texto: "Nenhuma cobrança nova é criada. As que já existem continuam.", sim: "Parar a mensalidade" })}>
                   Parar mensalidade
                 </button>
               )}
@@ -402,7 +439,7 @@ export default function TelaContratacao({ loaderData, actionData }: Route.Compon
               <Aviso {...de("parar")} />
             </div>
           </Form>
-        </section>}
+        </Parte>}
       </div>
     </>
   );

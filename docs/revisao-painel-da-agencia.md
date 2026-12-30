@@ -16,7 +16,10 @@ visto por alguém com acesso limitado (os testes automáticos cobrem os acessos)
 - O convite de avisos aparece só na tela inicial, não em todas.
 - Links de voltar e "ver mais" com área de toque maior; "o link ao lado", que no celular ficava embaixo, diz o lugar certo.
 
-## Seis mudanças propostas (esperando o dono)
+## Seis mudanças aprovadas pelo dono e feitas em 29/12/2026
+
+Onde ficam: menu em `components/MenuAgencia.tsx`; o próximo passo de cada pedido em `lib/passo.ts`; a lista do Início em `lib/fila.server.ts`;
+mensagens do WhatsApp em `lib/zap.ts`; telas em partes em `components/Abas.tsx`; janela de perguntas e aviso de texto não salvo em `components/Pergunta.tsx`.
 
 1. **Menu:** no celular ele ocupa 4 linhas (um terço da tela). Passa a ser uma barra embaixo com Início, Pedidos, Dinheiro e Mais, igual ao painel do
    cliente. No computador, três grupos: dia a dia, clientes e sites, configurações.
