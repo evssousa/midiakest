@@ -44,7 +44,7 @@ A 1ª fase foi aprovada pelo dono em 29/12/2026. Agora: 2ª fase.
 
 - **Assistente:** responder as perguntas sem resposta em `/admin/assistente`.
 - **Olhar e responder:** os preços de "Mesas, comandas e cozinha", "Carros, orçamento e conserto" e "Quartos, reservas e hóspedes" no briefing; o Mercado, o CRM, a Escola, o Restaurante, a Oficina e a Pousada prontos, em `/modelos`; se a página de modelos deve explicar a diferença entre site institucional e portal; as cinco lojas e os cinco portais prontos, em `/modelos`, de preferência também no celular; em `/modelos/landing-corda`, no celular, ligar o som e passar o dedo nas cordas.
-- **GitHub (trava o item 1):** criar em `https://painel.midiakest.com.br/sources` uma ligação com o GitHub só para a organização `midiakest`, para os sites de clientes publicarem a cada push. A dos nossos sites é privada da conta pessoal e não serve.
+- **Token do Coolify (trava o item 1):** criar em `https://painel.midiakest.com.br/security/api-tokens` e colar em `projetos/_segredos/coolify-api-token.txt`, no lugar do antigo, que foi apagado.
 - **Teste de R$ 1:** num pedido seu, criar uma cobrança avulsa de R$ 1 em Proposta e pagamentos, pagar por Pix pela área do cliente, avisar e depois devolver pelo app do Mercado Pago.
 - **Segurança:** religar a confirmação em duas etapas em `/admin/conta`; em 23/12 o painel entrou só com a senha.
 - **E-mail e Instagram, por último:** criar o e-mail no domínio `midiakest.com.br` e dizer o endereço; criar o perfil, passar o @ e publicar os 9 posts salvos em `/admin/redes`, na ordem de [instagram-primeiros-posts.md](instagram-primeiros-posts.md).
