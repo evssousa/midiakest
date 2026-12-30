@@ -2,6 +2,7 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-30: entrada em duas etapas no painel do cliente (Base Kest 0.16.0), obrigatória na loja.
 - 2026-12-30: site de teste `ensaio-coolify` apagado com o OK do dono (Coolify, banco, imagens, pasta e senhas). O repositório ficou para o dono apagar.
 - 2026-12-29: primeiro site da Base Kest publicado pelo Coolify (`npm run publicar`, site de teste). Com o padrão do Coolify, o http dos cinco sites ficou alguns minutos fora; corrigido e conferido a cada publicação.
 - 2026-12-29: painel do Coolify passou para `painel.midiakest.com.br`; o endereço antigo segue valendo.
