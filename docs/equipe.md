@@ -17,7 +17,8 @@ pessoa, ou acessos específicos. O cliente fala com a agência só pelo site, se
 - O total de uma pessoa é a soma das funções com os acessos avulsos. Códigos em `app/lib/acessos.ts`: ficam no banco, não mudar.
 - Assistente, Preços, Ajustes e Apagar registros não vêm em nenhuma função além de Administração. Ajustes tem a chave Pix que recebe o dinheiro.
 - **Cuidar da equipe** não é um acesso avulso: só administradores, para ninguém aumentar os próprios acessos. Um administrador não muda o próprio cadastro.
-- **Conta principal**: a das variáveis `ADMIN_EMAIL` e `ADMIN_PASSWORD_HASH`. Não fica no banco e não pode ser bloqueada pelo painel.
+- **Conta principal**: nasce das variáveis `ADMIN_EMAIL` e `ADMIN_PASSWORD_HASH`. Quando o dono muda o e-mail ou a senha em `/admin/conta`, passa a valer o que ele criou (`configuracoes`, chave `acesso_principal`, só o hash), e o acesso das variáveis deixa de entrar. Não pode ser bloqueada pelo painel.
+- **O dono esqueceu a senha:** apagar a linha `acesso_principal` da tabela `configuracoes`. Volta a valer o acesso das variáveis, e ele cria outra senha em Conta.
 
 ## Como funciona
 

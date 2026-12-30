@@ -2,10 +2,10 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { acessosDe, ehComigo, FUNCAO_IDS, inicioDe, lerLista, TODOS } from "../app/lib/acessos.ts";
-import { abrirSessao, conferir, exigir, exigirAdmin, hashPassword, login, quemE, type Quem } from "../app/lib/auth.server.ts";
+import { abrirSessao, conferir, exigir, exigirAdmin, hashPassword, login, mudarPrincipal, PRINCIPAL, quemE, type Quem } from "../app/lib/auth.server.ts";
 import { aprovarPrototipo, cobrancasDoPedido, confirmarPagamento, enviarProposta, faltaPagar } from "../app/lib/contratacao.server.ts";
 import { escrever, lerMensagens, mudarSituacao, pendencias } from "../app/lib/conversa.server.ts";
-import { db, linhas, muda } from "../app/lib/db.server.ts";
+import { apagarConfig, db, linhas, muda } from "../app/lib/db.server.ts";
 import { anotar, apagarFuncionario, bloquear, criarFuncionario, lerLinkEquipe, limparRegistros, linkEquipe, listarEquipe, registros, salvarFuncionario, trocarSenhaEquipe, usarLinkEquipe } from "../app/lib/equipe.server.ts";
 import { hoje, maisDias } from "../app/lib/financeiro.ts";
 import { criarBriefing } from "../app/lib/store.server.ts";
@@ -74,6 +74,36 @@ test("convite de uso único, entrada e troca de senha", comBanco, async () => {
   const s = await trocarSenhaEquipe(com(e.cookie), r.id, "primeira-senha", "segunda-senha");
   assert.ok("cookie" in s);
   assert.deepEqual([await quemE(com(e.cookie)), (await quemE(com(s.cookie)))?.id], [null, r.id]);
+});
+
+test("o dono muda o próprio e-mail e a senha, e o acesso antigo deixa de valer", comBanco, async () => {
+  await apagarConfig(PRINCIPAL);
+  try {
+    const velho = await login(pedir(), "dono@x.com", "senha-do-dono");
+    assert.ok(velho.ok);
+    const mail = `dono${Date.now()}@x.com`;
+    const troca = (d: { email?: string; atual?: string; nova?: string }) => mudarPrincipal(pedir(), { email: mail, atual: "senha-do-dono", nova: "minha-senha-nova", ...d });
+    const outro = await novo(["dev"]);
+    for (const d of [{ atual: "errada" }, { nova: "curta" }, { email: "sem-arroba" }, { email: outro.email }, { email: "dono@x.com", nova: "" }]) assert.ok("erro" in (await troca(d)), JSON.stringify(d));
+    assert.ok(await quemE(com(velho.cookie))); // nada mudou ainda
+
+    const r = await troca({ email: ` ${mail.toUpperCase()} ` });
+    assert.ok("cookie" in r);
+    assert.deepEqual([await quemE(com(velho.cookie)), (await quemE(com(r.cookie)))?.email], [null, mail]);
+    assert.equal((await login(pedir(), "dono@x.com", "senha-do-dono")).ok, false);
+    assert.equal((await login(pedir(), mail, "senha-do-dono")).ok, false);
+    assert.equal((await login(pedir(), mail, "minha-senha-nova")).ok, true);
+    assert.ok("erro" in (await criarFuncionario({ nome: "X", email: mail, funcoes: ["dev"], extras: [] })));
+    // a senha não fica guardada, só o hash
+    assert.ok(!(await linhas("SELECT valor FROM configuracoes WHERE chave = ?", [PRINCIPAL]))[0].valor.includes("minha-senha-nova"));
+
+    const s = await mudarPrincipal(pedir(), { email: "dono2@x.com", atual: "minha-senha-nova", nova: "" });
+    assert.ok("cookie" in s); // só o e-mail: a senha continua
+    assert.equal((await login(pedir(), "dono2@x.com", "minha-senha-nova")).ok, true);
+  } finally {
+    await apagarConfig(PRINCIPAL);
+  }
+  assert.equal((await login(pedir(), "dono@x.com", "senha-do-dono")).ok, true); // emergência: volta o das variáveis
 });
 
 test("o acesso muda na hora, e bloquear ou apagar encerra a sessão", comBanco, async () => {

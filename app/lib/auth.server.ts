@@ -1,4 +1,5 @@
-// Acesso ao painel /admin. A conta principal vem das variáveis de ambiente; os funcionários, do banco (equipe.server.ts).
+// Acesso ao painel /admin. A conta principal nasce das variáveis de ambiente e passa a valer a do banco quando o dono
+// muda o e-mail ou a senha em /admin/conta (`contaPrincipal`); os funcionários ficam no banco (equipe.server.ts).
 //   ADMIN_EMAIL           e-mail de login
 //   ADMIN_PASSWORD_HASH   hash scrypt da senha (gerado por `npm run admin:hash`, nunca a senha)
 //   SESSION_SECRET        segredo que assina o cookie de sessão (32+ caracteres aleatórios)
@@ -6,8 +7,9 @@ import { randomBytes, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { createCookieSessionStorage, redirect } from "react-router";
 import { acessosDe, FUNCAO_IDS, lerLista, TODOS, type Acesso } from "./acessos.ts";
-import { linhas, muda, temBanco } from "./db.server.ts";
+import { gravarConfig, lerConfig, linhas, muda, temBanco } from "./db.server.ts";
 import { EXIGIR, PRINCIPAL_2E, tem2e, usar2e } from "./duasetapas.server.ts";
+import { erroConta } from "./pedidos.ts";
 
 const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, len: number, opts: { N: number; r: number; p: number; maxmem: number }) => Promise<Buffer>;
 
@@ -63,7 +65,20 @@ export function adminConfig() {
   return { ready: problems.length === 0, problems, email, hash, secret };
 }
 
-/** `admin`: e-mail da conta principal. `f` e `v`: funcionário e versão da senha dele. `espera`: senha certa, falta o código; até quando vale. */
+/** Onde fica o acesso que o dono criou. Apagar esta linha do banco volta ao das variáveis (docs/equipe.md). */
+export const PRINCIPAL = "acesso_principal";
+interface Principal {
+  email: string;
+  hash: string;
+  /** Muda a cada troca e encerra as outras sessões. 0: ainda é o acesso das variáveis. */
+  v: number;
+}
+export async function contaPrincipal(): Promise<Principal> {
+  const { email, hash } = adminConfig();
+  return (temBanco() && (await lerConfig<Principal>(PRINCIPAL))) || { email: email!, hash: hash!, v: 0 };
+}
+
+/** `admin`: e-mail da conta principal. `f`: funcionário. `v`: versão da senha. `espera`: senha certa, falta o código; até quando vale. */
 type SessionData = { admin: string; f: number; v: number; espera: number };
 let storage: ReturnType<typeof createCookieSessionStorage<SessionData>> | undefined;
 function sessions() {
@@ -118,16 +133,17 @@ export async function login(request: Request, email: string, password: string): 
   const ip = clientIp(request);
   if (loginBlocked(ip)) return { ok: false, error: "Muitas tentativas. Espere 15 minutos." };
   const e = email.trim().toLowerCase();
-  const principal = e === cfg.email;
+  const dono = await contaPrincipal();
+  const principal = e === dono.email;
   const [f] = !principal && temBanco() ? await linhas("SELECT id, senha_hash, versao FROM funcionarios WHERE email = ? AND ativo = 1 AND senha_hash <> ''", [e]) : [];
   // Sempre calcula o hash (mesmo com e-mail errado) para não revelar pelo tempo de resposta.
-  const passOk = await verifyPassword(password.slice(0, 200), f?.senha_hash ?? cfg.hash!);
+  const passOk = await verifyPassword(password.slice(0, 200), f?.senha_hash ?? dono.hash);
   if (!passOk || !(principal || f)) {
     registerFail(ip);
     return { ok: false, error: "E-mail ou senha incorretos." };
   }
   fails.delete(ip);
-  const dados: Partial<SessionData> = principal ? { admin: cfg.email! } : { f: f.id, v: f.versao };
+  const dados: Partial<SessionData> = principal ? { admin: dono.email, v: dono.v } : { f: f.id, v: f.versao };
   // Se o banco não responde, o erro sobe: melhor não entrar do que entrar sem o código.
   if (temBanco() && (await tem2e(principal ? null : f.id))) return { ok: true, codigo: true, cookie: await abrirSessao({ ...dados, espera: Date.now() + 10 * 60_000 }) };
   if (!principal) await entrou(f.id);
@@ -141,7 +157,10 @@ async function esperando(request: Request) {
   if (!cfg.ready) return null;
   const s = await sessions().getSession(request.headers.get("Cookie"));
   if (!((s.get("espera") ?? 0) > Date.now())) return null;
-  if (s.get("admin") === cfg.email) return { id: null, dados: { admin: cfg.email! } };
+  if (s.get("admin")) {
+    const dono = await contaPrincipal();
+    return s.get("admin") === dono.email && (s.get("v") ?? 0) === dono.v ? { id: null, dados: { admin: dono.email, v: dono.v } } : null;
+  }
   const [f] = await linhas("SELECT id, versao FROM funcionarios WHERE id = ? AND versao = ? AND ativo = 1", [s.get("f") ?? 0, s.get("v") ?? 0]);
   return f ? { id: f.id as number, dados: { f: f.id as number, v: f.versao as number } } : null;
 }
@@ -189,9 +208,11 @@ export async function quemE(request: Request): Promise<Quem | null> {
   if (!cfg.ready || !cookie?.includes("__midiakest_admin=")) return null;
   const s = await sessions().getSession(cookie);
   if (s.get("espera")) return null;
-  if (s.get("admin") === cfg.email) {
+  if (s.get("admin")) {
+    const dono = await contaPrincipal();
+    if (s.get("admin") !== dono.email || (s.get("v") ?? 0) !== dono.v) return null;
     const l = temBanco() ? await linhas("SELECT chave FROM configuracoes WHERE chave IN (?, ?)", [EXIGIR, PRINCIPAL_2E]) : [];
-    return { id: null, nome: "", email: cfg.email!, admin: true, acessos: TODOS, falta2e: l.length === 1 && l[0].chave === EXIGIR };
+    return { id: null, nome: "", email: dono.email, admin: true, acessos: TODOS, falta2e: l.length === 1 && l[0].chave === EXIGIR };
   }
   const id = s.get("f");
   if (!id || !temBanco()) return null;
@@ -199,6 +220,26 @@ export async function quemE(request: Request): Promise<Quem | null> {
   if (!f) return null;
   const funcoes = lerLista(FUNCAO_IDS, f.funcoes.split(","));
   return { id: f.id, nome: f.nome, email: f.email, admin: funcoes.includes("admin"), acessos: acessosDe(funcoes, lerLista(TODOS, f.extras.split(","))), falta2e: Boolean(f.falta) };
+}
+
+/** O dono muda o e-mail e a senha da conta principal. `nova` vazia: continua a mesma senha. */
+export async function mudarPrincipal(request: Request, d: { email: string; atual: string; nova: string }): Promise<{ cookie: string } | { erro: string }> {
+  const chave = "principal"; // por conta: trocar de rede não dá mais tentativas
+  if (loginBlocked(chave)) return { erro: "Muitas tentativas. Espere 15 minutos." };
+  const email = d.email.trim().toLowerCase().slice(0, 190);
+  const erro = erroConta(d.nova ? { email, senha: d.nova } : { email });
+  if (erro) return { erro };
+  const dono = await contaPrincipal();
+  if (!(await verifyPassword(d.atual.slice(0, 200), dono.hash))) {
+    registerFail(chave);
+    return { erro: "A senha atual não confere." };
+  }
+  if (email === dono.email && !d.nova) return { erro: "Escreva um e-mail ou uma senha diferente." };
+  if ((await linhas("SELECT id FROM funcionarios WHERE email = ?", [email])).length) return { erro: "Este e-mail já é de alguém da equipe. Use outro." };
+  const v = Date.now();
+  await gravarConfig(PRINCIPAL, { email, hash: d.nova ? await hashPassword(d.nova) : dono.hash, v } satisfies Principal);
+  fails.delete(chave);
+  return { cookie: await abrirSessao({ admin: email, v }) };
 }
 
 /** Exige sessão no painel e, se pedido, um dos acessos. Toda página e ação do painel passa por aqui. Em ações (POST), confere também a origem. */

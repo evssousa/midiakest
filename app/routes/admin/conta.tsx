@@ -6,7 +6,7 @@ import { AvisosConta } from "~/components/Avisos";
 import { DuasEtapas, type Preparo } from "~/components/DuasEtapas";
 import { Aviso, Campo } from "~/components/Painel";
 import { ACESSOS } from "~/lib/acessos";
-import { exigir, loginBlocked, numeroDe, registerFail } from "~/lib/auth.server";
+import { exigir, loginBlocked, mudarPrincipal, numeroDe, registerFail } from "~/lib/auth.server";
 import { lerConfig } from "~/lib/db.server";
 import { desligar2e, enderecoApp, EXIGIR, ligar2e, novoSegredo, tem2e, usar2e } from "~/lib/duasetapas.server";
 import { anotar, trocarSenhaEquipe } from "~/lib/equipe.server";
@@ -46,9 +46,17 @@ export async function action({ request }: Route.ActionArgs) {
     await anotar(eu, "Desligou a confirmação em duas etapas", "/admin/conta");
     return r2({});
   }
-  if (eu.id === null) throw data(null, { status: 400 });
+  const da = (erro: string, cookie = "") => data({ form: "senha", erro, preparo: null, codigos: null }, cookie ? { headers: { "Set-Cookie": cookie } } : { status: 400 });
+  if (eu.id === null) {
+    const nova = String(f.get("nova") ?? "");
+    if (nova !== String(f.get("repete") ?? "")) return da("As duas senhas novas estão diferentes. Toque em Mostrar e confira.");
+    const r = await mudarPrincipal(request, { email: String(f.get("email") ?? ""), atual: String(f.get("atual") ?? ""), nova });
+    if ("erro" in r) return da(r.erro);
+    await anotar(eu, "Mudou o e-mail ou a senha da conta principal", "/admin/conta");
+    return da("", r.cookie);
+  }
   const r = await trocarSenhaEquipe(request, eu.id, String(f.get("atual") ?? ""), String(f.get("nova") ?? ""));
-  return "erro" in r ? data({ form: "senha", erro: r.erro, preparo: null, codigos: null }, { status: 400 }) : data({ form: "senha", erro: "", preparo: null, codigos: null }, { headers: { "Set-Cookie": r.cookie } });
+  return "erro" in r ? da(r.erro) : da("", r.cookie);
 }
 
 export default function Conta({ loaderData, actionData }: Route.ComponentProps) {
@@ -61,7 +69,7 @@ export default function Conta({ loaderData, actionData }: Route.ComponentProps) 
       <h1 className="t2 break-words">{nome || "Conta principal"}</h1>
       <p className="mt-3 break-all text-cinza">{email}</p>
       <div className="mt-10 grid gap-14 lg:grid-cols-2">
-        <section>
+        <section className={principal ? "max-lg:order-1" : ""}>
           <h2 className="t3">O que você pode fazer</h2>
           {admin ? (
             <p className="mt-4">Tudo no painel, inclusive cuidar da equipe.</p>
@@ -77,7 +85,19 @@ export default function Conta({ loaderData, actionData }: Route.ComponentProps) 
           )}
         </section>
         {principal ? (
-          <p className="max-w-[32rem] self-start bg-menta p-6">A senha da conta principal fica nas variáveis do servidor e não muda por aqui.</p>
+          <Form key={senha && !senha.erro ? `novo${email}` : "acesso"} method="post" preventScrollReset className="grid max-w-[32rem] content-start gap-6">
+            <h2 className="t3">Mudar o seu acesso</h2>
+            <Campo rotulo="E-mail para entrar" name="email" type="email" required maxLength={190} defaultValue={email} autoComplete="username" />
+            <Campo rotulo="Senha nova" name="nova" type="password" minLength={SENHA_MIN} maxLength={200} autoComplete="new-password" ajuda={`Pelo menos ${SENHA_MIN} caracteres. Para mudar só o e-mail, deixe vazio.`} />
+            <Campo rotulo="Repita a senha nova" name="repete" type="password" maxLength={200} autoComplete="new-password" />
+            <Campo rotulo="Senha atual" name="atual" type="password" required autoComplete="current-password" ajuda="A que você usou para entrar agora. Os acessos em outros aparelhos serão encerrados." />
+            <div className="flex flex-wrap items-center gap-5 pl-1">
+              <button className="btn btn-preto" disabled={ocupado}>
+                Salvar o meu acesso
+              </button>
+              <Aviso erro={ocupado ? "" : senha?.erro} ok={!ocupado && senha && "Pronto. Da próxima vez, entre com este acesso."} />
+            </div>
+          </Form>
         ) : (
           <Form key={senha && !senha.erro ? "nova" : "senha"} method="post" preventScrollReset className="grid max-w-[32rem] content-start gap-6">
             <h2 className="t3">Trocar a senha</h2>

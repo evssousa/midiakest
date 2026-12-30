@@ -3,6 +3,7 @@
 // Uma falha aqui nunca impede a ação: o registro já está no banco.
 import nodemailer from "nodemailer";
 import type { Acesso } from "./acessos.ts";
+import { contaPrincipal } from "./auth.server.ts";
 import { empurrar } from "./avisos.server.ts";
 import { resumo, type Respostas } from "./briefing.ts";
 import { estimativaCurta, type Estimativa } from "./precos.ts";
@@ -44,9 +45,11 @@ export function avisarAgencia(assunto: string, texto: string, caminho: string, a
 /** Aviso para uma pessoa da equipe. 0: conta principal. */
 export const avisarPessoa = (pessoa: number, titulo: string, texto: string, caminho: string) => empurrar({ pessoa }, { titulo, texto, caminho });
 /** Aviso de segurança, só para o dono: vai para o e-mail de entrada dele também. */
-export function avisarDono(titulo: string, texto: string, caminho: string) {
+export async function avisarDono(titulo: string, texto: string, caminho: string) {
   void empurrar({ pessoa: 0 }, { titulo, texto, caminho });
-  return enviar({ para: process.env.ADMIN_EMAIL, assunto: titulo, texto: `${texto}\n\nAbrir: ${absoluteUrl(caminho)}` });
+  // Sem o banco, vai para o e-mail das variáveis: um aviso nunca derruba a ação.
+  const para = await contaPrincipal().then((c) => c.email, () => process.env.ADMIN_EMAIL);
+  return enviar({ para, assunto: titulo, texto: `${texto}\n\nAbrir: ${absoluteUrl(caminho)}` });
 }
 
 /** Aviso para o cliente ou visitante. O conteúdo completo fica no site. */

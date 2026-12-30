@@ -1,7 +1,7 @@
 // Contas dos funcionários e o registro do que cada um fez. A sessão e a checagem de acesso ficam em auth.server.ts.
 import { createHash, randomBytes } from "node:crypto";
 import { acessosDe, FUNCAO_IDS, lerLista, TODOS, type Acesso, type Funcao } from "./acessos.ts";
-import { abrirSessao, adminConfig, clientIp, hashPassword, loginBlocked, registerFail, verifyPassword, type Quem } from "./auth.server.ts";
+import { abrirSessao, clientIp, contaPrincipal, hashPassword, loginBlocked, registerFail, verifyPassword, type Quem } from "./auth.server.ts";
 import { iso, linhas, muda } from "./db.server.ts";
 import { tem2e } from "./duasetapas.server.ts";
 import { erroConta } from "./pedidos.ts";
@@ -30,10 +30,10 @@ export async function listarEquipe(): Promise<Funcionario[]> {
   }));
 }
 
-function erroDados(d: Dados): string | null {
+async function erroDados(d: Dados): Promise<string | null> {
   const erro = erroConta({ nome: d.nome, email: d.email });
   if (erro) return erro === "Escreva o seu nome." ? "Escreva o nome da pessoa." : erro;
-  if (d.email === adminConfig().email) return "Este é o e-mail da conta principal. Use outro.";
+  if (d.email === (await contaPrincipal()).email) return "Este é o e-mail da conta principal. Use outro.";
   if (!acessosDe(d.funcoes, d.extras).length) return "Escolha pelo menos uma função ou um acesso.";
   return null;
 }
@@ -46,14 +46,14 @@ const repetido = (e: { code?: string }) => {
 const JA_TEM = "Já existe alguém da equipe com este e-mail.";
 
 export async function criarFuncionario(d: Dados): Promise<{ id: number } | { erro: string }> {
-  const erro = erroDados(d);
+  const erro = await erroDados(d);
   if (erro) return { erro };
   const r = await muda("INSERT INTO funcionarios (nome, email, funcoes, extras, criado_em) VALUES (?,?,?,?,UTC_TIMESTAMP())", [d.nome, d.email, d.funcoes.join(","), avulsos(d)]).catch(repetido);
   return r ? { id: r.insertId } : { erro: JA_TEM };
 }
 /** Vale no próximo clique da pessoa: os acessos são lidos do banco a cada página. */
 export async function salvarFuncionario(id: number, d: Dados): Promise<string | null> {
-  const erro = erroDados(d);
+  const erro = await erroDados(d);
   if (erro) return erro;
   return (await muda("UPDATE funcionarios SET nome = ?, email = ?, funcoes = ?, extras = ? WHERE id = ?", [d.nome, d.email, d.funcoes.join(","), avulsos(d), id]).catch(repetido)) ? null : JA_TEM;
 }
