@@ -20,7 +20,7 @@ os cinco portais e as cinco lojas. São seis sistemas: Mercado, CRM, Escola, Res
 | 15 modelos de portal, loja e sistema, com as peças de que precisam | ✅ 16 prontos |
 | Área do cliente e painéis revisados, fáceis para leigo e aprovados pelo dono | ✅ |
 | Pagamento testado com dinheiro de verdade | ⏳ dono |
-| Um site da Base Kest publicado pelo Coolify | ✅ site de teste em 29/12/2026; falta o olhar do dono |
+| Um site da Base Kest publicado pelo Coolify | ✅ testado em 29/12/2026 |
 | E-mail da agência, com avisos e recuperação de senha | ⏳ dono cria |
 | Site no Search Console | ⏳ |
 | Instagram com perfil e os 9 primeiros posts | ⏳ 3ª fase, por último |
@@ -44,7 +44,7 @@ A 1ª fase foi aprovada pelo dono em 29/12/2026. Agora: 2ª fase.
 
 - **Assistente:** responder as perguntas sem resposta em `/admin/assistente`.
 - **Olhar e responder:** os preços de "Mesas, comandas e cozinha", "Carros, orçamento e conserto" e "Quartos, reservas e hóspedes" no briefing; o Mercado, o CRM, a Escola, o Restaurante, a Oficina e a Pousada prontos, em `/modelos`; se a página de modelos deve explicar a diferença entre site institucional e portal; as cinco lojas e os cinco portais prontos, em `/modelos`, de preferência também no celular; em `/modelos/landing-corda`, no celular, ligar o som e passar o dedo nas cordas.
-- **Site de teste no ar:** olhar `https://ensaio-coolify.189.24.17.85.sslip.io` e dizer se pode ser apagado (site, banco, repositório e pasta).
+- **GitHub:** apagar o repositório `ensaio-coolify` da organização, o único resto do site de teste (Settings, no fim da página, "Delete this repository").
 - **Teste de R$ 1:** num pedido seu, criar uma cobrança avulsa de R$ 1 em Proposta e pagamentos, pagar por Pix pela área do cliente, avisar e depois devolver pelo app do Mercado Pago.
 - **Segurança:** religar a confirmação em duas etapas em `/admin/conta`; em 23/12 o painel entrou só com a senha.
 - **E-mail e Instagram, por último:** criar o e-mail no domínio `midiakest.com.br` e dizer o endereço; criar o perfil, passar o @ e publicar os 9 posts salvos em `/admin/redes`, na ordem de [instagram-primeiros-posts.md](instagram-primeiros-posts.md).
