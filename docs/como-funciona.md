@@ -20,7 +20,7 @@ Referência técnica. O que falta fazer está no [README.md](README.md).
 - O valor é refeito no servidor no envio e fica gravado no pedido (`briefings.estimativa`).
 - **Copiar prompt** no pedido: `app/lib/prompt.ts`. Segue o padrão dos nossos sites: pasta `docs/` primeiro, fases com o OK do dono, e os modelos de `modelos/`.
   Sem nome, contato, orçamento nem link de arquivos.
-- `/admin`: pedidos (o que espera por você primeiro), recados, protótipo, chamados, clientes, preços, anotações e campanha (`utm_*`).
+- `/admin`: Início com tudo o que espera pela pessoa (`lib/fila.server.ts`). `/admin/pedidos`: a lista. `/admin/briefing/:id`: o que fazer agora (`lib/passo.ts`) e um botão por assunto, cada um em `/admin/briefing/:id/<assunto>`. Telas longas em partes: `?parte=` abre uma delas.
 - **Redes** (`/admin/redes`, acesso `redes`, função Marketing): gera os posts do Instagram (imagem ou vídeo curto sem voz para baixar, e legenda), com textos sugeridos pelo Gemini. Todo post tem imagem. A publicação é manual.
 - **Equipe** (`/admin/equipe`): cada pessoa com uma ou mais funções. Toda página e ação do painel passa por `exigir(request, "<acesso>")`. Regras em [equipe.md](equipe.md).
 - **Avisos no aparelho** (`app/lib/avisos.server.ts`, `public/sw.js`): notificação do navegador para cliente e equipe, ligada em Conta. As chaves nascem sozinhas em `configuracoes` (`push`):
@@ -30,7 +30,7 @@ Referência técnica. O que falta fazer está no [README.md](README.md).
 - **Responsável e prazo** por pedido, **conferência da entrega** (`app/lib/conferencia.ts`; sem ela completa, ninguém conclui) e **comentários no protótipo** ([prototipo.md](prototipo.md)).
 - **Extras** e **indicação** (`/admin/extras`, a partir de Preços): vazios e desligados até o dono definir os valores. Extra pago vira tarefa no pedido. O crédito nasce na 1ª parcela do indicado
   e o financeiro usa em Contratação. O desconto do indicado é aplicado por quem faz a proposta.
-- **Origem dos pedidos** (`/admin/origens`), **depoimentos** (`/admin/depoimentos`) e **respostas prontas** (`/admin/respostas`): links em Pedidos, Clientes e Chamados.
+- **Origem dos pedidos** (`/admin/origens`), **depoimentos** (`/admin/depoimentos`) e **respostas prontas** (`/admin/respostas`): links em Pedidos, Clientes e Ajuda.
 - **Relatório do mês** (`app/lib/relatorio.server.ts`): visitas (contadas pelo `painel-midiakest.mjs`), tempo no ar e o que foi feito. Só números medidos. A rotina confere os sites a cada 5 minutos
   e avisa a agência depois de 2 falhas seguidas.
 - Situações do pedido, de quem é a vez e os textos que o cliente lê: `app/lib/pedidos.ts`.
