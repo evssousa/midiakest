@@ -6,7 +6,7 @@ contêiner `midiakest-prov` fora do Coolify), desligado na virada. O banco é o 
 | Item | Valor |
 |---|---|
 | Servidor | VPS Hostinger KVM 1, a mesma dos outros sites (`189.24.17.85`, sem AAAA) |
-| Painel | Coolify 4 em `https://painel.criasite.app`. SSH root só por chave (`~/.ssh/criasite_vps`) |
+| Painel | Coolify 4 em `https://painel.midiakest.com.br`. SSH root só por chave (`~/.ssh/criasite_vps`). O endereço antigo, `painel.criasite.app`, continua valendo: o GitHub avisa por ele os deploys dos cinco sites (`/data/coolify/proxy/dynamic/painel-antigo.yaml`, não apagar) |
 | App | projeto `midiakest` (`kpmo2ksd20hy8olbjrhl2qwm`) → app `midiakest` (`wtdybleod3xd7liy6o8sfqen`), `Dockerfile`, porta 3000, healthcheck `/robots.txt`, 768 MB |
 | Deploy | **automático a cada push** na `main` (GitHub App `coolify-sites-evssousa`), troca sem queda |
 | Domínios | `https://midiakest.com.br` (principal), `https://www.midiakest.com.br` e `http` → 301 |
@@ -28,7 +28,7 @@ ler "Rótulos do proxy" em `vibecoin/docs/deploy-vps.md` e as lições 13 e 14 d
   daqui exige trocar lá também e fazer deploy de cada um.
 - O aviso do Mercado Pago precisa apontar para `https://midiakest.com.br/api/mercadopago`.
 
-## Comandos úteis (SSH `root@painel.criasite.app`)
+## Comandos úteis (SSH `root@painel.midiakest.com.br`)
 
 - Logs: `docker logs --since 1h $(docker ps -qf name=wtdybleod3xd7liy6o8sfqen)`
 - Erros do proxy: `docker logs --since 10m coolify-proxy 2>&1 | grep -E 'ERR|defined multiple'`

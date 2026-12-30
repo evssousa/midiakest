@@ -2,6 +2,7 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-29: painel do Coolify passou para `painel.midiakest.com.br`; o endereço antigo segue valendo.
 - 2026-12-29: painel da agência aprovado pelo dono. Fim da 1ª fase.
 - 2026-12-29: seis mudanças no painel da agência: menu em grupos e barra embaixo no celular, Início com tudo o que espera pela pessoa, pedido com o que fazer agora e cada assunto na sua tela, WhatsApp com a mensagem pronta, telas longas em partes, perguntas em janela do próprio site e aviso antes de sair com texto por salvar. Detalhes em [revisao-painel-da-agencia.md](revisao-painel-da-agencia.md).
 - 2026-12-29: o dono muda o próprio e-mail e a senha em `/admin/conta`. O acesso das variáveis do servidor fica só para emergência ([equipe.md](equipe.md)).
