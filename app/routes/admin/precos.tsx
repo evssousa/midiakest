@@ -1,5 +1,6 @@
 // Tabela de preços do orçamento. Campo vazio significa "sem preço": o briefing avisa que o valor vai na proposta.
 import { data, Form, Link, useNavigation } from "react-router";
+import { useIrAoErro } from "~/components/Painel";
 import type { Route } from "./+types/precos";
 import { exigir, sameOrigin } from "~/lib/auth.server";
 import { anotar } from "~/lib/equipe.server";
@@ -124,6 +125,7 @@ export default function TelaPrecos({ loaderData, actionData }: Route.ComponentPr
   const p: Precos = loaderData.precos;
   const ocupado = useNavigation().state !== "idle";
   const erros: Erros = actionData?.erros ?? {};
+  useIrAoErro(actionData);
   const grupos = [...new Set(RECURSOS.map((r) => r.g))];
   return (
     <>
@@ -150,7 +152,7 @@ export default function TelaPrecos({ loaderData, actionData }: Route.ComponentPr
         ))}
       </dl>
 
-      <Form method="post" className="mt-12 grid max-w-[60rem] gap-14" noValidate>
+      <Form method="post" preventScrollReset className="mt-12 grid max-w-[60rem] gap-14" noValidate>
         <section>
           <h2 className="t3 mb-5">Tipo de projeto</h2>
           <Cabeca />

@@ -1,7 +1,7 @@
 // Dinheiro de todos os pedidos: o que conferir, o que está atrasado e o que vence.
 import { data as resposta, Form, Link } from "react-router";
 import type { Route } from "./+types/financeiro";
-import { AcoesCobranca } from "~/components/AcoesCobranca";
+import { AcoesCobranca, AvisoCobranca } from "~/components/AcoesCobranca";
 import { LinhaCobranca, Valor } from "~/components/Contratacao";
 import { exigir, sameOrigin } from "~/lib/auth.server";
 import { anotar } from "~/lib/equipe.server";
@@ -35,7 +35,7 @@ function Grupo({ titulo, itens }: { titulo: string; itens: Cobranca[] }) {
           <LinhaCobranca key={`${c.id}${c.status}`} c={c} empresa recibo="/admin">
             <div className="grid gap-1 md:justify-items-end">
               <AcoesCobranca c={c} />
-              <Link to={`/admin/briefing/${c.briefingId}/contratacao`} className="justify-self-start py-1 text-[0.95rem] underline underline-offset-4 md:justify-self-end">
+              <Link to={`/admin/briefing/${c.briefingId}/contratacao`} className="justify-self-start py-2 text-[0.95rem] underline underline-offset-4 md:justify-self-end">
                 Abrir contratação
               </Link>
             </div>
@@ -54,6 +54,7 @@ export default function Financeiro({ loaderData }: Route.ComponentProps) {
   const pagas = lista.filter((c) => c.status === "paga");
   return (
     <>
+      <AvisoCobranca />
       <h1 className="t2">Financeiro</h1>
       <dl className="mt-8 flex flex-wrap gap-x-16 gap-y-6 bg-menta p-6">
         <Valor t="A receber" v={reais(totais.receber)} />
@@ -70,7 +71,7 @@ export default function Financeiro({ loaderData }: Route.ComponentProps) {
             {problemas.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
                 <span className="max-w-[46rem] break-words">{p.texto}</span>
-                <Form method="post">
+                <Form method="post" preventScrollReset>
                   <button name="problema" value={p.id} className="py-2 font-semibold underline underline-offset-4">
                     Já resolvi
                   </button>

@@ -244,11 +244,37 @@ export function Campo({ rotulo, ajuda, className = "", ...p }: { rotulo: string;
   );
 }
 
-/** Aviso de resultado de um formulário. */
-export const Aviso = ({ erro, ok, escuro }: { erro?: string | null; ok?: string | false | null; escuro?: boolean }) => (
-  <p role={erro ? "alert" : "status"} className={`font-semibold empty:hidden ${erro ? (escuro ? "text-[#ffb4ab]" : "text-erro") : escuro ? "text-verde" : "text-verde-escuro"}`}>
-    {erro || ok || ""}
-  </p>
+/** Aviso de resultado de um formulário. Se nascer fora da tela, a página vai até ele. */
+export function Aviso({ erro, ok, escuro }: { erro?: string | null; ok?: string | false | null; escuro?: boolean }) {
+  const p = useRef<HTMLParagraphElement>(null);
+  const texto = erro || ok || "";
+  useEffect(() => {
+    const r = texto ? p.current?.getBoundingClientRect() : null;
+    // 80 px: a altura da barra fixa do celular.
+    if (r && (r.top < 0 || r.bottom > innerHeight - 80) && !p.current!.closest(".sticky")) p.current!.scrollIntoView({ block: "center" });
+  }, [texto]);
+  return (
+    <p ref={p} role={erro ? "alert" : "status"} className={`font-semibold empty:hidden ${erro ? (escuro ? "text-[#ffb4ab]" : "text-erro") : escuro ? "text-verde" : "text-verde-escuro"}`}>
+      {texto}
+    </p>
+  );
+}
+
+/** Depois de um envio com erro, leva ao primeiro campo marcado. */
+export function useIrAoErro(retorno: unknown) {
+  useEffect(() => {
+    const campo = retorno ? document.querySelector<HTMLElement>('[aria-invalid="true"]') : null;
+    campo?.focus();
+    // No meio da tela, longe da barra de salvar que fica embaixo.
+    campo?.scrollIntoView({ block: "center" });
+  }, [retorno]);
+}
+
+/** Link de voltar, no topo das telas. */
+export const Voltar = ({ to, children }: { to: string; children: ReactNode }) => (
+  <Link to={to} className="ligacao -my-2.5 inline-block py-2.5 print:hidden">
+    {children}
+  </Link>
 );
 
 /** Tela de acesso: um bloco estreito sobre o fundo preto. */

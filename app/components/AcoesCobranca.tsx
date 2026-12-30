@@ -1,17 +1,36 @@
 // Botões da agência em cada cobrança. Todos enviam para a tela de contratação do pedido.
-import type { FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useFetcher } from "react-router";
 import { FORMAS, type Cobranca } from "~/lib/financeiro";
 import { reais } from "~/lib/precos";
-import { Aviso } from "./Painel";
 
 const pergunta = (t: string) => (e: FormEvent) => {
   if (!confirm(t)) e.preventDefault();
 };
 const MENOR = "py-2 font-semibold underline underline-offset-4";
 
+type Retorno = { ok: string; erro: string };
+/** Uma chave só para a lista: a linha muda de grupo ao ser paga, e o aviso continua na tela. */
+const CHAVE = "cobranca";
+/** Resultado do último botão das cobranças, fixo embaixo por alguns segundos. */
+export function AvisoCobranca() {
+  const f = useFetcher<Retorno>({ key: CHAVE });
+  const [r, setR] = useState<Retorno | null>(null);
+  useEffect(() => {
+    if (f.state !== "idle" || !f.data) return;
+    setR(f.data);
+    const t = setTimeout(() => setR(null), f.data.erro ? 12_000 : 6_000);
+    return () => clearTimeout(t);
+  }, [f.state, f.data]);
+  return (
+    <div role="status" className="fixed inset-x-0 bottom-0 z-40 grid justify-items-center px-5 pb-6 empty:hidden print:hidden">
+      {r && <p className={`px-6 py-4 font-semibold ${r.erro ? "bg-erro text-white" : "bg-verde text-preto"}`}>{r.erro || r.ok}</p>}
+    </div>
+  );
+}
+
 export function AcoesCobranca({ c, credito = 0 }: { c: Cobranca; credito?: number }) {
-  const f = useFetcher<{ erro: string }>();
+  const f = useFetcher<Retorno>({ key: CHAVE });
   const ocupado = f.state !== "idle";
   const acao = `/admin/briefing/${c.briefingId}/contratacao`;
   if (c.status !== "aberta")
@@ -22,7 +41,6 @@ export function AcoesCobranca({ c, credito = 0 }: { c: Cobranca; credito?: numbe
         <button className={MENOR} disabled={ocupado}>
           Reabrir
         </button>
-        <Aviso erro={ocupado ? "" : f.data?.erro} />
       </f.Form>
     );
   return (
@@ -73,7 +91,7 @@ export function AcoesCobranca({ c, credito = 0 }: { c: Cobranca; credito?: numbe
         </f.Form>
       </div>
       <details className="w-full md:text-right">
-        <summary className="inline-block py-1 text-[0.95rem] underline underline-offset-4">{c.link ? "Trocar o link de pagamento" : "Usar link de pagamento"}</summary>
+        <summary className="inline-block py-2 text-[0.95rem] underline underline-offset-4">{c.link ? "Trocar o link de pagamento" : "Usar link de pagamento"}</summary>
         <f.Form method="post" action={acao} className="mt-2 flex flex-wrap items-center gap-4 md:justify-end">
           <input type="hidden" name="acao" value="link" />
           <input type="hidden" name="cobranca" value={c.id} />
@@ -83,7 +101,6 @@ export function AcoesCobranca({ c, credito = 0 }: { c: Cobranca; credito?: numbe
           </button>
         </f.Form>
       </details>
-      <Aviso erro={ocupado ? "" : f.data?.erro} />
     </div>
   );
 }

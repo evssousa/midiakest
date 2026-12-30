@@ -56,7 +56,7 @@ const campo = (c?: number) => (c ? (c / 100).toLocaleString("pt-BR", { minimumFr
 function Editar({ e, retorno }: { e?: Extra; retorno?: { erro: string; ok: string } }) {
   const ocupado = useNavigation().state !== "idle";
   return (
-    <Form method="post" className="grid gap-5 sm:grid-cols-[1fr_12rem]" noValidate>
+    <Form method="post" preventScrollReset className="grid gap-5 sm:grid-cols-[1fr_12rem]" noValidate>
       <input type="hidden" name="id" value={e?.id ?? 0} />
       <Campo rotulo="Nome" name="nome" defaultValue={e?.nome} maxLength={100} autoComplete="off" placeholder="Ex.: página a mais" />
       <Campo rotulo="Valor" name="valor" inputMode="decimal" autoComplete="off" defaultValue={campo(e?.valor)} placeholder="150,00" />
@@ -100,7 +100,7 @@ export default function Extras({ loaderData, actionData }: Route.ComponentProps)
             {extras.map((e) => (
               <li key={JSON.stringify(e)} className="border-b border-linha py-4">
                 <details open={Boolean(de(e.id)?.erro) || undefined}>
-                  <summary className="py-1 text-lg font-semibold break-words">
+                  <summary className="py-1.5 text-lg font-semibold break-words">
                     {e.nome}, {reais(e.valor)}
                     {!e.ativo && <span className="font-normal text-cinza"> (escondido)</span>}
                   </summary>
@@ -121,7 +121,7 @@ export default function Extras({ loaderData, actionData }: Route.ComponentProps)
         <p className="mt-2 max-w-[46rem] text-cinza">
           Cada cliente ganha um endereço para mandar a quem ele quiser. O crédito dele nasce quando a pessoa indicada paga a primeira parcela, e o financeiro abate em uma cobrança. O desconto do indicado sai sozinho da proposta. As duas porcentagens são do valor do desenvolvimento, sem a mensalidade.
         </p>
-        <Form key={JSON.stringify(indicacao)} method="post" className="mt-6 grid gap-6 sm:grid-cols-2" noValidate>
+        <Form key={JSON.stringify(indicacao)} method="post" preventScrollReset className="mt-6 grid gap-6 sm:grid-cols-2" noValidate>
           <Campo rotulo="Crédito para quem indica, em %" name="credito" inputMode="decimal" autoComplete="off" defaultValue={indicacao.creditoPct ? String(indicacao.creditoPct).replace(".", ",") : ""} placeholder="10" />
           <Campo rotulo="Desconto para o indicado, em %" name="desconto" inputMode="decimal" autoComplete="off" defaultValue={indicacao.descontoPct ? String(indicacao.descontoPct).replace(".", ",") : ""} placeholder="10" />
           <Campo rotulo="Teto de cada um" name="teto" inputMode="decimal" autoComplete="off" defaultValue={campo(indicacao.teto)} placeholder="300,00" ajuda="Vazio: sem limite." />

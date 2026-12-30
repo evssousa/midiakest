@@ -164,7 +164,7 @@ export default function Equipe({ loaderData, actionData }: Route.ComponentProps)
             ) : (
               <details>
                 <summary className={MENOR}>Mudar acessos de {p.nome.split(" ")[0]}</summary>
-                <Form key={JSON.stringify(p)} method="post" className="mt-5 grid max-w-[60rem] gap-6 sm:grid-cols-2" noValidate>
+                <Form key={JSON.stringify(p)} method="post" preventScrollReset className="mt-5 grid max-w-[60rem] gap-6 sm:grid-cols-2" noValidate>
                   <input type="hidden" name="id" value={p.id} />
                   <Campo rotulo="Nome" name="nome" defaultValue={p.nome} maxLength={120} autoComplete="off" />
                   <Campo rotulo="E-mail" name="email" type="email" defaultValue={p.email} maxLength={190} autoComplete="off" />
@@ -199,7 +199,7 @@ export default function Equipe({ loaderData, actionData }: Route.ComponentProps)
 
       <section className="mt-14 max-w-[60rem]">
         <h2 className="t3">Adicionar uma pessoa</h2>
-        <Form key={equipe.length} method="post" className="mt-6 grid gap-6 sm:grid-cols-2" noValidate>
+        <Form key={equipe.length} method="post" preventScrollReset className="mt-6 grid gap-6 sm:grid-cols-2" noValidate>
           <Campo rotulo="Nome" name="nome" maxLength={120} autoComplete="off" ajuda="O cliente vê só o primeiro nome nas respostas." />
           <Campo rotulo="E-mail" name="email" type="email" maxLength={190} autoComplete="off" />
           <Acessos />
@@ -212,7 +212,7 @@ export default function Equipe({ loaderData, actionData }: Route.ComponentProps)
         </Form>
       </section>
 
-      <Form method="post" className="mt-16 grid max-w-[60rem] justify-items-start gap-3 border-t-2 border-preto pt-5">
+      <Form method="post" preventScrollReset className="mt-16 grid max-w-[60rem] justify-items-start gap-3 border-t-2 border-preto pt-5">
         <h2 className="t3">Confirmação em duas etapas</h2>
         <p className="max-w-[46rem] text-cinza">
           {exige ? "Obrigatória: quem ainda não ligou só abre a tela Conta." : `Opcional: cada pessoa liga a sua em Conta.${minha ? "" : " Para exigir de todos, ligue primeiro a sua."}`}

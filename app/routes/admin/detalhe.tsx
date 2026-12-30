@@ -1,10 +1,11 @@
 // Um pedido no painel: recados, situação, protótipo, prompt, valores e respostas do briefing.
 import { data as resposta, Form, Link, redirect, useNavigation } from "react-router";
 import type { Route } from "./+types/detalhe";
+import { Copiar } from "~/components/Contratacao";
 import { CopiarPrompt } from "~/components/CopiarPrompt";
 import { Pecas } from "~/components/Pecas";
 import { PainelEstimativa } from "~/components/Estimativa";
-import { Aviso, Campo, Conversa, Historico } from "~/components/Painel";
+import { Aviso, Campo, Conversa, Historico, Voltar } from "~/components/Painel";
 import type { Acesso } from "~/lib/acessos";
 import { arquivosDo, ENVIO_GRANDE, lerFormulario } from "~/lib/arquivos.server";
 import { conferir, exigir, numeroDe } from "~/lib/auth.server";
@@ -184,9 +185,7 @@ export default function Detalhe({ loaderData, actionData }: Route.ComponentProps
   const confere = ["desenvolvimento", "feedback", "ajustes", "parcela2", "entrega"].includes(b.status);
   return (
     <>
-      <Link to="/admin" className="ligacao">
-        Voltar para a lista
-      </Link>
+      <Voltar to="/admin">Voltar para a lista</Voltar>
       <h1 className="t2 mt-5 break-words">{b.empresa}</h1>
       <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
         <span className={`px-3 py-1 font-semibold ${s.vez === "agencia" ? "bg-verde" : "bg-menta"}`}>{nomeNoPainel(b.status)}</span>
@@ -209,7 +208,7 @@ export default function Detalhe({ loaderData, actionData }: Route.ComponentProps
                       {x.feitoEm && <p className="text-[0.95rem]">Feito em {dataHora(x.feitoEm)}</p>}
                     </div>
                     {!x.feitoEm && pode("desenvolver") && (
-                      <Form method="post">
+                      <Form method="post" preventScrollReset>
                         <input type="hidden" name="id" value={x.id} />
                         <button name="acao" value="extra" className="btn btn-preto btn-p mx-1" disabled={ocupado}>
                           Marcar como feito
@@ -224,7 +223,7 @@ export default function Detalhe({ loaderData, actionData }: Route.ComponentProps
           )}
           <section>
             <h2 className="t3 mb-5">Recados</h2>
-            {!b.temConta && <p className="mb-5 border-l-8 border-verde bg-menta p-4">O cliente ainda não criou a conta, então não vê os recados.{pode("clientes") && " Gere o link ao lado e envie para ele."}</p>}
+            {!b.temConta && <p className="mb-5 border-l-8 border-verde bg-menta p-4">O cliente ainda não criou a conta, então não vê os recados.{pode("clientes") && " Em Cliente, nesta página, gere o link e envie para ele."}</p>}
             <Conversa anexos respostas={respostasProntas} mensagens={mensagens} eu="agencia" meuNome={meuNome} leitura={!pode("recados")} outro={b.nome} vazio="Nenhum recado ainda." />
           </section>
           <div className="grid gap-8">
@@ -247,7 +246,7 @@ export default function Detalhe({ loaderData, actionData }: Route.ComponentProps
           <section className="border-t-2 border-preto pt-5">
             <h2 className="t3">Quem cuida</h2>
             {pode("situacao") ? (
-              <Form key={`r${b.responsavel}${b.prazo}`} method="post" className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+              <Form key={`r${b.responsavel}${b.prazo}`} method="post" preventScrollReset className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
                 <label>
                   <span className="mb-2 block font-semibold">Pessoa</span>
                   <select name="responsavel" defaultValue={cuida ? String(b.responsavel) : ""} className="entrada">
@@ -303,7 +302,7 @@ export default function Detalhe({ loaderData, actionData }: Route.ComponentProps
               <summary className="font-semibold">
                 Conferência da entrega: {marcados} de {conferencia.length}
               </summary>
-              <Form key={JSON.stringify(conferencia)} method="post" className="mt-5 grid gap-4">
+              <Form key={JSON.stringify(conferencia)} method="post" preventScrollReset className="mt-5 grid gap-4">
                 <p className="text-cinza">O pedido só vai para Concluído com tudo marcado.</p>
                 {conferencia.map((i) => (
                   <label key={i.id} className="flex gap-3">
@@ -326,7 +325,7 @@ export default function Detalhe({ loaderData, actionData }: Route.ComponentProps
             </details>
           )}
 
-          {pode("situacao") && <Form key={`s${b.status}`} method="post" className="grid gap-5 border-t-2 border-preto pt-5">
+          {pode("situacao") && <Form key={`s${b.status}`} method="post" preventScrollReset className="grid gap-5 border-t-2 border-preto pt-5">
             <h2 className="t3">Situação</h2>
             <label>
               <span className="mb-2 block font-semibold">Mudar para</span>
@@ -350,12 +349,12 @@ export default function Detalhe({ loaderData, actionData }: Route.ComponentProps
             </div>
           </Form>}
 
-          {pode("desenvolver") && <Form key={`p${eventos[0]?.id}`} method="post" className="grid gap-5 border-t-2 border-preto pt-5">
+          {pode("desenvolver") && <Form key={`p${eventos[0]?.id}`} method="post" preventScrollReset className="grid gap-5 border-t-2 border-preto pt-5">
             <h2 className="t3">Protótipo</h2>
             {comentarios.total > 0 && (
               <p className={comentarios.faltam ? "bg-verde p-4" : ""}>
                 {comentarios.faltam ? `${comentarios.faltam === 1 ? "1 comentário" : `${comentarios.faltam} comentários`} do cliente para resolver. ` : "Todos os comentários do cliente foram resolvidos. "}
-                <Link to={`/admin/briefing/${b.id}/revisar`} className="font-semibold underline underline-offset-4">
+                <Link to={`/admin/briefing/${b.id}/revisar`} className="inline-block py-1.5 font-semibold underline underline-offset-4">
                   Ver em cima do protótipo
                 </Link>
               </p>
@@ -388,12 +387,12 @@ export default function Detalhe({ loaderData, actionData }: Route.ComponentProps
               </p>
             )}
             {!b.temConta && pode("clientes") && (
-              <Form method="post" className="grid gap-3">
+              <Form method="post" preventScrollReset className="grid gap-3">
                 <button name="acao" value="convite" className="btn btn-preto mx-1 justify-self-start" disabled={ocupado}>
                   Gerar link de acesso
                 </button>
                 <Aviso {...de("convite")} />
-                {actionData?.link && <input readOnly value={actionData.link} aria-label="Link de acesso" className="entrada" onFocus={(e) => e.target.select()} />}
+                {actionData?.link && <Copiar rotulo="Envie este link para o cliente" texto={actionData.link} botao="Copiar link" />}
               </Form>
             )}
             {b.email && <a className="ligacao justify-self-start break-all" href={`mailto:${b.email}?subject=${encodeURIComponent(`Seu briefing ${b.protocolo} na Mídia Kest`)}`}>
@@ -420,7 +419,7 @@ export default function Detalhe({ loaderData, actionData }: Route.ComponentProps
             <Historico nome={nomeNoPainel} eventos={eventos} criadoEm={b.criadoEm} briefing={!b.origem.existente} />
           </section>
 
-          <Form method="post" className="grid gap-5 border-t-2 border-preto pt-5">
+          <Form method="post" preventScrollReset className="grid gap-5 border-t-2 border-preto pt-5">
             <label>
               <span className="t3 mb-4 block font-medium">Anotações</span>
               <textarea name="notas" defaultValue={b.notas} maxLength={10000} className="entrada" placeholder="Só a equipe vê" />

@@ -1,7 +1,8 @@
 // Um chamado no painel: conversa, notas internas e a passagem para outra pessoa da equipe.
 import { data as resposta, Form, Link, redirect, useNavigation } from "react-router";
 import type { Route } from "./+types/chamado";
-import { Aviso, Conversa } from "~/components/Painel";
+import { Copiar } from "~/components/Contratacao";
+import { Aviso, Conversa, Voltar } from "~/components/Painel";
 import { arquivosDo, ENVIO_GRANDE, lerFormulario } from "~/lib/arquivos.server";
 import { caminhoConversa } from "~/lib/assistente.server";
 import { conferir, exigir, numeroDe } from "~/lib/auth.server";
@@ -84,9 +85,7 @@ export default function ChamadoAdmin({ loaderData, actionData }: Route.Component
   const cuida = equipe.find((c) => c.id === h.responsavel)?.nome;
   return (
     <div className="max-w-[60rem]">
-      <Link to="/admin/chamados" className="ligacao">
-        Voltar para os chamados
-      </Link>
+      <Voltar to="/admin/chamados">Voltar para os chamados</Voltar>
       <h1 className="mt-6 text-[clamp(2rem,4vw,3.2rem)] break-words">{h.assunto}</h1>
       <div className="mt-3 mb-10 flex flex-wrap items-center gap-x-6 gap-y-2">
         <p className="text-cinza">
@@ -99,7 +98,7 @@ export default function ChamadoAdmin({ loaderData, actionData }: Route.Component
           </Link>
         )}
         {h.status !== "resolvido" && (
-          <Form method="post">
+          <Form method="post" preventScrollReset>
             <button name="acao" value="resolver" className="ligacao py-2">
               Marcar como resolvido
             </button>
@@ -122,10 +121,7 @@ export default function ChamadoAdmin({ loaderData, actionData }: Route.Component
             . O site não confirmou quem é: não mande por aqui link de senha, link de acesso nem dados de pedidos. Envie esses links só para o contato do cadastro do cliente.
           </p>
           {!email && (
-            <label>
-              <span className="mb-1.5 block">A pessoa lê a sua resposta neste endereço. Como os avisos por e-mail estão desligados, você pode mandar para ela:</span>
-              <input readOnly value={link} className="entrada" onFocus={(e) => e.target.select()} />
-            </label>
+            <Copiar rotulo="Os avisos por e-mail estão desligados. Mande este endereço para a pessoa ler a sua resposta:" texto={link} botao="Copiar endereço" />
           )}
         </div>
       )}
@@ -138,7 +134,7 @@ export default function ChamadoAdmin({ loaderData, actionData }: Route.Component
       <Conversa anexos={h.clienteId !== null} respostas={respostas} notas={notas} mensagens={mensagens} eu="agencia" meuNome={nome} outro={h.cliente} vazio="" rotulo="Responder" />
       <details className="mt-12 border-2 border-preto p-6">
         <summary className="font-semibold">Passar para outra pessoa ou anotar</summary>
-        <Form key={`${h.responsavel}-${notas.length}`} method="post" className="mt-5 grid max-w-[38rem] gap-5">
+        <Form key={`${h.responsavel}-${notas.length}`} method="post" preventScrollReset className="mt-5 grid max-w-[38rem] gap-5">
           <input type="hidden" name="acao" value="passar" />
           <label>
             <span className="mb-2 block font-semibold">Quem cuida</span>

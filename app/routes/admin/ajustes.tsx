@@ -1,7 +1,7 @@
 // Dados que entram no termo de trabalho e no Pix, e a chave que libera a assinatura.
 import { data, Form, redirect, useNavigation } from "react-router";
 import type { Route } from "./+types/ajustes";
-import { Aviso, Campo } from "~/components/Painel";
+import { Aviso, Campo, useIrAoErro } from "~/components/Painel";
 import { exigir, sameOrigin } from "~/lib/auth.server";
 import { gravarContratacao, lerContratacao } from "~/lib/contratacao.server";
 import { MODELO, pendenciasContrato, type Contratacao } from "~/lib/contrato";
@@ -81,6 +81,7 @@ export default function Ajustes({ loaderData, actionData }: Route.ComponentProps
   const { c, faltam } = loaderData;
   const ocupado = useNavigation().state !== "idle";
   const e: Erros = actionData?.erros ?? {};
+  useIrAoErro(actionData);
   return (
     <>
       <h1 className="t2">Ajustes</h1>
@@ -103,7 +104,7 @@ export default function Ajustes({ loaderData, actionData }: Route.ComponentProps
         )}
       </div>
 
-      <Form method="post" className="mt-12 grid max-w-[60rem] gap-14" noValidate>
+      <Form method="post" preventScrollReset className="mt-12 grid max-w-[60rem] gap-14" noValidate>
         <section className="grid gap-6 sm:grid-cols-2">
           <h2 className="t3 sm:col-span-2">Agência no termo</h2>
           <Campo rotulo="Nome completo ou razão social" name="nome" defaultValue={c.nome} maxLength={160} />
@@ -165,7 +166,7 @@ export default function Ajustes({ loaderData, actionData }: Route.ComponentProps
           <Aviso erro={ocupado ? "" : actionData?.erro} ok={ocupado ? "" : actionData?.ok} />
         </div>
       </Form>
-      <Form method="post" className="mt-10" onSubmit={(ev) => !confirm("Trocar o texto do termo pelo modelo original? O texto atual será perdido.") && ev.preventDefault()}>
+      <Form method="post" preventScrollReset className="mt-10" onSubmit={(ev) => !confirm("Trocar o texto do termo pelo modelo original? O texto atual será perdido.") && ev.preventDefault()}>
         <button name="acao" value="restaurar" className="py-2 font-semibold text-erro underline underline-offset-4">
           Voltar ao modelo original
         </button>

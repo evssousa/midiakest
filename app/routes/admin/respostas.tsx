@@ -26,7 +26,7 @@ export async function action({ request }: Route.ActionArgs) {
 function Editar({ r, retorno }: { r?: RespostaPronta; retorno?: { erro: string; ok: string } }) {
   const ocupado = useNavigation().state !== "idle";
   return (
-    <Form method="post" className="grid gap-5" noValidate>
+    <Form method="post" preventScrollReset className="grid gap-5" noValidate>
       <input type="hidden" name="id" value={r?.id ?? 0} />
       <Campo rotulo="Título" name="titulo" defaultValue={r?.titulo} maxLength={80} autoComplete="off" />
       <label>
@@ -60,7 +60,7 @@ export default function Respostas({ loaderData, actionData }: Route.ComponentPro
         {loaderData.respostas.map((r) => (
           <li key={`${r.id}${r.titulo}${r.texto}`} className="border-b border-linha py-4">
             <details open={Boolean(de(r.id)?.erro) || undefined}>
-              <summary className="py-1 text-lg font-semibold break-words">{r.titulo}</summary>
+              <summary className="py-1.5 text-lg font-semibold break-words">{r.titulo}</summary>
               <div className="mt-4">
                 <Editar r={r} retorno={de(r.id)} />
               </div>

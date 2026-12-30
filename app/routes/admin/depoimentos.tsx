@@ -44,7 +44,7 @@ export default function Depoimentos({ loaderData, actionData }: Route.ComponentP
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
                 <span className={`px-2.5 leading-7 font-semibold ${d.publicado ? "bg-verde" : "bg-menta"}`}>{d.publicado ? "No site" : d.autoriza ? "Autorizado, fora do site" : "Só para a agência"}</span>
                 {d.autoriza && (
-                  <Form method="post">
+                  <Form method="post" preventScrollReset>
                     <input type="hidden" name="id" value={d.briefingId} />
                     <button name="acao" value={d.publicado ? "tirar" : "publicar"} className="py-2 font-semibold underline underline-offset-4" disabled={ocupado}>
                       {d.publicado ? "Tirar do site" : "Publicar no site"}

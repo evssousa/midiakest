@@ -1,5 +1,6 @@
 import { data as resposta, Form, Link, useNavigation } from "react-router";
 import type { Route } from "./+types/clientes";
+import { Copiar } from "~/components/Contratacao";
 import { conferir, exigir } from "~/lib/auth.server";
 import { anotar } from "~/lib/equipe.server";
 import { apagarCliente, linkSenha, listarClientes } from "~/lib/cliente.server";
@@ -50,7 +51,7 @@ export default function Clientes({ loaderData, actionData }: Route.ComponentProp
               <p className="text-cinza">
                 {c.pedidos === 1 ? "1 pedido" : `${c.pedidos} pedidos`}, desde {data(c.criadoEm)}
               </p>
-              <Form method="post" className="flex flex-wrap gap-x-6" onSubmit={(e) => ((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value === "apagar" && !confirm(`Apagar a conta de ${c.nome} e os chamados? Os pedidos continuam no painel. Não dá para desfazer.`) && e.preventDefault()}>
+              <Form method="post" preventScrollReset className="flex flex-wrap gap-x-6" onSubmit={(e) => ((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value === "apagar" && !confirm(`Apagar a conta de ${c.nome} e os chamados? Os pedidos continuam no painel. Não dá para desfazer.`) && e.preventDefault()}>
                 <input type="hidden" name="id" value={c.id} />
                 <button name="acao" value="senha" className="ligacao py-2" disabled={ocupado}>
                   Link para nova senha
@@ -62,10 +63,9 @@ export default function Clientes({ loaderData, actionData }: Route.ComponentProp
                 )}
               </Form>
               {actionData?.id === c.id && actionData.link && (
-                <label className="md:col-span-3">
-                  <span className="mb-2 block font-semibold">Envie este link para {c.nome.split(" ")[0]}. Vale 24 horas e só funciona uma vez.</span>
-                  <input readOnly value={actionData.link} className="entrada" onFocus={(e) => e.target.select()} />
-                </label>
+                <div className="md:col-span-3">
+                  <Copiar rotulo={`Envie este link para ${c.nome.split(" ")[0]}. Vale 24 horas e só funciona uma vez.`} texto={actionData.link} botao="Copiar link" />
+                </div>
               )}
             </li>
           ))}

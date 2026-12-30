@@ -1,4 +1,4 @@
-import { Form, Link, Outlet } from "react-router";
+import { Form, Link, Outlet, useLocation } from "react-router";
 import type { Route } from "./+types/layout";
 import { ConviteAvisos } from "~/components/Avisos";
 import { CabecalhoPainel } from "~/components/Painel";
@@ -28,7 +28,12 @@ export async function loader({ request }: Route.LoaderArgs) {
   return { menu: eu.falta2e ? [] : menu, pix: eu.id === null ? await lerConfig<{ quem: string; em: string; antes: string; depois: string }>("pix_alerta") : null };
 }
 
+// Telas que se abrem por dentro de um item do menu.
+const DENTRO: Record<string, string[]> = { "/admin": ["/admin/briefing", "/admin/origens"], "/admin/chamados": ["/admin/respostas"], "/admin/clientes": ["/admin/depoimentos"], "/admin/precos": ["/admin/extras"] };
+
 export default function AdminLayout({ loaderData }: Route.ComponentProps) {
+  const { pathname } = useLocation();
+  const ativo = (to: string) => (to === "/admin" ? pathname.replace(/\/$/, "") === to : pathname.startsWith(to)) || (DENTRO[to] ?? []).some((d) => pathname.startsWith(d));
   return (
     <>
       <CabecalhoPainel
@@ -36,12 +41,13 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
         rotulo="Painel, página inicial"
         sair="/admin/sair"
         menu={loaderData.menu}
+        ativo={ativo}
       >
         <Link to="/" className="ligacao py-2">
           Ver o site
         </Link>
       </CabecalhoPainel>
-      <ConviteAvisos lado="agencia" />
+      {pathname === loaderData.menu[0]?.to && <ConviteAvisos lado="agencia" />}
       {loaderData.pix && (
         <aside className="bg-erro text-white" role="alert">
           <div className="caixa flex flex-wrap items-center gap-x-8 gap-y-3 py-5">

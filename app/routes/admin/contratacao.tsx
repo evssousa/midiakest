@@ -2,9 +2,9 @@
 import { useState } from "react";
 import { data as resposta, Form, Link, useNavigation } from "react-router";
 import type { Route } from "./+types/contratacao";
-import { AcoesCobranca } from "~/components/AcoesCobranca";
+import { AcoesCobranca, AvisoCobranca } from "~/components/AcoesCobranca";
 import { LinhaCobranca, ProvaAssinatura, ResumoProposta, TextoContrato } from "~/components/Contratacao";
-import { Aviso, Campo } from "~/components/Painel";
+import { Aviso, Campo, Voltar } from "~/components/Painel";
 import { conferir, exigir, sameOrigin } from "~/lib/auth.server";
 import {
   assinaturaDe,
@@ -215,7 +215,7 @@ function NovaProposta({ inicial, visto, outra, erro, ocupado }: { inicial: Route
   return (
     <details open={!outra || Boolean(erro) || undefined} className="mt-6">
       <summary className={ABRE}>{outra ? "Enviar outra proposta no lugar desta" : "Nova proposta"}</summary>
-      <Form method="post" className="mt-5 grid gap-6 sm:grid-cols-2" noValidate>
+      <Form method="post" preventScrollReset className="mt-5 grid gap-6 sm:grid-cols-2" noValidate>
         <fieldset className="sm:col-span-2">
           <legend className="mb-2 font-semibold">Formato</legend>
           <div className="flex flex-wrap gap-3">
@@ -273,9 +273,8 @@ export default function TelaContratacao({ loaderData, actionData }: Route.Compon
   const vencida = proposta?.status === "enviada" && proposta.validade < loaderData.hoje;
   return (
     <>
-      <Link to={`/admin/briefing/${b.id}`} className="ligacao">
-        Voltar para o pedido
-      </Link>
+      <Voltar to={`/admin/briefing/${b.id}`}>Voltar para o pedido</Voltar>
+      <AvisoCobranca />
       <h1 className="t2 mt-5">Contratação</h1>
       <p className="mt-3 break-words text-cinza">
         {b.empresa}, protocolo {b.protocolo}. Situação: {nomeNoPainel(b.status)}.
@@ -361,7 +360,7 @@ export default function TelaContratacao({ loaderData, actionData }: Route.Compon
           )}
           <details className="mt-5" open={Boolean(de("avulsa").erro) || undefined}>
             <summary className={ABRE}>Criar cobrança avulsa</summary>
-            <Form key={cobrancas.length} method="post" className="mt-5 grid gap-6 sm:grid-cols-2" noValidate>
+            <Form key={cobrancas.length} method="post" preventScrollReset className="mt-5 grid gap-6 sm:grid-cols-2" noValidate>
               <input type="hidden" name="codigo" value={loaderData.codigo} />
               <Campo className="sm:col-span-2" rotulo="Do que é" name="descricao" maxLength={160} placeholder="Ex.: página extra de promoções" />
               <Campo rotulo="Valor" name="valor" inputMode="decimal" autoComplete="off" placeholder="150,00" />
@@ -386,7 +385,7 @@ export default function TelaContratacao({ loaderData, actionData }: Route.Compon
                 ? "Parada. As cobranças já criadas continuam na lista acima."
                 : "Começa sozinha quando você muda o pedido para Concluído: a primeira vence um mês depois. Se preferir, ligue antes por aqui. Cada cobrança aparece para o cliente 10 dias antes de vencer."}
           </p>
-          <Form key={JSON.stringify(mensalidade)} method="post" className="mt-5 grid gap-6 sm:grid-cols-3" noValidate>
+          <Form key={JSON.stringify(mensalidade)} method="post" preventScrollReset className="mt-5 grid gap-6 sm:grid-cols-3" noValidate>
             <Campo rotulo="Valor por mês" name="valor" inputMode="decimal" autoComplete="off" defaultValue={campo(mensalidade?.valor ?? (proposta?.mensal || null))} placeholder="120,00" />
             <Campo rotulo="Dia do vencimento" name="dia" type="number" min={1} max={28} defaultValue={mensalidade?.dia ?? 10} />
             <Campo rotulo="Primeiro mês" name="inicio" type="month" defaultValue={mensalidade?.ativa ? mensalidade.inicio : proximoMes} placeholder="AAAA-MM" />

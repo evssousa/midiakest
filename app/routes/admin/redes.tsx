@@ -461,14 +461,14 @@ function Historico({ posts }: { posts: Awaited<ReturnType<typeof listarPosts>> }
                 <Link to={`/admin/redes?post=${p.id}`} className="py-2 font-semibold underline underline-offset-4">
                   Abrir
                 </Link>
-                <Form method="post">
+                <Form method="post" preventScrollReset>
                   <input type="hidden" name="id" value={p.id} />
                   <input type="hidden" name="sim" value={p.publicadoEm ? "0" : "1"} />
                   <button name="acao" value="publicado" className="py-2 font-semibold underline underline-offset-4" disabled={ocupado}>
                     {p.publicadoEm ? "Desmarcar publicado" : "Marcar como publicado"}
                   </button>
                 </Form>
-                <Form method="post" onSubmit={(e) => !confirm("Apagar este post do histórico?") && e.preventDefault()}>
+                <Form method="post" preventScrollReset onSubmit={(e) => !confirm("Apagar este post do histórico?") && e.preventDefault()}>
                   <input type="hidden" name="id" value={p.id} />
                   <button name="acao" value="apagar" className="py-2 font-semibold text-erro underline underline-offset-4" disabled={ocupado}>
                     Apagar

@@ -79,7 +79,7 @@ export default function Conta({ loaderData, actionData }: Route.ComponentProps) 
         {principal ? (
           <p className="max-w-[32rem] self-start bg-menta p-6">A senha da conta principal fica nas variáveis do servidor e não muda por aqui.</p>
         ) : (
-          <Form key={senha && !senha.erro ? "nova" : "senha"} method="post" className="grid max-w-[32rem] content-start gap-6">
+          <Form key={senha && !senha.erro ? "nova" : "senha"} method="post" preventScrollReset className="grid max-w-[32rem] content-start gap-6">
             <h2 className="t3">Trocar a senha</h2>
             <Campo rotulo="Senha atual" name="atual" type="password" required autoComplete="current-password" />
             <Campo rotulo="Senha nova" name="nova" type="password" required minLength={SENHA_MIN} maxLength={200} autoComplete="new-password" ajuda="Os acessos em outros aparelhos serão encerrados." />

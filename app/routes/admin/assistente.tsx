@@ -49,7 +49,7 @@ export default function AssistenteAdmin({ loaderData, actionData }: Route.Compon
       </p>
 
       <div className="mt-12 grid gap-14 lg:grid-cols-2">
-        <Form method="post" className="grid min-w-0 content-start gap-6">
+        <Form method="post" preventScrollReset className="grid min-w-0 content-start gap-6">
           <div>
             <h2 className="t3">Suas respostas</h2>
             <p className="mt-2 text-cinza">Escreva a pergunta em uma linha e a resposta na linha de baixo. Deixe uma linha em branco entre uma pergunta e outra. Elas valem mais do que as respostas do site, e qualquer visitante pode ler.</p>

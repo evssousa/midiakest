@@ -50,25 +50,26 @@ if (temBanco) {
 }
 
 test("convite de uso único, entrada e troca de senha", comBanco, async () => {
-  const r = await criarFuncionario({ nome: "Bia", email: "bia-eq@x.com", funcoes: ["dev"], extras: ["pedidos"] });
+  const mail = `bia${Date.now()}@x.com`; // muda a cada vez: dá para repetir no mesmo banco
+  const r = await criarFuncionario({ nome: "Bia", email: mail, funcoes: ["dev"], extras: ["pedidos"] });
   assert.ok("id" in r);
   assert.equal((await listarEquipe()).find((f) => f.id === r.id)!.extras.length, 0); // já vem com a função
-  assert.ok("erro" in (await criarFuncionario({ nome: "X", email: "bia-eq@x.com", funcoes: ["dev"], extras: [] })));
+  assert.ok("erro" in (await criarFuncionario({ nome: "X", email: mail, funcoes: ["dev"], extras: [] })));
   assert.ok("erro" in (await criarFuncionario({ nome: "X", email: "dono@x.com", funcoes: ["dev"], extras: [] })));
   assert.ok("erro" in (await criarFuncionario({ nome: "X", email: "sem@x.com", funcoes: [], extras: [] })));
-  assert.equal((await login(pedir(), "bia-eq@x.com", "")).ok, false); // sem senha criada, ninguém entra
+  assert.equal((await login(pedir(), mail, "")).ok, false); // sem senha criada, ninguém entra
 
   const t1 = (await linkEquipe(r.id)).split("/").at(-1)!;
   const t2 = (await linkEquipe(r.id)).split("/").at(-1)!;
-  assert.deepEqual([await lerLinkEquipe(t1), (await lerLinkEquipe(t2))?.email], [null, "bia-eq@x.com"]);
+  assert.deepEqual([await lerLinkEquipe(t1), (await lerLinkEquipe(t2))?.email], [null, mail]);
   const usos = await Promise.all([usarLinkEquipe(t2, "primeira-senha"), usarLinkEquipe(t2, "primeira-senha")]);
   assert.equal(usos.filter(Boolean).length, 1);
   assert.equal(await lerLinkEquipe(t2), null);
 
-  const e = await login(pedir(), " BIA-eq@x.com ", "primeira-senha");
+  const e = await login(pedir(), ` ${mail.toUpperCase()} `, "primeira-senha");
   assert.ok(e.ok);
   assert.equal((await quemE(com(e.cookie)))!.nome, "Bia");
-  assert.equal((await login(pedir(), "bia-eq@x.com", "senha-do-dono")).ok, false);
+  assert.equal((await login(pedir(), mail, "senha-do-dono")).ok, false);
   assert.ok("erro" in (await trocarSenhaEquipe(com(e.cookie), r.id, "errada", "segunda-senha")));
   const s = await trocarSenhaEquipe(com(e.cookie), r.id, "primeira-senha", "segunda-senha");
   assert.ok("cookie" in s);

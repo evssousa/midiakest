@@ -113,7 +113,7 @@ function Versoes({ texto }: { texto: string }) {
         <p className="text-cinza">Base Kest em dia.</p>
       )}
       <details className="mt-1">
-        <summary className="py-1 font-semibold underline underline-offset-4">Ver as versões</summary>
+        <summary className="py-2 font-semibold underline underline-offset-4">Ver as versões</summary>
         <ul className="mt-2 grid gap-1">
           {pecas.map((p) => (
             <li key={p.nome}>
@@ -192,7 +192,7 @@ export default function Sites({ loaderData, actionData }: Route.ComponentProps) 
                       </Link>
                     </p>
                   </div>
-                  <Form key={`${s.modo}${s.ligado}`} method="post" className="grid gap-3 md:w-72">
+                  <Form key={`${s.modo}${s.ligado}`} method="post" preventScrollReset className="grid gap-3 md:w-72">
                     <input type="hidden" name="id" value={s.id} />
                     <Campo rotulo="Motivo (só você vê)" name="motivo" maxLength={300} autoComplete="off" />
                     <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pl-1">
@@ -209,7 +209,7 @@ export default function Sites({ loaderData, actionData }: Route.ComponentProps) 
                 </div>
                 {retorno(s.id)}
                 <details>
-                  <summary className="py-1 font-semibold underline underline-offset-4">Histórico, endereço e chave</summary>
+                  <summary className="py-2 font-semibold underline underline-offset-4">Histórico, endereço e chave</summary>
                   <div className="mt-5 grid gap-8 md:grid-cols-2">
                     <ol className="grid content-start gap-3 border-l-4 border-verde pl-5">
                       {historico.map((e) => (
@@ -222,7 +222,7 @@ export default function Sites({ loaderData, actionData }: Route.ComponentProps) 
                         </li>
                       ))}
                     </ol>
-                    <Form method="post" className="grid content-start gap-5">
+                    <Form method="post" preventScrollReset className="grid content-start gap-5">
                       <input type="hidden" name="id" value={s.id} />
                       <Campo rotulo="Endereço do site" name="endereco" type="url" defaultValue={s.endereco} placeholder="https://" maxLength={300} />
                       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pl-1">
@@ -248,7 +248,7 @@ export default function Sites({ loaderData, actionData }: Route.ComponentProps) 
       <section className="mt-14 max-w-[46rem]">
         <h2 className="t3">Ligar um site ao painel</h2>
         <p className="mt-2 text-cinza">Escolha o pedido para a mensalidade controlar o site sozinha. Para um site sem pedido, escreva só o nome.</p>
-        <Form key={sites.length} method="post" className="mt-6 grid gap-6 sm:grid-cols-2" noValidate>
+        <Form key={sites.length} method="post" preventScrollReset className="mt-6 grid gap-6 sm:grid-cols-2" noValidate>
           <label>
             <span className="mb-2 block font-semibold">Pedido</span>
             <select name="pedido" defaultValue={livres.some((p) => String(p.id) === pedido) ? pedido : ""} className="entrada">
@@ -275,7 +275,7 @@ export default function Sites({ loaderData, actionData }: Route.ComponentProps) 
         <section className="mt-14 max-w-[46rem]">
           <h2 className="t3">Adicionar um site que já existe</h2>
           <p className="mt-2 text-cinza">Para um site feito antes do painel. Ele aparece na conta do cliente como concluído, sem briefing, proposta nem termo.</p>
-          <Form key={sites.length} method="post" className="mt-6 grid gap-6 sm:grid-cols-2" noValidate>
+          <Form key={sites.length} method="post" preventScrollReset className="mt-6 grid gap-6 sm:grid-cols-2" noValidate>
             <label>
               <span className="mb-2 block font-semibold">Cliente</span>
               <select name="cliente" defaultValue="" className="entrada">

@@ -1,7 +1,7 @@
 // O relatório do mês que o cliente vê, e o registro do que foi feito no site.
-import { data as resposta, Form, Link, useNavigation } from "react-router";
+import { data as resposta, Form, useNavigation } from "react-router";
 import type { Route } from "./+types/relatorio";
-import { Aviso, Campo } from "~/components/Painel";
+import { Aviso, Campo, Voltar } from "~/components/Painel";
 import { RelatorioMes } from "~/components/Relatorio";
 import { exigir } from "~/lib/auth.server";
 import { ehData, hoje } from "~/lib/financeiro";
@@ -41,13 +41,11 @@ export default function RelatorioAdmin({ loaderData, actionData }: Route.Compone
   const manuais = r.trabalhos.filter((t) => t.id > 0);
   return (
     <>
-      <Link to="/admin/sites" className="ligacao print:hidden">
-        Voltar para os sites
-      </Link>
+      <Voltar to="/admin/sites">Voltar para os sites</Voltar>
       <section className="mt-8 mb-14 max-w-[60rem] bg-menta p-6 print:hidden">
         <h2 className="t3">Registrar o que foi feito</h2>
         <p className="mt-2">O cliente lê este texto no relatório. Escreva do jeito que ele entende.</p>
-        <Form key={manuais.length} method="post" className="mt-5 grid gap-5 sm:grid-cols-[1fr_12rem]" noValidate>
+        <Form key={manuais.length} method="post" preventScrollReset className="mt-5 grid gap-5 sm:grid-cols-[1fr_12rem]" noValidate>
           <Campo rotulo="O que foi feito" name="texto" maxLength={400} autoComplete="off" placeholder="Ex.: trocamos as fotos da página inicial" />
           <Campo rotulo="Dia" name="dia" type="date" defaultValue={loaderData.hoje} max={loaderData.hoje} />
           <div className="flex flex-wrap items-center gap-5 pl-1 sm:col-span-2">
@@ -59,11 +57,11 @@ export default function RelatorioAdmin({ loaderData, actionData }: Route.Compone
         </Form>
         {manuais.length > 0 && (
           <details className="mt-5">
-            <summary className="py-1 font-semibold underline underline-offset-4">Apagar um registro deste mês</summary>
+            <summary className="py-2 font-semibold underline underline-offset-4">Apagar um registro deste mês</summary>
             <ul className="mt-3 grid gap-2">
               {manuais.map((t) => (
                 <li key={t.id}>
-                  <Form method="post" className="flex flex-wrap items-center gap-x-5">
+                  <Form method="post" preventScrollReset className="flex flex-wrap items-center gap-x-5">
                     <input type="hidden" name="id" value={t.id} />
                     <span className="min-w-0 break-words">{t.texto}</span>
                     <button name="acao" value="apagar" className="py-1 font-semibold text-erro underline underline-offset-4" disabled={ocupado}>

@@ -26,7 +26,7 @@ export function CopiarPrompt({ texto }: { texto: string }) {
         {aviso}
       </p>
       <details>
-        <summary className="py-1 font-semibold underline underline-offset-4">Ler o prompt</summary>
+        <summary className="py-2 font-semibold underline underline-offset-4">Ler o prompt</summary>
         <textarea ref={area} readOnly value={texto} aria-label="Prompt do projeto" className="entrada mt-3 !field-sizing-fixed h-96 text-[0.95rem]" />
       </details>
     </div>
