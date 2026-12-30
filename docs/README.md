@@ -6,7 +6,7 @@ em [historico.md](historico.md) (só consulta) e o porquê das escolhas em [deci
 
 ## Status
 
-**Versão 1: 8 de 13 metas prontas.** A previsão de 10/01/2027 para receber clientes será revista depois da revisão dos painéis. Os 27 modelos estão prontos, com
+**Versão 1: 9 de 13 metas prontas.** A previsão de 10/01/2027 para receber clientes será revista depois da revisão dos painéis. Os 27 modelos estão prontos, com
 os cinco portais e as cinco lojas. São seis sistemas: Mercado, CRM, Escola, Restaurante, Oficina e Pousada. Cada um tem o seu próprio formato de tela.
 
 | Meta da versão 1 | Status |
@@ -20,7 +20,7 @@ os cinco portais e as cinco lojas. São seis sistemas: Mercado, CRM, Escola, Res
 | 15 modelos de portal, loja e sistema, com as peças de que precisam | ✅ 16 prontos |
 | Área do cliente e painéis revisados, fáceis para leigo e aprovados pelo dono | ✅ |
 | Pagamento testado com dinheiro de verdade | ⏳ dono |
-| Um site da Base Kest publicado pelo Coolify | 🔄 2ª fase |
+| Um site da Base Kest publicado pelo Coolify | ✅ site de teste em 29/12/2026; falta o olhar do dono |
 | E-mail da agência, com avisos e recuperação de senha | ⏳ dono cria |
 | Site no Search Console | ⏳ |
 | Instagram com perfil e os 9 primeiros posts | ⏳ 3ª fase, por último |
@@ -34,7 +34,7 @@ sites dos clientes indo ao ar; **3º** o Instagram. Não começar uma fase antes
 
 A 1ª fase foi aprovada pelo dono em 29/12/2026. Agora: 2ª fase.
 
-1. Publicar um site da Base Kest pelo Coolify, do pedido ao ar (M)
+1. Entrada em duas etapas no painel do cliente, antes da primeira loja no ar (M)
 2. Completar o texto de ajuda em `/admin/assistente` com as perguntas sem resposta (P)
 3. Acompanhar o teste de R$ 1 do Mercado Pago ([ecossistema.md](ecossistema.md)) (P)
 4. Pôr o e-mail da agência no site (`SITE.email`) e ligar o envio, depois que o dono criar a caixa; cadastrar no Search Console (P)
@@ -44,7 +44,7 @@ A 1ª fase foi aprovada pelo dono em 29/12/2026. Agora: 2ª fase.
 
 - **Assistente:** responder as perguntas sem resposta em `/admin/assistente`.
 - **Olhar e responder:** os preços de "Mesas, comandas e cozinha", "Carros, orçamento e conserto" e "Quartos, reservas e hóspedes" no briefing; o Mercado, o CRM, a Escola, o Restaurante, a Oficina e a Pousada prontos, em `/modelos`; se a página de modelos deve explicar a diferença entre site institucional e portal; as cinco lojas e os cinco portais prontos, em `/modelos`, de preferência também no celular; em `/modelos/landing-corda`, no celular, ligar o som e passar o dedo nas cordas.
-- **Token do Coolify (trava o item 1):** criar em `https://painel.midiakest.com.br/security/api-tokens` e colar em `projetos/_segredos/coolify-api-token.txt`, no lugar do antigo, que foi apagado.
+- **Site de teste no ar:** olhar `https://ensaio-coolify.189.24.17.85.sslip.io` e dizer se pode ser apagado (site, banco, repositório e pasta).
 - **Teste de R$ 1:** num pedido seu, criar uma cobrança avulsa de R$ 1 em Proposta e pagamentos, pagar por Pix pela área do cliente, avisar e depois devolver pelo app do Mercado Pago.
 - **Segurança:** religar a confirmação em duas etapas em `/admin/conta`; em 23/12 o painel entrou só com a senha.
 - **E-mail e Instagram, por último:** criar o e-mail no domínio `midiakest.com.br` e dizer o endereço; criar o perfil, passar o @ e publicar os 9 posts salvos em `/admin/redes`, na ordem de [instagram-primeiros-posts.md](instagram-primeiros-posts.md).
